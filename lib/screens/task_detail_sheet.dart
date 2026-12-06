@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import '../models/board_column.dart';
 import '../models/conflict_info.dart';
 import '../models/task_card.dart';
 import '../providers/board_tasks_provider.dart';
@@ -11,13 +12,55 @@ import '../services/deep_link.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/label_colors.dart';
-import '../widgets/member_avatar.dart';
-import '../widgets/priority_tag.dart';
 import '../widgets/rich_text_content.dart';
+import '../widgets/task_sheet_parts.dart';
 import 'auth_gate.dart';
 
 const _maxAttachmentBytes = 120 * 1024;
+
+/// Opens a task the Grid way: a 600px panel sliding in from the right on
+/// desktop, a full-height sheet (44px from the top) on phone.
+Future<void> showTaskSheet(BuildContext context, {required String boardId, required String taskId}) {
+  final c = AppColors.of(context);
+  final sheet = TaskDetailSheet(boardId: boardId, taskId: taskId);
+  if (AppBreakpoints.isDesktop(context)) {
+    return showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close task',
+      barrierColor: c.scrim,
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (context, _, _) => Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          width: 600,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            color: c.canvas,
+            boxShadow: [BoxShadow(color: c.lift, blurRadius: 40, offset: const Offset(-12, 0))],
+          ),
+          child: Material(type: MaterialType.transparency, child: sheet),
+        ),
+      ),
+      transitionBuilder: (context, animation, _, child) => SlideTransition(
+        position: Tween(begin: const Offset(1, 0), end: Offset.zero)
+            .chain(CurveTween(curve: Curves.easeOutCubic))
+            .animate(animation),
+        child: child,
+      ),
+    );
+  }
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: c.canvas,
+    barrierColor: c.scrim,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet))),
+    clipBehavior: Clip.antiAlias,
+    constraints: const BoxConstraints(maxWidth: double.infinity),
+    builder: (context) => SizedBox(height: MediaQuery.sizeOf(context).height - 44, child: sheet),
+  );
+}
 
 class TaskDetailSheet extends ConsumerStatefulWidget {
   final String boardId;
@@ -112,7 +155,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           alignment: Alignment.topRight,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadii.card),
               child: Image.memory(base64Decode(base64Image), fit: BoxFit.contain),
             ),
             Padding(
@@ -162,7 +205,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.priorityHigh)),
+            child: Text('Delete', style: TextStyle(color: AppColors.of(context).overdue)),
           ),
         ],
       ),
@@ -189,9 +232,20 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     }
   }
 
+  void _setStatus(BoardColumnId column) {
+    final tasks = ref.read(boardTasksProvider(widget.boardId));
+    ref.read(boardTasksProvider(widget.boardId).notifier).moveTask(
+          taskId: widget.taskId,
+          toColumn: column,
+          toIndex: tasks[column]?.length ?? 0,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    final desktop = AppBreakpoints.isDesktop(context);
+    final pad = desktop ? 32.0 : 20.0;
     final notifier = ref.read(boardTasksProvider(widget.boardId).notifier);
     ref.watch(boardTasksProvider(widget.boardId));
     final task = notifier.taskById(widget.taskId);
@@ -220,584 +274,100 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
       conflict = ConflictInfo(editedBy: docUpdatedBy, at: docUpdatedAt);
     }
 
-    return FractionallySizedBox(
-      heightFactor: 0.9,
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.modalTop)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 9),
-            Container(width: 38, height: 4, decoration: BoxDecoration(
-              color: theme.dividerColor,
-              borderRadius: BorderRadius.circular(3),
-            )),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        PriorityTag(priority: task.priority),
-                        const SizedBox(width: 7),
-                        Text(
-                          task.column.label,
-                          style: AppTextStyles.metaSmall(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                          ),
-                        ),
-                        const Spacer(),
-                        if (canEdit)
-                          Tooltip(
-                            message: 'Delete task',
-                            child: GestureDetector(
-                              onTap: _delete,
-                              child: Padding(
-                                padding: const EdgeInsets.all(4),
-                                child: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-                              ),
-                            ),
-                          ),
-                        GestureDetector(
-                          onTap: () => Navigator.of(context).maybePop(),
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Text('Close', style: AppTextStyles.bodySmall(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                            ).copyWith(fontWeight: FontWeight.w600)),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (conflict != null) ...[
-                      const SizedBox(height: 12),
-                      _ConflictBanner(
-                        message: conflict.message,
-                        initials: conflict.editedBy.initials,
-                        color: conflict.editedBy.color,
-                        onDismiss: () => setState(() => _baselineUpdatedAt = docUpdatedAt),
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(task.title, style: AppTextStyles.h2(color: theme.colorScheme.onSurface)),
-                        ),
-                        const SizedBox(width: 10),
-                        if (canEdit)
-                          _AiButton(loading: _aiLoading, hasSubtasks: task.subtasks.isNotEmpty, onTap: _runAi),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        MemberAvatar(member: task.assignee, size: 26),
-                        const SizedBox(width: 8),
-                        Text(task.assignee.name, style: AppTextStyles.bodySmall(
-                          color: theme.colorScheme.onSurface,
-                        ).copyWith(fontWeight: FontWeight.w600)),
-                        if (task.dueDate != null) ...[
-                          const SizedBox(width: 8),
-                          Container(width: 3, height: 3, decoration: BoxDecoration(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
-                            shape: BoxShape.circle,
-                          )),
-                          const SizedBox(width: 8),
-                          Text(
-                            task.isOverdue
-                                ? 'Overdue · ${_formatDate(task.dueDate!)}'
-                                : task.isDueSoon
-                                    ? 'Due soon · ${_formatDate(task.dueDate!)}'
-                                    : 'Due ${_formatDate(task.dueDate!)}',
-                            style: AppTextStyles.meta(
-                              color: task.isOverdue
-                                  ? AppColors.priorityHigh
-                                  : task.isDueSoon
-                                      ? AppColors.priorityMedium
-                                      : theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                            ).copyWith(fontWeight: (task.isOverdue || task.isDueSoon) ? FontWeight.w700 : null),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 7,
-                      runSpacing: 7,
-                      children: [
-                        for (final l in presetLabelColors.keys)
-                          if (canEdit || task.labels.contains(l))
-                            _LabelToggle(
-                              text: l,
-                              selected: task.labels.contains(l),
-                              enabled: canEdit,
-                              onTap: () {
-                                final next = task.labels.contains(l)
-                                    ? (List<String>.from(task.labels)..remove(l))
-                                    : (List<String>.from(task.labels)..add(l));
-                                notifier.setLabels(task.id, next);
-                              },
-                            ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    task.description.isEmpty
-                        ? Text(
-                            'No description yet.',
-                            style: AppTextStyles.bodyLarge(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                            ).copyWith(height: 1.6),
-                          )
-                        : RichTextContent(
-                            text: task.description,
-                            style: AppTextStyles.bodyLarge(color: theme.colorScheme.onSurface).copyWith(height: 1.6),
-                          ),
-                    const SizedBox(height: 14),
-                    _AttachmentsRow(
-                      task: task,
-                      canEdit: canEdit,
-                      onAdd: () => _addAttachment(task),
-                      onView: (b64) => _viewAttachment(b64, canEdit, task),
-                    ),
-                    if (_aiLoading) ...[
-                      const SizedBox(height: 14),
-                      _AiSkeleton(),
-                    ],
-                    if (task.subtasks.isNotEmpty) ...[
-                      const SizedBox(height: 14),
-                      _SubtasksCard(
-                        task: task,
-                        onToggle: canEdit ? (id) => notifier.toggleSubtask(task.id, id) : null,
-                      ),
-                    ],
-                    const SizedBox(height: 22),
-                    Text('COMMENTS', style: AppTextStyles.meta(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                    ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                    const SizedBox(height: 10),
-                    for (final c in task.comments) ...[
-                      _CommentTile(comment: c),
-                      const SizedBox(height: 12),
-                    ],
-                    if (task.activity.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Text('ACTIVITY', style: AppTextStyles.meta(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                      ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                      const SizedBox(height: 10),
-                      _ActivityTimeline(entries: task.activity),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (canEdit)
-              _CommentInput(
-                controller: _commentController,
-                onSend: () {
-                  notifier.addComment(task.id, _commentController.text, boardMembers: board?.members ?? const []);
-                  _commentController.clear();
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+    final breadcrumb = [if (board != null) board.name, task.column.label].join(' / ');
 
-String _formatDate(DateTime d) {
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return '${months[d.month - 1]} ${d.day.toString().padLeft(2, '0')}';
-}
-
-class _ConflictBanner extends StatelessWidget {
-  final String message;
-  final String initials;
-  final Color color;
-  final VoidCallback onDismiss;
-  const _ConflictBanner({required this.message, required this.initials, required this.color, required this.onDismiss});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-      decoration: BoxDecoration(
-        color: AppColors.primaryTint,
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 16, height: 16,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: Text(initials, style: AppTextStyles.metaTiny(color: Colors.white).copyWith(fontSize: 8, fontWeight: FontWeight.w800)),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(message, style: AppTextStyles.bodySmall(color: AppColors.textPrimaryLight).copyWith(fontWeight: FontWeight.w600, height: 1.35)),
-          ),
-          GestureDetector(
-            onTap: onDismiss,
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: Text('OK', style: AppTextStyles.bodySmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LabelToggle extends StatelessWidget {
-  final String text;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-  const _LabelToggle({required this.text, required this.selected, required this.enabled, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = labelColor(text);
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? color : theme.colorScheme.onSurface.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? color : theme.dividerColor),
-        ),
-        child: Text(
-          text,
-          style: AppTextStyles.bodySmall(
-            color: selected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.55),
-          ).copyWith(fontWeight: FontWeight.w700, fontSize: 12),
-        ),
-      ),
-    );
-  }
-}
-
-class _AttachmentsRow extends StatelessWidget {
-  final TaskCard task;
-  final bool canEdit;
-  final VoidCallback onAdd;
-  final void Function(String base64Image) onView;
-  const _AttachmentsRow({required this.task, required this.canEdit, required this.onAdd, required this.onView});
-
-  @override
-  Widget build(BuildContext context) {
-    if (task.attachments.isEmpty && !canEdit) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final a in task.attachments)
-          InkWell(
-            onTap: () => onView(a),
-            borderRadius: BorderRadius.circular(10),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.memory(base64Decode(a), width: 56, height: 56, fit: BoxFit.cover),
-            ),
-          ),
-        if (canEdit && task.attachments.length < BoardTasksNotifier.maxAttachments)
-          Tooltip(
-            message: 'Add attachment',
-            child: InkWell(
-              onTap: onAdd,
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  border: Border.all(color: theme.dividerColor),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(Icons.add_photo_alternate_outlined, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _AiButton extends StatelessWidget {
-  final bool loading;
-  final bool hasSubtasks;
-  final VoidCallback onTap;
-  const _AiButton({required this.loading, required this.hasSubtasks, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final label = loading ? 'Thinking…' : (hasSubtasks ? 'Suggest more' : 'AI subtasks');
-    return InkWell(
-      onTap: loading ? null : onTap,
-      borderRadius: BorderRadius.circular(9),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: AppColors.primaryTint,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 5, height: 5, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
-            const SizedBox(width: 6),
-            Text(label, style: AppTextStyles.bodySmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AiSkeleton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
     return Column(
-      children: List.generate(2, (_) => Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.primaryTintSoft,
-          borderRadius: BorderRadius.circular(12),
-        ),
-      )),
-    );
-  }
-}
-
-class _SubtasksCard extends StatelessWidget {
-  final TaskCard task;
-  final void Function(String subtaskId)? onToggle;
-  const _SubtasksCard({required this.task, required this.onToggle});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final done = task.subtasks.where((s) => s.done).length;
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.dividerColor))),
-            child: Row(
-              children: [
-                Text('SUGGESTED SUBTASKS', style: AppTextStyles.meta(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                const Spacer(),
-                Text('$done / ${task.subtasks.length}', style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.55))),
-              ],
+      children: [
+        if (!desktop)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Container(
+              width: 32,
+              height: 4,
+              decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(2)),
             ),
           ),
-          for (var i = 0; i < task.subtasks.length; i++)
-            InkWell(
-              onTap: onToggle == null ? null : () => onToggle!(task.subtasks[i].id),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  border: i == task.subtasks.length - 1
-                      ? null
-                      : Border(bottom: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6))),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 17, height: 17,
-                      decoration: BoxDecoration(
-                        color: task.subtasks[i].done ? AppColors.primary : Colors.transparent,
-                        border: Border.all(color: task.subtasks[i].done ? AppColors.primary : theme.dividerColor, width: 1.6),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: task.subtasks[i].done ? const Icon(Icons.check, size: 12, color: Colors.white) : null,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        task.subtasks[i].text,
-                        style: AppTextStyles.bodySmall(
-                          color: theme.colorScheme.onSurface.withValues(alpha: task.subtasks[i].done ? 0.5 : 1),
-                        ).copyWith(
-                          fontWeight: FontWeight.w600,
-                          decoration: task.subtasks[i].done ? TextDecoration.lineThrough : null,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CommentTile extends StatelessWidget {
-  final dynamic comment;
-  const _CommentTile({required this.comment});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MemberAvatar(member: comment.author, size: 28),
-        const SizedBox(width: 10),
+        TaskSheetHeader(
+          breadcrumb: breadcrumb,
+          onDelete: canEdit ? _delete : null,
+          onClose: () => Navigator.of(context).maybePop(),
+        ),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(comment.author.name, style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(width: 7),
-                  Text(_formatTime(comment.time), style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.5))),
-                ],
-              ),
-              const SizedBox(height: 3),
-              RichTextContent(text: comment.body, style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(height: 1.5)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-String _formatTime(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-class _ActivityTimeline extends StatelessWidget {
-  final List<dynamic> entries;
-  const _ActivityTimeline({required this.entries});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        for (var i = 0; i < entries.length; i++)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(pad, 20, pad, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 12,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 5),
-                      Container(width: 6, height: 6, decoration: BoxDecoration(color: entries[i].dotColor, shape: BoxShape.circle)),
-                      if (i != entries.length - 1)
-                        Expanded(child: Container(width: 1, color: theme.dividerColor)),
-                    ],
+                if (conflict != null) ...[
+                  TaskConflictBanner(
+                    message: conflict.message,
+                    editedBy: conflict.editedBy,
+                    onDismiss: () => setState(() => _baselineUpdatedAt = docUpdatedAt),
                   ),
+                  const SizedBox(height: 16),
+                ],
+                Text(
+                  task.title,
+                  style: AppTextStyles.title(color: c.ink).copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.1),
                 ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 13),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(entries[i].text, style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(height: 1.4)),
-                        const SizedBox(height: 2),
-                        Text(_formatActivityTime(entries[i].time), style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.5))),
-                      ],
-                    ),
-                  ),
+                const SizedBox(height: 18),
+                TaskPropertyGrid(
+                  task: task,
+                  canEdit: canEdit,
+                  onStatus: _setStatus,
+                  onToggleLabel: (l) {
+                    final next = task.labels.contains(l)
+                        ? (List<String>.from(task.labels)..remove(l))
+                        : (List<String>.from(task.labels)..add(l));
+                    notifier.setLabels(task.id, next);
+                  },
                 ),
+                const SizedBox(height: 20),
+                Text('Description', style: sheetSectionStyle(c)),
+                const SizedBox(height: 6),
+                task.description.isEmpty
+                    ? Text('No description yet.', style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5))
+                    : RichTextContent(
+                        text: task.description,
+                        style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5, height: 1.6),
+                      ),
+                const SizedBox(height: 14),
+                TaskImageWell(
+                  attachments: task.attachments,
+                  canEdit: canEdit,
+                  canAddMore: task.attachments.length < BoardTasksNotifier.maxAttachments,
+                  height: desktop ? 190 : 150,
+                  onAdd: () => _addAttachment(task),
+                  onView: (b64) => _viewAttachment(b64, canEdit, task),
+                ),
+                const SizedBox(height: 22),
+                TaskSubtasks(
+                  task: task,
+                  canEdit: canEdit,
+                  loading: _aiLoading,
+                  onSuggest: _runAi,
+                  onToggle: canEdit ? (id) => notifier.toggleSubtask(task.id, id) : null,
+                ),
+                const SizedBox(height: 22),
+                TaskComments(comments: task.comments),
+                if (task.activity.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  TaskActivity(entries: task.activity),
+                ],
               ],
             ),
           ),
+        ),
+        if (canEdit)
+          TaskComposer(
+            controller: _commentController,
+            horizontalPadding: pad,
+            onSend: () {
+              notifier.addComment(task.id, _commentController.text, boardMembers: board?.members ?? const []);
+              _commentController.clear();
+            },
+          ),
       ],
-    );
-  }
-}
-
-String _formatActivityTime(DateTime t) {
-  final now = DateTime.now();
-  final isToday = t.year == now.year && t.month == now.month && t.day == now.day;
-  final time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-  return isToday ? 'today $time' : '${t.month}/${t.day} $time';
-}
-
-class _CommentInput extends StatelessWidget {
-  final TextEditingController controller;
-  final VoidCallback onSend;
-  const _CommentInput({required this.controller, required this.onSend});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, 11, 16, 16 + MediaQuery.of(context).padding.bottom),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(top: BorderSide(color: theme.dividerColor)),
-      ),
-      child: Row(
-        children: [
-          const _YouAvatar(),
-          const SizedBox(width: 9),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              style: AppTextStyles.body(color: theme.colorScheme.onSurface),
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                hintText: 'Add a comment…',
-              ),
-              onSubmitted: (_) => onSend(),
-            ),
-          ),
-          GestureDetector(
-            onTap: onSend,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Text('Send', style: AppTextStyles.bodySmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _YouAvatar extends StatelessWidget {
-  const _YouAvatar();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28, height: 28,
-      decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-      alignment: Alignment.center,
-      child: Text('YOU', style: AppTextStyles.metaTiny(color: Colors.white).copyWith(fontSize: 8, fontWeight: FontWeight.w700)),
     );
   }
 }

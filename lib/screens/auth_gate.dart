@@ -7,6 +7,7 @@ import '../providers/profile_provider.dart';
 import '../services/deep_link.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/grid_controls.dart';
 import 'board_detail_screen.dart';
 import 'boards_list_screen.dart';
 import 'sign_in_screen.dart';
@@ -84,23 +85,25 @@ class _ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Could not connect to Firebase', style: AppTextStyles.h3(color: AppColors.textPrimaryLight)),
-              const SizedBox(height: 8),
-              Text(
-                '$error',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmall(color: AppColors.textMutedLight),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onRetry, child: const Text('Retry')),
-            ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.cloud_off_outlined, size: 32, color: c.ink),
+                const SizedBox(height: 12),
+                Text('Could not connect to Firebase', style: AppTextStyles.heading(color: c.ink)),
+                const SizedBox(height: 8),
+                Text('$error', textAlign: TextAlign.center, style: AppTextStyles.small(color: c.muted)),
+                const SizedBox(height: 20),
+                SignalButton(label: 'Retry', icon: Icons.refresh, onPressed: onRetry, height: 48),
+              ],
+            ),
           ),
         ),
       ),

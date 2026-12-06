@@ -9,6 +9,7 @@ import 'package:image/image.dart' as img;
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flowboard/theme/identity_colors.dart';
 import 'package:flowboard/widgets/member_avatar.dart';
 
 const _member = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
@@ -66,6 +67,7 @@ void main() {
 
     final container = tester.widget<Container>(find.byType(Container).first);
     final decoration = container.decoration as BoxDecoration;
-    expect(decoration.color, AppColors.primary);
+    // The stored colour is drawn through its Grid swatch.
+    expect(decoration.color, displayColor(AppColors.primary));
   });
 }

@@ -4,8 +4,10 @@ import '../models/activity_entry.dart';
 import '../models/board.dart';
 import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_back_button.dart';
+import '../theme/identity_colors.dart';
+import '../widgets/app_shell.dart';
 
 class _ActivityRow {
   final ActivityEntry entry;
@@ -19,7 +21,6 @@ class ActivityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final tasksByColumn = ref.watch(boardTasksProvider(board.id));
 
     final rows = <_ActivityRow>[];
@@ -38,74 +39,49 @@ class ActivityScreen extends ConsumerWidget {
       groups.putIfAbsent(key, () => []).add(row);
     }
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
-              child: Row(
-                children: [
-                  AppBackButton(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Activity', style: AppTextStyles.h2(color: theme.colorScheme.onSurface)),
-                      Text(
-                        '${board.name} · all members',
-                        style: AppTextStyles.metaMedium(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (rows.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                child: _VelocityChart(rows: rows),
-              ),
-            Expanded(
-              child: rows.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No activity yet',
-                        style: AppTextStyles.body(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-                      ),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-                      children: [
-                        for (final key in groups.keys) ...[
-                          Row(
-                            children: [
-                              Text(
-                                key.toUpperCase(),
-                                style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(child: Container(height: 1, color: theme.dividerColor)),
-                              const SizedBox(width: 8),
-                              Text(
-                                '${groups[key]!.length} events',
-                                style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          for (final row in groups[key]!) ...[
-                            _ActivityTile(row: row),
-                            const SizedBox(height: 14),
-                          ],
-                          const SizedBox(height: 8),
-                        ],
+    final c = AppColors.of(context);
+    final pad = shellPagePadding(context);
+    return AppShell(
+      active: ShellTab.activity,
+      board: board,
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: [
+          ShellPageHeader(
+            title: 'Activity',
+            subtitle: '${board.name} · all members',
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: pad),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (rows.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: Text('No activity yet', style: AppTextStyles.body(color: c.muted)),
+                      )
+                    else ...[
+                      _VelocityChart(rows: rows),
+                      const SizedBox(height: 28),
+                      for (final key in groups.keys) ...[
+                        GridSectionHeader(title: key, count: '${groups[key]!.length} events'),
+                        const SizedBox(height: 4),
+                        for (final row in groups[key]!) _ActivityTile(row: row),
+                        const SizedBox(height: 24),
                       ],
-                    ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -127,7 +103,7 @@ class ActivityScreen extends ConsumerWidget {
 /// every move-to-Done already leaves a timestamped entry behind. Hand-
 /// rolled from plain Containers (no charting package) to match the
 /// vector-only, no-image-assets style used elsewhere (see
-/// _BoardStackIllustration in empty_states.dart).
+/// the lane ghosts in empty_states.dart).
 class _VelocityChart extends StatelessWidget {
   final List<_ActivityRow> rows;
   const _VelocityChart({required this.rows});
@@ -136,7 +112,7 @@ class _VelocityChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final days = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
@@ -153,26 +129,16 @@ class _VelocityChart extends StatelessWidget {
     const weekdayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                'VELOCITY',
-                style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4),
-              ),
+              Text('Velocity', style: AppTextStyles.column(color: c.ink)),
               const Spacer(),
-              Text(
-                '$total completed this week',
-                style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.55)),
-              ),
+              Text('$total completed this week', style: AppTextStyles.small(color: c.muted)),
             ],
           ),
           const SizedBox(height: 12),
@@ -190,10 +156,7 @@ class _VelocityChart extends StatelessWidget {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           height: maxCount == 0 ? 4 : 4 + (_barHeight - 4) * (counts[d]! / maxCount),
-                          decoration: BoxDecoration(
-                            color: d == today ? AppColors.primary : AppColors.primary.withValues(alpha: 0.35),
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                          ),
+                          color: d == today ? c.ink : c.lineStrong,
                         ),
                       ),
                     ),
@@ -209,7 +172,7 @@ class _VelocityChart extends StatelessWidget {
                   child: Text(
                     weekdayInitials[days[i].weekday - 1],
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.metaTiny(color: theme.colorScheme.onSurface.withValues(alpha: 0.45)),
+                    style: AppTextStyles.caption(color: days[i] == today ? c.ink : c.muted),
                   ),
                 ),
             ],
@@ -226,32 +189,29 @@ class _ActivityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     // Every activity string is written with the placeholder "this card";
     // substitute the real title here so the sentence reads correctly in
     // this cross-task aggregate view without rewriting stored text.
     final text = row.entry.text.replaceFirst('this card', "'${row.taskTitle}'");
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.only(top: 5),
-          decoration: BoxDecoration(color: row.entry.dotColor, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _RichActivityText(text: text, theme: theme),
-              const SizedBox(height: 2),
-              Text(_formatTime(row.entry.time), style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.45))),
-            ],
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(top: 6),
+            decoration: BoxDecoration(color: displayColor(row.entry.dotColor), shape: BoxShape.circle),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(child: _RichActivityText(text: text, color: c.ink)),
+          const SizedBox(width: 12),
+          Text(_formatTime(row.entry.time), style: AppTextStyles.small(color: c.muted)),
+        ],
+      ),
     );
   }
 
@@ -260,22 +220,21 @@ class _ActivityTile extends StatelessWidget {
 
 class _RichActivityText extends StatelessWidget {
   final String text;
-  final ThemeData theme;
-  const _RichActivityText({required this.text, required this.theme});
+  final Color color;
+  const _RichActivityText({required this.text, required this.color});
 
   @override
   Widget build(BuildContext context) {
     // Bold whatever's inside single quotes (the task title) for scannability.
+    final style = AppTextStyles.body(color: color);
     final match = RegExp(r"^(.*?)'(.*)'(.*)$").firstMatch(text);
-    if (match == null) {
-      return Text(text, style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(height: 1.4));
-    }
+    if (match == null) return Text(text, style: style);
     return RichText(
       text: TextSpan(
-        style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(height: 1.4),
+        style: style,
         children: [
           TextSpan(text: match.group(1)),
-          TextSpan(text: "'${match.group(2)}'", style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(text: "'${match.group(2)}'", style: const TextStyle(fontWeight: FontWeight.w600)),
           TextSpan(text: match.group(3)),
         ],
       ),

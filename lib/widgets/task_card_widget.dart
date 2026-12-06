@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../models/board_column.dart';
 import '../models/task_card.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/label_colors.dart';
 import '../theme/priority_colors.dart';
-import 'member_avatar.dart';
+import 'grid_controls.dart';
+import 'overdue_label.dart';
 import 'priority_tag.dart';
 
+/// A task card, laid out as Grid Card: priority tag and word with the
+/// assignee's name on the right, the title, a two-line description, then a
+/// footer with subtask progress and the due state (overdue in the overdue
+/// colour with a clock icon).
 class TaskCardWidget extends StatelessWidget {
   final TaskCard task;
   final VoidCallback? onTap;
@@ -17,200 +22,137 @@ class TaskCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDone = task.column == BoardColumnId.done;
-    if (isDone) return _CompactCard(task: task, onTap: onTap);
+    final doneSubtasks = task.subtasks.where((s) => s.done).length;
+    final hasSubtasks = task.subtasks.isNotEmpty;
+    final due = task.dueDate;
+    final showDue = due != null && !isDone;
+    final hasFooter = hasSubtasks || showDue;
 
-    final rule = priorityColorsFor(task.priority, theme.brightness).accent;
-    final metaBits = <String>[];
-    if (task.comments.isNotEmpty) metaBits.add('${task.comments.length}');
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.cardFull),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(13, 12, 13, 11),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            border: Border.all(color: theme.dividerColor),
-            borderRadius: BorderRadius.circular(AppRadii.cardFull),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 2,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: -13,
-                top: -12,
-                bottom: -11,
-                child: Container(width: 2, color: rule),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodySemibold(
-                      color: theme.colorScheme.onSurface,
+    return Semantics(
+      button: onTap != null,
+      label: _semanticLabel(doneSubtasks),
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: c.card,
+              borderRadius: BorderRadius.circular(AppRadii.card),
+              // Light: cards separate from the lane by a soft shadow.
+              // Dark: by the lighter card surface alone.
+              boxShadow: isDark ? null : [BoxShadow(color: c.shadow, blurRadius: 2, offset: const Offset(0, 1))],
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    PriorityTag(priority: task.priority),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        task.assignee.name,
+                        textAlign: TextAlign.right,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.small(color: c.muted),
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  task.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.cardTitle(color: isDone ? c.muted : c.ink).copyWith(
+                    decoration: isDone ? TextDecoration.lineThrough : null,
+                    decorationColor: c.muted,
                   ),
-                  const SizedBox(height: 5),
+                ),
+                if (task.description.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
                   Text(
                     task.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodySmall(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                    ).copyWith(height: 1.42),
+                    style: AppTextStyles.description(color: c.muted),
                   ),
-                  if (task.labels.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 5,
-                      runSpacing: 5,
-                      children: [
-                        for (final l in task.labels) _LabelDot(text: l),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 11),
-                  Row(
+                ],
+                if (hasFooter) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      PriorityTag(priority: task.priority),
-                      if (metaBits.isNotEmpty) ...[
-                        const SizedBox(width: 7),
-                        Text(
-                          metaBits.join(' · '),
-                          style: AppTextStyles.metaSmall(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                          ),
+                      if (hasSubtasks)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GridProgressBar(value: doneSubtasks / task.subtasks.length, width: 36),
+                            const SizedBox(width: 7),
+                            Text(
+                              '$doneSubtasks/${task.subtasks.length}',
+                              style: AppTextStyles.small(color: c.ink),
+                            ),
+                          ],
                         ),
-                      ],
-                      if (task.isOverdue || task.isDueSoon) ...[
-                        const SizedBox(width: 7),
-                        _DueBadge(overdue: task.isOverdue),
-                      ],
-                      const Spacer(),
-                      MemberAvatar(member: task.assignee, size: 22),
+                      if (showDue)
+                        task.isOverdue
+                            ? OverdueLabel(date: due)
+                            : _DueLabel(date: due, soon: task.isDueSoon),
                     ],
                   ),
                 ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
 
-class _LabelDot extends StatelessWidget {
-  final String text;
-  const _LabelDot({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = labelColor(text);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        text,
-        style: AppTextStyles.metaTiny(color: color).copyWith(fontSize: 9.5, fontWeight: FontWeight.w800),
-      ),
-    );
+  String _semanticLabel(int doneSubtasks) {
+    final parts = <String>[
+      task.title,
+      '${task.priority.code} ${task.priority.label} priority',
+      'assigned to ${task.assignee.name}',
+      if (task.subtasks.isNotEmpty) '$doneSubtasks of ${task.subtasks.length} subtasks done',
+      if (task.isOverdue && task.dueDate != null) 'overdue since ${DateFormat('MMM d').format(task.dueDate!)}',
+    ];
+    return parts.join(', ');
   }
 }
 
-class _DueBadge extends StatelessWidget {
-  final bool overdue;
-  const _DueBadge({required this.overdue});
+/// A due date that is not overdue yet: muted, with "Due soon" inside two days.
+class _DueLabel extends StatelessWidget {
+  final DateTime date;
+  final bool soon;
+  const _DueLabel({required this.date, required this.soon});
 
   @override
   Widget build(BuildContext context) {
-    final color = overdue ? AppColors.priorityHigh : AppColors.priorityMedium;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(6)),
-      child: Text(
-        overdue ? 'OVERDUE' : 'DUE SOON',
-        style: AppTextStyles.metaTiny(color: color).copyWith(fontSize: 8.5, fontWeight: FontWeight.w800),
-      ),
-    );
-  }
-}
-
-class _CompactCard extends StatelessWidget {
-  final TaskCard task;
-  final VoidCallback? onTap;
-  const _CompactCard({required this.task, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final rule = priorityColorsFor(task.priority, theme.brightness).accent;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            border: Border.all(color: theme.dividerColor),
-            borderRadius: BorderRadius.circular(AppRadii.card),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 2,
-                height: 14,
-                margin: const EdgeInsets.only(right: 9),
-                color: rule,
-              ),
-              Container(
-                width: 14,
-                height: 14,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF3B9E77),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check, size: 9, color: Colors.white),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  task.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                  ).copyWith(
-                    fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.lineThrough,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              MemberAvatar(member: task.assignee, size: 18),
-            ],
-          ),
+    final c = AppColors.of(context);
+    final text = '${soon ? 'Due soon' : 'Due'} · ${DateFormat('MMM d').format(date)}';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.event_outlined, size: 16, color: c.muted),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: soon ? AppTextStyles.smallStrong(color: c.ink) : AppTextStyles.small(color: c.muted),
         ),
-      ),
+      ],
     );
   }
 }

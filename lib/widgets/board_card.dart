@@ -1,120 +1,250 @@
 import 'package:flutter/material.dart';
 import '../models/board.dart';
-import '../providers/board_tasks_provider.dart';
 import '../models/board_column.dart';
+import '../models/member.dart';
+import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import 'member_avatar.dart';
+import '../theme/identity_colors.dart';
+import 'grid_controls.dart';
+import 'relative_time.dart';
 
-class BoardCard extends StatelessWidget {
+/// Rows of the boards list: a five-column table row on desktop and a
+/// stacked row on phone, plus the archived row with Restore.
+
+/// Column widths of the desktop table: Board, Progress, Members, Viewing now, Updated.
+const _flex = [22, 16, 16, 13, 10];
+const _gap = 24.0;
+
+/// "Ana, Milo, Jun +2" or "Rae and Belal": first names, as in the mockup.
+String firstNames(List<Member> members) {
+  final f = [for (final m in members) m.name.split(' ').first];
+  if (f.isEmpty) return '';
+  if (f.length == 1) return f.first;
+  if (f.length > 3) return '${f.take(3).join(', ')} +${f.length - 3}';
+  return '${f.sublist(0, f.length - 1).join(', ')} and ${f.last}';
+}
+
+class _Counts {
+  final int todo, doing, done;
+  const _Counts(this.todo, this.doing, this.done);
+  int get total => todo + doing + done;
+  double get progress => total == 0 ? 0 : done / total;
+  String get fraction => '$done/$total';
+  String get breakdown => total == 0 ? 'No tasks yet' : '$todo to do · $doing in progress · $done done';
+
+  factory _Counts.of(BoardTasksState tasks) => _Counts(
+        tasks[BoardColumnId.todo]?.length ?? 0,
+        tasks[BoardColumnId.inProgress]?.length ?? 0,
+        tasks[BoardColumnId.done]?.length ?? 0,
+      );
+}
+
+class _Swatch extends StatelessWidget {
+  final Color stored;
+  final double size;
+  const _Swatch(this.stored, {this.size = 12});
+
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: size, height: size, color: displayColor(stored));
+}
+
+class _Cells extends StatelessWidget {
+  final List<Widget> children;
+  const _Cells(this.children);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: _gap),
+          Expanded(flex: _flex[i], child: children[i]),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Board  Progress  Members  Viewing now  Updated" over a 2px ink rule.
+class BoardTableHeader extends StatelessWidget {
+  const BoardTableHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final style = AppTextStyles.small(color: c.muted).copyWith(fontWeight: FontWeight.w600);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
+      child: _Cells([
+        for (final h in ['Board', 'Progress', 'Members', 'Viewing now', 'Updated']) Text(h, style: style),
+      ]),
+    );
+  }
+}
+
+class BoardTableRow extends StatelessWidget {
   final Board board;
   final BoardTasksState tasksByColumn;
-  final int liveCount;
+  final List<Member> viewers;
   final VoidCallback onTap;
-
-  const BoardCard({
+  const BoardTableRow({
     super.key,
     required this.board,
     required this.tasksByColumn,
-    required this.liveCount,
+    required this.viewers,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final total = tasksByColumn.values.fold<int>(0, (a, l) => a + l.length);
-    final done = tasksByColumn[BoardColumnId.done]?.length ?? 0;
-    final pct = total == 0 ? 0.0 : done / total;
-
+    final c = AppColors.of(context);
+    final n = _Counts.of(tasksByColumn);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            border: Border.all(color: theme.dividerColor),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 2,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          child: _Cells([
+            Row(
+              children: [
+                _Swatch(board.color),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(board.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 17, height: 1.3)),
+                      const SizedBox(height: 2),
+                      Text(n.breakdown,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.small(color: c.muted)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(child: GridProgressBar(value: n.progress)),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 44,
+                  child: Text(n.fraction,
+                      textAlign: TextAlign.right,
+                      style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )),
+                ),
+              ],
+            ),
+            Text(firstNames(board.members),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.body(color: c.muted)),
+            viewers.isEmpty
+                ? Text('No one', style: AppTextStyles.body(color: c.muted))
+                : Row(
+                    children: [
+                      Icon(Icons.visibility_outlined, size: 18, color: c.ink),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          viewers.map((m) => m.name).join(', '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyStrong(color: c.ink),
+                        ),
+                      ),
+                    ],
+                  ),
+            Text(updatedAgo(board.updatedAt), style: AppTextStyles.body(color: c.muted)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Phone row: swatch, name and "0/6"; the bar; "5 members · updated …";
+/// "Rae and Belal viewing now".
+class BoardListRow extends StatelessWidget {
+  final Board board;
+  final BoardTasksState tasksByColumn;
+  final List<Member> viewers;
+  final VoidCallback onTap;
+  const BoardListRow({
+    super.key,
+    required this.board,
+    required this.tasksByColumn,
+    required this.viewers,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final n = _Counts.of(tasksByColumn);
+    final members = board.members.length;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(color: board.color, borderRadius: BorderRadius.circular(3)),
-                  ),
-                  const SizedBox(width: 9),
+                  _Swatch(board.color, size: 10),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      board.name,
-                      style: AppTextStyles.bodyLarge(color: theme.colorScheme.onSurface).copyWith(
+                    child: Text(board.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 18, height: 1.3)),
+                  ),
+                  Text(n.fraction,
+                      style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                        fontSize: 15.5,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )),
+                ],
+              ),
+              const SizedBox(height: 12),
+              GridProgressBar(value: n.progress),
+              const SizedBox(height: 9),
+              Text(
+                '$members ${members == 1 ? 'member' : 'members'} · updated ${updatedAgo(board.updatedAt)}',
+                style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5),
+              ),
+              if (viewers.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(Icons.visibility_outlined, size: 17, color: c.ink),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${firstNames(viewers)} viewing now',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5),
                       ),
                     ),
-                  ),
-                  if (liveCount > 0)
-                    Row(
-                      children: [
-                        Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
-                        const SizedBox(width: 5),
-                        Text('$liveCount', style: AppTextStyles.metaSmall(color: AppColors.success).copyWith(fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: pct,
-                    minHeight: 4,
-                    backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.06),
-                    valueColor: AlwaysStoppedAnimation(board.color),
-                  ),
+                  ],
                 ),
-              ),
-              Row(
-                children: [
-                  SizedBox(
-                    height: 24,
-                    width: (board.members.length - 1) * 17.0 + 24,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        for (var i = 0; i < board.members.length; i++)
-                          Positioned(
-                            left: i * 17.0,
-                            child: MemberAvatar(member: board.members[i], size: 24, ringColor: theme.colorScheme.surface),
-                          ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: board.members.length * 17.0 + 12),
-                  Expanded(
-                    child: Text(
-                      'updated ${_relativeTime(board.updatedAt)}',
-                      style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.55)),
-                    ),
-                  ),
-                  Text('$done / $total', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)).copyWith(fontWeight: FontWeight.w600)),
-                ],
-              ),
+              ],
             ],
           ),
         ),
@@ -123,11 +253,39 @@ class BoardCard extends StatelessWidget {
   }
 }
 
-String _relativeTime(DateTime time) {
-  final diff = DateTime.now().difference(time);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays == 1) return 'yesterday';
-  return '${diff.inDays}d ago';
+/// An archived board, with Restore.
+class ArchivedBoardRow extends StatelessWidget {
+  final Board board;
+  final VoidCallback onRestore;
+  final bool phone;
+  const ArchivedBoardRow({super.key, required this.board, required this.onRestore, required this.phone});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: phone ? 20 : 16, vertical: 12),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      child: Row(
+        children: [
+          _Swatch(board.color, size: phone ? 10 : 12),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(board.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: phone ? 18 : 17, height: 1.3)),
+                Text('Archived · updated ${updatedAgo(board.updatedAt)}',
+                    style: AppTextStyles.small(color: c.muted)),
+              ],
+            ),
+          ),
+          LineButton(label: 'Restore', icon: Icons.unarchive_outlined, onPressed: onRestore),
+        ],
+      ),
+    );
+  }
 }

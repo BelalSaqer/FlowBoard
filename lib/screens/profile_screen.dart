@@ -11,8 +11,11 @@ import '../providers/theme_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_back_button.dart';
+import '../theme/identity_colors.dart';
+import '../widgets/app_shell.dart';
+import '../widgets/grid_controls.dart';
 import '../widgets/member_avatar.dart';
+import '../widgets/oauth_icons.dart';
 import 'auth_gate.dart';
 
 const _maxBioLength = 160;
@@ -52,7 +55,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save', style: TextStyle(color: AppColors.primary)),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -70,28 +73,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final picked = await showDialog<Color>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Choose avatar color'),
+        title: const Text('Choose avatar colour'),
         content: Wrap(
           spacing: 12,
           runSpacing: 12,
           children: [
             for (final c in AppColors.avatarPalette)
-              InkWell(
-                onTap: () => Navigator.of(context).pop(c),
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
-                    border: c.toARGB32() == current.toARGB32()
-                        ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 2.5)
-                        : null,
+              Semantics(
+                button: true,
+                selected: c.toARGB32() == current.toARGB32(),
+                label: 'Avatar colour',
+                child: InkWell(
+                  onTap: () => Navigator.of(context).pop(c),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: c.toARGB32() == current.toARGB32() ? AppColors.of(context).ink : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(color: displayColor(c), shape: BoxShape.circle),
+                      child: c.toARGB32() == current.toARGB32()
+                          ? const Icon(Icons.check, color: Colors.white, size: 20)
+                          : null,
+                    ),
                   ),
-                  child: c.toARGB32() == current.toARGB32()
-                      ? const Icon(Icons.check, color: Colors.white, size: 20)
-                      : null,
                 ),
               ),
           ],
@@ -123,12 +135,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop('color'),
-            child: const Text('Pick a color'),
+            child: const Text('Pick a colour'),
           ),
           if (hasPhoto)
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop('remove'),
-              child: const Text('Remove photo', style: TextStyle(color: AppColors.priorityHigh)),
+              child: Text('Remove photo', style: TextStyle(color: AppColors.of(context).overdue)),
             ),
         ],
       ),
@@ -218,7 +230,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save', style: TextStyle(color: AppColors.primary)),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -265,249 +277,226 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     final member = ref.watch(currentMemberProvider);
     final themeMode = ref.watch(themeModeProvider);
     final user = ref.read(firebaseAuthProvider).currentUser;
+    final pad = shellPagePadding(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: member.when(
-          data: (me) {
-            final db = ref.watch(firestoreProvider);
-            return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: db.collection('users').doc(me.id).snapshots(),
-              builder: (context, snap) {
-                final bio = snap.data?.data()?['bio'] as String? ?? '';
-                final photoBase64 = snap.data?.data()?['photoBase64'] as String?;
-                final hasPhoto = photoBase64 != null && photoBase64.isNotEmpty;
-                final username = snap.data?.data()?['username'] as String?;
-                if (!_bioLoaded && snap.hasData) {
-                  _bioController.text = bio;
-                  _bioLoaded = true;
-                }
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          AppBackButton(onTap: () => Navigator.of(context).maybePop()),
-                          const SizedBox(width: 12),
-                          Text('Profile', style: AppTextStyles.h2(color: theme.colorScheme.onSurface)),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: () => _avatarOptionsMenu(me.id, me.color, hasPhoto),
-                            tooltip: 'Avatar options',
-                            icon: Icon(Icons.more_horiz, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
-                          ),
-                        ],
+    return AppShell(
+      active: ShellTab.profile,
+      body: member.when(
+        data: (me) {
+          final db = ref.watch(firestoreProvider);
+          return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: db.collection('users').doc(me.id).snapshots(),
+            builder: (context, snap) {
+              final bio = snap.data?.data()?['bio'] as String? ?? '';
+              final photoBase64 = snap.data?.data()?['photoBase64'] as String?;
+              final hasPhoto = photoBase64 != null && photoBase64.isNotEmpty;
+              final username = snap.data?.data()?['username'] as String?;
+              if (!_bioLoaded && snap.hasData) {
+                _bioController.text = bio;
+                _bioLoaded = true;
+              }
+              return ListView(
+                padding: const EdgeInsets.only(bottom: 32),
+                children: [
+                  ShellPageHeader(
+                    title: 'Profile',
+                    actions: [
+                      IconButton(
+                        onPressed: () => _avatarOptionsMenu(me.id, me.color, hasPhoto),
+                        tooltip: 'Avatar options',
+                        icon: Icon(Icons.more_horiz, color: c.ink),
                       ),
-                      const SizedBox(height: 20),
-                      Center(
-                        child: Stack(
+                    ],
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: pad),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            MemberAvatar(member: me, size: 96),
-                            Positioned(
-                              right: 0,
-                              bottom: 0,
-                              child: Tooltip(
-                                message: 'Upload photo',
-                                child: InkWell(
-                                  onTap: () => _uploadPhoto(me.id),
-                                  borderRadius: BorderRadius.circular(999),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(7),
-                                    decoration: BoxDecoration(
-                                      color: theme.scaffoldBackgroundColor,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: AppColors.primary, width: 1.4),
-                                    ),
-                                    child: const Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.primary),
-                                  ),
-                                ),
+                            _Identity(
+                              avatar: MemberAvatar(member: me, size: 88),
+                              name: me.name,
+                              username: username,
+                              email: user?.email ?? 'Guest account',
+                              onUploadPhoto: () => _uploadPhoto(me.id),
+                              onEditName: () => _editName(me.id, me.name),
+                              onEditUsername: () => _editUsername(me.id, username),
+                            ),
+                            const SizedBox(height: 32),
+                            const GridSectionHeader(title: 'Bio'),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _bioController,
+                              maxLines: 3,
+                              maxLength: _maxBioLength,
+                              style: AppTextStyles.body(color: c.ink),
+                              decoration: const InputDecoration(hintText: 'A line about you', counterText: ''),
+                              onChanged: (_) => setState(() {}),
+                              onSubmitted: (_) => _saveBio(me.id),
+                              onTapOutside: (_) => _saveBio(me.id),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${_bioController.text.length} / $_maxBioLength',
+                              textAlign: TextAlign.right,
+                              style: AppTextStyles.small(color: c.muted),
+                            ),
+                            const SizedBox(height: 24),
+                            const GridSectionHeader(title: 'Theme'),
+                            const SizedBox(height: 12),
+                            GridSegmented<ThemeMode>(
+                              expand: true,
+                              height: 44,
+                              selected: themeMode,
+                              onChanged: (m) => ref.read(themeModeProvider.notifier).setThemeMode(m),
+                              segments: const [
+                                GridSegment(value: ThemeMode.light, label: 'Light'),
+                                GridSegment(value: ThemeMode.dark, label: 'Dark'),
+                                GridSegment(value: ThemeMode.system, label: 'System'),
+                              ],
+                            ),
+                            if (user != null && user.isAnonymous) ...[
+                              const SizedBox(height: 32),
+                              const GridSectionHeader(title: 'Account'),
+                              const SizedBox(height: 12),
+                              Text(
+                                'You are using a guest account. Link Google to keep this profile and its boards.',
+                                style: AppTextStyles.body(color: c.muted),
+                              ),
+                              const SizedBox(height: 12),
+                              LineButton(
+                                label: 'Link Google account',
+                                leading: const GoogleIcon(),
+                                expand: true,
+                                height: 48,
+                                onPressed: _linkGoogle,
+                              ),
+                            ],
+                            const SizedBox(height: 32),
+                            SignalButton(
+                              label: 'Edit profile',
+                              icon: Icons.edit_outlined,
+                              expand: true,
+                              height: 48,
+                              onPressed: () => _editName(me.id, me.name),
+                            ),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              height: 48,
+                              child: TextButton.icon(
+                                onPressed: () async {
+                                  ref.read(currentMemberStateProvider.notifier).state = null;
+                                  await ref.read(firebaseAuthProvider).signOut();
+                                  if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+                                },
+                                style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
+                                icon: const Icon(Icons.logout, size: 20),
+                                label: const Text('Sign out'),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Center(
-                        child: InkWell(
-                          onTap: () => _editName(me.id, me.name),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Text(me.name, style: AppTextStyles.h2(color: theme.colorScheme.onSurface)),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Center(
-                        child: InkWell(
-                          onTap: () => _editUsername(me.id, username),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Text(
-                            username != null && username.isNotEmpty ? '@$username' : 'Set a username',
-                            style: AppTextStyles.bodySmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Center(
-                        child: Text(
-                          user?.email ?? 'Guest account',
-                          style: AppTextStyles.metaMedium(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(999)),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
-                              const SizedBox(width: 6),
-                              Text('ONLINE', style: AppTextStyles.metaSmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      Text('BIO', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            TextField(
-                              controller: _bioController,
-                              maxLines: 3,
-                              maxLength: _maxBioLength,
-                              style: AppTextStyles.body(color: theme.colorScheme.onSurface),
-                              decoration: const InputDecoration(border: InputBorder.none, counterText: '', isDense: true),
-                              onSubmitted: (_) => _saveBio(me.id),
-                              onTapOutside: (_) => _saveBio(me.id),
-                            ),
-                            Text(
-                              '${_bioController.text.length} / $_maxBioLength',
-                              style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text('THEME', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                      const SizedBox(height: 8),
-                      _ThemeSelector(
-                        mode: themeMode,
-                        onChanged: (m) => ref.read(themeModeProvider.notifier).setThemeMode(m),
-                      ),
-                      if (user != null && user.isAnonymous) ...[
-                        const SizedBox(height: 24),
-                        Text('ACCOUNT', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                        const SizedBox(height: 8),
-                        OutlinedButton(
-                          onPressed: _linkGoogle,
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.button)),
-                          ),
-                          child: Text(
-                            'Link Google account to save this guest profile',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 28),
-                      FilledButton(
-                        onPressed: () => _editName(me.id, me.name),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.button)),
-                        ),
-                        child: Text('Edit Profile', style: AppTextStyles.bodyLarge(color: Colors.white).copyWith(fontWeight: FontWeight.w700)),
-                      ),
-                      const SizedBox(height: 16),
-                      Center(
-                        child: TextButton(
-                          onPressed: () async {
-                            ref.read(currentMemberStateProvider.notifier).state = null;
-                            await ref.read(firebaseAuthProvider).signOut();
-                            if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-                          },
-                          child: Text('Sign out', style: AppTextStyles.body(color: AppColors.priorityHigh).copyWith(fontWeight: FontWeight.w600)),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                );
-              },
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-          error: (e, _) => Center(child: Text('$e')),
-        ),
+                ],
+              );
+            },
+          );
+        },
+        loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
+        error: (e, _) => Center(child: Text('$e', style: AppTextStyles.body(color: c.overdue))),
       ),
     );
   }
 }
 
-class _ThemeSelector extends StatelessWidget {
-  final ThemeMode mode;
-  final void Function(ThemeMode) onChanged;
-  const _ThemeSelector({required this.mode, required this.onChanged});
+/// Avatar with the upload button, name, @username and email.
+class _Identity extends StatelessWidget {
+  final Widget avatar;
+  final String name;
+  final String? username;
+  final String email;
+  final VoidCallback onUploadPhoto;
+  final VoidCallback onEditName;
+  final VoidCallback onEditUsername;
+  const _Identity({
+    required this.avatar,
+    required this.name,
+    required this.username,
+    required this.email,
+    required this.onUploadPhoto,
+    required this.onEditName,
+    required this.onEditUsername,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const options = [
-      (ThemeMode.light, 'Light'),
-      (ThemeMode.dark, 'Dark'),
-      (ThemeMode.system, 'System'),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          for (final (m, label) in options)
-            Expanded(
-              child: InkWell(
-                onTap: () => onChanged(m),
-                borderRadius: BorderRadius.circular(9),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: mode == m ? theme.colorScheme.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: mode == m
-                        ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 3, offset: const Offset(0, 1))]
-                        : null,
-                  ),
-                  child: Text(
-                    label,
-                    style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(
-                      fontWeight: mode == m ? FontWeight.w700 : FontWeight.w500,
+    final c = AppColors.of(context);
+    final hasUsername = username != null && username!.isNotEmpty;
+    return Row(
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            avatar,
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Tooltip(
+                message: 'Upload photo',
+                child: Material(
+                  color: c.canvas,
+                  shape: CircleBorder(side: BorderSide(color: c.ink, width: 1.5)),
+                  child: InkWell(
+                    onTap: onUploadPhoto,
+                    customBorder: const CircleBorder(),
+                    child: Padding(
+                      padding: const EdgeInsets.all(7),
+                      child: Icon(Icons.photo_camera_outlined, size: 18, color: c.ink),
                     ),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(width: 20),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                onTap: onEditName,
+                borderRadius: BorderRadius.circular(AppRadii.tag),
+                child: Text(name, style: AppTextStyles.title(color: c.ink)),
+              ),
+              const SizedBox(height: 2),
+              InkWell(
+                onTap: onEditUsername,
+                borderRadius: BorderRadius.circular(AppRadii.tag),
+                child: Text(
+                  hasUsername ? '@$username' : 'Set a username',
+                  style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
+                    decoration: hasUsername ? null : TextDecoration.underline,
+                    decorationColor: c.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(email, style: AppTextStyles.body(color: c.muted)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

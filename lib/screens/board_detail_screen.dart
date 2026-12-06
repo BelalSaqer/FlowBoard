@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/csv_export.dart';
 import '../models/board.dart';
 import '../models/board_column.dart';
+import '../models/member.dart';
 import '../models/task_card.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
@@ -13,12 +13,15 @@ import '../services/deep_link.dart';
 import '../services/file_export.dart';
 import '../services/file_import.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_back_button.dart';
+import '../widgets/app_shell.dart';
 import '../widgets/board_column_view.dart';
 import '../widgets/empty_states.dart';
+import '../widgets/grid_controls.dart';
 import '../widgets/new_task_sheet.dart';
 import '../widgets/presence_bar.dart';
+import '../widgets/relative_time.dart';
 import '../widgets/invite_sheet.dart';
 import '../widgets/task_drag_data.dart';
 import 'activity_screen.dart';
@@ -26,9 +29,6 @@ import 'auth_gate.dart';
 import 'board_settings_screen.dart';
 import 'search_screen.dart';
 import 'task_detail_sheet.dart';
-
-const _columnWidth = 272.0;
-const _columnGap = 12.0;
 
 class BoardDetailScreen extends ConsumerStatefulWidget {
   final Board board;
@@ -39,13 +39,15 @@ class BoardDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
-  final _scrollController = ScrollController();
+  /// Phone: which column's tab is showing.
+  final _pageController = PageController();
   int _activeColumn = 0;
 
   bool _isDragging = false;
+  Size? _dragSize;
+  String? _dragTaskId;
   BoardColumnId? _hoverColumn;
   int? _hoverIndex;
-  Timer? _autoScrollTimer;
 
   bool _selectionMode = false;
   final Set<String> _selectedIds = {};
@@ -83,8 +85,12 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   void _searchShortcut() {
     if (_sheetOpen) return;
+    _openSearch();
+  }
+
+  void _openSearch({bool filters = false}) {
     final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(board: board)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(board: board, openFilters: filters)));
   }
 
   static const _columns = BoardColumnId.values;
@@ -107,36 +113,29 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   @override
   void dispose() {
     _heartbeat?.stop();
-    _autoScrollTimer?.cancel();
-    _scrollController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
-  void _onBoardScroll() {
-    final i = (_scrollController.offset / (_columnWidth + _columnGap))
-        .round()
-        .clamp(0, _columns.length - 1);
-    if (i != _activeColumn) setState(() => _activeColumn = i);
-  }
-
   void _goToColumn(int i) {
-    _scrollController.animateTo(
-      i * (_columnWidth + _columnGap),
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
+    if (_pageController.hasClients) {
+      _pageController.animateToPage(i, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    }
     setState(() => _activeColumn = i);
   }
 
-  void _onDragStarted(TaskDragData data) {
-    setState(() => _isDragging = true);
+  void _onDragStarted(TaskDragData data, Size size) {
+    setState(() {
+      _isDragging = true;
+      _dragSize = size;
+      _dragTaskId = data.taskId;
+    });
   }
 
   void _onDragEnd() {
-    _autoScrollTimer?.cancel();
-    _autoScrollTimer = null;
     setState(() {
       _isDragging = false;
+      _dragTaskId = null;
       _hoverColumn = null;
       _hoverIndex = null;
     });
@@ -159,33 +158,10 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     _onDragEnd();
   }
 
-  void _onDragUpdateGlobal(DragUpdateDetails details) {
-    final width = MediaQuery.of(context).size.width;
-    const edge = 70.0;
-    final x = details.globalPosition.dx;
-    if (x < edge) {
-      _startAutoScroll(-1);
-    } else if (x > width - edge) {
-      _startAutoScroll(1);
-    } else {
-      _autoScrollTimer?.cancel();
-      _autoScrollTimer = null;
-    }
-  }
-
-  void _startAutoScroll(int direction) {
-    if (_autoScrollTimer != null) return;
-    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 16), (_) {
-      final next = (_scrollController.offset + direction * 8).clamp(
-        0.0,
-        _scrollController.position.maxScrollExtent,
-      );
-      _scrollController.jumpTo(next);
-    });
-  }
-
-  void _openTask(TaskCard task) {
-    _showSheet((_) => TaskDetailSheet(boardId: widget.board.id, taskId: task.id));
+  Future<void> _openTask(TaskCard task) async {
+    setState(() => _sheetOpen = true);
+    await showTaskSheet(context, boardId: widget.board.id, taskId: task.id);
+    if (mounted) setState(() => _sheetOpen = false);
   }
 
   void _toggleSelectionMode() {
@@ -225,7 +201,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.priorityHigh)),
+            child: Text('Delete', style: TextStyle(color: AppColors.of(context).overdue)),
           ),
         ],
       ),
@@ -307,29 +283,32 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   void _showImportWarnings(List<ImportWarning> warnings) {
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('${warnings.length} task${warnings.length == 1 ? '' : 's'} need review'),
-        content: SizedBox(
-          width: 340,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final w in warnings) ...[
-                  Text(w.taskTitle, style: AppTextStyles.bodySmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(w.message, style: AppTextStyles.bodySmall(color: AppColors.priorityHigh)),
-                  const SizedBox(height: 12),
+      builder: (context) {
+        final c = AppColors.of(context);
+        return AlertDialog(
+          title: Text('${warnings.length} task${warnings.length == 1 ? '' : 's'} need review'),
+          content: SizedBox(
+            width: 340,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final w in warnings) ...[
+                    Text(w.taskTitle, style: AppTextStyles.bodyStrong(color: c.ink)),
+                    const SizedBox(height: 2),
+                    Text(w.message, style: AppTextStyles.small(color: c.overdue)),
+                    const SizedBox(height: 12),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
-        ],
-      ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+          ],
+        );
+      },
     );
   }
 
@@ -349,9 +328,52 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
         ));
   }
 
+  void _onMenu(String value, Board board) {
+    if (value == 'invite') {
+      _showSheet((_) => InviteSheet(board: board));
+    } else if (value == 'activity') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivityScreen(board: board)));
+    } else if (value == 'settings') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardSettingsScreen(board: board)));
+    } else if (value == 'export') {
+      _exportCsv(board);
+    } else if (value == 'import') {
+      _importCsv(board);
+    } else if (value == 'select') {
+      _toggleSelectionMode();
+    }
+  }
+
+  BoardColumnView _column(
+    BoardColumnId columnId,
+    BoardTasksState tasksByColumn, {
+    required bool isViewer,
+    required bool phone,
+  }) {
+    return BoardColumnView(
+      columnId: columnId,
+      tasks: tasksByColumn[columnId] ?? const [],
+      showHeader: !phone,
+      phoneHints: phone,
+      hoverColumn: _hoverColumn,
+      hoverIndex: _hoverIndex,
+      dragSize: _dragSize,
+      draggingTaskId: _dragTaskId,
+      onHover: _onHover,
+      onDrop: _onDrop,
+      onDragStarted: _onDragStarted,
+      onDragEnd: _onDragEnd,
+      onOpenTask: _openTask,
+      onOpenNewTask: _openNewTask,
+      canEdit: !isViewer,
+      selectionMode: _selectionMode,
+      selectedTaskIds: _selectedIds,
+      onToggleSelect: _toggleSelect,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final board = ref.watch(boardsProvider).firstWhere(
           (b) => b.id == widget.board.id,
           orElse: () => widget.board,
@@ -362,6 +384,79 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final isEmpty = total == 0;
     final myId = ref.watch(currentMemberStateProvider)?.id;
     final isViewer = myId != null && board.roleOf(myId) == 'viewer';
+    final isDesktop = AppBreakpoints.isDesktop(context);
+
+    final emptyState = BoardTasksEmptyState(
+      onAddFirstTask: isViewer ? null : () => _openNewTask(BoardColumnId.todo),
+    );
+
+    final Widget body = isDesktop
+        ? _DesktopBoard(
+            board: board,
+            tasksByColumn: tasksByColumn,
+            presence: presence,
+            isViewer: isViewer,
+            selectionMode: _selectionMode,
+            onFilter: () => _openSearch(filters: true),
+            onShare: () => _showSheet((_) => InviteSheet(board: board)),
+            onNewTask: () => _openNewTask(BoardColumnId.todo),
+            onMenu: (v) => _onMenu(v, board),
+            columns: isEmpty
+                ? emptyState
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < _columns.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 16),
+                        Expanded(child: _column(_columns[i], tasksByColumn, isViewer: isViewer, phone: false)),
+                      ],
+                    ],
+                  ),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PhoneBoardHeader(
+                board: board,
+                presence: presence,
+                isViewer: isViewer,
+                selectionMode: _selectionMode,
+                onBack: () => Navigator.of(context).maybePop(),
+                onFilter: () => _openSearch(filters: true),
+                onShare: () => _showSheet((_) => InviteSheet(board: board)),
+                onMenu: (v) => _onMenu(v, board),
+              ),
+              if (isEmpty)
+                Expanded(child: emptyState)
+              else ...[
+                _PhoneColumnTabs(
+                  tasksByColumn: tasksByColumn,
+                  active: _activeColumn,
+                  onTap: _goToColumn,
+                  // Hovering a tab targets the end of that column, which also
+                  // closes any slot left open in the list below.
+                  onHover: (data, column) => _onHover(data, (tasksByColumn[column] ?? const []).length, column),
+                  onDrop: (data, column) {
+                    _onDrop(data, column, (tasksByColumn[column] ?? const []).length);
+                    _goToColumn(_columns.indexOf(column));
+                  },
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    // Swiping between columns is off while a card is held, so
+                    // the drag gesture is never stolen by the page.
+                    physics: _isDragging ? const NeverScrollableScrollPhysics() : null,
+                    onPageChanged: (i) => setState(() => _activeColumn = i),
+                    children: [
+                      for (final columnId in _columns)
+                        _column(columnId, tasksByColumn, isViewer: isViewer, phone: true),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
 
     // CallbackShortcuts (not a raw HardwareKeyboard hook, which fires
     // unconditionally regardless of focus). On Flutter web, a focused
@@ -377,203 +472,410 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
         const SingleActivator(LogicalKeyboardKey.keyN): _newTaskShortcut,
         const SingleActivator(LogicalKeyboardKey.slash): _searchShortcut,
       },
-      child: Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: AppShell(
+        active: ShellTab.boards,
+        board: board,
+        onSearchTap: _openSearch,
+        floatingActionButton: !isDesktop && !isViewer && !isEmpty && !_selectionMode
+            ? SignalFab(label: 'New task', onPressed: () => _openNewTask(_columns[_activeColumn]))
+            : null,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AppBackButton(onTap: () => Navigator.of(context).maybePop()),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(board.name, style: AppTextStyles.h2(color: theme.colorScheme.onSurface), overflow: TextOverflow.ellipsis),
-                                ),
-                                if (isViewer) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text('VIEW ONLY', style: AppTextStyles.metaTiny(
-                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                                    ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.3)),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isEmpty
-                                  ? '0 tasks · ${_columns.length} columns'
-                                  : '$total tasks · updated ${_relativeTime(board.updatedAt)}',
-                              style: AppTextStyles.metaMedium(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _SearchButton(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => SearchScreen(board: board)),
-                        ),
-                      ),
-                      if (!isViewer && !isEmpty) ...[
-                        const SizedBox(width: 8),
-                        _SelectModeButton(active: _selectionMode, onTap: _toggleSelectionMode),
-                      ],
-                      const SizedBox(width: 8),
-                      _OverflowButton(
-                        showInviteAndSettings: !isViewer,
-                        onSelected: (value) {
-                          if (value == 'invite') {
-                            _showSheet((_) => InviteSheet(board: board));
-                          } else if (value == 'activity') {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => ActivityScreen(board: board)),
-                            );
-                          } else if (value == 'settings') {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => BoardSettingsScreen(board: board)),
-                            );
-                          } else if (value == 'export') {
-                            _exportCsv(board);
-                          } else if (value == 'import') {
-                            _importCsv(board);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                  if (!isEmpty) ...[
-                    const SizedBox(height: 12),
-                    PresenceBar(viewers: presence),
-                  ],
-                ],
-              ),
-            ),
-            if (isEmpty)
-              Expanded(
-                child: BoardTasksEmptyState(
-                  onAddFirstTask: isViewer ? null : () => _openNewTask(BoardColumnId.todo),
-                ),
-              )
-            else ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: IgnorePointer(
-                ignoring: _isDragging,
-                child: Row(
-                children: [
-                  for (var i = 0; i < _columns.length; i++)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: i == _columns.length - 1 ? 0 : 5),
-                        child: _ColumnTab(
-                          label: _columns[i].label,
-                          active: i == _activeColumn,
-                          onTap: () => _goToColumn(i),
-                        ),
-                      ),
-                    ),
-                ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (n) {
-                  _onBoardScroll();
-                  return false;
-                },
-                child: ListView.separated(
-                  controller: _scrollController,
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
-                  itemCount: _columns.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: _columnGap),
-                  itemBuilder: (context, i) {
-                    final columnId = _columns[i];
-                    return BoardColumnView(
-                      columnId: columnId,
-                      tasks: tasksByColumn[columnId] ?? const [],
-                      width: _columnWidth,
-                      hoverColumn: _hoverColumn,
-                      hoverIndex: _hoverIndex,
-                      onHover: _onHover,
-                      onDrop: _onDrop,
-                      onDragStarted: _onDragStarted,
-                      onDragEnd: _onDragEnd,
-                      onDragUpdateGlobal: _onDragUpdateGlobal,
-                      onOpenTask: _openTask,
-                      onOpenNewTask: _openNewTask,
-                      canEdit: !isViewer,
-                      selectionMode: _selectionMode,
-                      selectedTaskIds: _selectedIds,
-                      onToggleSelect: _toggleSelect,
-                    );
-                  },
-                ),
-              ),
-            ),
-            ],
-            if (_selectionMode && _selectedIds.isNotEmpty)
+            Expanded(child: body),
+            if (_selectionMode)
               _BulkActionBar(
                 count: _selectedIds.length,
                 onMove: _bulkMove,
                 onDelete: _bulkDelete,
+                onDone: _toggleSelectionMode,
               ),
           ],
         ),
-      ),
       ),
     );
   }
 }
 
-class _SelectModeButton extends StatelessWidget {
-  final bool active;
-  final VoidCallback onTap;
-  const _SelectModeButton({required this.active, required this.onTap});
+class _DesktopBoard extends StatelessWidget {
+  final Board board;
+  final BoardTasksState tasksByColumn;
+  final List<Member> presence;
+  final bool isViewer;
+  final bool selectionMode;
+  final VoidCallback onFilter;
+  final VoidCallback onShare;
+  final VoidCallback onNewTask;
+  final ValueChanged<String> onMenu;
+  final Widget columns;
+
+  const _DesktopBoard({
+    required this.board,
+    required this.tasksByColumn,
+    required this.presence,
+    required this.isViewer,
+    required this.selectionMode,
+    required this.onFilter,
+    required this.onShare,
+    required this.onNewTask,
+    required this.onMenu,
+    required this.columns,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Tooltip(
-      message: active ? 'Exit selection mode' : 'Select multiple tasks',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: active ? AppColors.primary : theme.colorScheme.surface,
-            border: Border.all(color: active ? AppColors.primary : theme.dividerColor),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Icon(
-            Icons.checklist,
-            size: 18,
-            color: active ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+    final c = AppColors.of(context);
+    final all = tasksByColumn.values.expand((l) => l).toList();
+    final done = (tasksByColumn[BoardColumnId.done] ?? const []).length;
+    final overdue = all.where((t) => t.isOverdue).length;
+
+    Widget stat(String n, String label) => Text.rich(
+          TextSpan(children: [
+            TextSpan(text: n, style: AppTextStyles.body(color: c.ink).copyWith(fontWeight: FontWeight.w700)),
+            TextSpan(text: ' $label'),
+          ]),
+          style: AppTextStyles.body(color: c.muted),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(32, 22, 32, 18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Boards', style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
+                          Icon(Icons.chevron_right, size: 16, color: c.muted),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              board.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.display(color: c.ink),
+                            ),
+                          ),
+                        ),
+                        if (isViewer) ...[const SizedBox(width: 12), const _ViewOnlyTag()],
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 28,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        stat('${all.length}', all.length == 1 ? 'task' : 'tasks'),
+                        stat('$done', 'done'),
+                        if (overdue > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.schedule, size: 17, color: c.overdue),
+                              const SizedBox(width: 4),
+                              Text.rich(
+                                TextSpan(children: [
+                                  TextSpan(text: '$overdue', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                  const TextSpan(text: ' overdue'),
+                                ]),
+                                style: AppTextStyles.body(color: c.overdue),
+                              ),
+                            ],
+                          ),
+                        Text('Updated ${updatedAgo(board.updatedAt)}', style: AppTextStyles.body(color: c.muted)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 28),
+              if (presence.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 320),
+                    child: PresenceLine(viewers: presence),
+                  ),
+                ),
+                const SizedBox(width: 28),
+              ],
+              LineButton(label: 'Filter', icon: Icons.filter_list, onPressed: onFilter),
+              if (!isViewer) ...[
+                const SizedBox(width: 8),
+                LineButton(label: 'Share', icon: Icons.person_add_alt, onPressed: onShare),
+              ],
+              const SizedBox(width: 8),
+              _BoardMenu(isViewer: isViewer, selectionMode: selectionMode, onSelected: onMenu, outlined: true),
+              if (!isViewer) ...[
+                const SizedBox(width: 8),
+                SignalButton(label: 'New task', icon: Icons.add, onPressed: onNewTask),
+              ],
+            ],
           ),
         ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 0, 32, 28),
+            child: columns,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PhoneBoardHeader extends StatelessWidget {
+  final Board board;
+  final List<Member> presence;
+  final bool isViewer;
+  final bool selectionMode;
+  final VoidCallback onBack;
+  final VoidCallback onFilter;
+  final VoidCallback onShare;
+  final ValueChanged<String> onMenu;
+
+  const _PhoneBoardHeader({
+    required this.board,
+    required this.presence,
+    required this.isViewer,
+    required this.selectionMode,
+    required this.onBack,
+    required this.onFilter,
+    required this.onShare,
+    required this.onMenu,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Back',
+            onPressed: onBack,
+            icon: Icon(Icons.arrow_back, color: c.ink),
+            style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          board.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.appBarTitle(color: c.ink),
+                        ),
+                      ),
+                    ),
+                    if (isViewer) ...[const SizedBox(width: 8), const _ViewOnlyTag()],
+                  ],
+                ),
+                if (presence.isNotEmpty) PresenceLine(viewers: presence, short: true, fontSize: 13),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Filter and search (/)',
+            onPressed: onFilter,
+            icon: Icon(Icons.filter_list, color: c.ink),
+            style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
+          ),
+          if (!isViewer)
+            IconButton(
+              tooltip: 'Share',
+              onPressed: onShare,
+              icon: Icon(Icons.person_add_alt, color: c.ink),
+              style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
+            ),
+          _BoardMenu(isViewer: isViewer, selectionMode: selectionMode, onSelected: onMenu),
+        ],
       ),
+    );
+  }
+}
+
+/// Phone column switcher: one tab per column with its count. The tabs are
+/// also drop targets, so a held card can be dropped onto another column.
+class _PhoneColumnTabs extends StatelessWidget {
+  final BoardTasksState tasksByColumn;
+  final int active;
+  final ValueChanged<int> onTap;
+  final void Function(TaskDragData data, BoardColumnId column) onHover;
+  final void Function(TaskDragData data, BoardColumnId column) onDrop;
+
+  const _PhoneColumnTabs({
+    required this.tasksByColumn,
+    required this.active,
+    required this.onTap,
+    required this.onHover,
+    required this.onDrop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    const columns = BoardColumnId.values;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      child: Row(
+        children: [
+          for (var i = 0; i < columns.length; i++)
+            Expanded(
+              child: DragTarget<TaskDragData>(
+                onWillAcceptWithDetails: (d) => d.data.fromColumn != columns[i],
+                onMove: (d) => onHover(d.data, columns[i]),
+                onAcceptWithDetails: (d) => onDrop(d.data, columns[i]),
+                builder: (context, candidates, _) {
+                  final selected = i == active;
+                  final hovering = candidates.isNotEmpty;
+                  final count = (tasksByColumn[columns[i]] ?? const []).length;
+                  return Semantics(
+                    button: true,
+                    selected: selected,
+                    label: '${columns[i].label}, $count',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: () => onTap(i),
+                      child: Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: selected ? c.ink : Colors.transparent, width: 2),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: hovering
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+                                child: DashedBox(
+                                  color: c.ink,
+                                  strokeWidth: 2,
+                                  fill: c.line,
+                                  child: Center(child: _TabLabel(column: columns[i], count: count, selected: true)),
+                                ),
+                              )
+                            : _TabLabel(column: columns[i], count: count, selected: selected),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabLabel extends StatelessWidget {
+  final BoardColumnId column;
+  final int count;
+  final bool selected;
+  const _TabLabel({required this.column, required this.count, required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            column.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.body(color: selected ? c.ink : c.muted)
+                .copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text('$count', style: AppTextStyles.body(color: c.muted)),
+      ],
+    );
+  }
+}
+
+class _ViewOnlyTag extends StatelessWidget {
+  const _ViewOnlyTag();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: c.lineStrong),
+        borderRadius: BorderRadius.circular(AppRadii.tag),
+      ),
+      child: Text('View only', style: AppTextStyles.smallStrong(color: c.muted)),
+    );
+  }
+}
+
+class _BoardMenu extends StatelessWidget {
+  final bool isViewer;
+  final bool selectionMode;
+  final bool outlined;
+  final ValueChanged<String> onSelected;
+  const _BoardMenu({
+    required this.isViewer,
+    required this.selectionMode,
+    required this.onSelected,
+    this.outlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return PopupMenuButton<String>(
+      tooltip: 'Board menu',
+      offset: const Offset(0, 46),
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        if (!isViewer)
+          PopupMenuItem(value: 'select', child: Text(selectionMode ? 'Exit selection' : 'Select tasks')),
+        const PopupMenuItem(value: 'activity', child: Text('Activity')),
+        const PopupMenuItem(value: 'export', child: Text('Export CSV')),
+        if (!isViewer) const PopupMenuItem(value: 'import', child: Text('Import CSV')),
+        if (!isViewer) const PopupMenuItem(value: 'settings', child: Text('Board settings')),
+      ],
+      child: outlined
+          ? Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                border: Border.all(color: c.lineStrong),
+                borderRadius: BorderRadius.circular(AppRadii.button),
+              ),
+              child: Icon(Icons.more_horiz, size: 20, color: c.ink),
+            )
+          : SizedBox(width: 48, height: 48, child: Icon(Icons.more_vert, color: c.ink)),
     );
   }
 }
@@ -582,157 +884,53 @@ class _BulkActionBar extends StatelessWidget {
   final int count;
   final void Function(BoardColumnId) onMove;
   final VoidCallback onDelete;
-  const _BulkActionBar({required this.count, required this.onMove, required this.onDelete});
+  final VoidCallback onDone;
+  const _BulkActionBar({required this.count, required this.onMove, required this.onDelete, required this.onDone});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(top: BorderSide(color: theme.dividerColor)),
+        color: c.canvas,
+        border: Border(top: BorderSide(color: c.line)),
       ),
       child: Row(
         children: [
-          Text(
-            '$count selected',
-            style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w700),
-          ),
-          const Spacer(),
-          PopupMenuButton<BoardColumnId>(
-            tooltip: 'Move to',
-            onSelected: onMove,
-            itemBuilder: (context) => [
-              for (final c in BoardColumnId.values) PopupMenuItem(value: c, child: Text('Move to ${c.label}')),
-            ],
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: BoxDecoration(
-                color: AppColors.primaryTint,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text('Move to', style: AppTextStyles.bodySmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
+          Expanded(
+            child: Text(
+              count == 0 ? 'Tap cards to select' : '$count selected',
+              style: AppTextStyles.bodyStrong(color: c.ink),
             ),
           ),
-          const SizedBox(width: 10),
-          InkWell(
-            onTap: onDelete,
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: BoxDecoration(
-                color: AppColors.priorityHighBg,
-                borderRadius: BorderRadius.circular(10),
+          TextButton(onPressed: onDone, child: const Text('Done')),
+          const SizedBox(width: 8),
+          PopupMenuButton<BoardColumnId>(
+            tooltip: 'Move to',
+            enabled: count > 0,
+            onSelected: onMove,
+            itemBuilder: (context) => [
+              for (final col in BoardColumnId.values) PopupMenuItem(value: col, child: Text('Move to ${col.label}')),
+            ],
+            child: IgnorePointer(
+              child: LineButton(label: 'Move to', trailingIcon: Icons.expand_more, onPressed: count > 0 ? () {} : null),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 40,
+            child: OutlinedButton(
+              onPressed: count > 0 ? onDelete : null,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: c.overdue,
+                side: BorderSide(color: count > 0 ? c.overdue : c.line),
               ),
-              child: Text('Delete', style: AppTextStyles.bodySmall(color: AppColors.priorityHigh).copyWith(fontWeight: FontWeight.w700)),
+              child: const Text('Delete'),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-class _SearchButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SearchButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Tooltip(
-      message: 'Search tasks (/)',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            border: Border.all(color: theme.dividerColor),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Icon(Icons.search, size: 18, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-        ),
-      ),
-    );
-  }
-}
-
-class _OverflowButton extends StatelessWidget {
-  final void Function(String value) onSelected;
-  final bool showInviteAndSettings;
-  const _OverflowButton({required this.onSelected, this.showInviteAndSettings = true});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return PopupMenuButton<String>(
-      tooltip: 'Board menu',
-      offset: const Offset(0, 42),
-      onSelected: onSelected,
-      itemBuilder: (context) => [
-        if (showInviteAndSettings) const PopupMenuItem(value: 'invite', child: Text('Invite')),
-        const PopupMenuItem(value: 'activity', child: Text('Activity')),
-        const PopupMenuItem(value: 'export', child: Text('Export CSV')),
-        if (showInviteAndSettings) const PopupMenuItem(value: 'import', child: Text('Import CSV')),
-        if (showInviteAndSettings) const PopupMenuItem(value: 'settings', child: Text('Board settings')),
-      ],
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          border: Border.all(color: theme.dividerColor),
-          borderRadius: BorderRadius.circular(11),
-        ),
-        child: Icon(Icons.more_horiz, size: 18, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-      ),
-    );
-  }
-}
-
-class _ColumnTab extends StatelessWidget {
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-  const _ColumnTab({required this.label, required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(9),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        decoration: BoxDecoration(
-          color: active ? theme.colorScheme.surface : Colors.transparent,
-          border: Border.all(color: active ? theme.dividerColor : Colors.transparent),
-          borderRadius: BorderRadius.circular(9),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label.toUpperCase(),
-          style: AppTextStyles.metaSmall(
-            color: active
-                ? theme.colorScheme.onSurface
-                : theme.colorScheme.onSurface.withValues(alpha: 0.5),
-          ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.3),
-        ),
-      ),
-    );
-  }
-}
-
-String _relativeTime(DateTime time) {
-  final diff = DateTime.now().difference(time);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays == 1) return 'yesterday';
-  return '${diff.inDays}d ago';
 }

@@ -18,31 +18,32 @@ class RichTextContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final spans = <InlineSpan>[
-      for (final token in parseRichText(text)) _spanFor(token),
+      for (final token in parseRichText(text)) _spanFor(token, c),
     ];
     return RichText(text: TextSpan(style: style, children: spans));
   }
 
-  InlineSpan _spanFor(RichToken token) {
+  InlineSpan _spanFor(RichToken token, AppColors c) {
     switch (token.type) {
       case RichTokenType.plain:
         return TextSpan(text: token.text);
       case RichTokenType.mention:
-        return TextSpan(text: token.text, style: style.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700));
+        return TextSpan(text: token.text, style: style.copyWith(color: c.ink, fontWeight: FontWeight.w600, backgroundColor: c.lane));
       case RichTokenType.bold:
-        return TextSpan(text: token.text, style: style.copyWith(fontWeight: FontWeight.w800));
+        return TextSpan(text: token.text, style: style.copyWith(fontWeight: FontWeight.w600));
       case RichTokenType.italic:
         return TextSpan(text: token.text, style: style.copyWith(fontStyle: FontStyle.italic));
       case RichTokenType.code:
         return TextSpan(
           text: token.text,
-          style: style.copyWith(fontFamily: 'monospace', backgroundColor: AppColors.primaryTintSoft),
+          style: style.copyWith(backgroundColor: c.lane, color: c.ink),
         );
       case RichTokenType.link:
         return TextSpan(
           text: token.text,
-          style: style.copyWith(color: AppColors.primary, decoration: TextDecoration.underline),
+          style: style.copyWith(color: c.ink, decoration: TextDecoration.underline, decorationColor: c.ink),
           recognizer: TapGestureRecognizer()
             ..onTap = () {
               final uri = Uri.tryParse(token.url ?? '');

@@ -4,8 +4,10 @@ import '../models/board.dart';
 import '../providers/boards_provider.dart';
 import '../services/deep_link.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_back_button.dart';
+import '../theme/identity_colors.dart';
+import '../widgets/app_shell.dart';
 import '../widgets/member_role_row.dart';
 import 'auth_gate.dart';
 
@@ -53,7 +55,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
   Future<void> _archive() async {
     final confirmed = await _confirm(
       title: 'Archive board?',
-      body: 'Hides "${widget.board.name}" from everyone. You can restore it later from Firestore — a restore UI is coming soon.',
+      body: 'Hides "${widget.board.name}" from everyone. You can restore it later from Boards → Archived.',
       confirmLabel: 'Archive',
     );
     if (confirmed != true || !mounted) return;
@@ -104,7 +106,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(confirmLabel, style: TextStyle(color: destructive ? AppColors.priorityHigh : AppColors.primary)),
+            child: Text(confirmLabel, style: TextStyle(color: destructive ? AppColors.of(context).overdue : null)),
           ),
         ],
       ),
@@ -113,132 +115,119 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    final pad = shellPagePadding(context);
     final board = ref.watch(boardsProvider).firstWhere(
           (b) => b.id == widget.board.id,
           orElse: () => widget.board,
         );
     final myId = ref.watch(currentMemberStateProvider)?.id;
     final isOwner = myId != null && myId == board.ownerId;
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  AppBackButton(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 12),
-                  Text('Board settings', style: AppTextStyles.h2(color: theme.colorScheme.onSurface)),
-                ],
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel('BOARD NAME'),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: TextField(
-                  controller: _nameController,
-                  style: AppTextStyles.bodyLarge(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w700),
-                  decoration: const InputDecoration(border: InputBorder.none, isDense: true),
-                  onSubmitted: (_) => _saveName(),
-                  onTapOutside: (_) => _saveName(),
-                ),
-              ),
-              const SizedBox(height: 22),
-              _SectionLabel('BOARD COLOR'),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final c in _boardPalette)
-                    InkWell(
-                      onTap: () => _pickColor(c),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: c,
-                          borderRadius: BorderRadius.circular(12),
-                          border: _color.toARGB32() == c.toARGB32()
-                              ? Border.all(color: theme.colorScheme.onSurface, width: 2.5)
-                              : null,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 26),
-              Row(
-                children: [
-                  _SectionLabel('MEMBERS'),
-                  const Spacer(),
-                  Text(
-                    'tap role to change',
-                    style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              for (final m in board.members)
-                MemberRoleRow(
-                  member: m,
-                  role: board.roleOf(m.id),
-                  onRoleTap: (isOwner && m.id != board.ownerId)
-                      ? () async {
-                          final picked = await showRolePickerDialog(context, board.roleOf(m.id));
-                          if (picked != null) {
-                            await ref.read(boardsProvider.notifier).setMemberRole(board.id, m.id, picked);
-                          }
-                        }
-                      : null,
-                ),
-              if (isOwner) ...[
-                const SizedBox(height: 30),
-                Text(
-                  'DANGER ZONE',
-                  style: AppTextStyles.meta(color: AppColors.priorityHigh).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4),
-                ),
-                const SizedBox(height: 10),
-                _DangerAction(
-                  title: 'Archive board',
-                  subtitle: 'Hide it from everyone. Restorable later from Boards → Archived.',
-                  onTap: _archive,
-                ),
-                const SizedBox(height: 10),
-                _DangerAction(
-                  title: 'Delete board',
-                  subtitle: 'Permanent. All tasks and their history go too.',
-                  filled: true,
-                  onTap: _delete,
-                ),
-              ],
-            ],
+    return AppShell(
+      active: ShellTab.boards,
+      board: board,
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: [
+          ShellPageHeader(
+            title: 'Board settings',
+            subtitle: board.name,
+            onBack: () => Navigator.of(context).maybePop(),
           ),
-        ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: pad),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Board name', style: AppTextStyles.smallStrong(color: c.ink)),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _nameController,
+                      style: AppTextStyles.bodyLarge(color: c.ink),
+                      onSubmitted: (_) => _saveName(),
+                      onTapOutside: (_) => _saveName(),
+                    ),
+                    const SizedBox(height: 22),
+                    Text('Board colour', style: AppTextStyles.smallStrong(color: c.ink)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final stored in _boardPalette)
+                          Semantics(
+                            button: true,
+                            selected: _color.toARGB32() == stored.toARGB32(),
+                            label: 'Board colour',
+                            child: InkWell(
+                              onTap: () => _pickColor(stored),
+                              borderRadius: BorderRadius.circular(AppRadii.tag),
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: _color.toARGB32() == stored.toARGB32() ? c.ink : Colors.transparent,
+                                    width: 2,
+                                  ),
+                                  borderRadius: BorderRadius.circular(AppRadii.tag),
+                                ),
+                                child: ColoredBox(color: displayColor(stored)),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    GridSectionHeader(title: 'Members', count: '${board.members.length}'),
+                    if (isOwner)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text('Tap a role to change it.', style: AppTextStyles.small(color: c.muted)),
+                      ),
+                    const SizedBox(height: 4),
+                    for (final m in board.members)
+                      MemberRoleRow(
+                        member: m,
+                        role: board.roleOf(m.id),
+                        onRoleTap: (isOwner && m.id != board.ownerId)
+                            ? () async {
+                                final picked = await showRolePickerDialog(context, board.roleOf(m.id));
+                                if (picked != null) {
+                                  await ref.read(boardsProvider.notifier).setMemberRole(board.id, m.id, picked);
+                                }
+                              }
+                            : null,
+                      ),
+                    if (isOwner) ...[
+                      const SizedBox(height: 32),
+                      GridSectionHeader(title: 'Danger zone', color: c.overdue),
+                      const SizedBox(height: 4),
+                      _DangerAction(
+                        title: 'Archive board',
+                        subtitle: 'Hide it from everyone. Restorable later from Boards → Archived.',
+                        icon: Icons.archive_outlined,
+                        onTap: _archive,
+                      ),
+                      _DangerAction(
+                        title: 'Delete board',
+                        subtitle: 'Permanent. All tasks and their history go too.',
+                        icon: Icons.delete_outline,
+                        onTap: _delete,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      text,
-      style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4),
     );
   }
 }
@@ -246,30 +235,37 @@ class _SectionLabel extends StatelessWidget {
 class _DangerAction extends StatelessWidget {
   final String title;
   final String subtitle;
-  final bool filled;
+  final IconData icon;
   final VoidCallback onTap;
-  const _DangerAction({required this.title, required this.subtitle, required this.onTap, this.filled = false});
+  const _DangerAction({required this.title, required this.subtitle, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: filled ? AppColors.priorityHighBg : null,
-          border: filled ? null : Border.all(color: AppColors.priorityHigh.withValues(alpha: 0.3)),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: AppTextStyles.bodyLarge(color: AppColors.priorityHigh).copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 3),
-            Text(subtitle, style: AppTextStyles.bodySmall(color: AppColors.priorityHighText)),
-          ],
+    final c = AppColors.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: c.overdue),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppTextStyles.bodyStrong(color: c.overdue).copyWith(fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: AppTextStyles.small(color: c.muted)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: c.muted),
+            ],
+          ),
         ),
       ),
     );

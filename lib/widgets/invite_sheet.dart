@@ -8,6 +8,8 @@ import '../screens/auth_gate.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import 'app_shell.dart';
+import 'grid_controls.dart';
 import 'member_role_row.dart';
 
 /// Shareable board link + member list + add-by-email, all real. The
@@ -87,183 +89,173 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     // Watch the live board so a newly added member shows up immediately
     // without needing to reopen the sheet.
     final board = ref.watch(boardsProvider).firstWhere(
           (b) => b.id == widget.board.id,
           orElse: () => widget.board,
         );
+    final isOwner = ref.watch(currentMemberStateProvider)?.id == board.ownerId;
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.modalTop)),
+        color: c.canvas,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
       ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(width: 38, height: 4, decoration: BoxDecoration(color: theme.dividerColor, borderRadius: BorderRadius.circular(3))),
-              ),
-              const SizedBox(height: 16),
-              Row(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text('Invite to board', style: AppTextStyles.h2(color: theme.colorScheme.onSurface)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: Text('Done', style: AppTextStyles.body(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)).copyWith(fontWeight: FontWeight.w600)),
-                  ),
-                ],
-              ),
-              Text(
-                '${board.name} · anyone with the link can edit',
-                style: AppTextStyles.metaMedium(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('INVITE LINK', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                  ),
-                  Text(
-                    board.linkJoinEnabled ? 'Anyone with link can join' : 'Link disabled',
-                    style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.45)),
-                  ),
-                  const SizedBox(width: 6),
-                  Switch(
-                    value: board.linkJoinEnabled,
-                    activeTrackColor: AppColors.primary,
-                    onChanged: (v) => ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, v),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _link(board),
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () async {
-                        if (!board.linkJoinEnabled) {
-                          await ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, true);
-                        }
-                        await Clipboard.setData(ClipboardData(text: 'https://${_link(board)}'));
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Link copied — anyone with it can now join')),
-                          );
-                        }
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-                      ),
-                      child: Text('Copy Link', style: AppTextStyles.bodySmall(color: Colors.white).copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text('ADD MEMBER', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-              const SizedBox(height: 8),
-              Text(
-                'By email (Google accounts only) or by @username (works for anyone who\'s set one).',
-                style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.45)).copyWith(height: 1.4),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
+                  Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: TextField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.text,
-                        style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w600),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          hintText: 'email or @username',
-                          hintStyle: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.35)),
-                        ),
-                        onSubmitted: (_) => _addMember(board),
-                      ),
+                      width: 32,
+                      height: 4,
+                      decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(2)),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _busy ? null : () => _addMember(board),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-                    ),
-                    child: _busy
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : Text('Add', style: AppTextStyles.bodySmall(color: Colors.white).copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: Text('Share board', style: AppTextStyles.title(color: c.ink))),
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: Icon(Icons.close, color: c.ink),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(_error!, style: AppTextStyles.bodySmall(color: AppColors.priorityHigh)),
-              ],
-              if (_success != null) ...[
-                const SizedBox(height: 8),
-                Text(_success!, style: AppTextStyles.bodySmall(color: AppColors.success)),
-              ],
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Text('BOARD MEMBERS', style: AppTextStyles.meta(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-                  const Spacer(),
                   Text(
-                    '${board.members.length} people',
-                    style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
+                    '${board.name} · anyone with the link can edit',
+                    style: AppTextStyles.body(color: c.muted),
                   ),
+                  const SizedBox(height: 24),
+                  GridSectionHeader(title: 'Invite link'),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          board.linkJoinEnabled ? 'Anyone with the link can join' : 'Link disabled',
+                          style: AppTextStyles.body(color: c.ink),
+                        ),
+                      ),
+                      Switch(
+                        value: board.linkJoinEnabled,
+                        onChanged: (v) => ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, v),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          alignment: Alignment.centerLeft,
+                          decoration: BoxDecoration(
+                            color: c.lane,
+                            border: Border.all(color: c.line),
+                            borderRadius: BorderRadius.circular(AppRadii.button),
+                          ),
+                          child: Text(
+                            _link(board),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.body(color: c.ink),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SignalButton(
+                        label: 'Copy link',
+                        icon: Icons.link,
+                        height: 48,
+                        onPressed: () async {
+                          if (!board.linkJoinEnabled) {
+                            await ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, true);
+                          }
+                          await Clipboard.setData(ClipboardData(text: 'https://${_link(board)}'));
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Link copied — anyone with it can now join')),
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  GridSectionHeader(title: 'Add member'),
+                  const SizedBox(height: 8),
+                  Text(
+                    'By email (Google accounts only) or by @username (works for anyone who\'s set one).',
+                    style: AppTextStyles.small(color: c.muted),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.text,
+                          style: AppTextStyles.body(color: c.ink),
+                          decoration: const InputDecoration(hintText: 'email or @username'),
+                          onSubmitted: (_) => _addMember(board),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      LineButton(
+                        label: 'Add',
+                        icon: Icons.person_add_alt,
+                        height: 48,
+                        onPressed: _busy ? null : () => _addMember(board),
+                      ),
+                    ],
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      Icon(Icons.error_outline, size: 18, color: c.overdue),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue))),
+                    ]),
+                  ],
+                  if (_success != null) ...[
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      Icon(Icons.check_circle_outline, size: 18, color: c.ink),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(_success!, style: AppTextStyles.smallStrong(color: c.ink))),
+                    ]),
+                  ],
+                  const SizedBox(height: 28),
+                  GridSectionHeader(title: 'Board members', count: '${board.members.length}'),
+                  for (final m in board.members)
+                    MemberRoleRow(
+                      member: m,
+                      role: board.roleOf(m.id),
+                      onRoleTap: (isOwner && m.id != board.ownerId)
+                          ? () async {
+                              final picked = await showRolePickerDialog(context, board.roleOf(m.id));
+                              if (picked != null) {
+                                await ref.read(boardsProvider.notifier).setMemberRole(board.id, m.id, picked);
+                              }
+                            }
+                          : null,
+                    ),
                 ],
               ),
-              const SizedBox(height: 4),
-              for (final m in board.members)
-                MemberRoleRow(
-                  member: m,
-                  role: board.roleOf(m.id),
-                  onRoleTap: (ref.watch(currentMemberStateProvider)?.id == board.ownerId && m.id != board.ownerId)
-                      ? () async {
-                          final picked = await showRolePickerDialog(context, board.roleOf(m.id));
-                          if (picked != null) {
-                            await ref.read(boardsProvider.notifier).setMemberRole(board.id, m.id, picked);
-                          }
-                        }
-                      : null,
-                ),
-            ],
+            ),
           ),
         ),
       ),

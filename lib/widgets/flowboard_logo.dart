@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
-/// The FlowBoard mark — three vertical bars (short, tall, medium) on a
-/// rounded-square background, matching the brand icon. Built as vectors
+/// The FlowBoard mark — three vertical bars (short, tall, medium) on an
+/// ink square with small corners (Grid). Built as vectors
 /// (not an image asset) so it scales cleanly and stays consistent with
 /// the rest of the app's non-image visual style.
 class FlowBoardLogo extends StatelessWidget {
@@ -23,9 +23,10 @@ class FlowBoardLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = backgroundColor ?? AppColors.primary;
-    final bars = barColor ?? Colors.white;
-    final corner = size * 0.22;
+    final c = AppColors.of(context);
+    final bg = backgroundColor ?? c.ink;
+    final bars = barColor ?? c.canvas;
+    final corner = size * 0.12;
     final pad = size * 0.24;
     final innerW = size - 2 * pad;
     final gap = innerW * 0.14;
@@ -49,41 +50,12 @@ class FlowBoardLogo extends StatelessWidget {
               height: availH * _heights[i],
               decoration: BoxDecoration(
                 color: bars,
-                borderRadius: BorderRadius.circular(barW * 0.35),
+                borderRadius: BorderRadius.circular(barW * 0.12),
               ),
             ),
           ],
         ],
       ),
-    );
-  }
-}
-
-/// Horizontal "icon + wordmark" lockup, e.g. for a compact app-bar brand.
-class FlowBoardWordmark extends StatelessWidget {
-  final double iconSize;
-  final Color? textColor;
-
-  const FlowBoardWordmark({super.key, this.iconSize = 28, this.textColor});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FlowBoardLogo(size: iconSize, showBackground: false, barColor: AppColors.primary),
-        SizedBox(width: iconSize * 0.32),
-        Text(
-          'FlowBoard',
-          style: TextStyle(
-            fontSize: iconSize * 0.75,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-            color: textColor ?? theme.colorScheme.onSurface,
-          ),
-        ),
-      ],
     );
   }
 }
