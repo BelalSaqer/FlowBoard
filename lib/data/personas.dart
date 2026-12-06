@@ -8,16 +8,10 @@ class Persona {
   const Persona(this.name, this.initials, this.color);
 }
 
-/// Assigned round-robin to freshly signed-in (anonymous) users so that
-/// opening the app in a few different browser tabs demonstrates real
-/// multi-user presence instead of everyone showing up as "You".
+/// The persona a freshly signed-in (anonymous) guest is given. The demo
+/// user is always Belal Saqer: profile_provider picks from this pool, and
+/// with a single entry that pick is always the same. The teammates on the
+/// demo boards keep their own names (see mock_data.dart).
 const personaPool = [
-  Persona('Ana Ruiz', 'AR', AppColors.primary),
-  Persona('Milo Sato', 'MS', AppColors.priorityHigh),
-  Persona('Jun Lee', 'JL', AppColors.priorityLow),
-  Persona('Rae Kim', 'RK', AppColors.priorityMedium),
-  Persona('Theo Cole', 'TC', AppColors.accentPink),
-  Persona('Sam Ortiz', 'SO', AppColors.accentOrange),
-  Persona('Priya Nair', 'PN', AppColors.accentAmberDeep),
-  Persona('Wren Fields', 'WF', AppColors.primaryLight),
+  Persona('Belal Saqer', 'BS', AppColors.primary),
 ];

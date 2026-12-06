@@ -46,8 +46,8 @@ class MockData {
   );
   static const you = Member(
     id: 'me',
-    name: 'You',
-    initials: 'YOU',
+    name: 'Belal Saqer',
+    initials: 'BS',
     color: AppColors.primary,
   );
 
