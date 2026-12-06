@@ -282,12 +282,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 9),
                       itemBuilder: (context, i) => _HitCard(
                         task: hits[i],
-                        onTap: () => showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (_) => TaskDetailSheet(boardId: widget.board.id, taskId: hits[i].id),
-                        ),
+                        onTap: () => showTaskSheet(context, boardId: widget.board.id, taskId: hits[i].id),
                       ),
                     ),
             ),

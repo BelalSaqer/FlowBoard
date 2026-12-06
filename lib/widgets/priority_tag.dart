@@ -13,7 +13,10 @@ class PriorityTag extends StatelessWidget {
   /// Show the word after the code. Off where space is tight.
   final bool showWord;
 
-  const PriorityTag({super.key, required this.priority, this.showWord = true});
+  /// Draw the word in ink at 600 instead of muted, as in the task sheet.
+  final bool emphasizeWord;
+
+  const PriorityTag({super.key, required this.priority, this.showWord = true, this.emphasizeWord = false});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,10 @@ class PriorityTag extends StatelessWidget {
               children: [
                 code,
                 const SizedBox(width: 8),
-                Text(priority.label, style: AppTextStyles.small(color: c.muted)),
+                Text(
+                  priority.label,
+                  style: emphasizeWord ? AppTextStyles.bodyStrong(color: c.ink) : AppTextStyles.small(color: c.muted),
+                ),
               ],
             )
           : code,

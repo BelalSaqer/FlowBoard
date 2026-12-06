@@ -119,12 +119,7 @@ class _TaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
-      onTap: () => showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => TaskDetailSheet(boardId: ref.board.id, taskId: ref.task.id),
-      ),
+      onTap: () => showTaskSheet(context, boardId: ref.board.id, taskId: ref.task.id),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),

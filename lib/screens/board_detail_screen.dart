@@ -157,8 +157,10 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     _onDragEnd();
   }
 
-  void _openTask(TaskCard task) {
-    _showSheet((_) => TaskDetailSheet(boardId: widget.board.id, taskId: task.id));
+  Future<void> _openTask(TaskCard task) async {
+    setState(() => _sheetOpen = true);
+    await showTaskSheet(context, boardId: widget.board.id, taskId: task.id);
+    if (mounted) setState(() => _sheetOpen = false);
   }
 
   void _toggleSelectionMode() {
