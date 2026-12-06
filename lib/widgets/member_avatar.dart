@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/member.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/identity_colors.dart';
 
 /// Renders [member]'s live avatar photo (watched by uid, not embedded in
 /// the [Member] snapshot itself) if one is set, falling back to the
@@ -47,7 +48,8 @@ class MemberAvatar extends ConsumerWidget {
         // background, a decode failure, a not-fully-loaded frame) would
         // otherwise show through as a see-through hole instead of a
         // reasonable-looking avatar.
-        color: member.color,
+        // Stored colour mapped to its Grid swatch; Firestore keeps the original.
+        color: displayColor(member.color),
         shape: BoxShape.circle,
         border: ringColor != null ? Border.all(color: ringColor!, width: 2) : null,
       ),
@@ -56,9 +58,9 @@ class MemberAvatar extends ConsumerWidget {
           ? Image.memory(bytes, width: size, height: size, fit: BoxFit.cover)
           : Text(
               member.initials,
-              style: AppTextStyles.metaTiny(color: Colors.white).copyWith(
-                fontSize: size * 0.36,
-                fontWeight: FontWeight.w700,
+              style: AppTextStyles.caption(color: Colors.white).copyWith(
+                fontSize: size * 0.38,
+                fontWeight: FontWeight.w600,
               ),
             ),
     );
