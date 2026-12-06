@@ -206,8 +206,9 @@ lib/
 
 test/            # provider/widget tests (offline, fake_cloud_firestore)
 test/e2e/        # Playwright checks against the live deployed app
+docs/TECHNICAL.md # technical write-up
 docs/screenshots/# README images
-firestore.rules  # full security model (see the project documentation)
+firestore.rules  # full security model (see docs/TECHNICAL.md)
 ```
 
 ## Known limitations
@@ -243,10 +244,11 @@ firestore.rules  # full security model (see the project documentation)
 
 ## Documentation
 
-[`FlowBoard_Documentation.pdf`](FlowBoard_Documentation.pdf) is the full
-technical write-up. It covers the architecture, the Firestore data model,
-the security rules, the real-time mechanics, the testing strategy and the
-development history.
+[`docs/TECHNICAL.md`](docs/TECHNICAL.md) is the technical write-up. It
+covers the architecture, the providers, the Firestore data model and
+security rules, the real-time behaviour (snapshots, presence heartbeat,
+conflicts), the theme tokens and identity colour mapping, the tests, CI
+and deploy.
 
 ## License
 
