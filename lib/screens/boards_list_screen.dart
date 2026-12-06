@@ -7,16 +7,12 @@ import '../models/member.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../providers/notifications_provider.dart';
+import '../widgets/app_shell.dart';
 import '../widgets/board_card.dart';
 import '../widgets/empty_states.dart';
-import '../widgets/member_avatar.dart';
 import 'archived_boards_screen.dart';
 import 'auth_gate.dart';
 import 'board_detail_screen.dart';
-import 'my_tasks_screen.dart';
-import 'notifications_screen.dart';
-import 'profile_screen.dart';
 
 class BoardsListScreen extends ConsumerWidget {
   const BoardsListScreen({super.key});
@@ -27,9 +23,9 @@ class BoardsListScreen extends ConsumerWidget {
     final boards = ref.watch(boardsProvider);
     final shared = boards.length - 1;
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
+    return AppShell(
+      active: ShellTab.boards,
+      body: ListView(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
           children: [
             Row(
@@ -53,97 +49,6 @@ class BoardsListScreen extends ConsumerWidget {
                           alignment: Alignment.center,
                           child: const Icon(Icons.add, color: Colors.white),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                Consumer(
-                  builder: (context, ref, _) {
-                    return Tooltip(
-                      message: 'My Tasks',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const MyTasksScreen()),
-                        ),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          margin: const EdgeInsets.only(right: 8),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            border: Border.all(color: theme.dividerColor),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.checklist_rtl, size: 18, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                Consumer(
-                  builder: (context, ref, _) {
-                    final unread = ref.watch(unreadNotificationCountProvider).value ?? 0;
-                    return Tooltip(
-                      message: unread > 0 ? 'Notifications ($unread unread)' : 'Notifications',
-                      child: InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-                      ),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          border: Border.all(color: theme.dividerColor),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Center(
-                              child: Icon(Icons.notifications_outlined, size: 19, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-                            ),
-                            if (unread > 0)
-                              Positioned(
-                                right: -2,
-                                top: -2,
-                                child: Container(
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.priorityHigh,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: theme.scaffoldBackgroundColor, width: 1.5),
-                                  ),
-                                  constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
-                                  child: Text(
-                                    '$unread',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      ),
-                    );
-                  },
-                ),
-                Consumer(
-                  builder: (context, ref, _) {
-                    final me = ref.watch(currentMemberStateProvider);
-                    if (me == null) return const SizedBox.shrink();
-                    return Tooltip(
-                      message: 'Your profile',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const ProfileScreen()),
-                        ),
-                        child: MemberAvatar(member: me, size: 36),
                       ),
                     );
                   },
@@ -199,7 +104,6 @@ class BoardsListScreen extends ConsumerWidget {
             ],
           ],
         ),
-      ),
     );
   }
 

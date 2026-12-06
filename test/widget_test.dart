@@ -40,7 +40,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Boards'), findsOneWidget);
+    // Page title plus the Boards item in the phone bottom navigation.
+    expect(find.text('Boards'), findsNWidgets(2));
     expect(find.text('Mobile App v2'), findsOneWidget);
   });
 
