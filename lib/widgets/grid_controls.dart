@@ -377,7 +377,7 @@ class GridProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return SizedBox(
-      width: width,
+      width: width ?? double.infinity,
       height: height,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(height / 2),

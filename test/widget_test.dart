@@ -55,7 +55,7 @@ void main() {
     );
 
     expect(find.text('Create your first board'), findsOneWidget);
-    expect(find.text('+ New board'), findsOneWidget);
+    expect(find.text('New board'), findsOneWidget);
     expect(find.text('Join with an invite link'), findsOneWidget);
   });
 

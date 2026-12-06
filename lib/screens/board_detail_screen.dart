@@ -21,6 +21,7 @@ import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/new_task_sheet.dart';
 import '../widgets/presence_bar.dart';
+import '../widgets/relative_time.dart';
 import '../widgets/invite_sheet.dart';
 import '../widgets/task_drag_data.dart';
 import 'activity_screen.dart';
@@ -932,15 +933,4 @@ class _BulkActionBar extends StatelessWidget {
       ),
     );
   }
-}
-
-/// "35 days ago", "3 hours ago", "just now".
-String updatedAgo(DateTime time) {
-  final diff = DateTime.now().difference(time);
-  String plural(int n, String unit) => '$n $unit${n == 1 ? '' : 's'} ago';
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return plural(diff.inMinutes, 'minute');
-  if (diff.inHours < 24) return plural(diff.inHours, 'hour');
-  if (diff.inDays == 1) return 'yesterday';
-  return plural(diff.inDays, 'day');
 }
