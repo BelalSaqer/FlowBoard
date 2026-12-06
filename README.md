@@ -4,12 +4,12 @@
 
 **A real-time collaborative task board, built with Flutter and Firebase.**
 
-[![Live app](https://img.shields.io/badge/live%20app-flowboard--app--7539.web.app-5B47E0?style=flat-square)](https://flowboard-app-7539.web.app)
+[![Live app](https://img.shields.io/badge/live%20app-flowboard--app--7539.web.app-111111?style=flat-square)](https://flowboard-app-7539.web.app)
 ![Flutter](https://img.shields.io/badge/Flutter-Web%20%2B%20Android-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%C2%B7%20Auth%20%C2%B7%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/tests-69%20passing-2E9E6B?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-86%20passing-2E9E6B?style=flat-square)
 
-<img src="docs/screenshots/board-light.png" alt="FlowBoard board view showing To Do, In Progress and Done columns with priority tags, overdue badges, assignee avatars and a live presence bar" width="100%">
+<img src="docs/screenshots/board-light.png" alt="FlowBoard board view: To Do, In Progress and Done lanes with one header each, Grid cards with P1/P2/P3 priority tags, assignee names, subtask progress and overdue labels, and the live viewing line" width="100%">
 
 </div>
 
@@ -19,16 +19,16 @@ behavior runs on actual Firestore listener chains. None of it is simulated:
 - Drag a card in one tab and it moves live in every other open tab.
 - If two people edit the same card, the second one gets a conflict banner
   built from the real concurrent writes.
-- A teammate's presence pill appears and disappears with a live heartbeat.
+- The "2 viewing" line in a board's header follows a live presence heartbeat.
 
-**Try it:** https://flowboard-app-7539.web.app. Choose **Continue as Guest**
+**Try it:** https://flowboard-app-7539.web.app. Choose **Continue as guest**
 to open a pre-populated demo workspace without creating an account.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/task-detail.png" alt="Task detail sheet with labels, due date, AI-suggested subtasks and comments"></td>
+    <td width="50%"><img src="docs/screenshots/task-detail.png" alt="Task side panel with status, priority, assignee, due date, labels, AI-suggested subtasks and comments"></td>
     <td width="50%"><img src="docs/screenshots/board-dark.png" alt="The same board in dark mode"></td>
   </tr>
   <tr>
@@ -37,7 +37,7 @@ to open a pre-populated demo workspace without creating an account.
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/invite.png" alt="Invite sheet with shareable join link, add-by-email-or-username field and member roles"></td>
-    <td width="50%"><img src="docs/screenshots/new-board.png" alt="New board dialog with color picker and Sprint board, Content calendar and Bug tracker templates"></td>
+    <td width="50%"><img src="docs/screenshots/new-board.png" alt="New board dialog with colour swatches and Sprint board, Content calendar and Bug tracker templates"></td>
   </tr>
   <tr>
     <td align="center"><b>Sharing</b>: invite links, @usernames, Owner/Editor/Viewer roles</td>
@@ -53,6 +53,26 @@ to open a pre-populated demo workspace without creating an account.
   <br>
   <sub>Responsive layout on a phone-sized screen: sign-in, boards, task detail, profile</sub>
 </p>
+
+## Design
+
+The interface follows a direction called **Grid**: flat surfaces, thin
+rules and one accent.
+
+- **Type**: IBM Plex Sans Condensed (700) for titles and column names, IBM
+  Plex Sans (400/600) for everything else, loaded with `google_fonts`.
+  Sentence case throughout.
+- **Colour**: ink on white (and light ink on near-black in dark mode), grey
+  lanes, and a single lime "signal" colour used only to fill the main action
+  on a screen (New task, New board, Sign in) with ink text on it.
+- **Layout**: on desktop a top bar (Boards, My tasks, Inbox, Activity inside
+  a board, search, account menu) and the task opens as a side panel; on a
+  phone a bottom navigation bar, one tab per column on the board, and a
+  full-height task sheet.
+- **Identity colours**: member and board colours stay stored exactly as
+  before in Firestore. When drawn they are mapped to a muted Grid swatch
+  (`lib/theme/identity_colors.dart`), so old documents, new documents and
+  the demo data all look the same.
 
 ## Features
 
@@ -104,7 +124,9 @@ to open a pre-populated demo workspace without creating an account.
 - Installable as a PWA, with a complete manifest, real icons and a
   registered service worker.
 - Accessibility pass: every icon-only button has a tooltip and semantic
-  label, and the priority-tag colors were checked against WCAG AA contrast.
+  label. Priority and overdue never rely on colour alone: a priority tag
+  carries its code and word (P1 High), and overdue dates carry a clock icon
+  and the word "Overdue".
 
 ## Tech stack
 
@@ -149,7 +171,7 @@ flutter analyze
 flutter test
 ```
 
-The 69 provider and widget tests run against `fake_cloud_firestore` and
+The 86 provider and widget tests run against `fake_cloud_firestore` and
 `firebase_auth_mocks`, so they don't need a live Firebase project.
 
 A separate Playwright suite in [`test/e2e/`](test/e2e/) runs against the
@@ -179,7 +201,7 @@ lib/
 ├── providers/   # all Firestore/Auth logic (Riverpod)
 ├── screens/     # one file per full-page route
 ├── services/    # Gemini client, deep-link capture, web-only file I/O
-├── theme/       # design tokens
+├── theme/       # Grid tokens (light/dark), type, identity colour mapping
 └── widgets/     # reusable shared UI
 
 test/            # provider/widget tests (offline, fake_cloud_firestore)
