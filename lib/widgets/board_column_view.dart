@@ -36,11 +36,14 @@ class BoardColumnView extends StatelessWidget {
   /// Size of the card being dragged, used for the drop slot.
   final Size? dragSize;
 
+  /// The card being dragged, if any: no slot is shown right next to its own
+  /// origin, since dropping there would not move it.
+  final String? draggingTaskId;
+
   final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
   final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
   final void Function(TaskDragData data, Size size) onDragStarted;
   final VoidCallback onDragEnd;
-  final void Function(DragUpdateDetails details) onDragUpdateGlobal;
   final void Function(TaskCard task) onOpenTask;
   final void Function(BoardColumnId column) onOpenNewTask;
   final bool canEdit;
@@ -58,11 +61,11 @@ class BoardColumnView extends StatelessWidget {
     required this.hoverColumn,
     required this.hoverIndex,
     this.dragSize,
+    this.draggingTaskId,
     required this.onHover,
     required this.onDrop,
     required this.onDragStarted,
     required this.onDragEnd,
-    required this.onDragUpdateGlobal,
     required this.onOpenTask,
     required this.onOpenNewTask,
     this.canEdit = true,
@@ -77,13 +80,16 @@ class BoardColumnView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final slotHeight = dragSize?.height ?? 96;
-    final showSlotAt = _isHoverTarget ? hoverIndex : null;
+    final origin = draggingTaskId == null ? -1 : tasks.indexWhere((t) => t.id == draggingTaskId);
+    var showSlotAt = _isHoverTarget ? hoverIndex : null;
+    if (origin != -1 && (showSlotAt == origin || showSlotAt == origin + 1)) showSlotAt = null;
 
     return Container(
       width: width,
       decoration: BoxDecoration(
         color: c.lane,
-        borderRadius: BorderRadius.circular(AppRadii.card),
+        // Desktop lanes are rounded panels; on phone the lane fills the screen.
+        borderRadius: showHeader ? BorderRadius.circular(8) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,28 +111,51 @@ class BoardColumnView extends StatelessWidget {
                 : CustomScrollView(
                     slivers: [
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        padding: showHeader
+                            ? const EdgeInsets.fromLTRB(12, 8, 12, 0)
+                            : const EdgeInsets.fromLTRB(16, 12, 16, 0),
                         sliver: SliverList.list(
                           children: [
+                            // Keyed, so inserting the drop slot never shifts a
+                            // card onto another element (which would drop the
+                            // dragged card's state mid-drag).
                             for (var i = 0; i < tasks.length; i++) ...[
-                              if (showSlotAt == i) _DropSlot(height: slotHeight),
-                              _CardSlot(
-                                task: tasks[i],
-                                index: i,
+                              if (showSlotAt == i)
+                                _DropSlot(
+                                  key: const ValueKey('drop-slot'),
+                                  height: slotHeight,
+                                  columnId: columnId,
+                                  index: i,
+                                  onHover: onHover,
+                                  onDrop: onDrop,
+                                ),
+                              Padding(
+                                key: ValueKey('card-${tasks[i].id}'),
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: _CardSlot(
+                                  task: tasks[i],
+                                  index: i,
+                                  columnId: columnId,
+                                  canDrag: canEdit && !selectionMode,
+                                  onHover: onHover,
+                                  onDrop: onDrop,
+                                  onDragStarted: onDragStarted,
+                                  onDragEnd: onDragEnd,
+                                  onOpenTask: selectionMode ? (t) => onToggleSelect?.call(t.id) : onOpenTask,
+                                  selectionMode: selectionMode,
+                                  selected: selectedTaskIds.contains(tasks[i].id),
+                                ),
+                              ),
+                            ],
+                            if (showSlotAt == tasks.length)
+                              _DropSlot(
+                                key: const ValueKey('drop-slot'),
+                                height: slotHeight,
                                 columnId: columnId,
-                                canDrag: canEdit && !selectionMode,
+                                index: tasks.length,
                                 onHover: onHover,
                                 onDrop: onDrop,
-                                onDragStarted: onDragStarted,
-                                onDragEnd: onDragEnd,
-                                onDragUpdateGlobal: onDragUpdateGlobal,
-                                onOpenTask: selectionMode ? (t) => onToggleSelect?.call(t.id) : onOpenTask,
-                                selectionMode: selectionMode,
-                                selected: selectedTaskIds.contains(tasks[i].id),
                               ),
-                              const SizedBox(height: 8),
-                            ],
-                            if (showSlotAt == tasks.length) _DropSlot(height: slotHeight),
                           ],
                         ),
                       ),
@@ -160,21 +189,20 @@ class _ColumnHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      height: 44,
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
       child: Row(
         children: [
-          const SizedBox(width: 2),
           Semantics(
             header: true,
             label: '${columnId.label}, $count task${count == 1 ? '' : 's'}',
             excludeSemantics: true,
             child: Row(
               children: [
-                Text(columnId.label, style: AppTextStyles.column(color: c.ink)),
+                Text(columnId.label, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 18)),
                 const SizedBox(width: 8),
-                Text('$count', style: AppTextStyles.body(color: c.muted)),
+                Text('$count', style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 15)),
               ],
             ),
           ),
@@ -193,17 +221,35 @@ class _ColumnHeader extends StatelessWidget {
 }
 
 /// Where the dragged card will land: a 2px dashed ink outline on the line
-/// colour, the size of the dragged card.
+/// colour, the size of the dragged card. The slot is itself a drop target,
+/// so releasing over it lands the card exactly there.
 class _DropSlot extends StatelessWidget {
   final double height;
-  const _DropSlot({required this.height});
+  final BoardColumnId columnId;
+  final int index;
+  final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
+  final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
+
+  const _DropSlot({
+    super.key,
+    required this.height,
+    required this.columnId,
+    required this.index,
+    required this.onHover,
+    required this.onDrop,
+  });
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: DashedBox(height: height, color: c.ink, strokeWidth: 2, fill: c.line),
+    return DragTarget<TaskDragData>(
+      onWillAcceptWithDetails: (_) => true,
+      onMove: (details) => onHover(details.data, index, columnId),
+      onAcceptWithDetails: (details) => onDrop(details.data, columnId, index),
+      builder: (context, _, _) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: DashedBox(height: height, color: c.ink, strokeWidth: 2, fill: c.line),
+      ),
     );
   }
 }
@@ -216,7 +262,6 @@ class _CardSlot extends StatelessWidget {
   final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
   final void Function(TaskDragData data, Size size) onDragStarted;
   final VoidCallback onDragEnd;
-  final void Function(DragUpdateDetails details) onDragUpdateGlobal;
   final void Function(TaskCard task) onOpenTask;
   final bool canDrag;
   final bool selectionMode;
@@ -230,7 +275,6 @@ class _CardSlot extends StatelessWidget {
     required this.onDrop,
     required this.onDragStarted,
     required this.onDragEnd,
-    required this.onDragUpdateGlobal,
     required this.onOpenTask,
     this.canDrag = true,
     this.selectionMode = false,
@@ -295,7 +339,6 @@ class _CardSlot extends StatelessWidget {
                 final size = box is RenderBox ? box.size : Size(cardWidth, 96);
                 onDragStarted(data, size);
               },
-              onDragUpdate: onDragUpdateGlobal,
               onDragEnd: (_) => onDragEnd(),
               onDraggableCanceled: (_, _) => onDragEnd(),
               feedback: _LiftedCard(task: task, width: cardWidth),
@@ -392,8 +435,8 @@ class _EmptyColumnTarget extends StatelessWidget {
           return Align(
             alignment: Alignment.topCenter,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-              child: _DropSlot(height: slotHeight),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: _DropSlot(height: slotHeight, columnId: columnId, index: 0, onHover: onHover, onDrop: onDrop),
             ),
           );
         }
@@ -439,13 +482,13 @@ class EmptyColumnMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 26, color: c.muted),
-            const SizedBox(height: 10),
-            Text(title, textAlign: TextAlign.center, style: AppTextStyles.bodyStrong(color: c.ink)),
-            const SizedBox(height: 4),
+            Icon(icon, size: 32, color: c.muted),
+            const SizedBox(height: 8),
+            Text(title, textAlign: TextAlign.center, style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15.5)),
+            const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 260),
-              child: Text(hint, textAlign: TextAlign.center, style: AppTextStyles.small(color: c.muted)),
+              child: Text(hint, textAlign: TextAlign.center, style: AppTextStyles.body(color: c.muted).copyWith(height: 1.5)),
             ),
           ],
         ),

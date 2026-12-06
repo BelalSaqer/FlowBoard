@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import 'grid_controls.dart';
 
 /// A small decorative "stack of board cards" illustration, built from
 /// plain containers to match the app's vector-only visual style (no
@@ -166,7 +167,8 @@ class BoardsEmptyState extends StatelessWidget {
   }
 }
 
-/// Shown inside a board when it has zero tasks in any column.
+/// Shown inside a board when it has zero tasks in any column: three empty
+/// lanes in miniature, a title, one line of help and the main action.
 class BoardTasksEmptyState extends StatelessWidget {
   final VoidCallback? onAddFirstTask;
 
@@ -174,44 +176,38 @@ class BoardTasksEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 260,
-              height: 90,
+              width: 280,
+              height: 104,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _ColumnGhost(theme: theme, label: 'TO DO', rows: 2),
-                  _ColumnGhost(theme: theme, label: 'DOING', rows: 1),
-                  _ColumnGhost(theme: theme, label: 'DONE', rows: 2),
+                children: const [
+                  _LaneGhost(label: 'To Do', cards: 2),
+                  _LaneGhost(label: 'In Progress', cards: 1),
+                  _LaneGhost(label: 'Done', cards: 0),
                 ],
               ),
             ),
-            const SizedBox(height: 26),
-            Text('No tasks yet', style: AppTextStyles.h3(color: theme.colorScheme.onSurface)),
+            const SizedBox(height: 24),
+            Text('No tasks yet', style: AppTextStyles.heading(color: c.ink)),
             const SizedBox(height: 8),
-            Text(
-              'Add the first card and drag it across the columns as the work moves.',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body(color: theme.colorScheme.onSurface.withValues(alpha: 0.55)).copyWith(height: 1.5),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: Text(
+                'Add the first card and drag it across the columns as the work moves.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body(color: c.muted),
+              ),
             ),
             if (onAddFirstTask != null) ...[
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: onAddFirstTask,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.button)),
-                ),
-                child: Text('+ Add your first task', style: AppTextStyles.bodyLarge(color: Colors.white).copyWith(fontWeight: FontWeight.w700)),
-              ),
+              SignalButton(label: 'Add the first task', icon: Icons.add, onPressed: onAddFirstTask, height: 44),
             ],
           ],
         ),
@@ -220,34 +216,41 @@ class BoardTasksEmptyState extends StatelessWidget {
   }
 }
 
-class _ColumnGhost extends StatelessWidget {
-  final ThemeData theme;
+class _LaneGhost extends StatelessWidget {
   final String label;
-  final int rows;
-  const _ColumnGhost({required this.theme, required this.label, required this.rows});
+  final int cards;
+  const _LaneGhost({required this.label, required this.cards});
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Expanded(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(12),
-        ),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(label, style: AppTextStyles.metaTiny(color: theme.colorScheme.onSurface.withValues(alpha: 0.35)).copyWith(fontWeight: FontWeight.w700)),
+            Container(
+              padding: const EdgeInsets.only(bottom: 4),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 1.5))),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 12),
+              ),
+            ),
             const SizedBox(height: 6),
-            for (var i = 0; i < rows; i++)
+            for (var i = 0; i < cards; i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 5),
-                height: 16,
+                height: 18,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(6),
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(AppRadii.tag),
+                  boxShadow: [BoxShadow(color: c.shadow, blurRadius: 2, offset: const Offset(0, 1))],
                 ),
               ),
           ],

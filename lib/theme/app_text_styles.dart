@@ -38,11 +38,15 @@ class AppTextStyles {
 
   /// Page title on desktop ("Mobile App v2", "Boards", "Sign in" hero).
   static TextStyle display({Color? color}) =>
-      _display(fontSize: 38, height: 1.1, letterSpacing: -0.6, color: color);
+      _display(fontSize: 42, height: 1.05, letterSpacing: -1, color: color);
 
-  /// Page title on phone, sheet title.
+  /// Page title on phone ("Boards"), sheet title.
   static TextStyle title({Color? color}) =>
       _display(fontSize: 28, height: 1.15, letterSpacing: -0.4, color: color);
+
+  /// Title in a phone app bar ("Mobile App v2").
+  static TextStyle appBarTitle({Color? color}) =>
+      _display(fontSize: 22, height: 1.2, letterSpacing: -0.3, color: color);
 
   /// Section title inside a page ("Description", "Comments").
   static TextStyle heading({Color? color}) =>
