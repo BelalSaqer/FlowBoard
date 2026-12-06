@@ -88,9 +88,9 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     _openSearch();
   }
 
-  void _openSearch() {
+  void _openSearch({bool filters = false}) {
     final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(board: board)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(board: board, openFilters: filters)));
   }
 
   static const _columns = BoardColumnId.values;
@@ -397,7 +397,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
             presence: presence,
             isViewer: isViewer,
             selectionMode: _selectionMode,
-            onFilter: _openSearch,
+            onFilter: () => _openSearch(filters: true),
             onShare: () => _showSheet((_) => InviteSheet(board: board)),
             onNewTask: () => _openNewTask(BoardColumnId.todo),
             onMenu: (v) => _onMenu(v, board),
@@ -422,7 +422,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
                 isViewer: isViewer,
                 selectionMode: _selectionMode,
                 onBack: () => Navigator.of(context).maybePop(),
-                onFilter: _openSearch,
+                onFilter: () => _openSearch(filters: true),
                 onShare: () => _showSheet((_) => InviteSheet(board: board)),
                 onMenu: (v) => _onMenu(v, board),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/flowboard_logo.dart';
 
 /// Branded loading state shown while the app resolves what to show next
@@ -12,7 +13,7 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     return Scaffold(
       body: Center(
         child: Column(
@@ -22,18 +23,13 @@ class SplashScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               'FlowBoard',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: theme.colorScheme.onSurface,
-              ),
+              style: AppTextStyles.wordmark(color: c.ink).copyWith(fontSize: 26),
             ),
             const SizedBox(height: 26),
-            const SizedBox(
-              width: 26,
-              height: 26,
-              child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.primary),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: c.ink),
             ),
           ],
         ),

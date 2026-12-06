@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../models/priority.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/flowboard_logo.dart';
-import '../models/member.dart';
+import '../theme/identity_colors.dart';
+import '../widgets/grid_controls.dart';
+import '../widgets/priority_tag.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onDone;
@@ -48,80 +50,73 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     final isLast = _page == _pages.length - 1;
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Row(
-                children: [
-                  const FlowBoardWordmark(iconSize: 24),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: widget.onDone,
-                    child: Text('Skip', style: AppTextStyles.body(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)).copyWith(fontWeight: FontWeight.w600)),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (i) => setState(() => _page = i),
-                children: [
-                  _OnboardingPage(data: _pages[0], illustration: const _OrganizeIllustration()),
-                  _OnboardingPage(data: _pages[1], illustration: const _CollabIllustration()),
-                  _OnboardingPage(data: _pages[2], illustration: const _AiIllustration()),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              child: Row(
-                children: [
-                  Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 12, 0),
+                  child: Row(
                     children: [
-                      for (var i = 0; i < _pages.length; i++)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(right: 6),
-                          width: i == _page ? 22 : 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: i == _page ? AppColors.primary : theme.colorScheme.onSurface.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
+                      Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink)),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: widget.onDone,
+                        style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),
+                        child: const Text('Skip'),
+                      ),
                     ],
                   ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: _next,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.button)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          isLast ? 'Get started' : 'Next',
-                          style: AppTextStyles.bodyLarge(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(Icons.chevron_right, color: Colors.white, size: 20),
-                      ],
-                    ),
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _controller,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    children: [
+                      _OnboardingPage(data: _pages[0], illustration: const _OrganizeIllustration()),
+                      _OnboardingPage(data: _pages[1], illustration: const _CollabIllustration()),
+                      _OnboardingPage(data: _pages[2], illustration: const _AiIllustration()),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: Row(
+                    children: [
+                      Semantics(
+                        label: 'Page ${_page + 1} of ${_pages.length}',
+                        excludeSemantics: true,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < _pages.length; i++)
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                margin: const EdgeInsets.only(right: 6),
+                                width: i == _page ? 24 : 8,
+                                height: 4,
+                                color: i == _page ? c.ink : c.line,
+                              ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      SignalButton(
+                        label: isLast ? 'Get started' : 'Next',
+                        height: 48,
+                        onPressed: _next,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -141,21 +136,18 @@ class _OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Spacer(flex: 2),
-          SizedBox(height: 260, child: Center(child: illustration)),
+          SizedBox(height: 240, child: Center(child: illustration)),
           const Spacer(flex: 2),
-          Text(data.title, style: AppTextStyles.h1(color: theme.colorScheme.onSurface)),
+          Text(data.title, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8)),
           const SizedBox(height: 10),
-          Text(
-            data.body,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.body(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)).copyWith(height: 1.5),
-          ),
+          Text(data.body, style: AppTextStyles.bodyLarge(color: c.muted)),
           const Spacer(),
         ],
       ),
@@ -163,48 +155,73 @@ class _OnboardingPage extends StatelessWidget {
   }
 }
 
-const _milo = Member(id: 'milo', name: 'Milo', initials: 'MS', color: AppColors.priorityHigh);
-const _jun = Member(id: 'jun', name: 'Jun', initials: 'JL', color: AppColors.priorityLow);
+/// A miniature Grid card: priority tag and a title bar.
+class _MiniCard extends StatelessWidget {
+  final Priority priority;
+  final String title;
+  const _MiniCard({required this.priority, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        boxShadow: [BoxShadow(color: c.shadow, blurRadius: 2, offset: const Offset(0, 1))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PriorityTag(priority: priority, showWord: false),
+          const SizedBox(height: 6),
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.smallStrong(color: c.ink)),
+        ],
+      ),
+    );
+  }
+}
 
 class _OrganizeIllustration extends StatelessWidget {
   const _OrganizeIllustration();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    Widget card(Color rule, double h) => Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      height: h,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border(left: BorderSide(color: rule, width: 3)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2))],
-      ),
-    );
-    Widget column(String label, List<Widget> cards) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: theme.colorScheme.onSurface.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(12)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppTextStyles.metaTiny(color: theme.colorScheme.onSurface.withValues(alpha: 0.4)).copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            ...cards,
-          ],
-        ),
-      ),
-    );
+    final c = AppColors.of(context);
+    Widget lane(String label, List<Widget> cards) => Expanded(
+          child: Container(
+            height: 200,
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+            decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
+                  child: Text(label, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 13)),
+                ),
+                const SizedBox(height: 8),
+                ...cards,
+              ],
+            ),
+          ),
+        );
     return SizedBox(
-      width: 260,
-      height: 150,
+      width: 300,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          column('TO DO', [card(AppColors.priorityMedium, 34), card(AppColors.priorityLow, 24)]),
+          lane('To Do', const [
+            _MiniCard(priority: Priority.medium, title: 'Copy'),
+            _MiniCard(priority: Priority.low, title: 'Offline'),
+          ]),
           const SizedBox(width: 8),
-          column('DOING', [card(AppColors.priorityHigh, 34)]),
+          lane('In Progress', const [_MiniCard(priority: Priority.high, title: 'Presence')]),
+          const SizedBox(width: 8),
+          lane('Done', const []),
         ],
       ),
     );
@@ -216,57 +233,48 @@ class _CollabIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     return SizedBox(
-      width: 280,
-      height: 170,
+      width: 300,
+      height: 190,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
             left: 0,
-            top: 20,
-            right: 20,
+            right: 30,
+            top: 34,
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border(left: const BorderSide(color: AppColors.priorityHigh, width: 3)),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 10, offset: const Offset(0, 4))],
+                color: c.card,
+                borderRadius: BorderRadius.circular(AppRadii.card),
+                border: Border.all(color: c.line),
+                boxShadow: [BoxShadow(color: c.shadow, blurRadius: 2, offset: const Offset(0, 1))],
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(color: AppColors.priorityHighBg, borderRadius: BorderRadius.circular(6)),
-                    child: Text('HIGH', style: AppTextStyles.badge(color: AppColors.priorityHighText).copyWith(fontSize: 9)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text('editing now', style: AppTextStyles.metaSmall(color: theme.colorScheme.onSurface.withValues(alpha: 0.5))),
-                  ),
+                  const PriorityTag(priority: Priority.high),
+                  const SizedBox(height: 8),
+                  Text('Realtime cursor presence', style: AppTextStyles.cardTitle(color: c.ink)),
                 ],
               ),
             ),
           ),
+          Positioned(right: 0, top: 6, child: _CursorTag(name: 'Milo', stored: AppColors.priorityHigh)),
+          Positioned(left: 16, top: 118, child: _CursorTag(name: 'Jun', stored: AppColors.priorityLow)),
           Positioned(
-            right: 0,
-            top: 0,
-            child: _CursorPill(member: _milo),
-          ),
-          Positioned(
-            left: 10,
-            bottom: 20,
-            child: _CursorPill(member: _jun),
-          ),
-          Positioned(
-            right: 20,
-            bottom: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(7)),
-              child: Text('LIVE', style: AppTextStyles.metaSmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
+            left: 0,
+            bottom: 0,
+            child: Row(
+              children: [
+                Icon(Icons.visibility_outlined, size: 19, color: c.ink),
+                const SizedBox(width: 6),
+                Text('2 viewing', style: AppTextStyles.bodyStrong(color: c.ink)),
+                const SizedBox(width: 6),
+                Text('Milo, Jun', style: AppTextStyles.body(color: c.muted)),
+              ],
             ),
           ),
         ],
@@ -275,16 +283,26 @@ class _CollabIllustration extends StatelessWidget {
   }
 }
 
-class _CursorPill extends StatelessWidget {
-  final Member member;
-  const _CursorPill({required this.member});
+class _CursorTag extends StatelessWidget {
+  final String name;
+  final Color stored;
+  const _CursorTag({required this.name, required this.stored});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: member.color, borderRadius: BorderRadius.circular(999)),
-      child: Text(member.name, style: AppTextStyles.bodySmall(color: Colors.white).copyWith(fontWeight: FontWeight.w700)),
+    final fill = displayColor(stored);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.near_me, size: 18, color: fill),
+        Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(AppRadii.tag)),
+          child: Text(name, style: AppTextStyles.caption(color: Colors.white)),
+        ),
+      ],
     );
   }
 }
@@ -294,62 +312,52 @@ class _AiIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const items = ['Define the presence payload schema', 'Interpolate cursor positions client-side'];
+    final c = AppColors.of(context);
+    const items = ['Define the presence payload schema', 'Interpolate cursor positions client-side', 'Fade idle viewers'];
     return SizedBox(
-      width: 280,
+      width: 300,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border(left: const BorderSide(color: AppColors.priorityMedium, width: 3)),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
-            ),
-            child: Row(
-              children: [
-                Expanded(child: Text('Refine onboarding copy', style: AppTextStyles.bodySemibold(color: theme.colorScheme.onSurface))),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                  decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(8)),
-                  child: Text('AI', style: AppTextStyles.metaSmall(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
-                ),
-              ],
-            ),
+          Row(
+            children: [
+              Icon(Icons.auto_awesome, size: 18, color: c.ink),
+              const SizedBox(width: 8),
+              Text('Suggested subtasks', style: AppTextStyles.column(color: c.ink)),
+              const SizedBox(width: 8),
+              Text('1 of 3', style: AppTextStyles.small(color: c.muted)),
+            ],
           ),
-          const SizedBox(height: 10),
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: theme.dividerColor),
-            ),
-            child: Column(
-              children: [
-                for (var i = 0; i < items.length; i++)
+          const SizedBox(height: 8),
+          Container(height: 1, color: c.line),
+          for (var i = 0; i < items.length; i++)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+              child: Row(
+                children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    width: 18,
+                    height: 18,
                     decoration: BoxDecoration(
-                      border: i == items.length - 1 ? null : Border(bottom: BorderSide(color: theme.dividerColor)),
+                      color: i == 0 ? c.ink : Colors.transparent,
+                      border: Border.all(color: c.ink, width: 2),
+                      borderRadius: BorderRadius.circular(AppRadii.tag),
                     ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                          child: const Icon(Icons.check, size: 11, color: Colors.white),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(child: Text(items[i], style: AppTextStyles.bodySmall(color: theme.colorScheme.onSurface))),
-                      ],
+                    child: i == 0 ? Icon(Icons.check, size: 14, color: c.canvas) : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      items[i],
+                      style: AppTextStyles.body(color: i == 0 ? c.muted : c.ink).copyWith(
+                        decoration: i == 0 ? TextDecoration.lineThrough : null,
+                      ),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
