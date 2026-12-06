@@ -372,7 +372,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-            child: form,
+            child: Center(child: form),
           ),
         ),
       );

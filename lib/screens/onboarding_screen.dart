@@ -52,12 +52,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final isLast = _page == _pages.length - 1;
+    final size = MediaQuery.sizeOf(context);
+    final sideways = size.width > size.height && size.height < 500;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: BoxConstraints(maxWidth: sideways ? 800 : 560),
             child: Column(
               children: [
                 Padding(
@@ -137,20 +139,51 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Spacer(flex: 2),
-          SizedBox(height: 240, child: Center(child: illustration)),
-          const Spacer(flex: 2),
-          Text(data.title, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8)),
-          const SizedBox(height: 10),
-          Text(data.body, style: AppTextStyles.bodyLarge(color: c.muted)),
-          const Spacer(),
-        ],
-      ),
+    final title = Text(data.title, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8));
+    final body = Text(data.body, style: AppTextStyles.bodyLarge(color: c.muted));
+    return LayoutBuilder(
+      builder: (context, box) {
+        // A phone held sideways is too short to stack the illustration over
+        // the text, so they sit side by side.
+        if (box.maxHeight < 400 && box.maxWidth > box.maxHeight) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(width: 300, height: 240, child: Center(child: illustration)),
+                  ),
+                ),
+                const SizedBox(width: 32),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [title, const SizedBox(height: 10), body],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Spacer(flex: 2),
+              SizedBox(height: 240, child: Center(child: illustration)),
+              const Spacer(flex: 2),
+              title,
+              const SizedBox(height: 10),
+              body,
+              const Spacer(),
+            ],
+          ),
+        );
+      },
     );
   }
 }
