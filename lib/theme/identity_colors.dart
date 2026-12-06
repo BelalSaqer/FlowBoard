@@ -34,7 +34,7 @@ const Map<int, Color> _exact = {
   0xFFDEA33C: IdentitySwatches.olive, // AppColors.accentAmberDeep
   0xFF8E79FF: IdentitySwatches.slate, // AppColors.primaryLight
   0xFF3B9E77: IdentitySwatches.moss, // old board palette green
-  0xFF34C77B: IdentitySwatches.moss, // old success green
+  0xFF34C77B: IdentitySwatches.olive, // old success green (distinct from moss in the board palette)
   0xFF8C88A8: IdentitySwatches.stone, // old faint grey
   0xFF6C6880: IdentitySwatches.stone, // old muted grey
 };

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/member.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import 'member_avatar.dart';
 
@@ -15,30 +16,28 @@ class RoleBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     final isOwner = role == 'owner';
     final label = role[0].toUpperCase() + role.substring(1);
+    final editable = !isOwner && onTap != null;
     return InkWell(
       onTap: isOwner ? null : onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AppRadii.button),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        height: 34,
+        padding: EdgeInsets.only(left: 12, right: editable ? 8 : 12),
         decoration: BoxDecoration(
-          color: isOwner ? AppColors.primaryTint : theme.colorScheme.onSurface.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(999),
+          color: isOwner ? c.ink : Colors.transparent,
+          border: Border.all(color: isOwner ? c.ink : (editable ? c.lineStrong : c.line)),
+          borderRadius: BorderRadius.circular(AppRadii.button),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label,
-              style: AppTextStyles.bodySmall(
-                color: isOwner ? AppColors.primary : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              ).copyWith(fontWeight: FontWeight.w600),
-            ),
-            if (!isOwner && onTap != null) ...[
-              const SizedBox(width: 2),
-              Icon(Icons.keyboard_arrow_down, size: 16, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+            Text(label, style: AppTextStyles.smallStrong(color: isOwner ? c.canvas : c.ink)),
+            if (editable) ...[
+              const SizedBox(width: 4),
+              Icon(Icons.expand_more, size: 18, color: c.muted),
             ],
           ],
         ),
@@ -58,15 +57,16 @@ class MemberRoleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    final c = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
       child: Row(
         children: [
-          MemberAvatar(member: member, size: 40),
+          MemberAvatar(member: member, size: 36),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(member.name, style: AppTextStyles.bodyLarge(color: theme.colorScheme.onSurface).copyWith(fontWeight: FontWeight.w600)),
+            child: Text(member.name, style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15)),
           ),
           RoleBadge(role: role, onTap: onRoleTap),
         ],
@@ -90,7 +90,7 @@ Future<String?> showRolePickerDialog(BuildContext context, String currentRole) {
             child: Row(
               children: [
                 Expanded(child: Text(r[0].toUpperCase() + r.substring(1))),
-                if (r == currentRole) const Icon(Icons.check, size: 18, color: AppColors.primary),
+                if (r == currentRole) Icon(Icons.check, size: 18, color: AppColors.of(context).ink),
               ],
             ),
           ),
