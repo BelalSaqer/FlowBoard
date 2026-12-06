@@ -2,27 +2,43 @@ import 'package:flutter/material.dart';
 import '../models/board_column.dart';
 import '../models/task_card.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import 'grid_controls.dart';
 import 'task_card_widget.dart';
 import 'task_drag_data.dart';
 
-const _columnDotColors = {
-  BoardColumnId.todo: AppColors.textFaintLight,
-  BoardColumnId.inProgress: AppColors.primary,
-  BoardColumnId.done: AppColors.priorityLowAlt,
-};
-
+/// One column of the board, drawn as a Grid lane.
+///
+/// On desktop the lane carries the column's only header (name, count, "+"
+/// and a 2px ink rule). On phone the header is off because the tab row above
+/// the board already names the column.
+///
+/// Drag and drop: cards are LongPressDraggables inside DragTargets; the drop
+/// index comes from which half of a card the pointer is over. While a card is
+/// dragged, its origin shows a dashed lineStrong ghost and the place it will
+/// land shows a dashed ink slot the size of the dragged card.
 class BoardColumnView extends StatelessWidget {
   final BoardColumnId columnId;
   final List<TaskCard> tasks;
-  final double width;
+
+  /// Fixed lane width, or null to fill the available width.
+  final double? width;
+
+  final bool showHeader;
+
+  /// Phone wording for the empty state (drop on the tab instead of the lane).
+  final bool phoneHints;
+
   final BoardColumnId? hoverColumn;
   final int? hoverIndex;
-  final void Function(TaskDragData data, int index, BoardColumnId column)
-  onHover;
-  final void Function(TaskDragData data, BoardColumnId column, int index)
-  onDrop;
-  final void Function(TaskDragData data) onDragStarted;
+
+  /// Size of the card being dragged, used for the drop slot.
+  final Size? dragSize;
+
+  final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
+  final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
+  final void Function(TaskDragData data, Size size) onDragStarted;
   final VoidCallback onDragEnd;
   final void Function(DragUpdateDetails details) onDragUpdateGlobal;
   final void Function(TaskCard task) onOpenTask;
@@ -36,9 +52,12 @@ class BoardColumnView extends StatelessWidget {
     super.key,
     required this.columnId,
     required this.tasks,
-    required this.width,
+    this.width,
+    this.showHeader = true,
+    this.phoneHints = false,
     required this.hoverColumn,
     required this.hoverIndex,
+    this.dragSize,
     required this.onHover,
     required this.onDrop,
     required this.onDragStarted,
@@ -56,96 +75,116 @@ class BoardColumnView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox(
+    final c = AppColors.of(context);
+    final slotHeight = dragSize?.height ?? 96;
+    final showSlotAt = _isHoverTarget ? hoverIndex : null;
+
+    return Container(
       width: width,
+      decoration: BoxDecoration(
+        color: c.lane,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: _columnDotColors[columnId],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  columnId.label.toUpperCase(),
-                  style: AppTextStyles.bodySmall(
-                    color: theme.colorScheme.onSurface,
-                  ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.2),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '${tasks.length}',
-                    style: AppTextStyles.meta(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          if (showHeader) _ColumnHeader(
+            columnId: columnId,
+            count: tasks.length,
+            onAdd: canEdit ? () => onOpenNewTask(columnId) : null,
           ),
           Expanded(
             child: tasks.isEmpty
                 ? _EmptyColumnTarget(
                     columnId: columnId,
-                    isHovering: _isHoverTarget,
+                    phoneHints: phoneHints,
+                    slotHeight: slotHeight,
                     onHover: onHover,
                     onDrop: onDrop,
                   )
-                : ListView(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    children: [
-                      for (var i = 0; i < tasks.length; i++) ...[
-                        _Gap(show: _isHoverTarget && hoverIndex == i),
-                        _CardSlot(
-                          task: tasks[i],
-                          index: i,
+                : CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        sliver: SliverList.list(
+                          children: [
+                            for (var i = 0; i < tasks.length; i++) ...[
+                              if (showSlotAt == i) _DropSlot(height: slotHeight),
+                              _CardSlot(
+                                task: tasks[i],
+                                index: i,
+                                columnId: columnId,
+                                canDrag: canEdit && !selectionMode,
+                                onHover: onHover,
+                                onDrop: onDrop,
+                                onDragStarted: onDragStarted,
+                                onDragEnd: onDragEnd,
+                                onDragUpdateGlobal: onDragUpdateGlobal,
+                                onOpenTask: selectionMode ? (t) => onToggleSelect?.call(t.id) : onOpenTask,
+                                selectionMode: selectionMode,
+                                selected: selectedTaskIds.contains(tasks[i].id),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                            if (showSlotAt == tasks.length) _DropSlot(height: slotHeight),
+                          ],
+                        ),
+                      ),
+                      // The rest of the lane below the last card is a drop
+                      // target for "put it at the end".
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _TrailingTarget(
                           columnId: columnId,
-                          canDrag: canEdit && !selectionMode,
+                          endIndex: tasks.length,
                           onHover: onHover,
                           onDrop: onDrop,
-                          onDragStarted: onDragStarted,
-                          onDragEnd: onDragEnd,
-                          onDragUpdateGlobal: onDragUpdateGlobal,
-                          onOpenTask: selectionMode ? (t) => onToggleSelect?.call(t.id) : onOpenTask,
-                          selectionMode: selectionMode,
-                          selected: selectedTaskIds.contains(tasks[i].id),
                         ),
-                        const SizedBox(height: 9),
-                      ],
-                      _Gap(show: _isHoverTarget && hoverIndex == tasks.length),
-                      _TrailingTarget(
-                        columnId: columnId,
-                        endIndex: tasks.length,
-                        onHover: onHover,
-                        onDrop: onDrop,
                       ),
                     ],
                   ),
           ),
-          if (canEdit)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: _AddTaskButton(
-                onTap: () => onOpenNewTask(columnId),
-              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ColumnHeader extends StatelessWidget {
+  final BoardColumnId columnId;
+  final int count;
+  final VoidCallback? onAdd;
+  const _ColumnHeader({required this.columnId, required this.count, this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      height: 44,
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
+      child: Row(
+        children: [
+          const SizedBox(width: 2),
+          Semantics(
+            header: true,
+            label: '${columnId.label}, $count task${count == 1 ? '' : 's'}',
+            excludeSemantics: true,
+            child: Row(
+              children: [
+                Text(columnId.label, style: AppTextStyles.column(color: c.ink)),
+                const SizedBox(width: 8),
+                Text('$count', style: AppTextStyles.body(color: c.muted)),
+              ],
+            ),
+          ),
+          const Spacer(),
+          if (onAdd != null)
+            IconButton(
+              tooltip: 'Add a task to ${columnId.label} (n)',
+              onPressed: onAdd,
+              icon: Icon(Icons.add, size: 20, color: c.ink),
+              style: IconButton.styleFrom(minimumSize: const Size(36, 36), fixedSize: const Size(36, 36)),
             ),
         ],
       ),
@@ -153,20 +192,18 @@ class BoardColumnView extends StatelessWidget {
   }
 }
 
-class _Gap extends StatelessWidget {
-  final bool show;
-  const _Gap({required this.show});
+/// Where the dragged card will land: a 2px dashed ink outline on the line
+/// colour, the size of the dragged card.
+class _DropSlot extends StatelessWidget {
+  final double height;
+  const _DropSlot({required this.height});
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
-      height: show ? 10 : 0,
-      margin: EdgeInsets.symmetric(vertical: show ? 3 : 0),
-      decoration: BoxDecoration(
-        color: AppColors.primaryTint,
-        borderRadius: BorderRadius.circular(6),
-      ),
+    final c = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: DashedBox(height: height, color: c.ink, strokeWidth: 2, fill: c.line),
     );
   }
 }
@@ -175,11 +212,9 @@ class _CardSlot extends StatelessWidget {
   final TaskCard task;
   final int index;
   final BoardColumnId columnId;
-  final void Function(TaskDragData data, int index, BoardColumnId column)
-  onHover;
-  final void Function(TaskDragData data, BoardColumnId column, int index)
-  onDrop;
-  final void Function(TaskDragData data) onDragStarted;
+  final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
+  final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
+  final void Function(TaskDragData data, Size size) onDragStarted;
   final VoidCallback onDragEnd;
   final void Function(DragUpdateDetails details) onDragUpdateGlobal;
   final void Function(TaskCard task) onOpenTask;
@@ -204,28 +239,26 @@ class _CardSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final data = TaskDragData(taskId: task.id, fromColumn: task.column);
 
     if (selectionMode) {
       return Stack(
         children: [
-          Opacity(
-            opacity: selected ? 0.55 : 1,
-            child: TaskCardWidget(task: task, onTap: () => onOpenTask(task)),
-          ),
+          TaskCardWidget(task: task, onTap: () => onOpenTask(task)),
           Positioned(
-            top: 8,
-            right: 8,
+            top: 12,
+            right: 12,
             child: IgnorePointer(
               child: Container(
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : Colors.transparent,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: selected ? AppColors.primary : Theme.of(context).dividerColor, width: 1.6),
+                  color: selected ? c.ink : c.card,
+                  borderRadius: BorderRadius.circular(AppRadii.tag),
+                  border: Border.all(color: selected ? c.ink : c.lineStrong, width: 1.5),
                 ),
-                child: selected ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+                child: selected ? Icon(Icons.check, size: 16, color: c.canvas) : null,
               ),
             ),
           ),
@@ -251,30 +284,59 @@ class _CardSlot extends StatelessWidget {
         onDrop(details.data, columnId, index);
       },
       builder: (context, candidates, rejected) {
-        return LongPressDraggable<TaskDragData>(
-          data: data,
-          delay: const Duration(milliseconds: 220),
-          onDragStarted: () => onDragStarted(data),
-          onDragUpdate: onDragUpdateGlobal,
-          onDragEnd: (_) => onDragEnd(),
-          onDraggableCanceled: (_, _) => onDragEnd(),
-          feedback: Material(
-            color: Colors.transparent,
-            child: SizedBox(
-              width: 262,
-              child: Transform.rotate(
-                angle: 0.02,
-                child: TaskCardWidget(task: task),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = constraints.maxWidth;
+            return LongPressDraggable<TaskDragData>(
+              data: data,
+              delay: const Duration(milliseconds: 220),
+              onDragStarted: () {
+                final box = context.findRenderObject();
+                final size = box is RenderBox ? box.size : Size(cardWidth, 96);
+                onDragStarted(data, size);
+              },
+              onDragUpdate: onDragUpdateGlobal,
+              onDragEnd: (_) => onDragEnd(),
+              onDraggableCanceled: (_, _) => onDragEnd(),
+              feedback: _LiftedCard(task: task, width: cardWidth),
+              // The origin: a faint dashed outline where the card came from.
+              childWhenDragging: Stack(
+                children: [
+                  Opacity(opacity: 0, child: TaskCardWidget(task: task)),
+                  Positioned.fill(child: DashedBox(color: c.lineStrong, strokeWidth: 1.5)),
+                ],
               ),
-            ),
-          ),
-          childWhenDragging: Opacity(
-            opacity: 0.35,
-            child: TaskCardWidget(task: task),
-          ),
-          child: TaskCardWidget(task: task, onTap: () => onOpenTask(task)),
+              child: TaskCardWidget(task: task, onTap: () => onOpenTask(task)),
+            );
+          },
         );
       },
+    );
+  }
+}
+
+/// The card under the finger: tilted 2 degrees with a deep shadow.
+class _LiftedCard extends StatelessWidget {
+  final TaskCard task;
+  final double width;
+  const _LiftedCard({required this.task, required this.width});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: Transform.rotate(
+        angle: -0.035,
+        child: Container(
+          width: width,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadii.card),
+            boxShadow: [BoxShadow(color: c.lift, blurRadius: 44, offset: const Offset(0, 22))],
+          ),
+          child: TaskCardWidget(task: task),
+        ),
+      ),
     );
   }
 }
@@ -282,10 +344,8 @@ class _CardSlot extends StatelessWidget {
 class _TrailingTarget extends StatelessWidget {
   final BoardColumnId columnId;
   final int endIndex;
-  final void Function(TaskDragData data, int index, BoardColumnId column)
-  onHover;
-  final void Function(TaskDragData data, BoardColumnId column, int index)
-  onDrop;
+  final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
+  final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
 
   const _TrailingTarget({
     required this.columnId,
@@ -299,104 +359,95 @@ class _TrailingTarget extends StatelessWidget {
     return DragTarget<TaskDragData>(
       onWillAcceptWithDetails: (details) => true,
       onMove: (details) => onHover(details.data, endIndex, columnId),
-      onAcceptWithDetails: (details) =>
-          onDrop(details.data, columnId, endIndex),
+      onAcceptWithDetails: (details) => onDrop(details.data, columnId, endIndex),
       builder: (context, candidates, rejected) =>
-          SizedBox(height: candidates.isNotEmpty ? 56 : 32, width: double.infinity),
+          const SizedBox(height: 48, width: double.infinity),
     );
   }
 }
 
 class _EmptyColumnTarget extends StatelessWidget {
   final BoardColumnId columnId;
-  final bool isHovering;
-  final void Function(TaskDragData data, int index, BoardColumnId column)
-  onHover;
-  final void Function(TaskDragData data, BoardColumnId column, int index)
-  onDrop;
+  final bool phoneHints;
+  final double slotHeight;
+  final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
+  final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
 
   const _EmptyColumnTarget({
     required this.columnId,
-    required this.isHovering,
+    required this.phoneHints,
+    required this.slotHeight,
     required this.onHover,
     required this.onDrop,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return DragTarget<TaskDragData>(
       onWillAcceptWithDetails: (details) => true,
       onMove: (details) => onHover(details.data, 0, columnId),
       onAcceptWithDetails: (details) => onDrop(details.data, columnId, 0),
       builder: (context, candidates, rejected) {
-        final active = candidates.isNotEmpty;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: active
-                  ? AppColors.primary
-                  : theme.dividerColor,
-              style: BorderStyle.solid,
-              width: active ? 1.4 : 1,
+        if (candidates.isNotEmpty) {
+          return Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              child: _DropSlot(height: slotHeight),
             ),
-            borderRadius: BorderRadius.circular(15),
-            color: active ? AppColors.primaryTintSoft : null,
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 14),
-          alignment: Alignment.topCenter,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                columnId.emptyLabel,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmall(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                ).copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Drag a card here or add one below.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmall(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                ).copyWith(height: 1.4),
-              ),
-            ],
-          ),
-        );
+          );
+        }
+        return EmptyColumnMessage(columnId: columnId, phoneHints: phoneHints);
       },
     );
   }
 }
 
-class _AddTaskButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _AddTaskButton({required this.onTap});
+/// The empty-column state: an icon, a short title and one line of help.
+class EmptyColumnMessage extends StatelessWidget {
+  final BoardColumnId columnId;
+  final bool phoneHints;
+  const EmptyColumnMessage({super.key, required this.columnId, this.phoneHints = false});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Tooltip(
-      message: 'Add a task to this column (n)',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.dividerColor),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            '+ Add task',
-            style: AppTextStyles.bodySmall(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            ).copyWith(fontWeight: FontWeight.w600),
-          ),
+    final c = AppColors.of(context);
+    final (icon, title, hint) = switch (columnId) {
+      BoardColumnId.todo => (
+          Icons.add_box_outlined,
+          'Nothing to do',
+          phoneHints ? 'Tap New task to add the first card.' : 'Add a card with + or drag one here.',
+        ),
+      BoardColumnId.inProgress => (
+          Icons.pending_outlined,
+          'Nothing in progress',
+          phoneHints
+              ? 'Long-press a card in another column and drop it on the In Progress tab.'
+              : 'Drag a card here when work starts.',
+        ),
+      BoardColumnId.done => (
+          Icons.check_box_outlined,
+          'Nothing done yet',
+          phoneHints
+              ? 'Long-press a card in another column and drop it on the Done tab.'
+              : 'Drag a card here when it is finished.',
+        ),
+    };
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 26, color: c.muted),
+            const SizedBox(height: 10),
+            Text(title, textAlign: TextAlign.center, style: AppTextStyles.bodyStrong(color: c.ink)),
+            const SizedBox(height: 4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: Text(hint, textAlign: TextAlign.center, style: AppTextStyles.small(color: c.muted)),
+            ),
+          ],
         ),
       ),
     );

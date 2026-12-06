@@ -128,8 +128,13 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     setState(() => _activeColumn = i);
   }
 
-  void _onDragStarted(TaskDragData data) {
-    setState(() => _isDragging = true);
+  Size? _dragSize;
+
+  void _onDragStarted(TaskDragData data, Size size) {
+    setState(() {
+      _isDragging = true;
+      _dragSize = size;
+    });
   }
 
   void _onDragEnd() {
@@ -515,6 +520,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
                       width: _columnWidth,
                       hoverColumn: _hoverColumn,
                       hoverIndex: _hoverIndex,
+                      dragSize: _dragSize,
                       onHover: _onHover,
                       onDrop: _onDrop,
                       onDragStarted: _onDragStarted,
