@@ -93,14 +93,13 @@ void main() {
 
     expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.text('Continue with Apple'), findsOneWidget);
-    expect(find.text('Continue with Email'), findsOneWidget);
-    expect(find.text('Continue as Guest'), findsOneWidget);
+    expect(find.text('Continue as guest'), findsOneWidget);
 
-    // Expanding the email section should reveal the new field labels.
-    await tester.tap(find.text('Continue with Email'));
-    await tester.pumpAndSettle();
-    expect(find.text('EMAIL'), findsOneWidget);
-    expect(find.text('PASSWORD'), findsOneWidget);
+    // Email and password sit inline, no expander.
+    expect(find.text('or with email'), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Sign in'), findsWidgets);
   });
 
   testWidgets('Join with an invite link dialog joins a real board from a pasted URL', (WidgetTester tester) async {
