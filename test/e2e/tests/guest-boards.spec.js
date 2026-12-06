@@ -1,11 +1,13 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-// Coordinates below match the sign-in screen's layout at this exact
-// viewport size (see lib/screens/sign_in_screen.dart) — "Continue as
-// Guest" sits centered near the bottom of the auth card. If this starts
-// failing after a sign-in screen redesign, re-capture the coordinate
-// from a fresh screenshot rather than guessing.
+// Coordinates below match the layout at this exact viewport size. A fresh
+// browser shows onboarding first, so the test taps "Skip" (top right of
+// lib/screens/onboarding_screen.dart), then the full-width "Continue as
+// guest" button under "Just looking around?" in
+// lib/screens/sign_in_screen.dart. If this starts failing after a
+// redesign, re-capture the coordinates from a fresh screenshot rather
+// than guessing.
 test.use({ viewport: { width: 400, height: 850 } });
 
 test('guest sign-in reaches a populated demo board list', async ({ page }) => {
@@ -15,7 +17,10 @@ test('guest sign-in reaches a populated demo board list', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
 
-  await page.mouse.click(200, 425); // "Continue as Guest"
+  await page.mouse.click(361, 25); // onboarding "Skip"
+  await page.waitForTimeout(1500);
+
+  await page.mouse.click(200, 701); // "Continue as guest"
   await page.waitForTimeout(3000);
 
   await page.screenshot({ path: 'test-results/guest-boards.png' });
