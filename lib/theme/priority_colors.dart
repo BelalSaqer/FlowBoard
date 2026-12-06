@@ -33,18 +33,3 @@ PriorityStyle priorityStyleFor(Priority priority, AppColors c) {
   }
 }
 
-// Legacy API, removed in the cleanup commit once no screen uses it.
-class PriorityColorSet {
-  final Color accent;
-  final Color background;
-  final Color text;
-  const PriorityColorSet(this.accent, this.background, this.text);
-}
-
-PriorityColorSet priorityColorsFor(Priority priority, Brightness brightness) {
-  final s = priorityStyleFor(
-    priority,
-    brightness == Brightness.dark ? AppColors.dark : AppColors.light,
-  );
-  return PriorityColorSet(s.border, s.fill, s.text);
-}

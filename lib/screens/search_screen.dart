@@ -3,21 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/saved_filters.dart';
 import '../models/board.dart';
 import '../models/board_column.dart';
-import '../models/member.dart';
 import '../models/priority.dart';
 import '../models/task_card.dart';
 import '../providers/board_tasks_provider.dart';
-import 'package:intl/intl.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/priority_colors.dart';
 import '../widgets/app_shell.dart';
-import '../widgets/grid_controls.dart';
-import '../widgets/member_avatar.dart';
-import '../widgets/overdue_label.dart';
-import '../widgets/priority_tag.dart';
 import 'task_detail_sheet.dart';
+import '../widgets/search/search_hit_row.dart';
+import '../widgets/search/search_filter_panel.dart';
 
 /// Real (not decorative) search + filter over a board's tasks: text
 /// match on title, multi-select priority and assignee filters. The
@@ -175,7 +169,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        _FilterToggle(
+                        FilterToggle(
                           open: _filterOpen,
                           count: _filterCount,
                           onTap: () => setState(() => _filterOpen = !_filterOpen),
@@ -189,7 +183,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         runSpacing: 8,
                         children: [
                           for (final f in _savedFilters)
-                            _SavedFilterChip(
+                            SavedFilterChip(
                               filter: f,
                               onTap: () => _applySavedFilter(f),
                               onDelete: () => _deleteSavedFilter(f),
@@ -199,7 +193,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                     if (_filterOpen) ...[
                       const SizedBox(height: 12),
-                      _FilterPanel(
+                      SearchFilterPanel(
                         board: widget.board,
                         selectedPriorities: _fPriority,
                         selectedAssigneeIds: _fAssigneeIds,
@@ -228,7 +222,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     else ...[
                       Container(height: 2, color: c.ink),
                       for (final t in hits)
-                        _HitRow(
+                        SearchHitRow(
                           task: t,
                           onTap: () => showTaskSheet(context, boardId: widget.board.id, taskId: t.id),
                         ),
@@ -239,277 +233,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// "Filter" with the number of active filters; ink when the panel is open.
-class _FilterToggle extends StatelessWidget {
-  final bool open;
-  final int count;
-  final VoidCallback onTap;
-  const _FilterToggle({required this.open, required this.count, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final fg = open ? c.canvas : c.ink;
-    return Semantics(
-      button: true,
-      toggled: open,
-      label: count > 0 ? 'Filter, $count active' : 'Filter',
-      excludeSemantics: true,
-      child: Material(
-        color: open ? c.ink : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: open ? c.ink : c.lineStrong),
-          borderRadius: BorderRadius.circular(AppRadii.button),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadii.button),
-          child: SizedBox(
-            height: 48,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.filter_list, size: 20, color: fg),
-                  const SizedBox(width: 6),
-                  Text('Filter', style: AppTextStyles.button(color: fg)),
-                  if (count > 0) ...[
-                    const SizedBox(width: 8),
-                    CountBadge(count: count, ring: open),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SavedFilterChip extends StatelessWidget {
-  final SavedFilter filter;
-  final VoidCallback onTap;
-  final VoidCallback onDelete;
-  const _SavedFilterChip({required this.filter, required this.onTap, required this.onDelete});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Tooltip(
-      message: 'Apply "${filter.name}" (long-press to delete)',
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onDelete,
-        borderRadius: BorderRadius.circular(AppRadii.tag),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            border: Border.all(color: c.lineStrong),
-            borderRadius: BorderRadius.circular(AppRadii.tag),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.bookmark_outline, size: 16, color: c.ink),
-              const SizedBox(width: 6),
-              Text(filter.name, style: AppTextStyles.smallStrong(color: c.ink)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterPanel extends StatelessWidget {
-  final Board board;
-  final Set<Priority> selectedPriorities;
-  final Set<String> selectedAssigneeIds;
-  final bool overdue;
-  final bool dueSoon;
-  final void Function(Priority) onTogglePriority;
-  final void Function(String) onToggleAssignee;
-  final VoidCallback onToggleOverdue;
-  final VoidCallback onToggleDueSoon;
-  final VoidCallback onClear;
-  final VoidCallback onApply;
-  final VoidCallback? onSave;
-
-  const _FilterPanel({
-    required this.board,
-    required this.selectedPriorities,
-    required this.selectedAssigneeIds,
-    required this.overdue,
-    required this.dueSoon,
-    required this.onTogglePriority,
-    required this.onToggleAssignee,
-    required this.onToggleOverdue,
-    required this.onToggleDueSoon,
-    required this.onClear,
-    required this.onApply,
-    this.onSave,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    Widget heading(String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(text, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 15)),
-        );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          heading('Priority'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in Priority.values)
-                _ToggleChip(
-                  label: '${p.code} ${p.label}',
-                  selected: selectedPriorities.contains(p),
-                  onTap: () => onTogglePriority(p),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          heading('Due date'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _ToggleChip(label: 'Overdue', icon: Icons.schedule, selected: overdue, onTap: onToggleOverdue),
-              _ToggleChip(label: 'Due soon', icon: Icons.event, selected: dueSoon, onTap: onToggleDueSoon),
-            ],
-          ),
-          const SizedBox(height: 16),
-          heading('Assignee'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final m in board.members)
-                _ToggleChip(
-                  label: m.name,
-                  avatar: m,
-                  selected: selectedAssigneeIds.contains(m.id),
-                  onTap: () => onToggleAssignee(m.id),
-                ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              if (onSave != null)
-                TextButton.icon(
-                  onPressed: onSave,
-                  style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),
-                  icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                  label: const Text('Save this filter'),
-                ),
-              const Spacer(),
-              LineButton(label: 'Clear', onPressed: onClear),
-              const SizedBox(width: 8),
-              SignalButton(label: 'Apply', onPressed: onApply),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A filter toggle: outlined when off, ink with canvas text when on.
-class _ToggleChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-  final Member? avatar;
-  const _ToggleChip({required this.label, required this.selected, required this.onTap, this.icon, this.avatar});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final fg = selected ? c.canvas : c.ink;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? c.ink : c.canvas,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: selected ? c.ink : c.lineStrong),
-          borderRadius: BorderRadius.circular(AppRadii.button),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadii.button),
-          child: Container(
-            height: 36,
-            padding: EdgeInsets.only(left: avatar != null ? 4 : 12, right: 12),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (avatar != null) ...[MemberAvatar(member: avatar!, size: 26), const SizedBox(width: 8)],
-                if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 6)],
-                Text(label, style: AppTextStyles.smallStrong(color: fg)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HitRow extends StatelessWidget {
-  final TaskCard task;
-  final VoidCallback onTap;
-  const _HitRow({required this.task, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.cardTitle(color: c.ink)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 14,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  PriorityTag(priority: task.priority),
-                  Text(task.column.label, style: AppTextStyles.small(color: c.muted)),
-                  Text(task.assignee.name, style: AppTextStyles.small(color: c.muted)),
-                  if (task.dueDate != null)
-                    task.isOverdue
-                        ? OverdueLabel(date: task.dueDate!)
-                        : Text('Due · ${DateFormat('MMM d').format(task.dueDate!)}', style: AppTextStyles.smallStrong(color: c.ink)),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

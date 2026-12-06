@@ -13,7 +13,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/rich_text_content.dart';
-import '../widgets/task_sheet_parts.dart';
+import '../widgets/task_sheet/task_discussion.dart';
+import '../widgets/task_sheet/task_image_well.dart';
+import '../widgets/task_sheet/task_properties.dart';
+import '../widgets/task_sheet/task_subtasks.dart';
 import 'auth_gate.dart';
 
 const _maxAttachmentBytes = 120 * 1024;

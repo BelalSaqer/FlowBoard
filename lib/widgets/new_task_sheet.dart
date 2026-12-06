@@ -195,7 +195,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              for (final label in presetLabelColors.keys)
+                              for (final label in presetLabels)
                                 LabelChip(
                                   label: label,
                                   selected: _labels.contains(label),

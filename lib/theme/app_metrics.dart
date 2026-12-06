@@ -4,8 +4,6 @@ import 'package:flutter/widgets.dart';
 class AppRadii {
   AppRadii._();
 
-  static const avatar = 999.0;
-
   /// Task cards, buttons, inputs, lanes.
   static const card = 6.0;
   static const button = 6.0;
@@ -18,13 +16,6 @@ class AppRadii {
 
   /// The floating "New task" / "New board" action.
   static const fab = 16.0;
-
-  // Legacy names, removed in the cleanup commit.
-  static const cardFull = card;
-  static const chip = tag;
-  static const modalTop = sheet;
-  static const pill = button;
-  static const liveBadge = tag;
 }
 
 /// Layout breakpoints.

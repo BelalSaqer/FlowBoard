@@ -97,16 +97,4 @@ class AppTextStyles {
   static TextStyle badge({Color? color}) =>
       _ui(fontSize: 11, fontWeight: FontWeight.w700, height: 1, color: color);
 
-  // ---- Legacy names, removed in the cleanup commit -----------------------
-  // Mapped onto Plex so nothing draws in the old fonts in the meantime.
-
-  static TextStyle h1({Color? color}) => title(color: color);
-  static TextStyle h2({Color? color}) => heading(color: color).copyWith(fontSize: 22);
-  static TextStyle h3({Color? color}) => heading(color: color);
-  static TextStyle bodySmall({Color? color}) => small(color: color);
-  static TextStyle bodySemibold({Color? color}) => bodyStrong(color: color);
-  static TextStyle metaMedium({Color? color}) => small(color: color);
-  static TextStyle meta({Color? color}) => caption(color: color);
-  static TextStyle metaSmall({Color? color}) => caption(color: color);
-  static TextStyle metaTiny({Color? color}) => caption(color: color).copyWith(fontSize: 11);
 }
