@@ -150,11 +150,21 @@ void main() {
     }
   });
 
-  testWidgets('activity shows what happened on the board', (tester) async {
+  testWidgets('activity lists what happened, newest first, and the cards finished this week', (tester) async {
     await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
     await tester.tapText('Launch');
     await tester.tapOn(find.byTooltip('Board menu'));
     await tester.tapText('Activity');
     expect(find.text('No activity yet'), findsOneWidget);
+    await tester.tapOn(find.byTooltip('Back'));
+
+    await tester.tapText('Write copy');
+    await tester.tapOn(find.byTooltip('Change status'));
+    await tester.tapText('Done');
+    await tester.tapOn(find.byTooltip('Close'));
+    await tester.tapOn(find.byTooltip('Board menu'));
+    await tester.tapText('Activity');
+    expect(find.textContaining("moved 'Write copy' to Done", findRichText: true), findsOneWidget);
+    expect(find.text('1 completed this week'), findsOneWidget);
   });
 }

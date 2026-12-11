@@ -34,7 +34,7 @@ Future<String?> pickPhoto({required String noun, required int maxBytes, required
 /// Firebase Storage needs a paid plan. Throws a [ValidationFailure] when this
 /// is not an image or will not fit.
 Uint8List shrinkPhoto(Uint8List bytes, {required String noun, required int maxBytes, required int quality}) {
-  final decoded = img.decodeImage(bytes);
+  final decoded = _decode(bytes);
   if (decoded == null) throw const ValidationFailure('That file could not be read as an image.');
 
   final landscape = decoded.width >= decoded.height;
@@ -51,4 +51,15 @@ Uint8List shrinkPhoto(Uint8List bytes, {required String noun, required int maxBy
     throw ValidationFailure('That $noun is too large even after compression — try a different one.');
   }
   return jpg;
+}
+
+img.Image? _decode(Uint8List bytes) {
+  try {
+    return img.decodeImage(bytes);
+  } on Object catch (e) {
+    // The decoders don't always return null for a broken file. Some read past
+    // its end and throw a RangeError.
+    debugPrint('Image decoder: $e');
+    return null;
+  }
 }
