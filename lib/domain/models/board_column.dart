@@ -8,10 +8,4 @@ enum BoardColumnId {
     BoardColumnId.inProgress => 'In Progress',
     BoardColumnId.done => 'Done',
   };
-
-  String get emptyLabel => switch (this) {
-    BoardColumnId.todo => 'Column is clear',
-    BoardColumnId.inProgress => 'No work in flight',
-    BoardColumnId.done => 'Nothing finished yet',
-  };
 }

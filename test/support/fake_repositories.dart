@@ -1,0 +1,191 @@
+import 'dart:async';
+import 'dart:ui' show Color;
+
+import 'package:flowboard/data/repositories/auth_repository.dart';
+import 'package:flowboard/data/repositories/board_repository.dart';
+import 'package:flowboard/data/repositories/comment_repository.dart';
+import 'package:flowboard/data/repositories/notification_repository.dart';
+import 'package:flowboard/data/repositories/presence_repository.dart';
+import 'package:flowboard/data/repositories/profile_repository.dart';
+import 'package:flowboard/data/repositories/subtask_suggester.dart';
+import 'package:flowboard/data/repositories/task_repository.dart';
+import 'package:flowboard/domain/failures.dart';
+import 'package:flowboard/domain/models/activity_entry.dart';
+import 'package:flowboard/domain/models/auth_user.dart';
+import 'package:flowboard/domain/models/board.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/comment.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/new_task.dart';
+import 'package:flowboard/domain/models/notification_entry.dart';
+import 'package:flowboard/domain/models/presence_entry.dart';
+import 'package:flowboard/domain/models/subtask.dart';
+import 'package:flowboard/domain/models/task_doc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Hand-written repositories for provider tests. Each writes down the calls it
+/// gets, and fails them all while [failure] is set. A method a test doesn't
+/// need throws, through [Fake].
+abstract class FakeRepository extends Fake {
+  final calls = <String>[];
+  AppFailure? failure;
+
+  Future<T> record<T>(String call, [T? result]) async {
+    calls.add(call);
+    if (failure case final failure?) throw failure;
+    return result as T;
+  }
+}
+
+class FakeAuthRepository extends FakeRepository implements AuthRepository {
+  final users = StreamController<AuthUser?>.broadcast();
+  AuthUser? user;
+
+  @override
+  Stream<AuthUser?> watchUser() async* {
+    yield user;
+    yield* users.stream;
+  }
+
+  @override
+  Future<void> signInAsGuest() => record('guest');
+  @override
+  Future<void> signInWithGoogle() => record('google');
+  @override
+  Future<void> signInWithApple() => record('apple');
+  @override
+  Future<void> signInWithEmail(String email, String password) => record('email $email');
+  @override
+  Future<void> createAccount(String email, String password) => record('create $email');
+  @override
+  Future<void> sendPasswordReset(String email) => record('reset $email');
+  @override
+  Future<void> linkGoogle() => record('link google');
+  @override
+  Future<void> signOut() => record('sign out');
+}
+
+class FakeBoardRepository extends FakeRepository implements BoardRepository {
+  final mine = StreamController<List<Board>>.broadcast();
+  final demo = StreamController<List<Board>>.broadcast();
+  Board? board;
+
+  @override
+  Stream<List<Board>> watchMemberBoards(String uid) => mine.stream;
+  @override
+  Stream<List<Board>> watchDemoBoards() => demo.stream;
+  @override
+  Future<Board?> fetchBoard(String boardId) => record('fetch $boardId', board);
+  @override
+  Future<void> addMember(String boardId, Member member) => record('add ${member.id} to $boardId');
+  @override
+  Future<void> seedDemoBoards() async {}
+  @override
+  Future<void> rename(String boardId, String name) => record('rename $boardId $name');
+  @override
+  Future<void> createBoard({
+    required String name,
+    required Color color,
+    required Member creator,
+    List<NewTask> starterTasks = const [],
+  }) => record('create $name ${[for (final t in starterTasks) '${t.title}@${t.order}']}');
+}
+
+class FakeTaskRepository extends FakeRepository implements TaskRepository {
+  final tasks = StreamController<List<TaskDoc>>.broadcast();
+
+  @override
+  Stream<List<TaskDoc>> watchTasks(String boardId) => tasks.stream;
+  @override
+  Future<String> addTask(String boardId, NewTask task) => record('add ${task.title} at ${task.order}', 'new-id');
+  @override
+  Future<void> moveTask(
+    String boardId,
+    String taskId, {
+    required BoardColumnId column,
+    required double order,
+    required Member by,
+    ActivityEntry? activity,
+  }) => record('move $taskId to ${column.name} at $order: ${activity?.text}');
+  @override
+  Future<void> addFirstSubtasks(String boardId, String taskId, List<SubTask> subtasks, {required Member by}) =>
+      record('subtasks ${[for (final s in subtasks) '${s.done ? '+' : '-'}${s.text}']}');
+  @override
+  Future<void> deleteTasks(String boardId, Set<String> taskIds) => record('delete $taskIds');
+}
+
+class FakeCommentRepository extends FakeRepository implements CommentRepository {
+  @override
+  Future<void> addComment(String boardId, String taskId, TaskComment comment, {required ActivityEntry activity}) =>
+      record('comment ${comment.body}');
+}
+
+class FakeNotificationRepository extends FakeRepository implements NotificationRepository {
+  final latest = StreamController<List<NotificationEntry>>.broadcast();
+  final limits = <int>[];
+
+  @override
+  Stream<List<NotificationEntry>> watchLatest(String uid, {required int limit}) {
+    limits.add(limit);
+    return latest.stream;
+  }
+
+  @override
+  Future<void> notify({
+    required Member recipient,
+    required Member actor,
+    required NotificationType type,
+    required String boardId,
+    required String taskId,
+    required String taskTitle,
+  }) => record('${type.name} to ${recipient.id}');
+
+  @override
+  Future<void> markRead(String uid, Iterable<String> notificationIds) => record('read ${notificationIds.toList()}');
+}
+
+class FakePresenceRepository extends FakeRepository implements PresenceRepository {
+  final entries = StreamController<List<PresenceEntry>>.broadcast();
+
+  @override
+  Stream<List<PresenceEntry>> watch(String boardId) => entries.stream;
+  @override
+  Future<void> beat(String boardId, Member member) => record('beat');
+  @override
+  Future<void> leave(String boardId, String memberId) => record('leave');
+}
+
+class FakeProfileRepository extends FakeRepository implements ProfileRepository {
+  final members = <String, Member>{};
+  final usernames = <String, Member>{};
+  final emails = <String, Member>{};
+
+  @override
+  Future<Member?> fetchMember(String uid, {String? email}) async => members[uid];
+  @override
+  Future<void> createProfile(Member member, {String? email}) {
+    members[member.id] = member;
+    return record('create ${member.name} ($email)');
+  }
+
+  @override
+  Future<Member?> findByEmail(String email) async => emails[email];
+  @override
+  Future<Member?> findByUsername(String username) => record('look up $username', usernames[username]);
+  @override
+  Future<void> setName(String uid, String name, String initials) => record('name $name, $initials');
+  @override
+  Future<void> setPhoto(String uid, String? photo) => record('photo $photo');
+  @override
+  Future<void> claimUsername(String uid, String username, {String? previous}) =>
+      record('claim $username, was $previous');
+}
+
+class FakeSubtaskSuggester extends FakeRepository implements SubtaskSuggester {
+  @override
+  bool isConfigured = true;
+
+  @override
+  Future<List<String>> suggest({required String title, required String description}) =>
+      record('suggest for $title', ['One', 'Two']);
+}

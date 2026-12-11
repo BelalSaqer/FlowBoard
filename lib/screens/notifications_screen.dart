@@ -135,11 +135,7 @@ class _NotificationTile extends ConsumerWidget {
                             text: '${entry.actor.name} ',
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
-                          TextSpan(
-                            text: entry.type == NotificationType.comment
-                                ? 'commented on a task assigned to you'
-                                : 'assigned you',
-                          ),
+                          TextSpan(text: entry.action),
                           TextSpan(
                             text: " '${entry.taskTitle}'",
                             style: const TextStyle(fontWeight: FontWeight.w600),
