@@ -6,7 +6,7 @@
     "background_color": "#FFFFFF",
     "theme_color": "#111111",
     "description": "Real-time boards your team can edit together.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

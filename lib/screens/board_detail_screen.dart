@@ -180,7 +180,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final confirmed = await confirm(
       context,
       title: 'Delete $tasks?',
-      body: 'This cannot be undone.',
+      body: 'You can undo it for a few seconds.',
       confirmLabel: 'Delete',
       destructive: true,
     );

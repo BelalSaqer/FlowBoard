@@ -76,7 +76,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
     final confirmed = await confirm(
       context,
       title: 'Delete board?',
-      body: 'Permanently deletes "${widget.board.name}" and all its tasks. This cannot be undone.',
+      body: 'Permanently deletes "${widget.board.name}" and all its tasks. You can undo it for a few seconds.',
       confirmLabel: 'Delete',
       destructive: true,
     );

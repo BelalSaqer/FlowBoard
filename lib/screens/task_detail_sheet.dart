@@ -160,7 +160,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final confirmed = await confirm(
       context,
       title: 'Delete task?',
-      body: 'This cannot be undone.',
+      body: 'You can undo it for a few seconds.',
       confirmLabel: 'Delete',
       destructive: true,
     );
