@@ -81,9 +81,13 @@ void main() {
     bool soon(DateTime? due, [BoardColumnId column = BoardColumnId.todo]) =>
         isDueSoon(dueDate: due, column: column, now: _now);
 
-    test('overdue from the moment the date has passed', () {
-      expect(overdue(_now), isFalse);
-      expect(overdue(_now.subtract(const Duration(seconds: 1))), isTrue);
+    test('due today is not overdue until the day is over', () {
+      final today = DateTime(2026, 6, 15);
+      expect(overdue(today), isFalse);
+      expect(soon(today), isTrue);
+      bool overdueAt(DateTime now) => isOverdue(dueDate: today, column: BoardColumnId.todo, now: now);
+      expect(overdueAt(DateTime(2026, 6, 15, 23, 59, 59)), isFalse);
+      expect(overdueAt(DateTime(2026, 6, 16)), isTrue);
     });
     test('due soon up to and including two days ahead', () {
       expect(soon(_now), isTrue);
