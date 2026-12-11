@@ -7,6 +7,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Major upgrades are done by hand.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+      # Below 1.0 a minor can break too. A new minor of these needs a new
+      # Firebase major, and Dependabot would bring that along.
+      - dependency-name: firebase_auth_mocks
+        update-types: ['version-update:semver-minor']
+      - dependency-name: mock_exceptions
+        update-types: ['version-update:semver-minor']
 
   - package-ecosystem: github-actions
     directory: /

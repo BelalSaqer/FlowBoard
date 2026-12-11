@@ -342,7 +342,9 @@ for development:
 | Android debug build | `flutter build apk --debug` |
 | Firestore rules | `test/rules` on the emulator |
 
-Dependabot proposes pub and GitHub Actions updates weekly.
+Dependabot proposes pub and GitHub Actions updates weekly. Pub packages get
+minor and patch updates only; a major upgrade is done by hand. While the newest
+Firebase is a major ahead, Dependabot proposes nothing for it.
 
 ## Deploy
 
