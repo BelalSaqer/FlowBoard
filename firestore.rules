@@ -35,8 +35,17 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
+      // Invitations go out by email, so the address in a profile has to be
+      // the one its owner signed in with. The app stores it in lower case.
+      // Guests have none.
+      function emailIsMine() {
+        return !('email' in request.resource.data)
+          || request.resource.data.email == request.auth.token.email.lower();
+      }
+
       allow read: if isSignedIn();
-      allow write: if isSignedIn() && isSelf(uid);
+      allow create, update: if isSignedIn() && isSelf(uid) && emailIsMine();
+      allow delete: if isSignedIn() && isSelf(uid);
 
       // Narrow exception: another signed-in user can drop a notification
       // into your subtree (e.g. "commented on your task"), but can't

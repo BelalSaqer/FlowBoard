@@ -28,7 +28,7 @@ before(async () => {
 });
 after(() => env.cleanup());
 
-const account = (uid) => env.authenticatedContext(uid).firestore();
+const account = (uid, token) => env.authenticatedContext(uid, token).firestore();
 const guest = (uid = 'guest') =>
   env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
 const signedOut = () => env.unauthenticatedContext().firestore();
@@ -263,4 +263,34 @@ test('joining by link leaves the other members as they were', async () => {
   await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('someone-else')) }));
   await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('stranger'), person('x')) }));
   await assertSucceeds(updateDoc(ref, join));
+});
+
+describe('the email in a profile', () => {
+  const profile = (email) => ({ ...person('editor'), email });
+
+  test('is the one you signed in with, in lower case, or none', async () => {
+    const ref = doc(account('editor', { email: 'Editor@Example.com' }), 'users/editor');
+    await assertSucceeds(setDoc(ref, person('editor')));
+    await assertSucceeds(setDoc(ref, { email: 'editor@example.com' }, { merge: true }));
+    await assertSucceeds(setDoc(ref, { bio: 'Hello' }, { merge: true }));
+  });
+
+  test('is never somebody else\'s', async () => {
+    const ref = doc(account('editor', { email: 'editor@example.com' }), 'users/editor');
+    await assertFails(setDoc(ref, profile('owner@example.com')));
+    await assertFails(setDoc(ref, profile('Editor@example.com')));
+    await assertSucceeds(setDoc(ref, person('editor')));
+    await assertFails(updateDoc(ref, { email: 'owner@example.com' }));
+  });
+
+  test('stays out of a guest\'s profile', async () => {
+    const ref = doc(guest('editor'), 'users/editor');
+    await assertFails(setDoc(ref, profile('owner@example.com')));
+    await assertSucceeds(setDoc(ref, person('editor')));
+  });
+
+  test('does not stop you deleting your profile', async () => {
+    await assertSucceeds(deleteDoc(doc(account('owner'), 'users/owner')));
+    await assertFails(deleteDoc(doc(account('editor'), 'users/owner')));
+  });
 });
