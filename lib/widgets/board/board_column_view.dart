@@ -15,7 +15,7 @@ import 'task_drag_data.dart';
 /// the board already names the column.
 ///
 /// Drag and drop: cards are LongPressDraggables inside DragTargets; the drop
-/// index comes from which half of a card the lifted card's top edge is over.
+/// index comes from which half of a card the middle of the lifted card is over.
 /// While a card is dragged, its origin shows a dashed lineStrong ghost and the place it will
 /// land shows a dashed ink slot the size of the dragged card.
 class BoardColumnView extends StatelessWidget {
@@ -132,6 +132,7 @@ class BoardColumnView extends StatelessWidget {
                                   task: tasks[i],
                                   index: i,
                                   columnId: columnId,
+                                  draggedHeight: slotHeight,
                                   canDrag: canEdit && !selectionMode,
                                   onHover: onHover,
                                   onDrop: onDrop,
