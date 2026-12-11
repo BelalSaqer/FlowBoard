@@ -55,6 +55,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The runner image no longer has unzip, which flutter-action needs on
+      # Windows. Windows' own tar reads zip files. Remove this once it is fixed:
+      # https://github.com/subosito/flutter-action/issues/408
+      - name: Provide unzip
+        shell: bash
+        run: |
+          if command -v unzip; then exit 0; fi
+          mkdir -p "$RUNNER_TEMP/unzip"
+          cat > "$RUNNER_TEMP/unzip/unzip" <<'EOF'
+          #!/bin/bash
+          # flutter-action calls: unzip -q -o <archive> -d <directory>
+          exec "$(cygpath --sysdir)/tar.exe" -xf "$3" -C "$5"
+          EOF
+          chmod +x "$RUNNER_TEMP/unzip/unzip"
+          echo "$RUNNER_TEMP/unzip" >> "$GITHUB_PATH"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
