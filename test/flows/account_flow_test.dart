@@ -100,6 +100,19 @@ void main() {
     expect((await board())['roles'], containsPair('cara', 'viewer'));
   });
 
+  testWidgets('an editor shares the link; adding people is for the owner', (tester) async {
+    await pumpApp(
+      tester,
+      size: phone,
+      signedInAs: alice,
+      firestore: await launchBoard(aliceRole: 'editor'),
+    );
+    await tester.tapText('Launch');
+    await tester.tapOn(find.byTooltip('Share'));
+    expect(find.text('Copy link'), findsOneWidget);
+    expect(find.text('Add member'), findsNothing);
+  });
+
   testWidgets('my tasks and the inbox', (tester) async {
     final db = await launchBoard();
     for (final (i, type) in ['assigned', 'comment', 'mention'].indexed) {
