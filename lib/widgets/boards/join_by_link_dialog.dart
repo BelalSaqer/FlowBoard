@@ -44,9 +44,7 @@ class _JoinByLinkDialogState extends ConsumerState<JoinByLinkDialog> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = failure is ValidationFailure
-            ? failure.message
-            : "That link doesn't look right — check it and try again.";
+        _error = failure.message;
       });
     }
   }

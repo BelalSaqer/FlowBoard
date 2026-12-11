@@ -188,9 +188,12 @@ void main() {
 
     test('joining by link needs a board, and its link turned on', () async {
       final members = signedInAs(_bob).read(boardMembersProvider);
-      await expectLater(members.joinByLink('b'), says('no longer valid'));
+      await expectLater(members.joinByLink('b'), says("doesn't work any more"));
       boards.board = _board('b');
-      await expectLater(members.joinByLink('b'), says('turned off by the board owner'));
+      await expectLater(members.joinByLink('b'), says("doesn't work any more"));
+      boards.failure = const PermissionFailure(); // What the rules really answer.
+      await expectLater(members.joinByLink('b'), says("doesn't work any more"));
+      boards.failure = null;
       boards.board = _board('b', linkJoin: true);
       final joined = await members.joinByLink('b');
       expect((joined.hasMember('bob'), joined.roleOf('bob')), (true, 'editor'));

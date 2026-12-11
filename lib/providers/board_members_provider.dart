@@ -43,12 +43,18 @@ class BoardMembers {
   Future<Board> joinByLink(String boardId) async {
     final me = _me;
     if (me == null) throw const PermissionFailure();
-    final board = await _boards.fetchBoard(boardId);
-    if (board == null) throw const ValidationFailure('This invite link is no longer valid.');
-    if (board.hasMember(me.id)) return board;
-    if (!board.linkJoinEnabled) {
-      throw const ValidationFailure('This invite link has been turned off by the board owner.');
+    // The rules hide the board from a stranger when its link is off, and answer
+    // the same when there is no such board. So there is one message for both.
+    const closed = ValidationFailure("This invite link doesn't work any more. Ask for a new one.");
+    final Board? board;
+    try {
+      board = await _boards.fetchBoard(boardId);
+    } on PermissionFailure {
+      throw closed;
     }
+    if (board == null) throw closed;
+    if (board.hasMember(me.id)) return board;
+    if (!board.linkJoinEnabled) throw closed;
     await _boards.addMember(boardId, me);
     return board.copyWith(
       members: [...board.members, me],
