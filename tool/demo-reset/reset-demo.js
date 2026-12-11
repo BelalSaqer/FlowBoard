@@ -13,7 +13,7 @@
 const admin = require('firebase-admin');
 const seed = require('./seed.json');
 
-const PROJECT_ID = 'flowboard-app-7539';
+const PROJECT_ID = process.env.FLOWBOARD_PROJECT || 'flowboard-app-7539';
 const DEMO_BOARD_IDS = Object.keys(seed.boards); // b1, b2, b3, b4
 // The seed members' fixed ids. No one can sign in as them, so anything in
 // users/{id}/notifications was created by test activity (comments and

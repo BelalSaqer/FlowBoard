@@ -30,5 +30,8 @@ Remove-Item Env:GOOGLE_APPLICATION_CREDENTIALS
 Close FlowBoard everywhere first. An open board writes its presence document
 again every 12 seconds.
 
+For a project of your own, set `FLOWBOARD_PROJECT` to its id. On a new project
+the script creates the boards.
+
 If you change `lib/data/demo/demo_data.dart`, change `seed.json` with it. A
 test compares the two.
