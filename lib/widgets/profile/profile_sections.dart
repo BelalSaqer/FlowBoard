@@ -139,7 +139,7 @@ Future<Color?> showAvatarColorDialog(BuildContext context, Color current) {
             Semantics(
               button: true,
               selected: c.toARGB32() == current.toARGB32(),
-              label: 'Avatar colour',
+              label: colorName(c),
               child: InkWell(
                 onTap: () => Navigator.of(context).pop(c),
                 borderRadius: BorderRadius.circular(999),

@@ -46,7 +46,7 @@ flowchart TB
 lib/
   main.dart      start-up, and the one place failures become snackbars
   domain/        models/ (immutable value types), rules/ (pure functions), failures.dart
-  data/          repositories/ (interface + implementation each), firestore/ (mappers), demo/
+  data/          repositories/ (interface + implementation each), firestore/ (mappers)
   providers/     state and actions (Riverpod)
   screens/       one file per page or sheet
   widgets/       board/, boards/, task_sheet/, search/, profile/, shell/, and shared pieces
@@ -136,13 +136,16 @@ One pattern everywhere:
    `failureProvider`. `FlowBoardApp` shows it as a snackbar.
 
 Live data works the same way: a listener that fails reports a lost connection
-instead of going quiet. One kind of failure is only logged: a notification that
-couldn't be sent after the change itself was saved.
+instead of going quiet. A document in a list that can't be read is skipped and
+logged, so one broken task can't hide the others.
+
+Some failures are only logged, because what the person asked for did work:
+presence, a notification after a saved change, releasing an old username, and
+Gemini (the fixed list steps in).
 
 ## Data model
 
 ```
-meta/seed                         marker: the demo data has been written
 users/{uid}                       name, initials, color, email, username, bio, photoBase64, createdAt
 users/{uid}/notifications/{id}    type, actor, boardId, taskId, taskTitle, read, createdAt
 usernames/{name}                  { uid }, one document per claimed username
@@ -160,6 +163,8 @@ boards/{boardId}/tasks/{taskId}   title, description, priority, assignee, dueDat
   ([ADR 4](adr/0004-identity-colour-mapping.md)).
 - Subtasks, comments and activity are arrays in the task, so a task is one read
   and one listener. Firestore's 1 MB limit per document is the ceiling.
+- `dueDate` is a day, stored as the local midnight it starts at. Someone in
+  another time zone may see the day before or after.
 - `order` is a fractional index: a moved card gets the midpoint of its new
   neighbours, and only that card is written.
 - Photos and attachments are compressed on the client and stored inline as
@@ -174,7 +179,7 @@ action writes, field by field.
 - **Boards:** members can read. So can anyone signed in while the owner has the
   invite link on, and guests on demo boards. Members who aren't viewers can
   edit; only the owner can change `roles` or delete. With the link on, a
-  stranger can add only themselves, only as an editor.
+  stranger can join by adding their own id, only as an editor.
 - **Tasks:** members read; owners and editors write. Every create and update
   must carry the caller's own uid in `updatedBy`.
 - **Users:** profiles are readable by anyone signed in and writable by their
@@ -185,8 +190,20 @@ action writes, field by field.
 
 ### Known gaps
 
-These are deliberate limits of an app without a server, or haven't been worth
-a rules change yet:
+Found by review and by the rules tests, and not closed yet. The first four matter
+most:
+
+- **An editor can take over a board.** The update rule protects `roles`, but not
+  `ownerId`, `memberIds` or `isDemo`. Someone who writes their own id into
+  `ownerId` is the owner. This includes anyone who joined through a link.
+- **An email address in a profile isn't verified.** People write their own
+  profile, so someone could put another person's address in it and receive an
+  invitation meant for them.
+- **Boards with the invite link on can be listed** by anyone signed in, so the
+  link isn't a secret while it is on. Someone joining can also change how other
+  members are shown.
+- **Anyone can mark their own board as a demo.** The app ignores such boards; a
+  different client wouldn't.
 
 - Anyone signed in can create a notification in anyone's inbox. They can't
   read, change or remove it.
@@ -194,17 +211,21 @@ a rules change yet:
   in, guests included. Inviting by email depends on that lookup.
 - A guest can edit every field of a demo board.
 - Presence can be read by anyone signed in who knows the board id.
-- `meta/*` can be written by anyone signed in. It only holds the seed marker.
+- `meta/*` can be written by anyone signed in. The app no longer uses it.
 
 ## Real-time behaviour
 
-- **Listeners:** boards, the tasks of each open board, notifications and
-  presence are snapshot listeners. They stop when the last widget reading them
-  goes away.
+- **Listeners:** boards, tasks, notifications and presence are snapshot
+  listeners that stop when the last widget reading them goes away. The boards
+  list shows progress and viewers, so it listens to the tasks and presence of
+  every board in it, and it stays underneath an open board. That is simple and
+  always current, but reads grow with boards times viewers: keeping counts on
+  the board document would be the first thing to change for real traffic.
 - **Presence:** an open board writes a heartbeat every 12 seconds and deletes
   it on closing. Firestore can't detect a closed tab, so readers ignore
   heartbeats older than 25 seconds and check every 8
-  (`domain/rules/presence.dart`).
+  (`domain/rules/presence.dart`). This compares with the device's clock, so one
+  that is far off shows the wrong people.
 - **Conflicts:** the task sheet remembers when the task was last saved. If
   someone else saves it while the sheet is open, the sheet shows their version
   with a banner that names them. The last write wins, but not silently
@@ -290,9 +311,9 @@ flutter test --coverage && dart run tool/coverage.dart    # coverage per layer
 | `test/providers/` | Providers on hand-written fake repositories, including failures |
 | `test/flows/` | The real app on a fake project, phone and desktop: sign in, move a card, edit, share, sign out |
 | `test/goldens/` | Images of the card, priority tag and column header, light and dark, with the real fonts |
-| `test/tool/` | The layer check, the web build check, the demo seed |
+| `test/tool/` | The layer check and the web build check |
 | `test/rules/` | `firestore.rules` on the Firestore emulator (Node) |
-| `test/e2e/` | A Playwright smoke test of the deployed site, run by hand |
+| `test/e2e/` | A Playwright test of the deployed site, run by hand |
 
 The number of tests and the current coverage are in the
 [README](../README.md#tests-and-ci).

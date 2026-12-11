@@ -115,6 +115,21 @@ void main() {
       });
     }
 
+    test('an empty list means no boards only once everything has arrived', () async {
+      auth.user = const AuthUser(uid: 'ada', isAnonymous: true);
+      final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
+      bool loaded() => container.read(boardsProvider.notifier).isLoaded;
+      await settle();
+      container.read(boardsProvider);
+      expect(loaded(), isFalse);
+      boards.mine.add([]);
+      await settle();
+      expect(loaded(), isFalse, reason: 'the demo boards are still on their way');
+      boards.demo.add([]);
+      await settle();
+      expect(loaded(), isTrue);
+    });
+
     test('a lost connection is reported and the boards stay on screen', () async {
       final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
       await settle();
@@ -173,9 +188,12 @@ void main() {
 
     test('joining by link needs a board, and its link turned on', () async {
       final members = signedInAs(_bob).read(boardMembersProvider);
-      await expectLater(members.joinByLink('b'), says('no longer valid'));
+      await expectLater(members.joinByLink('b'), says("doesn't work any more"));
       boards.board = _board('b');
-      await expectLater(members.joinByLink('b'), says('turned off by the board owner'));
+      await expectLater(members.joinByLink('b'), says("doesn't work any more"));
+      boards.failure = const PermissionFailure(); // What the rules really answer.
+      await expectLater(members.joinByLink('b'), says("doesn't work any more"));
+      boards.failure = null;
       boards.board = _board('b', linkJoin: true);
       final joined = await members.joinByLink('b');
       expect((joined.hasMember('bob'), joined.roleOf('bob')), (true, 'editor'));

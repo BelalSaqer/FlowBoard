@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/board_repository.dart';
@@ -19,15 +18,22 @@ import 'session_provider.dart';
 class BoardsNotifier extends StateNotifier<List<Board>> {
   final FailureReporter _failures;
   final _subscriptions = <StreamSubscription<List<Board>>>[];
-  List<Board> _mine = const [];
-  List<Board> _demo = const [];
+  List<Board>? _mine;
+  List<Board>? _demo;
+
+  /// False until every list has arrived (or failed to). An empty list means
+  /// nothing before that.
+  bool get isLoaded => _mine != null && _demo != null;
 
   BoardsNotifier(BoardRepository boards, this._failures, {required String? uid, required bool isGuest})
     : super(const []) {
     if (uid == null) return;
-    boards.seedDemoBoards().catchError((Object e) => debugPrint('Could not seed the demo boards: $e'));
     _listen(boards.watchMemberBoards(uid), 'boards', (list) => _mine = list);
-    if (isGuest) _listen(boards.watchDemoBoards(), 'demo boards', (list) => _demo = list);
+    if (isGuest) {
+      _listen(boards.watchDemoBoards(), 'demo boards', (list) => _demo = list);
+    } else {
+      _demo = const [];
+    }
   }
 
   void _listen(Stream<List<Board>> boards, String what, void Function(List<Board>) store) {
@@ -35,13 +41,20 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
       boards.listen(
         (list) {
           store(list);
-          state = mergeBoards(mine: _mine, demo: _demo);
+          _merge();
         },
         // Without this the list would quietly stop updating.
-        onError: (Object e) => _failures.report(e as AppFailure, message: 'Lost the live connection to your $what.'),
+        onError: (Object e) {
+          _failures.report(e as AppFailure, message: 'Lost the live connection to your $what.');
+          _mine ??= const [];
+          _demo ??= const [];
+          _merge();
+        },
       ),
     );
   }
+
+  void _merge() => state = mergeBoards(mine: _mine ?? const [], demo: _demo ?? const []);
 
   @override
   void dispose() {

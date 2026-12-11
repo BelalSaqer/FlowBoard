@@ -20,7 +20,7 @@ class FirestoreNotificationRepository implements NotificationRepository {
           .orderBy('createdAt', descending: true)
           .limit(limit)
           .snapshots()
-          .map((snap) => [for (final doc in snap.docs) notificationFromDoc(doc)])
+          .map((snap) => readEach(snap, notificationFromDoc))
           .guarded();
 
   // A query of its own, so the badge is right even when there are more unread

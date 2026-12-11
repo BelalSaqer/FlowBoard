@@ -9,6 +9,7 @@ import '../providers/board_tasks_provider.dart';
 import '../providers/saved_filters_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/ask_for_text_dialog.dart';
 import '../widgets/search/search_filter_panel.dart';
 import '../widgets/search/search_hit_row.dart';
 import '../widgets/shell/app_shell.dart';
@@ -44,24 +45,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _saveCurrentFilter() async {
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Save this filter'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'e.g. My overdue, high priority'),
-          onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
-        ],
-      ),
-    );
-    if (name == null || name.isEmpty || !mounted) return;
+    final name = await askForText(context, title: 'Save this filter', hint: 'e.g. My overdue, high priority');
+    if (name == null || !mounted) return;
     await ref.read(savedFiltersProvider(widget.board.id).notifier).save(SavedFilter(name: name, filter: _filter));
   }
 

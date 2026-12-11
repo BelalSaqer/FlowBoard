@@ -1,7 +1,8 @@
 # Checks on the deployed site
 
-A small Playwright suite for what tests on fakes can't see: a real Firestore
-round trip, a real sign-in popup, a real invite link.
+A small Playwright suite for what tests on fakes can't see: guest sign-in and
+the demo boards on the real project, an invite link that the real rules refuse,
+and the Google popup opening. It doesn't sign in with Google.
 
 Not part of CI, because it needs a deployed site and creates guest accounts
 there. Run it by hand after a deploy.
@@ -22,9 +23,10 @@ preview channel) with:
 FLOWBOARD_URL=http://localhost:5000 npm test
 ```
 
-## Why it clicks coordinates
+## How it finds things
 
-Flutter draws the whole page on one canvas, so there are no buttons or labels
-in the DOM to look for. Each spec clicks fixed positions for one screen size and
-checks that the console stays free of errors. If one fails after a layout
-change, take the new position from the screenshot in `test-results/`.
+Flutter draws the page on a canvas, but it can also build an accessibility
+tree: the same one screen readers use. The tests switch it on and then look for
+buttons and text by name, so they also notice when something loses its label.
+
+Guests share the demo boards, so the tests don't rely on particular cards.

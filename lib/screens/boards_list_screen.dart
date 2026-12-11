@@ -53,6 +53,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
     final c = AppColors.of(context);
     final desktop = AppBreakpoints.isDesktop(context);
     final boards = ref.watch(boardsProvider);
+    final loading = boards.isEmpty && !ref.watch(boardsProvider.notifier).isLoaded;
     final myId = ref.watch(currentMemberStateProvider)?.id;
     final shared = sharedBoards(boards, myId: myId);
     final visible = (_filter == _BoardsFilter.shared ? shared : boards).where(_matches).toList();
@@ -69,9 +70,11 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
       ],
     );
 
-    final showEmpty = boards.isEmpty && _filter == _BoardsFilter.all && _query.isEmpty;
+    final showEmpty = !loading && boards.isEmpty && _filter == _BoardsFilter.all && _query.isEmpty;
     final Widget content;
-    if (showEmpty) {
+    if (loading) {
+      content = const _Loading();
+    } else if (showEmpty) {
       content = Padding(
         padding: EdgeInsets.symmetric(horizontal: desktop ? 32 : 20),
         child: Center(
@@ -94,10 +97,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                 ],
               );
             },
-            loading: () => Padding(
-              padding: const EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator(color: c.ink)),
-            ),
+            loading: () => const _Loading(),
             error: (_, _) => _Note(text: "Couldn't load the archived boards.", desktop: desktop),
           );
     } else if (visible.isEmpty) {
@@ -135,7 +135,9 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
       );
     }
 
-    final subtitle = '${boards.length} ${boards.length == 1 ? 'board' : 'boards'} · ${shared.length} shared with you';
+    final subtitle = loading
+        ? ' '
+        : '${boards.length} ${boards.length == 1 ? 'board' : 'boards'} · ${shared.length} shared with you';
 
     if (desktop) {
       return AppShell(
@@ -224,6 +226,16 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
     final board = await showDialog<Board>(context: context, builder: (_) => const JoinByLinkDialog());
     if (board != null && mounted) _openBoard(board);
   }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(32),
+    child: Center(child: CircularProgressIndicator(color: AppColors.of(context).ink)),
+  );
 }
 
 class _Note extends StatelessWidget {

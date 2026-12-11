@@ -14,7 +14,7 @@ The code is split by layer:
 | Layer | Holds | May import |
 |---|---|---|
 | `domain/` | Value types and rules as pure functions | Dart, `flutter/foundation`, itself |
-| `data/` | Repositories, mappers, the demo data | `domain/`, Firebase, http |
+| `data/` | Repositories and mappers | `domain/`, Firebase, http |
 | `providers/` | State and actions | `domain/`, repository **interfaces** |
 | `screens/`, `widgets/`, `theme/` | What you see | `domain/`, `providers/`, `platform/` |
 | `platform/` | Browser and device helpers | `domain/`, plugins |

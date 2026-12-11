@@ -8,7 +8,7 @@ board shows little.
 
 ## Decision
 
-Four boards are marked `isDemo`. Every guest (Firebase anonymous sign-in) can
+Four boards (`b1` to `b4`) are marked `isDemo`. Every guest (Firebase anonymous sign-in) can
 read and edit them, with no membership. Two guests at the same time see each
 other, which is the demo.
 

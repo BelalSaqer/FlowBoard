@@ -79,8 +79,6 @@ class FakeBoardRepository extends FakeRepository implements BoardRepository {
   @override
   Future<void> addMember(String boardId, Member member) => record('add ${member.id} to $boardId');
   @override
-  Future<void> seedDemoBoards() async {}
-  @override
   Future<void> rename(String boardId, String name) => record('rename $boardId $name');
   @override
   Future<void> createBoard({

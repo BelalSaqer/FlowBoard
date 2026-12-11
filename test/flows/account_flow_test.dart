@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/demo_boards.dart';
 import 'flow_harness.dart';
 
 /// Signing in, boards and members, the inbox and the profile, through the real
@@ -9,7 +11,9 @@ import 'flow_harness.dart';
 void main() {
   for (final (device, size) in [('phone', phone), ('desktop', desktop)]) {
     testWidgets('$device: a guest signs in, finds the demo boards and signs out', (tester) async {
-      await pumpApp(tester, size: size);
+      final db = FakeFirebaseFirestore();
+      await addDemoBoards(db);
+      await pumpApp(tester, size: size, firestore: db);
       await tester.tapText('Continue as guest');
       expect(find.text('Mobile App v2'), findsOneWidget);
 
@@ -100,6 +104,19 @@ void main() {
     expect((await board())['roles'], containsPair('cara', 'viewer'));
   });
 
+  testWidgets('an editor shares the link; adding people is for the owner', (tester) async {
+    await pumpApp(
+      tester,
+      size: phone,
+      signedInAs: alice,
+      firestore: await launchBoard(aliceRole: 'editor'),
+    );
+    await tester.tapText('Launch');
+    await tester.tapOn(find.byTooltip('Share'));
+    expect(find.text('Copy link'), findsOneWidget);
+    expect(find.text('Add member'), findsNothing);
+  });
+
   testWidgets('my tasks and the inbox', (tester) async {
     final db = await launchBoard();
     for (final (i, type) in ['assigned', 'comment', 'mention'].indexed) {
@@ -156,7 +173,7 @@ void main() {
 
     await tester.tapOn(find.byTooltip('Avatar options'));
     await tester.tapText('Pick a colour');
-    await tester.tapOn(find.bySemanticsLabel('Avatar colour'));
+    await tester.tapOn(find.bySemanticsLabel('Plum'));
     expect((await profile())['color'], isNot(aliceMap['color']));
   });
 }

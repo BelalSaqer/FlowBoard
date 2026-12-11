@@ -4,7 +4,6 @@ import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
-import 'package:flowboard/main.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
@@ -15,31 +14,8 @@ import 'package:flowboard/widgets/flowboard_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Boards list renders seeded boards', (WidgetTester tester) async {
-    // Skip onboarding, matching a returning user's real-world state.
-    SharedPreferences.setMockInitialValues({'hasSeenOnboarding': true});
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(
-            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'test-uid', isAnonymous: true)),
-          ),
-          firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
-        ],
-        child: const FlowBoardApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    // Page title plus the Boards item in the phone bottom navigation.
-    expect(find.text('Boards'), findsNWidgets(2));
-    expect(find.text('Mobile App v2'), findsOneWidget);
-  });
-
   testWidgets('BoardsEmptyState renders its call to action', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(

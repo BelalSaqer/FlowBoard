@@ -64,9 +64,7 @@ class _ProfileGate extends ConsumerWidget {
       final board = await ref.read(boardMembersProvider).joinByLink(boardId);
       navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
     } on AppFailure catch (failure) {
-      scaffoldMessengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text(failure is ValidationFailure ? failure.message : "Couldn't open that invite link.")),
-      );
+      scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(failure.message)));
     }
   }
 }

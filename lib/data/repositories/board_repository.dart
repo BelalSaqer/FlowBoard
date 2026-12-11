@@ -47,7 +47,4 @@ abstract interface class BoardRepository {
 
   /// Deletes the board and its tasks for good.
   Future<void> deleteBoard(String boardId);
-
-  /// Writes the demo boards if this project has never had them.
-  Future<void> seedDemoBoards();
 }

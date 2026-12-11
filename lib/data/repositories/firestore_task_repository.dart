@@ -20,11 +20,7 @@ class FirestoreTaskRepository implements TaskRepository {
 
   @override
   Stream<List<TaskDoc>> watchTasks(String boardId) =>
-      _tasks(boardId)
-          .orderBy('order')
-          .snapshots()
-          .map((snap) => [for (final doc in snap.docs) taskDocFromDoc(doc)])
-          .guarded();
+      _tasks(boardId).orderBy('order').snapshots().map((snap) => readEach(snap, taskDocFromDoc)).guarded();
 
   @override
   Future<String> addTask(String boardId, NewTask task) =>

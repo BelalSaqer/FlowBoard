@@ -354,20 +354,6 @@ void main() {
       );
     });
 
-    test('an original seed board without the demo flag gets it on first read', () async {
-      await db.doc('boards/b1').set({
-        'name': 'Old',
-        'color': 1,
-        'members': [_aliceMap],
-        'memberIds': ['alice'],
-        'updatedAt': Timestamp(0, 0),
-        'ownerId': 'alice',
-      });
-      await app.open();
-      await settle();
-      expect((await db.doc('boards/b1').get()).data()!['isDemo'], isTrue);
-    });
-
     test('delete removes the tasks, then the board', () async {
       final id = await create();
       await db.doc('boards/$id/tasks/t').set({'title': 'x'});

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Firebase Auth whose popup and password sign-in fail with the given error.
 class _FailingAuth extends MockFirebaseAuth {
-  FirebaseAuthException? popupError;
+  Object? popupError;
   FirebaseAuthException? passwordError;
   _FailingAuth({super.mockUser});
 
@@ -68,6 +68,14 @@ void main() {
     expect(
       FirebaseAuthRepository(auth).signInWithApple(),
       throwsA(isA<AuthFailure>().having((f) => f.problem, 'problem', AuthProblem.cancelled)),
+    );
+  });
+
+  test('where popups do not exist (Android), it says to use email', () {
+    final auth = _FailingAuth()..popupError = UnimplementedError('signInWithPopup');
+    expect(
+      FirebaseAuthRepository(auth).signInWithGoogle(),
+      throwsA(isA<AuthFailure>().having((f) => f.message, 'message', contains('Use your email'))),
     );
   });
 

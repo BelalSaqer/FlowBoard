@@ -70,7 +70,12 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
     // Watch the live board so a newly added member shows up immediately
     // without needing to reopen the sheet.
     final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
-    final isOwner = ref.watch(currentMemberStateProvider)?.id == board.ownerId;
+    final myId = ref.watch(currentMemberStateProvider)?.id;
+    final isOwner = myId == board.ownerId;
+    // Adding someone gives them a role, and the rules leave roles to the owner.
+    // Everyone else shares the link. Guests on a demo board, who aren't members
+    // of it, may change anything there.
+    final canAdd = isOwner || (myId != null && !board.hasMember(myId));
 
     return Container(
       decoration: BoxDecoration(
@@ -164,58 +169,60 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 28),
-                  const GridSectionHeader(title: 'Add member'),
-                  const SizedBox(height: 8),
-                  Text(
-                    'By email (Google accounts only) or by @username (works for anyone who\'s set one).',
-                    style: AppTextStyles.small(color: c.muted),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.text,
-                          style: AppTextStyles.body(color: c.ink),
-                          decoration: const InputDecoration(hintText: 'email or @username'),
-                          onSubmitted: (_) => _addMember(board),
+                  if (canAdd) ...[
+                    const SizedBox(height: 28),
+                    const GridSectionHeader(title: 'Add member'),
+                    const SizedBox(height: 8),
+                    Text(
+                      'By email, or by @username for anyone who has set one.',
+                      style: AppTextStyles.small(color: c.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.text,
+                            style: AppTextStyles.body(color: c.ink),
+                            decoration: const InputDecoration(hintText: 'email or @username'),
+                            onSubmitted: (_) => _addMember(board),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      LineButton(
-                        label: 'Add',
-                        icon: Icons.person_add_alt,
-                        height: 48,
-                        onPressed: _busy ? null : () => _addMember(board),
+                        const SizedBox(width: 8),
+                        LineButton(
+                          label: 'Add',
+                          icon: Icons.person_add_alt,
+                          height: 48,
+                          onPressed: _busy ? null : () => _addMember(board),
+                        ),
+                      ],
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(Icons.error_outline, size: 18, color: c.overdue),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue)),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(Icons.error_outline, size: 18, color: c.overdue),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue)),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (_success != null) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(Icons.check_circle_outline, size: 18, color: c.ink),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(_success!, style: AppTextStyles.smallStrong(color: c.ink)),
-                        ),
-                      ],
-                    ),
+                    if (_success != null) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(Icons.check_circle_outline, size: 18, color: c.ink),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(_success!, style: AppTextStyles.smallStrong(color: c.ink)),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 28),
                   GridSectionHeader(title: 'Board members', count: '${board.members.length}'),

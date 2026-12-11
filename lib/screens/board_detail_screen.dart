@@ -135,7 +135,12 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   }
 
   void _onDrop(TaskDragData data, BoardColumnId column, int fallbackIndex) {
-    final index = (_hoverColumn == column ? _hoverIndex : null) ?? fallbackIndex;
+    final shown = (_hoverColumn == column ? _hoverIndex : null) ?? fallbackIndex;
+    // The lane still counts the dragged card in its old place. Once it leaves,
+    // everything below that place moves up by one.
+    final tasks = ref.read(boardTasksProvider(widget.board.id))[column] ?? const [];
+    final old = tasks.indexWhere((t) => t.id == data.taskId);
+    final index = old != -1 && old < shown ? shown - 1 : shown;
     ref.attempt(() => ref.read(taskActionsProvider(widget.board.id)).move(data.taskId, column, index));
     _onDragEnd();
   }
@@ -175,7 +180,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final confirmed = await confirm(
       context,
       title: 'Delete $tasks?',
-      body: 'This cannot be undone.',
+      body: 'You can undo it for a few seconds.',
       confirmLabel: 'Delete',
       destructive: true,
     );

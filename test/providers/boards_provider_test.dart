@@ -113,9 +113,7 @@ void main() {
 
       expect(
         () => AppUnderTest(db, _bob).members.joinByLink(boardId),
-        throwsA(
-          isA<ValidationFailure>().having((f) => f.message, 'message', contains('turned off by the board owner')),
-        ),
+        throwsA(isA<ValidationFailure>().having((f) => f.message, 'message', contains("doesn't work any more"))),
       );
     });
 

@@ -6,7 +6,8 @@ import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import 'task_properties.dart';
 
-/// "✦ Suggested subtasks 1 of 3 · Suggest more", then the checklist.
+/// "✦ Suggested subtasks 1 of 4", then the checklist. The button that asks for
+/// suggestions is there until the task has some.
 class TaskSubtasks extends StatelessWidget {
   final TaskCard task;
   final bool canEdit;
@@ -41,7 +42,7 @@ class TaskSubtasks extends StatelessWidget {
               Text('$done of ${task.subtasks.length}', style: AppTextStyles.body(color: c.muted)),
             ],
             const Spacer(),
-            if (canEdit)
+            if (canEdit && !hasAny)
               TextButton(
                 onPressed: loading ? null : onSuggest,
                 style: TextButton.styleFrom(
@@ -49,7 +50,7 @@ class TaskSubtasks extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   textStyle: AppTextStyles.bodyStrong(),
                 ),
-                child: Text(loading ? 'Thinking…' : (hasAny ? 'Suggest more' : 'Suggest subtasks')),
+                child: Text(loading ? 'Thinking…' : 'Suggest subtasks'),
               ),
           ],
         ),

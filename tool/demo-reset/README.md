@@ -1,13 +1,12 @@
 # Demo reset
 
 Every guest edits the same four demo boards, so they fill up with other
-people's changes. This script puts them back to the app's demo data.
+people's changes. This script puts them back to the original demo data.
 
 It only touches:
 
 - the boards `b1` to `b4`, their tasks and their presence documents
 - notifications of the five demo people (nobody can sign in as them)
-- `meta/seed`, only if it is missing
 
 Real accounts and their boards are left alone.
 
@@ -33,5 +32,5 @@ again every 12 seconds.
 For a project of your own, set `FLOWBOARD_PROJECT` to its id. On a new project
 the script creates the boards.
 
-If you change `lib/data/demo/demo_data.dart`, change `seed.json` with it. A
-test compares the two.
+The demo data itself is in `seed.json`. The tests open the app with it, so they
+notice when it stops fitting.

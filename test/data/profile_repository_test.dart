@@ -86,6 +86,11 @@ void main() {
     expect(await repository.findByUsername(' '), isNull);
   });
 
+  test('a profile that claims to be someone else is still its own account', () async {
+    await db.doc('users/mallory').set({..._aliceMap, 'email': 'bob@example.com'});
+    expect((await repository.findByEmail('bob@example.com'))!.id, 'mallory');
+  });
+
   group('claiming a username', () {
     Matcher failsWith(String text) =>
         throwsA(isA<ValidationFailure>().having((f) => f.message, 'message', contains(text)));

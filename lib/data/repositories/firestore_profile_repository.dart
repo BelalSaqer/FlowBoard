@@ -31,7 +31,7 @@ class FirestoreProfileRepository implements ProfileRepository {
     if (data == null) return null;
     final normal = _normalEmail(email);
     if (normal != null && data['email'] != normal) await _merge(uid, {'email': normal});
-    return memberFromMap(data);
+    return _member(uid, data);
   });
 
   @override
@@ -67,7 +67,8 @@ class FirestoreProfileRepository implements ProfileRepository {
     final normal = _normalEmail(email);
     if (normal == null) return null;
     final snap = await _db.collection('users').where('email', isEqualTo: normal).limit(1).get();
-    return snap.docs.isEmpty ? null : memberFromMap(snap.docs.first.data());
+    final found = snap.docs.firstOrNull;
+    return found == null ? null : _member(found.id, found.data());
   });
 
   @override
@@ -76,9 +77,14 @@ class FirestoreProfileRepository implements ProfileRepository {
     if (name.isEmpty) return null;
     final reservation = (await _username(name).get()).data();
     if (reservation == null) return null;
-    final user = (await _user(reservation['uid'] as String).get()).data();
-    return user == null ? null : memberFromMap(user);
+    final uid = reservation['uid'] as String;
+    final user = (await _user(uid).get()).data();
+    return user == null ? null : _member(uid, user);
   });
+
+  // People write their own profile, so the `id` in it could name someone else.
+  // The document's own id can't.
+  static Member _member(String uid, JsonMap data) => memberFromMap({...data, 'id': uid});
 
   // `usernames/{name}` may be created but never updated, so when two people
   // ask for the same name at once the rules let only one through. Reading it
