@@ -1,35 +1,50 @@
+import 'dart:ui' show Color;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../domain/models/activity_entry.dart';
 import '../../domain/models/board.dart';
 import '../../domain/models/board_column.dart';
 import '../../domain/models/comment.dart';
 import '../../domain/models/member.dart';
+import '../../domain/models/new_task.dart';
+import '../../domain/models/notification_entry.dart';
+import '../../domain/models/presence_entry.dart';
 import '../../domain/models/priority.dart';
 import '../../domain/models/subtask.dart';
 import '../../domain/models/task_card.dart';
 import '../../domain/models/task_doc.dart';
+import '../../domain/models/user_profile.dart';
 
-Map<String, dynamic> memberToMap(Member m) => {
-  'id': m.id,
-  'name': m.name,
-  'initials': m.initials,
-  'color': m.color.toARGB32(),
-};
+// How models are stored in Firestore. Nothing outside data/ knows these field
+// names. Reading is forgiving where an old or hand-edited document could
+// otherwise stop a whole list from loading.
 
-Member memberFromMap(Map<String, dynamic> map) => Member(
+typedef JsonMap = Map<String, dynamic>;
+
+/// A nested map, which Firestore may hand over with looser key types.
+JsonMap _map(Object? value) => Map<String, dynamic>.from(value! as Map);
+
+List<T> _list<T>(Object? value, T Function(Object?) read) => [
+  for (final item in (value as List<dynamic>? ?? const [])) read(item),
+];
+
+/// The fields that go with every change to a task: who made it, and when.
+JsonMap changedBy(Member by) => {'updatedAt': FieldValue.serverTimestamp(), 'updatedBy': memberToMap(by)};
+
+JsonMap memberToMap(Member m) => {'id': m.id, 'name': m.name, 'initials': m.initials, 'color': m.color.toARGB32()};
+
+Member memberFromMap(JsonMap map) => Member(
   id: map['id'] as String,
   name: map['name'] as String,
   initials: map['initials'] as String,
   color: Color(map['color'] as int),
 );
 
-Board boardFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+Board boardFromDoc(DocumentSnapshot<JsonMap> doc) {
   final data = doc.data()!;
-  final members = [
-    for (final m in (data['members'] as List<dynamic>? ?? [])) memberFromMap(Map<String, dynamic>.from(m as Map)),
-  ];
+  final members = _list(data['members'], (v) => memberFromMap(_map(v)));
   return Board(
     id: doc.id,
     name: data['name'] as String,
@@ -39,14 +54,12 @@ Board boardFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     // Seeded boards predate the ownerId field; fall back to the first
     // member so older docs still resolve an owner.
     ownerId: data['ownerId'] as String? ?? (members.isNotEmpty ? members.first.id : ''),
-    roles: {
-      for (final entry in (data['roles'] as Map<String, dynamic>? ?? {}).entries) entry.key: entry.value as String,
-    },
+    roles: {for (final entry in (data['roles'] as JsonMap? ?? {}).entries) entry.key: entry.value as String},
     linkJoinEnabled: data['linkJoinEnabled'] as bool? ?? false,
   );
 }
 
-Map<String, dynamic> boardToMap(Board b) => {
+JsonMap boardToMap(Board b) => {
   'name': b.name,
   'color': b.color.toARGB32(),
   'members': [for (final m in b.members) memberToMap(m)],
@@ -59,48 +72,44 @@ Map<String, dynamic> boardToMap(Board b) => {
   'updatedAt': FieldValue.serverTimestamp(),
 };
 
-Map<String, dynamic> subtaskToMap(SubTask s) => {'id': s.id, 'text': s.text, 'done': s.done};
+List<SubTask> subtasksFrom(JsonMap taskData) => _list(taskData['subtasks'], (v) => subtaskFromMap(_map(v)));
 
-SubTask subtaskFromMap(Map<String, dynamic> map) =>
+JsonMap subtaskToMap(SubTask s) => {'id': s.id, 'text': s.text, 'done': s.done};
+
+SubTask subtaskFromMap(JsonMap map) =>
     SubTask(id: map['id'] as String, text: map['text'] as String, done: map['done'] as bool? ?? false);
 
-Map<String, dynamic> commentToMap(TaskComment c) => {
+JsonMap commentToMap(TaskComment c) => {
   'id': c.id,
   'author': memberToMap(c.author),
   'time': Timestamp.fromDate(c.time),
   'body': c.body,
 };
 
-TaskComment commentFromMap(Map<String, dynamic> map) => TaskComment(
+TaskComment commentFromMap(JsonMap map) => TaskComment(
   id: map['id'] as String,
-  author: memberFromMap(Map<String, dynamic>.from(map['author'] as Map)),
+  author: memberFromMap(_map(map['author'])),
   time: (map['time'] as Timestamp).toDate(),
   body: map['body'] as String,
 );
 
-Map<String, dynamic> activityToMap(ActivityEntry a) => {
+JsonMap activityToMap(ActivityEntry a) => {
   'id': a.id,
   'text': a.text,
   'time': Timestamp.fromDate(a.time),
   'dotColor': a.dotColor.toARGB32(),
 };
 
-ActivityEntry activityFromMap(Map<String, dynamic> map) => ActivityEntry(
+ActivityEntry activityFromMap(JsonMap map) => ActivityEntry(
   id: map['id'] as String,
   text: map['text'] as String,
   time: (map['time'] as Timestamp).toDate(),
   dotColor: Color(map['dotColor'] as int),
 );
 
-// Both fall back to a sensible default rather than throwing: a task
-// document with a `column`/`priority` value that doesn't match a known
-// enum name (a manual Firestore edit, a value written by some future app
-// version, any other malformed document) would otherwise throw a
-// StateError synchronously inside BoardTasksNotifier._onSnapshot — which
-// a stream's `onError` does NOT catch (that only sees stream-level
-// errors, not exceptions thrown inside the onData callback) — so one bad
-// document would silently break real-time updates for that entire board,
-// for everyone viewing it.
+// An unknown column or priority (a hand-edited document, or a newer version of
+// the app) falls back to a default. Throwing would keep the whole board from
+// loading, for everyone looking at it.
 BoardColumnId columnFromString(String s) => BoardColumnId.values.firstWhere(
   (c) => c.name == s,
   orElse: () {
@@ -117,37 +126,46 @@ Priority priorityFromString(String s) => Priority.values.firstWhere(
   },
 );
 
-TaskDoc taskDocFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+TaskDoc taskDocFromDoc(DocumentSnapshot<JsonMap> doc) {
   final data = doc.data()!;
   final task = TaskCard(
     id: doc.id,
     title: data['title'] as String,
     description: data['description'] as String? ?? '',
     priority: priorityFromString(data['priority'] as String),
-    assignee: memberFromMap(Map<String, dynamic>.from(data['assignee'] as Map)),
+    assignee: memberFromMap(_map(data['assignee'])),
     dueDate: (data['dueDate'] as Timestamp?)?.toDate(),
     column: columnFromString(data['column'] as String),
-    subtasks: [
-      for (final s in (data['subtasks'] as List<dynamic>? ?? [])) subtaskFromMap(Map<String, dynamic>.from(s as Map)),
-    ],
-    comments: [
-      for (final c in (data['comments'] as List<dynamic>? ?? [])) commentFromMap(Map<String, dynamic>.from(c as Map)),
-    ],
-    activity: [
-      for (final a in (data['activity'] as List<dynamic>? ?? [])) activityFromMap(Map<String, dynamic>.from(a as Map)),
-    ],
-    labels: [for (final l in (data['labels'] as List<dynamic>? ?? [])) l as String],
-    attachments: [for (final a in (data['attachments'] as List<dynamic>? ?? [])) a as String],
+    subtasks: subtasksFrom(data),
+    comments: _list(data['comments'], (v) => commentFromMap(_map(v))),
+    activity: _list(data['activity'], (v) => activityFromMap(_map(v))),
+    labels: _list(data['labels'], (v) => v! as String),
+    attachments: _list(data['attachments'], (v) => v! as String),
   );
   return TaskDoc(
     task: task,
     order: (data['order'] as num?)?.toDouble() ?? 0,
-    updatedBy: data['updatedBy'] != null ? memberFromMap(Map<String, dynamic>.from(data['updatedBy'] as Map)) : null,
+    updatedBy: data['updatedBy'] != null ? memberFromMap(_map(data['updatedBy'])) : null,
     updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
   );
 }
 
-Map<String, dynamic> taskToSeedMap(TaskCard t, double order) => {
+JsonMap newTaskToMap(NewTask t) => {
+  'title': t.title,
+  'description': t.description,
+  'priority': t.priority.name,
+  'assignee': memberToMap(t.assignee),
+  'dueDate': t.dueDate == null ? null : Timestamp.fromDate(t.dueDate!),
+  'column': t.column.name,
+  'order': t.order,
+  'subtasks': <JsonMap>[],
+  'comments': <JsonMap>[],
+  'activity': [activityToMap(t.activity)],
+  'labels': t.labels,
+  ...changedBy(t.createdBy),
+};
+
+JsonMap taskToSeedMap(TaskCard t, double order) => {
   'title': t.title,
   'description': t.description,
   'priority': t.priority.name,
@@ -163,3 +181,27 @@ Map<String, dynamic> taskToSeedMap(TaskCard t, double order) => {
   'updatedAt': FieldValue.serverTimestamp(),
   'updatedBy': null,
 };
+
+NotificationEntry notificationFromDoc(DocumentSnapshot<JsonMap> doc) {
+  final data = doc.data()!;
+  return NotificationEntry(
+    id: doc.id,
+    type: NotificationType.values.firstWhere((t) => t.name == data['type']),
+    actor: memberFromMap(_map(data['actor'])),
+    taskTitle: data['taskTitle'] as String,
+    boardId: data['boardId'] as String,
+    taskId: data['taskId'] as String,
+    read: data['read'] as bool? ?? false,
+    createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+  );
+}
+
+PresenceEntry presenceFromMap(JsonMap map) =>
+    PresenceEntry(member: memberFromMap(map), lastActiveAt: (map['lastActiveAt'] as Timestamp?)?.toDate());
+
+/// [map] is null for someone without a profile document.
+UserProfile profileFromMap(JsonMap? map) => UserProfile(
+  bio: map?['bio'] as String? ?? '',
+  photoBase64: map?['photoBase64'] as String?,
+  username: map?['username'] as String?,
+);

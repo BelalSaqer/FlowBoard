@@ -1,0 +1,110 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flowboard/data/repositories/firebase_auth_repository.dart';
+import 'package:flowboard/domain/failures.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Firebase Auth whose popup and password sign-in fail with the given error.
+class _FailingAuth extends MockFirebaseAuth {
+  FirebaseAuthException? popupError;
+  FirebaseAuthException? passwordError;
+  _FailingAuth({super.mockUser});
+
+  @override
+  Future<UserCredential> signInWithPopup(AuthProvider provider) =>
+      popupError == null ? super.signInWithPopup(provider) : Future.error(popupError!);
+
+  @override
+  Future<UserCredential> signInWithEmailAndPassword({required String email, required String password}) =>
+      passwordError == null
+      ? super.signInWithEmailAndPassword(email: email, password: password)
+      : Future.error(passwordError!);
+}
+
+// MockUser has mutable fields of its own.
+// ignore: must_be_immutable
+class _LinkableUser extends MockUser {
+  final linked = <AuthCredential?>[];
+  _LinkableUser() : super(uid: 'ada', email: 'ada@example.com');
+
+  @override
+  Future<UserCredential> linkWithCredential(AuthCredential? credential) {
+    linked.add(credential);
+    return super.linkWithCredential(credential!);
+  }
+}
+
+void main() {
+  test('a guest is signed in as anonymous, then out', () async {
+    final repository = FirebaseAuthRepository(MockFirebaseAuth());
+    expect(repository.currentUser, isNull);
+    await repository.signInAsGuest();
+    expect(repository.currentUser!.isAnonymous, isTrue);
+    expect((await repository.watchUser().firstWhere((u) => u != null))!.isAnonymous, isTrue);
+    await repository.signOut();
+    expect(repository.currentUser, isNull);
+  });
+
+  test('Google, after an email clash, is linked by the next password sign-in, once', () async {
+    final user = _LinkableUser();
+    final google = GoogleAuthProvider.credential(idToken: 'token');
+    final auth = _FailingAuth(mockUser: user)
+      ..popupError = FirebaseAuthException(code: 'invalid-credential', email: 'ada@example.com', credential: google);
+    final repository = FirebaseAuthRepository(auth);
+
+    await expectLater(
+      repository.signInWithGoogle(),
+      throwsA(isA<AccountExistsFailure>().having((f) => f.email, 'email', 'ada@example.com')),
+    );
+    await repository.signInWithEmail(' ada@example.com ', 'secret');
+    expect(user.linked, [google]);
+
+    await repository.signInWithEmail('ada@example.com', 'secret');
+    expect(user.linked, hasLength(1));
+  });
+
+  test('closing the popup is reported as cancelled', () {
+    final auth = _FailingAuth()..popupError = FirebaseAuthException(code: 'popup-closed-by-user');
+    expect(
+      FirebaseAuthRepository(auth).signInWithApple(),
+      throwsA(isA<AuthFailure>().having((f) => f.problem, 'problem', AuthProblem.cancelled)),
+    );
+  });
+
+  test('a wrong password has a readable message', () {
+    final auth = _FailingAuth()..passwordError = FirebaseAuthException(code: 'invalid-credential');
+    expect(
+      FirebaseAuthRepository(auth).signInWithEmail('a@b.c', 'x'),
+      throwsA(
+        isA<AuthFailure>()
+            .having((f) => f.problem, 'problem', AuthProblem.badCredentials)
+            .having((f) => f.message, 'message', 'Incorrect email or password.'),
+      ),
+    );
+  });
+
+  test('every known code has its own message, an unknown one keeps its own', () {
+    String message(String code, [String? text]) =>
+        authFailure(FirebaseAuthException(code: code, message: text)).message;
+    final messages = [
+      for (final code in [
+        'invalid-email',
+        'user-disabled',
+        'user-not-found',
+        'wrong-password',
+        'email-already-in-use',
+        'credential-already-in-use',
+        'weak-password',
+        'network-request-failed',
+        'too-many-requests',
+        'popup-closed-by-user',
+        'operation-not-allowed',
+      ])
+        message(code),
+    ];
+    expect(messages.toSet(), hasLength(messages.length));
+    expect(message('new-code', 'From Firebase'), 'From Firebase');
+    expect(message('new-code'), 'Something went wrong. Please try again.');
+    expect(authFailure(FirebaseAuthException(code: 'network-request-failed')), isA<NetworkFailure>());
+  });
+}
