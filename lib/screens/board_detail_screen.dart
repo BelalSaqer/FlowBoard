@@ -331,25 +331,31 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
         const SingleActivator(LogicalKeyboardKey.keyN): _newTaskShortcut,
         const SingleActivator(LogicalKeyboardKey.slash): _searchShortcut,
       },
-      child: AppShell(
-        active: ShellTab.boards,
-        board: board,
-        onSearchTap: _openSearch,
-        floatingActionButton: !isDesktop && !isViewer && !isEmpty && !_selectionMode
-            ? SignalFab(label: 'New task', onPressed: () => _openNewTask(_columns[_activeColumn]))
-            : null,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: body),
-            if (_selectionMode)
-              BulkActionBar(
-                count: _selectedIds.length,
-                onMove: _bulkMove,
-                onDelete: _bulkDelete,
-                onDone: _toggleSelectionMode,
-              ),
-          ],
+      // Keys go to whatever has focus. Without this nothing here does until the
+      // first Tab or text field, and N and / do nothing.
+      child: Focus(
+        autofocus: true,
+        skipTraversal: true,
+        child: AppShell(
+          active: ShellTab.boards,
+          board: board,
+          onSearchTap: _openSearch,
+          floatingActionButton: !isDesktop && !isViewer && !isEmpty && !_selectionMode
+              ? SignalFab(label: 'New task', onPressed: () => _openNewTask(_columns[_activeColumn]))
+              : null,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: body),
+              if (_selectionMode)
+                BulkActionBar(
+                  count: _selectedIds.length,
+                  onMove: _bulkMove,
+                  onDelete: _bulkDelete,
+                  onDone: _toggleSelectionMode,
+                ),
+            ],
+          ),
         ),
       ),
     );
