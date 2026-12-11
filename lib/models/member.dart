@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A workspace member. Also doubles as a presence/assignee avatar source.
 class Member {

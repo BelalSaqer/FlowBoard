@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../data/saved_filters.dart';
 import '../../models/board.dart';
 import '../../models/member.dart';

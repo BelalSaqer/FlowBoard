@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_metrics.dart';
@@ -39,7 +39,7 @@ class AppTheme {
       surfaceTint: Colors.transparent,
     );
 
-    final baseText = GoogleFonts.ibmPlexSansTextTheme(
+    final baseText = _plexTextTheme(
       isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
     ).apply(bodyColor: c.ink, displayColor: c.ink);
 
@@ -232,4 +232,25 @@ class AppTheme {
       ),
     );
   }
+
+  /// [base] with every role set in IBM Plex Sans. `google_fonts` has a helper
+  /// for this, but it takes Flutter's built-in `TextTheme`, which is a
+  /// different type from the one in `material_ui`.
+  static TextTheme _plexTextTheme(TextTheme base) => TextTheme(
+    displayLarge: GoogleFonts.ibmPlexSans(textStyle: base.displayLarge),
+    displayMedium: GoogleFonts.ibmPlexSans(textStyle: base.displayMedium),
+    displaySmall: GoogleFonts.ibmPlexSans(textStyle: base.displaySmall),
+    headlineLarge: GoogleFonts.ibmPlexSans(textStyle: base.headlineLarge),
+    headlineMedium: GoogleFonts.ibmPlexSans(textStyle: base.headlineMedium),
+    headlineSmall: GoogleFonts.ibmPlexSans(textStyle: base.headlineSmall),
+    titleLarge: GoogleFonts.ibmPlexSans(textStyle: base.titleLarge),
+    titleMedium: GoogleFonts.ibmPlexSans(textStyle: base.titleMedium),
+    titleSmall: GoogleFonts.ibmPlexSans(textStyle: base.titleSmall),
+    bodyLarge: GoogleFonts.ibmPlexSans(textStyle: base.bodyLarge),
+    bodyMedium: GoogleFonts.ibmPlexSans(textStyle: base.bodyMedium),
+    bodySmall: GoogleFonts.ibmPlexSans(textStyle: base.bodySmall),
+    labelLarge: GoogleFonts.ibmPlexSans(textStyle: base.labelLarge),
+    labelMedium: GoogleFonts.ibmPlexSans(textStyle: base.labelMedium),
+    labelSmall: GoogleFonts.ibmPlexSans(textStyle: base.labelSmall),
+  );
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-lifetime navigator/messenger keys, so the join-link handler (which
 /// fires from a provider callback, not a stable widget) can navigate and

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
