@@ -1,0 +1,44 @@
+# Changelog
+
+## 2.0.0 (December 2026)
+
+A new look, and a rebuild of what is underneath it. Data written by 1.0.0 is
+read and shown as before; nothing was migrated.
+
+### Design
+- "Grid": flat surfaces, thin rules, IBM Plex, one accent colour, light and
+  dark.
+- Desktop: a top bar, boards as a table, tasks in a side panel. Phone: bottom
+  navigation, one column at a time, tasks in a full-height sheet. Phones held
+  sideways have their own layouts.
+- Boards list split into All, Shared and Archived.
+
+### Structure
+- Separate domain, data, provider and UI layers, checked in CI
+  ([why](docs/adr/0002-repository-layer.md)).
+- All Firebase access sits behind repositories.
+- Flutter 3.50 and `material_ui`.
+
+### Fixed
+- Deleting works again: the snackbar with Undo never closed, so the delete
+  never ran. Undo now leaves the documents alone instead of rewriting them.
+- A write that fails says so. Most used to fail in silence.
+- `N` and `/` work as soon as a board opens.
+- A mention in the inbox says "mentioned you", not "assigned you".
+- A photo that can't be read shows a message.
+
+### Security
+- A Gemini key can't end up in a web build: the code drops it there, the build
+  tool refuses it, and CI checks.
+- `firestore.rules` has tests that run on the emulator.
+
+### Tooling
+- Tests for every layer, golden images, and coverage in CI.
+- A script that resets the shared demo boards.
+
+## 1.0.0 (October 2026)
+
+The first public version: real-time boards on Firestore with drag and drop,
+presence and edit conflicts; labels, due dates, subtasks, comments with
+mentions, attachments, CSV import and export; roles, invite links and
+usernames; Google, Apple, email and guest sign-in.
