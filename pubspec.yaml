@@ -14,7 +14,7 @@ dependencies:
     sdk: flutter
 
   # State
-  flutter_riverpod: ^2.6.1
+  flutter_riverpod: ^3.5.0
 
   # UI. material_ui is the package that replaces flutter/material.dart.
   google_fonts: ^6.2.1
