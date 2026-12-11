@@ -138,9 +138,12 @@ service cloud.firestore {
       // put the board in anyone's search results: `list` leaves it out.
       allow get: if isSignedIn() && (isDemoBoard() || isMember() || isLinkJoinEnabled());
       allow list: if isSignedIn() && (isDemoBoard() || isMember());
+      // Demo boards are open to every guest, so only tool/demo-reset, which
+      // isn't bound by these rules, makes one or stops it being one.
       allow create: if isSignedIn()
         && isMemberOfNew()
-        && request.resource.data.ownerId == request.auth.uid;
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.get('isDemo', false) == false;
       // Any member who isn't a viewer can edit the board (rename, recolor,
       // archive, switch the invite link). Guests can do that on demo boards.
       allow update: if isSignedIn()

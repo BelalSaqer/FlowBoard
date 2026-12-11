@@ -293,6 +293,17 @@ describe('listing boards', () => {
   });
 });
 
+test('nobody can make a demo board', async () => {
+  for (const db of [account('stranger'), guest('stranger')]) {
+    const mine = board({ ownerId: 'stranger', memberIds: ['stranger'] });
+    await assertFails(setDoc(doc(db, 'boards/fake'), { ...mine, isDemo: true }));
+    await assertSucceeds(setDoc(doc(db, 'boards/mine'), mine));
+    await assertFails(updateDoc(doc(db, 'boards/mine'), { isDemo: true }));
+    await env.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), 'boards/mine')));
+  }
+  await assertFails(updateDoc(doc(account('editor'), 'boards/launch'), { isDemo: true }));
+});
+
 describe('the email in a profile', () => {
   const profile = (email) => ({ ...person('editor'), email });
 
