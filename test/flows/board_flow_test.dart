@@ -71,6 +71,37 @@ void main() {
     });
   }
 
+  testWidgets('drag a card down past the next one', (tester) async {
+    final db = await launchBoard();
+    final first = (await db.doc('boards/launch/tasks/t1').get()).data()!;
+    for (final (i, title) in ['Second', 'Third', 'Fourth'].indexed) {
+      await db.doc('boards/launch/tasks/more-$i').set({...first, 'title': title, 'order': 1000.0 * (i + 1)});
+    }
+    await pumpApp(tester, size: desktop, signedInAs: alice, firestore: db);
+    await tester.tapText('Launch');
+
+    // The lifted card's top edge decides, so aim it at the lower half of Second.
+    final card = find.widgetWithText(DraggableCard, 'Write copy');
+    final from = tester.getCenter(card);
+    final to = tester.getRect(find.widgetWithText(DraggableCard, 'Second'));
+    final end = from + Offset(0, to.top + to.height * 0.75 - tester.getRect(card).top);
+    final gesture = await tester.startGesture(from);
+    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveTo(Offset.lerp(from, end, i / 10)!);
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final todo = await db.collection('boards/launch/tasks').where('column', isEqualTo: 'todo').get();
+    final titles = [
+      for (final d in todo.docs..sort((a, b) => (a.data()['order'] as num).compareTo(b.data()['order'] as num)))
+        d.data()['title'],
+    ];
+    expect(titles, ['Second', 'Write copy', 'Third', 'Fourth']);
+  });
+
   testWidgets('a failed comment says so and keeps what was typed', (tester) async {
     final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
     await tester.tapText('Launch');
