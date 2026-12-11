@@ -1,11 +1,11 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/data/board_templates.dart';
 import 'package:flowboard/models/board_column.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/boards_provider.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: AppColors.priorityHigh);
@@ -98,7 +98,7 @@ void main() {
 
       final data = (await db.collection('boards').doc(boardId).get()).data()!;
       expect(data['memberIds'], containsAll(['alice', 'bob']));
-      expect(data['roles']['bob'], 'editor');
+      expect((data['roles'] as Map)['bob'], 'editor');
     });
 
     test('joinBoardByLink throws if the link has been turned off', () async {
@@ -139,8 +139,8 @@ void main() {
       final titles = tasks.docs.map((d) => d.data()['title'] as String).toSet();
       expect(titles, template.tasks.map((t) => t.title).toSet());
       for (final doc in tasks.docs) {
-        expect(doc.data()['assignee']['id'], 'alice');
-        expect(doc.data()['updatedBy']['id'], 'alice');
+        expect((doc.data()['assignee'] as Map)['id'], 'alice');
+        expect((doc.data()['updatedBy'] as Map)['id'], 'alice');
       }
 
       final doneCount = tasks.docs.where((d) => d.data()['column'] == BoardColumnId.done.name).length;

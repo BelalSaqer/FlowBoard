@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/board.dart';
 import '../providers/boards_provider.dart';
@@ -134,7 +134,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                   ),
                   Text('${board.name} · anyone with the link can edit', style: AppTextStyles.body(color: c.muted)),
                   const SizedBox(height: 24),
-                  GridSectionHeader(title: 'Invite link'),
+                  const GridSectionHeader(title: 'Invite link'),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -191,7 +191,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  GridSectionHeader(title: 'Add member'),
+                  const GridSectionHeader(title: 'Add member'),
                   const SizedBox(height: 8),
                   Text(
                     'By email (Google accounts only) or by @username (works for anyone who\'s set one).',

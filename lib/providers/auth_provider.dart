@@ -47,7 +47,7 @@ Future<void> sendPasswordReset(FirebaseAuth auth, String email) async {
 /// Maps Firebase Auth exceptions to short, user-facing copy instead of
 /// showing raw exception text.
 String friendlyAuthErrorMessage(Object error) {
-  if (error is! FirebaseAuthException) return "Something went wrong. Please try again.";
+  if (error is! FirebaseAuthException) return 'Something went wrong. Please try again.';
   switch (error.code) {
     case 'invalid-email':
       return 'That email address looks invalid.';

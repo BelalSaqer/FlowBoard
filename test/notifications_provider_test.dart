@@ -1,11 +1,11 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/notifications_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/screens/auth_gate.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 

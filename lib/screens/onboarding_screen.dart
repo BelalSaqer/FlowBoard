@@ -302,12 +302,12 @@ class _CollabIllustration extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          const Positioned(
             right: 0,
             top: 6,
             child: _CursorTag(name: 'Milo', stored: AppColors.priorityHigh),
           ),
-          Positioned(
+          const Positioned(
             left: 16,
             top: 118,
             child: _CursorTag(name: 'Jun', stored: AppColors.priorityLow),

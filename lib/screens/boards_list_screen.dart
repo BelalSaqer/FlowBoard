@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/board_templates.dart';
 import '../models/board.dart';
@@ -53,7 +53,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
   }
 
   void _openBoard(Board board) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board)));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
   }
 
   bool _matches(Board b) => _query.isEmpty || b.name.toLowerCase().contains(_query.toLowerCase());
@@ -316,7 +316,7 @@ class _JoinByLinkDialogState extends ConsumerState<_JoinByLinkDialog> {
       final board = await ref.read(boardsProvider.notifier).joinBoardByLink(boardId, widget.me);
       if (!mounted) return;
       Navigator.of(context).pop();
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board)));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
     } catch (e) {
       if (!mounted) return;
       setState(() {

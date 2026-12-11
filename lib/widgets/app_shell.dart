@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/board.dart';
 import '../providers/auth_provider.dart';
@@ -106,7 +108,7 @@ void openShellTab(BuildContext context, ShellTab tab, {Board? board}) {
       screen = const ProfileScreen();
     case ShellTab.activity:
       if (board != null) {
-        nav.push(MaterialPageRoute(builder: (_) => ActivityScreen(board: board)));
+        nav.push(MaterialPageRoute<void>(builder: (_) => ActivityScreen(board: board)));
       }
       return;
     case ShellTab.none:
@@ -114,7 +116,7 @@ void openShellTab(BuildContext context, ShellTab tab, {Board? board}) {
   }
   nav.popUntil((r) => r.isFirst);
   nav.push(
-    PageRouteBuilder(
+    PageRouteBuilder<void>(
       pageBuilder: (_, _, _) => screen!,
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
@@ -281,11 +283,11 @@ class _UserMenu extends ConsumerWidget {
           case 'profile':
             openShellTab(context, ShellTab.profile);
           case 'light':
-            ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
+            unawaited(ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light));
           case 'dark':
-            ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark);
+            unawaited(ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark));
           case 'system':
-            ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
+            unawaited(ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system));
           case 'signout':
             final nav = Navigator.of(context);
             ref.read(currentMemberStateProvider.notifier).state = null;

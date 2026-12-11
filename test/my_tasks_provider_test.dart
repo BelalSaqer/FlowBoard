@@ -1,7 +1,5 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/models/board_column.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/auth_provider.dart';
@@ -11,6 +9,8 @@ import 'package:flowboard/providers/my_tasks_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/screens/auth_gate.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: AppColors.priorityHigh);
@@ -23,9 +23,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         firestoreProvider.overrideWithValue(db),
-        firebaseAuthProvider.overrideWithValue(
-          MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice', isAnonymous: false)),
-        ),
+        firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice'))),
         currentMemberStateProvider.overrideWith((ref) => _alice),
       ],
     );
@@ -62,9 +60,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         firestoreProvider.overrideWithValue(db),
-        firebaseAuthProvider.overrideWithValue(
-          MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice', isAnonymous: false)),
-        ),
+        firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice'))),
         currentMemberStateProvider.overrideWith((ref) => _alice),
       ],
     );

@@ -34,10 +34,10 @@ const boardTemplates = [
     description: 'Plan, work, and ship a two-week sprint.',
     tasks: [
       TemplateTask(column: BoardColumnId.todo, title: 'Write sprint goal', priority: Priority.high),
-      TemplateTask(column: BoardColumnId.todo, title: 'Groom backlog', priority: Priority.medium),
-      TemplateTask(column: BoardColumnId.todo, title: 'Estimate story points', priority: Priority.medium),
+      TemplateTask(column: BoardColumnId.todo, title: 'Groom backlog'),
+      TemplateTask(column: BoardColumnId.todo, title: 'Estimate story points'),
       TemplateTask(column: BoardColumnId.inProgress, title: 'Daily standup notes', priority: Priority.low),
-      TemplateTask(column: BoardColumnId.done, title: 'Sprint kickoff', priority: Priority.medium),
+      TemplateTask(column: BoardColumnId.done, title: 'Sprint kickoff'),
     ],
   ),
   BoardTemplate(
@@ -45,8 +45,8 @@ const boardTemplates = [
     description: 'Plan and track posts from idea to published.',
     tasks: [
       TemplateTask(column: BoardColumnId.todo, title: 'Brainstorm post ideas', priority: Priority.low),
-      TemplateTask(column: BoardColumnId.todo, title: 'Draft outline', priority: Priority.medium),
-      TemplateTask(column: BoardColumnId.inProgress, title: 'Write first draft', priority: Priority.medium),
+      TemplateTask(column: BoardColumnId.todo, title: 'Draft outline'),
+      TemplateTask(column: BoardColumnId.inProgress, title: 'Write first draft'),
       TemplateTask(column: BoardColumnId.inProgress, title: 'Design cover image', priority: Priority.low),
       TemplateTask(column: BoardColumnId.done, title: 'Content calendar created', priority: Priority.low),
     ],
@@ -56,7 +56,7 @@ const boardTemplates = [
     description: 'Triage, fix, and verify issues.',
     tasks: [
       TemplateTask(column: BoardColumnId.todo, title: 'Triage new reports', priority: Priority.high),
-      TemplateTask(column: BoardColumnId.todo, title: 'Reproduce and label severity', priority: Priority.medium),
+      TemplateTask(column: BoardColumnId.todo, title: 'Reproduce and label severity'),
       TemplateTask(column: BoardColumnId.inProgress, title: 'Fix and add a regression test', priority: Priority.high),
       TemplateTask(column: BoardColumnId.done, title: 'Bug tracker created', priority: Priority.low),
     ],

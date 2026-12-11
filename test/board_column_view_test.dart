@@ -1,6 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:flowboard/models/board_column.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/models/priority.dart';
@@ -10,6 +7,8 @@ import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/board_column_view.dart';
 import 'package:flowboard/widgets/grid_controls.dart';
 import 'package:flowboard/widgets/task_drag_data.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _m = Member(id: 'a', name: 'Ana Ruiz', initials: 'AR', color: AppColors.primary);
 

@@ -21,11 +21,11 @@ class BoardsEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: [
-          SizedBox(
+          const SizedBox(
             width: 240,
             height: 96,
             child: Row(
-              children: const [
+              children: [
                 _LaneGhost(label: 'To Do', cards: 2),
                 _LaneGhost(label: 'In Progress', cards: 1),
                 _LaneGhost(label: 'Done', cards: 0),
@@ -72,11 +72,11 @@ class BoardTasksEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
+            const SizedBox(
               width: 280,
               height: 104,
               child: Row(
-                children: const [
+                children: [
                   _LaneGhost(label: 'To Do', cards: 2),
                   _LaneGhost(label: 'In Progress', cards: 1),
                   _LaneGhost(label: 'Done', cards: 0),

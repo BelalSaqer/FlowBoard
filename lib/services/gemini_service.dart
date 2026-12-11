@@ -45,12 +45,10 @@ Future<List<String>> suggestSubtasks({required String title, required String des
     throw StateError('Gemini request failed: ${response.statusCode} ${response.body}');
   }
 
-  final data = jsonDecode(response.body) as Map<String, dynamic>;
-  final candidates = data['candidates'] as List<dynamic>?;
-  if (candidates == null || candidates.isEmpty) {
-    throw StateError('Gemini returned no candidates');
-  }
-  final text = candidates[0]['content']['parts'][0]['text'] as String;
+  final text = switch (jsonDecode(response.body)) {
+    {'candidates': [{'content': {'parts': [{'text': final String text}, ...]}}, ...]} => text,
+    _ => throw StateError('Gemini returned no candidates'),
+  };
 
   final lines = text
       .split('\n')

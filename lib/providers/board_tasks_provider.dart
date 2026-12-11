@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/csv_export.dart';
 import '../data/firestore_mappers.dart';
@@ -10,16 +10,16 @@ import '../models/activity_entry.dart';
 import '../models/board_column.dart';
 import '../models/comment.dart';
 import '../models/member.dart';
+import '../models/notification_entry.dart';
 import '../models/priority.dart';
 import '../models/subtask.dart';
-import '../models/notification_entry.dart';
 import '../models/task_card.dart';
 import '../providers/notifications_provider.dart';
+import '../screens/auth_gate.dart';
 import '../services/deep_link.dart';
 import '../services/gemini_service.dart' as gemini;
 import '../theme/app_colors.dart';
 import 'profile_provider.dart';
-import '../screens/auth_gate.dart';
 
 typedef BoardTasksState = Map<BoardColumnId, List<TaskCard>>;
 
@@ -407,7 +407,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
         suggestions = _fallbackSuggestions;
       }
     } else {
-      await Future.delayed(const Duration(milliseconds: 900));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
       suggestions = _fallbackSuggestions;
     }
 

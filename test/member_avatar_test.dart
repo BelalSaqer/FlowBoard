@@ -1,16 +1,15 @@
 import 'dart:convert';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:image/image.dart' as img;
-
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/identity_colors.dart';
 import 'package:flowboard/widgets/member_avatar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
 
 const _member = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 

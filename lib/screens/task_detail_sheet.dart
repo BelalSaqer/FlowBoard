@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/board_column.dart';
 import '../models/conflict_info.dart';
@@ -63,7 +63,7 @@ Future<void> showTaskSheet(BuildContext context, {required String boardId, requi
     barrierColor: c.scrim,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet))),
     clipBehavior: Clip.antiAlias,
-    constraints: const BoxConstraints(maxWidth: double.infinity),
+    constraints: const BoxConstraints(),
     builder: (context) => SizedBox(height: MediaQuery.sizeOf(context).height - 44, child: sheet),
   );
 }
@@ -98,8 +98,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
   // `await` gap from the tap or the native file dialog silently no-ops.
   Future<void> _addAttachment(TaskCard task) async {
     if (task.attachments.length >= BoardTasksNotifier.maxAttachments) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Up to ${BoardTasksNotifier.maxAttachments} attachments per task.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Up to ${BoardTasksNotifier.maxAttachments} attachments per task.')));
       return;
     }
     XFile? file;

@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/board.dart';
 import '../models/notification_entry.dart';
@@ -109,7 +111,7 @@ class _NotificationTile extends ConsumerWidget {
       child: InkWell(
         onTap: () async {
           if (!entry.read && me != null) {
-            markNotificationRead(ref.read(firestoreProvider), me.id, entry.id);
+            unawaited(markNotificationRead(ref.read(firestoreProvider), me.id, entry.id));
           }
           final boards = ref.read(boardsProvider);
           Board? board;
@@ -117,7 +119,7 @@ class _NotificationTile extends ConsumerWidget {
             if (b.id == entry.boardId) board = b;
           }
           if (board != null && context.mounted) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board!)));
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board!)));
           }
         },
         child: Container(

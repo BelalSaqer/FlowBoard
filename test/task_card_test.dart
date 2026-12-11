@@ -1,9 +1,9 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/models/board_column.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/models/priority.dart';
 import 'package:flowboard/models/task_card.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 

@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/board.dart';
 import '../models/task_card.dart';
+import '../screens/auth_gate.dart';
 import 'board_tasks_provider.dart';
 import 'boards_provider.dart';
-import '../screens/auth_gate.dart';
 
 class BoardTaskRef {
   final Board board;

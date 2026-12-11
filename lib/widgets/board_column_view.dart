@@ -350,7 +350,7 @@ class _CardSlot extends StatelessWidget {
               childWhenDragging: Stack(
                 children: [
                   Opacity(opacity: 0, child: TaskCardWidget(task: task)),
-                  Positioned.fill(child: DashedBox(color: c.lineStrong, strokeWidth: 1.5)),
+                  Positioned.fill(child: DashedBox(color: c.lineStrong)),
                 ],
               ),
               child: TaskCardWidget(task: task, onTap: () => onOpenTask(task)),

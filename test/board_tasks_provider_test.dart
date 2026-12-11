@@ -1,11 +1,11 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/data/csv_export.dart';
 import 'package:flowboard/models/board_column.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/models/priority.dart';
 import 'package:flowboard/providers/board_tasks_provider.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: AppColors.priorityHigh);
@@ -58,7 +58,7 @@ void main() {
 
     test('moveTask stamps updatedBy with the mover, not the original author', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
       await notifier.addTask(BoardColumnId.todo, 'Task');
       await _settle();
@@ -69,13 +69,13 @@ void main() {
       await _settle();
 
       final doc = await db.collection('boards').doc('board-1').collection('tasks').doc(id).get();
-      expect(doc.data()!['updatedBy']['id'], 'bob');
+      expect((doc.data()!['updatedBy'] as Map)['id'], 'bob');
       expect(doc.data()!['column'], 'inProgress');
     });
 
     test('addTask notifies the assignee but not the creator when assigning to someone else', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
 
       await notifier.addTask(BoardColumnId.todo, 'For Bob', assignee: _bob);
@@ -89,7 +89,7 @@ void main() {
 
     test('addTask does not notify yourself when self-assigned', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
 
       await notifier.addTask(BoardColumnId.todo, 'For myself');
@@ -223,7 +223,7 @@ void main() {
       // one performing the restore, which the real tasks rule
       // (`updatedBy.id == request.auth.uid`) rejects outright.
       final db = FakeFirebaseFirestore();
-      final asAlice = _notifier(db, current: _alice);
+      final asAlice = _notifier(db);
       await _settle();
       await asAlice.addTask(BoardColumnId.todo, 'A');
       await _settle();
@@ -231,14 +231,14 @@ void main() {
 
       final asBob = _notifier(db, current: _bob);
       final snapshot = await asBob.snapshotForBulkDeleteUndo({id});
-      expect(snapshot.tasks[id]!['updatedBy']['id'], 'alice');
+      expect((snapshot.tasks[id]!['updatedBy'] as Map)['id'], 'alice');
 
       await asBob.bulkDelete({id});
       await asBob.restoreBulkDelete(snapshot);
       await _settle();
 
       final doc = await db.collection('boards').doc('board-1').collection('tasks').doc(id).get();
-      expect(doc.data()!['updatedBy']['id'], 'bob');
+      expect((doc.data()!['updatedBy'] as Map)['id'], 'bob');
     });
 
     test('addComment notifies a mentioned board member by username, but not a non-member', () async {
@@ -258,7 +258,7 @@ void main() {
         'color': AppColors.priorityHigh.toARGB32(),
       });
 
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
       // Bob is on the board (via assignee below); Carol is mentioned but
       // never appears in boardMembers, so she should not be notified.
@@ -278,7 +278,7 @@ void main() {
 
     test('bulkImportTasks assigns a single clean name match with no warning', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
 
       final rows = [
@@ -305,7 +305,7 @@ void main() {
 
     test('bulkImportTasks leaves a blank assignee cell on the importer with no warning', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
 
       final rows = [
@@ -329,7 +329,7 @@ void main() {
 
     test('bulkImportTasks warns and falls back to the importer for a misspelled/unmatched assignee name', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
 
       final rows = [
@@ -356,7 +356,7 @@ void main() {
 
     test('bulkImportTasks warns and picks the first match when two board members share a name', () async {
       final db = FakeFirebaseFirestore();
-      final notifier = _notifier(db, current: _alice);
+      final notifier = _notifier(db);
       await _settle();
 
       const ahmed1 = Member(id: 'ahmed1', name: 'Ahmed', initials: 'AH', color: AppColors.priorityLow);

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/member.dart';
 import '../providers/auth_provider.dart';
@@ -70,7 +70,7 @@ class _ProfileGate extends ConsumerWidget {
   Future<void> _handleJoinLink(WidgetRef ref, String boardId, Member me) async {
     try {
       final board = await ref.read(boardsProvider.notifier).joinBoardByLink(boardId, me);
-      navigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board)));
+      navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
     } catch (e) {
       scaffoldMessengerKey.currentState?.showSnackBar(
         SnackBar(content: Text(e is StateError ? e.message : 'Couldn\'t open that invite link.')),

@@ -1,4 +1,3 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/data/csv_export.dart';
 import 'package:flowboard/models/board.dart';
 import 'package:flowboard/models/board_column.dart';
@@ -6,6 +5,7 @@ import 'package:flowboard/models/member.dart';
 import 'package:flowboard/models/priority.dart';
 import 'package:flowboard/models/task_card.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 
@@ -14,7 +14,7 @@ Board _board() => Board(
   name: 'Test Board',
   color: AppColors.primary,
   members: const [_alice],
-  updatedAt: DateTime(2026, 1, 1),
+  updatedAt: DateTime(2026),
   ownerId: 'alice',
 );
 
@@ -84,7 +84,7 @@ void main() {
   });
 
   test('parseBoardCsv skips rows with no title and defaults missing columns', () {
-    final csv = '"Title","Priority"\r\n"","High"\r\n"Just a title",""';
+    const csv = '"Title","Priority"\r\n"","High"\r\n"Just a title",""';
     final parsed = parseBoardCsv(csv);
     expect(parsed, hasLength(1));
     expect(parsed.first.title, 'Just a title');

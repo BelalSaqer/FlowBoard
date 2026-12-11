@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/saved_filters.dart';
 import '../models/board.dart';
@@ -10,9 +10,9 @@ import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/app_shell.dart';
-import 'task_detail_sheet.dart';
-import '../widgets/search/search_hit_row.dart';
 import '../widgets/search/search_filter_panel.dart';
+import '../widgets/search/search_hit_row.dart';
+import 'task_detail_sheet.dart';
 
 /// Real (not decorative) search + filter over a board's tasks: text
 /// match on title, multi-select priority and assignee filters. The

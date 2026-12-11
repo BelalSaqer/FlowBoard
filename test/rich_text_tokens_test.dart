@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flowboard/data/rich_text_tokens.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('plain text with no markers is a single plain token', () {

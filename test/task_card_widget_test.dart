@@ -1,6 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:flowboard/models/board_column.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/models/priority.dart';
@@ -9,6 +6,8 @@ import 'package:flowboard/models/task_card.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/task_card_widget.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _ana = Member(id: 'ar', name: 'Ana Ruiz', initials: 'AR', color: AppColors.primary);
 
@@ -64,8 +63,8 @@ void main() {
         _task(
           subtasks: const [
             SubTask(id: 's1', text: 'One', done: true),
-            SubTask(id: 's2', text: 'Two', done: false),
-            SubTask(id: 's3', text: 'Three', done: false),
+            SubTask(id: 's2', text: 'Two'),
+            SubTask(id: 's3', text: 'Three'),
           ],
         ),
       );

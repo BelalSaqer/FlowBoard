@@ -1,11 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:flowboard/main.dart';
 import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/auth_provider.dart';
@@ -18,6 +13,10 @@ import 'package:flowboard/screens/splash_screen.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/widgets/empty_states.dart';
 import 'package:flowboard/widgets/flowboard_logo.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('Boards list renders seeded boards', (WidgetTester tester) async {
@@ -78,7 +77,7 @@ void main() {
   testWidgets('SignInScreen offers Google, Apple, email, and guest', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: false))],
+        overrides: [firebaseAuthProvider.overrideWithValue(MockFirebaseAuth())],
         child: const MaterialApp(home: SignInScreen()),
       ),
     );
@@ -115,9 +114,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          firebaseAuthProvider.overrideWithValue(
-            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'joiner', isAnonymous: false)),
-          ),
+          firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'joiner'))),
           firestoreProvider.overrideWithValue(db),
           currentMemberStateProvider.overrideWith((ref) => joiner),
         ],

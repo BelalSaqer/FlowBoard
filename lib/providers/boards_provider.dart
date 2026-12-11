@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/board_templates.dart';
 import '../data/firestore_mappers.dart';
@@ -10,9 +10,9 @@ import '../data/firestore_seed.dart';
 import '../models/activity_entry.dart';
 import '../models/board.dart';
 import '../models/member.dart';
-import '../theme/app_colors.dart';
 import '../screens/auth_gate.dart';
 import '../services/deep_link.dart';
+import '../theme/app_colors.dart';
 import 'auth_provider.dart';
 import 'profile_provider.dart';
 

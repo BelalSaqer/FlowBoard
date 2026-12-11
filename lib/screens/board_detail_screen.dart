@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/csv_export.dart';
 import '../models/board.dart';
@@ -22,8 +22,8 @@ import '../widgets/board/phone_column_tabs.dart';
 import '../widgets/board_column_view.dart';
 import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
-import '../widgets/new_task_sheet.dart';
 import '../widgets/invite_sheet.dart';
+import '../widgets/new_task_sheet.dart';
 import '../widgets/task_drag_data.dart';
 import 'activity_screen.dart';
 import 'auth_gate.dart';
@@ -92,7 +92,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   void _openSearch({bool filters = false}) {
     final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => SearchScreen(board: board, openFilters: filters),
       ),
     );
@@ -289,18 +289,18 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     if (me == null) return;
     final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
     if (board.roleOf(me.id) == 'viewer') return;
-    _showSheet(
+    _showSheet<void>(
       (_) => NewTaskSheet(boardId: widget.board.id, initialColumn: column, members: board.members, currentMember: me),
     );
   }
 
   void _onMenu(String value, Board board) {
     if (value == 'invite') {
-      _showSheet((_) => InviteSheet(board: board));
+      _showSheet<void>((_) => InviteSheet(board: board));
     } else if (value == 'activity') {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivityScreen(board: board)));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ActivityScreen(board: board)));
     } else if (value == 'settings') {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardSettingsScreen(board: board)));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardSettingsScreen(board: board)));
     } else if (value == 'export') {
       _exportCsv(board);
     } else if (value == 'import') {
@@ -359,7 +359,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
             isViewer: isViewer,
             selectionMode: _selectionMode,
             onFilter: () => _openSearch(filters: true),
-            onShare: () => _showSheet((_) => InviteSheet(board: board)),
+            onShare: () => _showSheet<void>((_) => InviteSheet(board: board)),
             onNewTask: () => _openNewTask(BoardColumnId.todo),
             onMenu: (v) => _onMenu(v, board),
             columns: isEmpty
@@ -384,7 +384,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
                 selectionMode: _selectionMode,
                 onBack: () => Navigator.of(context).maybePop(),
                 onFilter: () => _openSearch(filters: true),
-                onShare: () => _showSheet((_) => InviteSheet(board: board)),
+                onShare: () => _showSheet<void>((_) => InviteSheet(board: board)),
                 onMenu: (v) => _onMenu(v, board),
               ),
               if (isEmpty)
