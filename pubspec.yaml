@@ -17,7 +17,7 @@ dependencies:
   flutter_riverpod: ^2.6.1
 
   # UI. material_ui is the package that replaces flutter/material.dart.
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
   intl: ^0.20.3
   material_ui: 1.11.0
 
