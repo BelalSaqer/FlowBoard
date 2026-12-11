@@ -115,6 +115,21 @@ void main() {
       });
     }
 
+    test('an empty list means no boards only once everything has arrived', () async {
+      auth.user = const AuthUser(uid: 'ada', isAnonymous: true);
+      final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
+      bool loaded() => container.read(boardsProvider.notifier).isLoaded;
+      await settle();
+      container.read(boardsProvider);
+      expect(loaded(), isFalse);
+      boards.mine.add([]);
+      await settle();
+      expect(loaded(), isFalse, reason: 'the demo boards are still on their way');
+      boards.demo.add([]);
+      await settle();
+      expect(loaded(), isTrue);
+    });
+
     test('a lost connection is reported and the boards stay on screen', () async {
       final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
       await settle();
