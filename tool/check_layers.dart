@@ -30,7 +30,7 @@ final _rules = <String, _Rule>{
     allows: (i) => i.startsWith('dart:') || i == 'package:flutter/foundation.dart' || i.startsWith('domain/'),
   ),
   'providers/': (
-    why: 'providers reach data only through repository interfaces, and know no Firebase, http or UI',
+    why: 'providers reach data only through repository interfaces, and know no Firebase, http or widget of ours',
     allows: (i) =>
         !_isBackend(i) &&
         !_isUi(i) &&
@@ -67,7 +67,10 @@ final _import = RegExp(r'''^(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: 
 /// The forbidden imports of one file. [path] is relative to lib/.
 List<String> layerViolations(String path, String source) {
   final rule = _rules.entries.where((r) => path.startsWith(r.key)).firstOrNull?.value;
-  if (rule == null) return const []; // main.dart wires the layers together.
+  if (rule == null) {
+    // Files directly in lib/ (main.dart) wire the layers together.
+    return path.contains('/') ? ['lib/$path is in a folder without rules: add it to tool/check_layers.dart.'] : const [];
+  }
   return [
     for (final match in _import.allMatches(source))
       if (!rule.allows(_resolve(match[1]!, from: path))) 'lib/$path imports ${match[1]}: ${rule.why}.',

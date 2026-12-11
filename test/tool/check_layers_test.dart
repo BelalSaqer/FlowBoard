@@ -44,4 +44,8 @@ void main() {
   test('main.dart wires everything together, so it may import anything', () {
     allowed('main.dart', 'package:firebase_core/firebase_core.dart');
   });
+
+  test('a new folder needs a rule before anything may live in it', () {
+    expect(layerViolations('services/gemini.dart', ''), hasLength(1));
+  });
 }
