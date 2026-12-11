@@ -5,9 +5,9 @@ import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
-import 'package:flowboard/widgets/board_column_view.dart';
+import 'package:flowboard/widgets/board/board_column_view.dart';
+import 'package:flowboard/widgets/board/task_drag_data.dart';
 import 'package:flowboard/widgets/grid_controls.dart';
-import 'package:flowboard/widgets/task_drag_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

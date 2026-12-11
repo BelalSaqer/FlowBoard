@@ -35,9 +35,6 @@ class AppShell extends ConsumerWidget {
   /// Phone-only floating action ("New task", "New board").
   final Widget? floatingActionButton;
 
-  /// Phone-only: hide the bottom navigation (e.g. sheets presented full screen).
-  final bool showBottomNav;
-
   const AppShell({
     super.key,
     required this.active,
@@ -46,7 +43,6 @@ class AppShell extends ConsumerWidget {
     this.onSearchTap,
     this.onSearchChanged,
     this.floatingActionButton,
-    this.showBottomNav = true,
   });
 
   @override
@@ -74,7 +70,7 @@ class AppShell extends ConsumerWidget {
       backgroundColor: c.canvas,
       body: SafeArea(bottom: false, child: body),
       floatingActionButton: floatingActionButton,
-      bottomNavigationBar: showBottomNav ? GridBottomNav(active: active, unread: unread) : null,
+      bottomNavigationBar: GridBottomNav(active: active, unread: unread),
     );
   }
 }

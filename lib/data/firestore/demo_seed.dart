@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../demo/mock_data.dart';
+import '../demo/demo_data.dart';
 import 'mappers.dart';
 
 /// Writes the demo boards and tasks once per project. The transaction on
@@ -19,12 +19,12 @@ Future<void> seedIfNeeded(FirebaseFirestore db) async {
 
     txn.set(seedMarker, {'seededAt': FieldValue.serverTimestamp()});
 
-    for (final board in MockData.boards) {
+    for (final board in DemoData.boards) {
       final boardRef = db.collection('boards').doc(board.id);
       // `isDemo` opens a board to every guest (see firestore.rules).
       txn.set(boardRef, {...boardToMap(board), 'isDemo': true});
 
-      final tasksByColumn = MockData.tasksForBoard(board.id);
+      final tasksByColumn = DemoData.tasksForBoard(board.id);
       for (final tasks in tasksByColumn.values) {
         for (var i = 0; i < tasks.length; i++) {
           final taskRef = boardRef.collection('tasks').doc(tasks[i].id);

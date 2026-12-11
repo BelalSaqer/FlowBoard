@@ -7,7 +7,7 @@ import '../../screens/notifications_screen.dart';
 import '../../screens/profile_screen.dart';
 
 /// The top-level destinations of the app chrome.
-enum ShellTab { boards, myTasks, inbox, activity, profile, none }
+enum ShellTab { boards, myTasks, inbox, activity, profile }
 
 /// Opens a top-level destination. Boards returns to the root; My tasks,
 /// Inbox and Profile return to the root and push that screen (so the stack
@@ -29,8 +29,6 @@ void openShellTab(BuildContext context, ShellTab tab, {Board? board}) {
       if (board != null) {
         nav.push(MaterialPageRoute<void>(builder: (_) => ActivityScreen(board: board)));
       }
-      return;
-    case ShellTab.none:
       return;
   }
   nav.popUntil((r) => r.isFirst);

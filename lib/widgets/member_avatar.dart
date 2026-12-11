@@ -19,9 +19,8 @@ import '../theme/identity_colors.dart';
 class MemberAvatar extends ConsumerWidget {
   final Member member;
   final double size;
-  final Color? ringColor;
 
-  const MemberAvatar({super.key, required this.member, this.size = 26, this.ringColor});
+  const MemberAvatar({super.key, required this.member, this.size = 26});
 
   /// Null for a photo that can't be read: the initials are a fine avatar.
   static Uint8List? _decode(String photo) {
@@ -51,7 +50,6 @@ class MemberAvatar extends ConsumerWidget {
         // Stored colour mapped to its Grid swatch; Firestore keeps the original.
         color: displayColor(member.color),
         shape: BoxShape.circle,
-        border: ringColor != null ? Border.all(color: ringColor!, width: 2) : null,
       ),
       alignment: Alignment.center,
       child: bytes != null

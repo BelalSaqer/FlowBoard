@@ -1,4 +1,4 @@
-import '../domain/models/board_column.dart';
+import '../../domain/models/board_column.dart';
 
 class TaskDragData {
   final String taskId;

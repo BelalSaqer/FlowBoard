@@ -7,13 +7,9 @@ import '../../domain/models/priority.dart';
 import '../../domain/models/task_card.dart';
 import '../../domain/stored_colors.dart';
 
-/// Static seed data standing in for the Firestore-backed repository.
-/// Swap this out for real-time Firestore streams once the Firebase
-/// project is wired up — the provider layer already reads through
-/// notifiers so screens won't need to change.
-class MockData {
-  MockData._();
-
+/// The people, boards and tasks every new project starts with. Written once by
+/// `seedIfNeeded`.
+abstract final class DemoData {
   static const ana = Member(id: 'ar', name: 'Ana Ruiz', initials: 'AR', color: StoredColors.primary);
   static const milo = Member(id: 'ms', name: 'Milo Sato', initials: 'MS', color: StoredColors.priorityHigh);
   static const jun = Member(id: 'jl', name: 'Jun Lee', initials: 'JL', color: StoredColors.priorityLow);
@@ -57,14 +53,6 @@ class MockData {
       ownerId: jun.id,
     ),
   ];
-
-  /// Who's currently viewing each board (mock presence).
-  static const Map<String, List<Member>> presenceByBoard = {
-    'b1': [milo, jun, rae, theo, ana],
-    'b2': [theo],
-    'b3': [rae, milo],
-    'b4': [],
-  };
 
   static Map<BoardColumnId, List<TaskCard>> tasksForBoard(String boardId) {
     if (boardId != 'b1') {

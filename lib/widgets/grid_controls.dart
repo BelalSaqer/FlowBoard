@@ -323,25 +323,18 @@ class DashedRectPainter extends CustomPainter {
   final Color color;
   final double strokeWidth;
   final Color? fill;
-  final double dash;
-  final double gap;
-  final double radius;
 
-  const DashedRectPainter({
-    required this.color,
-    this.strokeWidth = 1.5,
-    this.fill,
-    this.dash = 5,
-    this.gap = 4,
-    this.radius = AppRadii.card,
-  });
+  static const _dash = 5.0;
+  static const _gap = 4.0;
+
+  const DashedRectPainter({required this.color, this.strokeWidth = 1.5, this.fill});
 
   @override
   void paint(Canvas canvas, Size size) {
     final inset = strokeWidth / 2;
     final rrect = RRect.fromRectAndRadius(
       Rect.fromLTWH(inset, inset, size.width - strokeWidth, size.height - strokeWidth),
-      Radius.circular(radius),
+      const Radius.circular(AppRadii.card),
     );
     if (fill != null) {
       canvas.drawRRect(rrect, Paint()..color = fill!);
@@ -354,9 +347,9 @@ class DashedRectPainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       var d = 0.0;
       while (d < metric.length) {
-        final next = (d + dash).clamp(0.0, metric.length);
+        final next = (d + _dash).clamp(0.0, metric.length);
         canvas.drawPath(metric.extractPath(d, next), paint);
-        d = next + gap;
+        d = next + _gap;
       }
     }
   }

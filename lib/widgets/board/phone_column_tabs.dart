@@ -5,7 +5,7 @@ import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../grid_controls.dart';
-import '../task_drag_data.dart';
+import 'task_drag_data.dart';
 
 /// Phone column switcher: one tab per column with its count. The tabs are
 /// also drop targets, so a held card can be dropped onto another column.
