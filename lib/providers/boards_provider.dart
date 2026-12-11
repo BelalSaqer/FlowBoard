@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/board_repository.dart';
@@ -29,7 +28,6 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
   BoardsNotifier(BoardRepository boards, this._failures, {required String? uid, required bool isGuest})
     : super(const []) {
     if (uid == null) return;
-    boards.seedDemoBoards().catchError((Object e) => debugPrint('Could not seed the demo boards: $e'));
     _listen(boards.watchMemberBoards(uid), 'boards', (list) => _mine = list);
     if (isGuest) {
       _listen(boards.watchDemoBoards(), 'demo boards', (list) => _demo = list);

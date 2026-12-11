@@ -66,8 +66,7 @@ Board boardFromDoc(DocumentSnapshot<JsonMap> doc) {
     color: Color(data['color'] as int? ?? 0xFF6C5CE7),
     members: members,
     updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-    // Seeded boards predate the ownerId field; fall back to the first
-    // member so older docs still resolve an owner.
+    // The oldest boards have no ownerId; their first member made them.
     ownerId: data['ownerId'] as String? ?? (members.isNotEmpty ? members.first.id : ''),
     roles: {for (final entry in (data['roles'] as JsonMap? ?? {}).entries) entry.key: entry.value as String},
     linkJoinEnabled: data['linkJoinEnabled'] as bool? ?? false,
@@ -178,23 +177,6 @@ JsonMap newTaskToMap(NewTask t) => {
   'activity': [activityToMap(t.activity)],
   'labels': t.labels,
   ...changedBy(t.createdBy),
-};
-
-JsonMap taskToSeedMap(TaskCard t, double order) => {
-  'title': t.title,
-  'description': t.description,
-  'priority': t.priority.name,
-  'assignee': memberToMap(t.assignee),
-  'dueDate': t.dueDate != null ? Timestamp.fromDate(t.dueDate!) : null,
-  'column': t.column.name,
-  'order': order,
-  'subtasks': [for (final s in t.subtasks) subtaskToMap(s)],
-  'comments': [for (final c in t.comments) commentToMap(c)],
-  'activity': [for (final a in t.activity) activityToMap(a)],
-  'labels': t.labels,
-  'attachments': t.attachments,
-  'updatedAt': FieldValue.serverTimestamp(),
-  'updatedBy': null,
 };
 
 NotificationEntry notificationFromDoc(DocumentSnapshot<JsonMap> doc) {

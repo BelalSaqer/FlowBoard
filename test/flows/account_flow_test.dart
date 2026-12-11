@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/demo_boards.dart';
 import 'flow_harness.dart';
 
 /// Signing in, boards and members, the inbox and the profile, through the real
@@ -9,7 +11,9 @@ import 'flow_harness.dart';
 void main() {
   for (final (device, size) in [('phone', phone), ('desktop', desktop)]) {
     testWidgets('$device: a guest signs in, finds the demo boards and signs out', (tester) async {
-      await pumpApp(tester, size: size);
+      final db = FakeFirebaseFirestore();
+      await addDemoBoards(db);
+      await pumpApp(tester, size: size, firestore: db);
       await tester.tapText('Continue as guest');
       expect(find.text('Mobile App v2'), findsOneWidget);
 

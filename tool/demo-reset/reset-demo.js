@@ -7,8 +7,8 @@
 // It uses the Firebase Admin SDK, which is not bound by firestore.rules. The
 // app can't do this itself: the rules refuse writing a board you don't own.
 //
-// seed.json holds lib/data/demo/demo_data.dart as Firestore documents.
-// test/tool/demo_reset_seed_test.dart fails when the two differ.
+// seed.json is the only copy of the demo data. `{"__ts": …}` in it is a moment
+// in milliseconds, and "__serverTimestamp" the time of writing.
 
 const admin = require('firebase-admin');
 const seed = require('./seed.json');
@@ -100,10 +100,6 @@ async function main() {
       deletes.push([n.ref, `users/${uid}/notifications/${n.id}`]);
     }
   }
-
-  const marker = await db.collection('meta').doc('seed').get();
-  console.log(`\nmeta/seed: ${marker.exists ? 'present, left as is' : 'MISSING: will be created so the app does not try to re-seed'}`);
-  if (!marker.exists) sets.push([db.collection('meta').doc('seed'), { seededAt: admin.firestore.FieldValue.serverTimestamp() }, 'meta/seed']);
 
   const others = await db.collection('boards').where('isDemo', '==', true).get();
   const extraDemo = others.docs.filter((d) => !DEMO_BOARD_IDS.includes(d.id));

@@ -1,13 +1,10 @@
-import 'dart:async';
 import 'dart:ui' show Color;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../domain/models/board.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/new_task.dart';
-import '../firestore/demo_seed.dart';
 import '../firestore/guard.dart';
 import '../firestore/mappers.dart';
 import 'board_repository.dart';
@@ -28,36 +25,26 @@ class FirestoreBoardRepository implements BoardRepository {
   Stream<List<Board>> watchMemberBoards(String uid) => _watch(_boards.where('memberIds', arrayContains: uid));
 
   @override
-  Stream<List<Board>> watchDemoBoards() => _watch(_boards.where('isDemo', isEqualTo: true));
+  Stream<List<Board>> watchDemoBoards() => _watch(_boards.where('isDemo', isEqualTo: true)).map(
+    (boards) => [
+      for (final board in boards)
+        if (_demoBoardIds.contains(board.id)) board,
+    ],
+  );
 
-  Stream<List<Board>> _watch(Query<JsonMap> query) => query.snapshots().map((snap) {
-    _completeOldBoards(snap.docs);
-    return [
-      for (final board in readEach(snap, (doc) => doc.data()['archived'] == true ? null : boardFromDoc(doc))) ?board,
-    ];
-  }).guarded();
-
-  /// The demo boards, which predate the `isDemo` flag. A fixed list, so a
-  /// board someone created can never be opened to every guest by mistake.
+  /// The boards tool/demo-reset writes. The rules let anyone mark a board of
+  /// their own as a demo, and that must not put it on every guest's screen.
   static const _demoBoardIds = {'b1', 'b2', 'b3', 'b4'};
 
-  /// Fills in fields the rules rely on but the oldest boards don't have.
-  void _completeOldBoards(List<QueryDocumentSnapshot<JsonMap>> docs) {
-    for (final doc in docs) {
-      final data = doc.data();
-      final needsMemberIds = !data.containsKey('memberIds');
-      final needsDemoFlag = _demoBoardIds.contains(doc.id) && !data.containsKey('isDemo');
-      if (!needsMemberIds && !needsDemoFlag) continue;
-      final members = data['members'] as List<dynamic>? ?? [];
-      final update = doc.reference.update({
-        if (needsMemberIds) 'memberIds': [for (final m in members) (m as Map)['id'] as String],
-        if (needsMemberIds && !data.containsKey('roles')) 'roles': <String, String>{},
-        if (needsDemoFlag) 'isDemo': true,
-      });
-      // If it fails, the next person who may write to the board completes it.
-      unawaited(update.catchError((Object e) => debugPrint('Could not complete old board ${doc.id}: $e')));
-    }
-  }
+  Stream<List<Board>> _watch(Query<JsonMap> query) => query
+      .snapshots()
+      .map(
+        (snap) => [
+          for (final board in readEach(snap, (doc) => doc.data()['archived'] == true ? null : boardFromDoc(doc)))
+            ?board,
+        ],
+      )
+      .guarded();
 
   @override
   Future<List<Board>> fetchArchivedBoards(String uid) => guard(() async {
@@ -142,7 +129,4 @@ class FirestoreBoardRepository implements BoardRepository {
     await batch.commit();
     await board.delete();
   });
-
-  @override
-  Future<void> seedDemoBoards() => guard(() => seedIfNeeded(_db));
 }
