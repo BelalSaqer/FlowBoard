@@ -145,7 +145,7 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-253 Flutter tests cover 89% of the lines in `lib/`, and 15 more check the
+258 Flutter tests cover 89% of the lines in `lib/`, and 15 more check the
 security rules on the Firestore emulator. None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 

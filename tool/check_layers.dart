@@ -69,7 +69,9 @@ List<String> layerViolations(String path, String source) {
   final rule = _rules.entries.where((r) => path.startsWith(r.key)).firstOrNull?.value;
   if (rule == null) {
     // Files directly in lib/ (main.dart) wire the layers together.
-    return path.contains('/') ? ['lib/$path is in a folder without rules: add it to tool/check_layers.dart.'] : const [];
+    return path.contains('/')
+        ? ['lib/$path is in a folder without rules: add it to tool/check_layers.dart.']
+        : const [];
   }
   return [
     for (final match in _import.allMatches(source))
