@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 /// Provided at build/run time via `--dart-define=GEMINI_API_KEY=...` so it
@@ -9,16 +10,12 @@ const _apiKey = String.fromEnvironment('GEMINI_API_KEY');
 
 bool get geminiConfigured => _apiKey.isNotEmpty;
 
-const _endpoint =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent';
+const _endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent';
 
 /// Asks Gemini to break a task into 3-5 concrete subtasks. Throws on any
 /// failure (network, parsing, empty key) — callers fall back to the
 /// static simulated list when this isn't configured or fails.
-Future<List<String>> suggestSubtasks({
-  required String title,
-  required String description,
-}) async {
+Future<List<String>> suggestSubtasks({required String title, required String description}) async {
   if (_apiKey.isEmpty) {
     throw StateError('Gemini API key not configured');
   }

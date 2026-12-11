@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/firestore_mappers.dart';
 import '../models/member.dart';
 import '../models/notification_entry.dart';
@@ -76,10 +77,7 @@ final unreadNotificationCountProvider = StreamProvider.autoDispose<int>((ref) {
   final me = ref.watch(currentMemberStateProvider);
   final db = ref.watch(firestoreProvider);
   if (me == null) return Stream.value(0);
-  return _notificationsCol(db, me.id)
-      .where('read', isEqualTo: false)
-      .snapshots()
-      .map((snap) => snap.docs.length);
+  return _notificationsCol(db, me.id).where('read', isEqualTo: false).snapshots().map((snap) => snap.docs.length);
 });
 
 Future<void> markAllNotificationsRead(FirebaseFirestore db, String uid, List<NotificationEntry> unread) async {

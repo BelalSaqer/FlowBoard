@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/member.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_text_styles.dart';
@@ -19,12 +21,7 @@ class MemberAvatar extends ConsumerWidget {
   final double size;
   final Color? ringColor;
 
-  const MemberAvatar({
-    super.key,
-    required this.member,
-    this.size = 26,
-    this.ringColor,
-  });
+  const MemberAvatar({super.key, required this.member, this.size = 26, this.ringColor});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,10 +55,8 @@ class MemberAvatar extends ConsumerWidget {
           ? Image.memory(bytes, width: size, height: size, fit: BoxFit.cover)
           : Text(
               member.initials,
-              style: AppTextStyles.caption(color: Colors.white).copyWith(
-                fontSize: size * 0.38,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.caption(color: Colors.white)
+                  .copyWith(fontSize: size * 0.38, fontWeight: FontWeight.w600),
             ),
     );
   }

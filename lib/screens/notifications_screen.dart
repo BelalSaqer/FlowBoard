@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/board.dart';
 import '../models/notification_entry.dart';
 import '../providers/boards_provider.dart';
@@ -86,7 +87,9 @@ class NotificationsScreen extends ConsumerWidget {
           );
         },
         loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
-        error: (e, _) => Center(child: Text('$e', style: AppTextStyles.body(color: c.overdue))),
+        error: (e, _) => Center(
+          child: Text('$e', style: AppTextStyles.body(color: c.overdue)),
+        ),
       ),
     );
   }
@@ -114,14 +117,14 @@ class _NotificationTile extends ConsumerWidget {
             if (b.id == entry.boardId) board = b;
           }
           if (board != null && context.mounted) {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board!)),
-            );
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board!)));
           }
         },
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -135,9 +138,19 @@ class _NotificationTile extends ConsumerWidget {
                       text: TextSpan(
                         style: AppTextStyles.body(color: c.ink),
                         children: [
-                          TextSpan(text: '${entry.actor.name} ', style: const TextStyle(fontWeight: FontWeight.w600)),
-                          TextSpan(text: entry.type == NotificationType.comment ? 'commented on a task assigned to you' : 'assigned you'),
-                          TextSpan(text: " '${entry.taskTitle}'", style: const TextStyle(fontWeight: FontWeight.w600)),
+                          TextSpan(
+                            text: '${entry.actor.name} ',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          TextSpan(
+                            text: entry.type == NotificationType.comment
+                                ? 'commented on a task assigned to you'
+                                : 'assigned you',
+                          ),
+                          TextSpan(
+                            text: " '${entry.taskTitle}'",
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                         ],
                       ),
                     ),
@@ -151,7 +164,11 @@ class _NotificationTile extends ConsumerWidget {
                   label: 'Unread',
                   child: Padding(
                     padding: const EdgeInsets.only(left: 8, top: 6),
-                    child: Container(width: 8, height: 8, decoration: BoxDecoration(color: c.ink, shape: BoxShape.circle)),
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: c.ink, shape: BoxShape.circle),
+                    ),
                   ),
                 ),
             ],

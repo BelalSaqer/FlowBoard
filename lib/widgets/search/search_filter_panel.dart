@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../data/saved_filters.dart';
 import '../../models/board.dart';
 import '../../models/member.dart';
@@ -48,10 +49,7 @@ class FilterToggle extends StatelessWidget {
                   Icon(Icons.filter_list, size: 20, color: fg),
                   const SizedBox(width: 6),
                   Text('Filter', style: AppTextStyles.button(color: fg)),
-                  if (count > 0) ...[
-                    const SizedBox(width: 8),
-                    CountBadge(count: count, ring: open),
-                  ],
+                  if (count > 0) ...[const SizedBox(width: 8), CountBadge(count: count, ring: open)],
                 ],
               ),
             ),
@@ -131,9 +129,9 @@ class SearchFilterPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     Widget heading(String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(text, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 15)),
-        );
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 15)),
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),

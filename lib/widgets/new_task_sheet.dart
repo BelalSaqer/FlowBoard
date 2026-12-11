@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/board_column.dart';
 import '../models/member.dart';
 import '../models/priority.dart';
@@ -162,7 +163,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             selected: _priority,
                             onChanged: (p) => setState(() => _priority = p),
                             segments: [
-                              for (final p in Priority.values.reversed) GridSegment(value: p, label: '${p.code} ${p.label}'),
+                              for (final p in Priority.values.reversed)
+                                GridSegment(value: p, label: '${p.code} ${p.label}'),
                             ],
                           ),
                           const SizedBox(height: 18),
@@ -215,7 +217,9 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                   ),
                   Container(
                     padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
-                    decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.line)),
+                    ),
                     child: SignalButton(
                       label: 'Create task',
                       icon: Icons.add,

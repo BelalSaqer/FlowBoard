@@ -10,10 +10,7 @@ import 'package:web/web.dart' as web;
 /// from.
 bool downloadTextFile(String filename, String content) {
   final bytes = Uint8List.fromList(utf8.encode(content));
-  final blob = web.Blob(
-    <JSAny>[bytes.toJS].toJS,
-    web.BlobPropertyBag(type: 'text/csv;charset=utf-8'),
-  );
+  final blob = web.Blob(<JSAny>[bytes.toJS].toJS, web.BlobPropertyBag(type: 'text/csv;charset=utf-8'));
   final url = web.URL.createObjectURL(blob);
   web.HTMLAnchorElement()
     ..href = url

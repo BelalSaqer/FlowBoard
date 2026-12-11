@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/activity_entry.dart';
 import '../models/board.dart';
 import '../providers/board_tasks_provider.dart';
@@ -196,7 +197,9 @@ class _ActivityTile extends StatelessWidget {
     final text = row.entry.text.replaceFirst('this card', "'${row.taskTitle}'");
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -207,7 +210,9 @@ class _ActivityTile extends StatelessWidget {
             decoration: BoxDecoration(color: displayColor(row.entry.dotColor), shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
-          Expanded(child: _RichActivityText(text: text, color: c.ink)),
+          Expanded(
+            child: _RichActivityText(text: text, color: c.ink),
+          ),
           const SizedBox(width: 12),
           Text(_formatTime(row.entry.time), style: AppTextStyles.small(color: c.muted)),
         ],
@@ -234,7 +239,10 @@ class _RichActivityText extends StatelessWidget {
         style: style,
         children: [
           TextSpan(text: match.group(1)),
-          TextSpan(text: "'${match.group(2)}'", style: const TextStyle(fontWeight: FontWeight.w600)),
+          TextSpan(
+            text: "'${match.group(2)}'",
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           TextSpan(text: match.group(3)),
         ],
       ),

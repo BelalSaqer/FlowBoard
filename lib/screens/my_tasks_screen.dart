@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../providers/my_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -33,10 +34,7 @@ class MyTasksScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          ShellPageHeader(
-            title: 'My tasks',
-            subtitle: '${refs.length} assigned to you · across every board',
-          ),
+          ShellPageHeader(title: 'My tasks', subtitle: '${refs.length} assigned to you · across every board'),
           if (refs.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
@@ -105,22 +103,29 @@ class _TaskRow extends StatelessWidget {
     final Widget? due = task.dueDate == null
         ? null
         : task.isOverdue
-            ? OverdueLabel(date: task.dueDate!)
-            : Text(
-                '${task.isDueSoon ? 'Due soon · ' : 'Due · '}${DateFormat('MMM d').format(task.dueDate!)}',
-                style: AppTextStyles.smallStrong(color: c.ink),
-              );
+        ? OverdueLabel(date: task.dueDate!)
+        : Text(
+            '${task.isDueSoon ? 'Due soon · ' : 'Due · '}${DateFormat('MMM d').format(task.dueDate!)}',
+            style: AppTextStyles.smallStrong(color: c.ink),
+          );
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => showTaskSheet(context, boardId: ref.board.id, taskId: task.id),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.cardTitle(color: c.ink)),
+              Text(
+                task.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.cardTitle(color: c.ink),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 14,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/priority.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
@@ -108,11 +109,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
                       const Spacer(),
-                      SignalButton(
-                        label: isLast ? 'Get started' : 'Next',
-                        height: 48,
-                        onPressed: _next,
-                      ),
+                      SignalButton(label: isLast ? 'Get started' : 'Next', height: 48, onPressed: _next),
                     ],
                   ),
                 ),
@@ -139,7 +136,10 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final title = Text(data.title, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8));
+    final title = Text(
+      data.title,
+      style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8),
+    );
     final body = Text(data.body, style: AppTextStyles.bodyLarge(color: c.muted));
     return LayoutBuilder(
       builder: (context, box) {
@@ -210,7 +210,12 @@ class _MiniCard extends StatelessWidget {
         children: [
           PriorityTag(priority: priority, showWord: false),
           const SizedBox(height: 6),
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.smallStrong(color: c.ink)),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.smallStrong(color: c.ink),
+          ),
         ],
       ),
     );
@@ -224,24 +229,26 @@ class _OrganizeIllustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     Widget lane(String label, List<Widget> cards) => Expanded(
-          child: Container(
-            height: 200,
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-            decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
-                  child: Text(label, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 13)),
-                ),
-                const SizedBox(height: 8),
-                ...cards,
-              ],
+      child: Container(
+        height: 200,
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.only(bottom: 4),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.ink, width: 2)),
+              ),
+              child: Text(label, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 13)),
             ),
-          ),
-        );
+            const SizedBox(height: 8),
+            ...cards,
+          ],
+        ),
+      ),
+    );
     return SizedBox(
       width: 300,
       child: Row(
@@ -295,8 +302,16 @@ class _CollabIllustration extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(right: 0, top: 6, child: _CursorTag(name: 'Milo', stored: AppColors.priorityHigh)),
-          Positioned(left: 16, top: 118, child: _CursorTag(name: 'Jun', stored: AppColors.priorityLow)),
+          Positioned(
+            right: 0,
+            top: 6,
+            child: _CursorTag(name: 'Milo', stored: AppColors.priorityHigh),
+          ),
+          Positioned(
+            left: 16,
+            top: 118,
+            child: _CursorTag(name: 'Jun', stored: AppColors.priorityLow),
+          ),
           Positioned(
             left: 0,
             bottom: 0,
@@ -346,7 +361,11 @@ class _AiIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    const items = ['Define the presence payload schema', 'Interpolate cursor positions client-side', 'Fade idle viewers'];
+    const items = [
+      'Define the presence payload schema',
+      'Interpolate cursor positions client-side',
+      'Fade idle viewers',
+    ];
     return SizedBox(
       width: 300,
       child: Column(
@@ -366,7 +385,9 @@ class _AiIllustration extends StatelessWidget {
           for (var i = 0; i < items.length; i++)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
               child: Row(
                 children: [
                   Container(
@@ -383,9 +404,8 @@ class _AiIllustration extends StatelessWidget {
                   Expanded(
                     child: Text(
                       items[i],
-                      style: AppTextStyles.body(color: i == 0 ? c.muted : c.ink).copyWith(
-                        decoration: i == 0 ? TextDecoration.lineThrough : null,
-                      ),
+                      style: AppTextStyles.body(color: i == 0 ? c.muted : c.ink)
+                          .copyWith(decoration: i == 0 ? TextDecoration.lineThrough : null),
                     ),
                   ),
                 ],

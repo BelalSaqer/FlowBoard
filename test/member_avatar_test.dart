@@ -21,7 +21,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [firestoreProvider.overrideWithValue(db)],
-        child: const MaterialApp(home: Scaffold(body: MemberAvatar(member: _member, size: 40))),
+        child: const MaterialApp(
+          home: Scaffold(body: MemberAvatar(member: _member, size: 40)),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -39,7 +41,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [firestoreProvider.overrideWithValue(db)],
-        child: const MaterialApp(home: Scaffold(body: MemberAvatar(member: _member, size: 40))),
+        child: const MaterialApp(
+          home: Scaffold(body: MemberAvatar(member: _member, size: 40)),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -60,7 +64,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [firestoreProvider.overrideWithValue(db)],
-        child: const MaterialApp(home: Scaffold(body: MemberAvatar(member: _member, size: 40))),
+        child: const MaterialApp(
+          home: Scaffold(body: MemberAvatar(member: _member, size: 40)),
+        ),
       ),
     );
     await tester.pumpAndSettle();

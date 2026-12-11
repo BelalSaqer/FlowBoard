@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/csv_export.dart';
 import '../models/board.dart';
 import '../models/board_column.dart';
@@ -90,7 +91,11 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   void _openSearch({bool filters = false}) {
     final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(board: board, openFilters: filters)));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SearchScreen(board: board, openFilters: filters),
+      ),
+    );
   }
 
   static const _columns = BoardColumnId.values;
@@ -102,11 +107,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     super.initState();
     final me = ref.read(currentMemberStateProvider);
     if (me != null) {
-      _heartbeat = PresenceHeartbeat(
-        db: ref.read(firestoreProvider),
-        boardId: widget.board.id,
-        member: me,
-      )..start();
+      _heartbeat = PresenceHeartbeat(db: ref.read(firestoreProvider), boardId: widget.board.id, member: me)..start();
     }
   }
 
@@ -241,9 +242,8 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final filename = '${board.name.replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_')}_export.csv';
     final ok = downloadTextFile(filename, csv);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Downloaded $filename' : 'Export is only available on web.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(ok ? 'Downloaded $filename' : 'Export is only available on web.')));
   }
 
   Future<void> _importCsv(Board board) async {
@@ -261,16 +261,20 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
       if (!mounted) return;
       final count = result.count;
       if (result.warnings.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Imported $count task${count == 1 ? '' : 's'}.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Imported $count task${count == 1 ? '' : 's'}.')));
       } else {
         final warningCount = result.warnings.length;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Imported $count task${count == 1 ? '' : 's'} — $warningCount need${warningCount == 1 ? 's' : ''} review.'),
+            content: Text(
+              'Imported $count task${count == 1 ? '' : 's'} — $warningCount need${warningCount == 1 ? 's' : ''} review.',
+            ),
             duration: const Duration(seconds: 8),
-            action: SnackBarAction(label: 'Review', onPressed: () => showImportWarningsDialog(context, result.warnings)),
+            action: SnackBarAction(
+              label: 'Review',
+              onPressed: () => showImportWarningsDialog(context, result.warnings),
+            ),
           ),
         );
       }
@@ -283,17 +287,11 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   void _openNewTask(BoardColumnId column) {
     final me = ref.read(currentMemberStateProvider);
     if (me == null) return;
-    final board = ref.read(boardsProvider).firstWhere(
-          (b) => b.id == widget.board.id,
-          orElse: () => widget.board,
-        );
+    final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
     if (board.roleOf(me.id) == 'viewer') return;
-    _showSheet((_) => NewTaskSheet(
-          boardId: widget.board.id,
-          initialColumn: column,
-          members: board.members,
-          currentMember: me,
-        ));
+    _showSheet(
+      (_) => NewTaskSheet(boardId: widget.board.id, initialColumn: column, members: board.members, currentMember: me),
+    );
   }
 
   void _onMenu(String value, Board board) {
@@ -342,10 +340,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final board = ref.watch(boardsProvider).firstWhere(
-          (b) => b.id == widget.board.id,
-          orElse: () => widget.board,
-        );
+    final board = ref.watch(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
     final tasksByColumn = ref.watch(boardTasksProvider(widget.board.id));
     final presence = ref.watch(presenceProvider(widget.board.id));
     final total = tasksByColumn.values.fold<int>(0, (a, l) => a + l.length);
@@ -354,9 +349,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final isViewer = myId != null && board.roleOf(myId) == 'viewer';
     final isDesktop = AppBreakpoints.isDesktop(context);
 
-    final emptyState = BoardTasksEmptyState(
-      onAddFirstTask: isViewer ? null : () => _openNewTask(BoardColumnId.todo),
-    );
+    final emptyState = BoardTasksEmptyState(onAddFirstTask: isViewer ? null : () => _openNewTask(BoardColumnId.todo));
 
     final Widget body = isDesktop
         ? DesktopBoard(

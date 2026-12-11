@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../models/activity_entry.dart';
 import '../models/board.dart';
 import '../models/board_column.dart';
@@ -26,8 +27,7 @@ Member memberFromMap(Map<String, dynamic> map) => Member(
 Board boardFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
   final data = doc.data()!;
   final members = [
-    for (final m in (data['members'] as List<dynamic>? ?? []))
-      memberFromMap(Map<String, dynamic>.from(m as Map)),
+    for (final m in (data['members'] as List<dynamic>? ?? [])) memberFromMap(Map<String, dynamic>.from(m as Map)),
   ];
   return Board(
     id: doc.id,
@@ -39,8 +39,7 @@ Board boardFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     // member so older docs still resolve an owner.
     ownerId: data['ownerId'] as String? ?? (members.isNotEmpty ? members.first.id : ''),
     roles: {
-      for (final entry in (data['roles'] as Map<String, dynamic>? ?? {}).entries)
-        entry.key: entry.value as String,
+      for (final entry in (data['roles'] as Map<String, dynamic>? ?? {}).entries) entry.key: entry.value as String,
     },
     linkJoinEnabled: data['linkJoinEnabled'] as bool? ?? false,
   );
@@ -59,17 +58,10 @@ Map<String, dynamic> boardToMap(Board b) => {
   'updatedAt': FieldValue.serverTimestamp(),
 };
 
-Map<String, dynamic> subtaskToMap(SubTask s) => {
-  'id': s.id,
-  'text': s.text,
-  'done': s.done,
-};
+Map<String, dynamic> subtaskToMap(SubTask s) => {'id': s.id, 'text': s.text, 'done': s.done};
 
-SubTask subtaskFromMap(Map<String, dynamic> map) => SubTask(
-  id: map['id'] as String,
-  text: map['text'] as String,
-  done: map['done'] as bool? ?? false,
-);
+SubTask subtaskFromMap(Map<String, dynamic> map) =>
+    SubTask(id: map['id'] as String, text: map['text'] as String, done: map['done'] as bool? ?? false);
 
 Map<String, dynamic> commentToMap(TaskComment c) => {
   'id': c.id,
@@ -134,12 +126,7 @@ class TaskDoc {
   final Member? updatedBy;
   final DateTime? updatedAt;
 
-  const TaskDoc({
-    required this.task,
-    required this.order,
-    this.updatedBy,
-    this.updatedAt,
-  });
+  const TaskDoc({required this.task, required this.order, this.updatedBy, this.updatedAt});
 }
 
 TaskDoc taskDocFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -153,30 +140,21 @@ TaskDoc taskDocFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     dueDate: (data['dueDate'] as Timestamp?)?.toDate(),
     column: columnFromString(data['column'] as String),
     subtasks: [
-      for (final s in (data['subtasks'] as List<dynamic>? ?? []))
-        subtaskFromMap(Map<String, dynamic>.from(s as Map)),
+      for (final s in (data['subtasks'] as List<dynamic>? ?? [])) subtaskFromMap(Map<String, dynamic>.from(s as Map)),
     ],
     comments: [
-      for (final c in (data['comments'] as List<dynamic>? ?? []))
-        commentFromMap(Map<String, dynamic>.from(c as Map)),
+      for (final c in (data['comments'] as List<dynamic>? ?? [])) commentFromMap(Map<String, dynamic>.from(c as Map)),
     ],
     activity: [
-      for (final a in (data['activity'] as List<dynamic>? ?? []))
-        activityFromMap(Map<String, dynamic>.from(a as Map)),
+      for (final a in (data['activity'] as List<dynamic>? ?? [])) activityFromMap(Map<String, dynamic>.from(a as Map)),
     ],
-    labels: [
-      for (final l in (data['labels'] as List<dynamic>? ?? [])) l as String,
-    ],
-    attachments: [
-      for (final a in (data['attachments'] as List<dynamic>? ?? [])) a as String,
-    ],
+    labels: [for (final l in (data['labels'] as List<dynamic>? ?? [])) l as String],
+    attachments: [for (final a in (data['attachments'] as List<dynamic>? ?? [])) a as String],
   );
   return TaskDoc(
     task: task,
     order: (data['order'] as num?)?.toDouble() ?? 0,
-    updatedBy: data['updatedBy'] != null
-        ? memberFromMap(Map<String, dynamic>.from(data['updatedBy'] as Map))
-        : null,
+    updatedBy: data['updatedBy'] != null ? memberFromMap(Map<String, dynamic>.from(data['updatedBy'] as Map)) : null,
     updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
   );
 }

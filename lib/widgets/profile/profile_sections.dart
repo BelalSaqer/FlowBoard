@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -78,10 +79,8 @@ class ProfileIdentity extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadii.tag),
                 child: Text(
                   hasUsername ? '@$username' : 'Set a username',
-                  style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
-                    decoration: hasUsername ? null : TextDecoration.underline,
-                    decorationColor: c.ink,
-                  ),
+                  style: AppTextStyles.bodyStrong(color: c.ink)
+                      .copyWith(decoration: hasUsername ? null : TextDecoration.underline, decorationColor: c.ink),
                 ),
               ),
               const SizedBox(height: 2),
@@ -165,9 +164,7 @@ Future<Color?> showAvatarColorDialog(BuildContext context, Color current) {
             ),
         ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-      ],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel'))],
     ),
   );
 }

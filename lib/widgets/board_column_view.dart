@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/board_column.dart';
 import '../models/task_card.dart';
 import '../theme/app_colors.dart';
@@ -94,11 +95,12 @@ class BoardColumnView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showHeader) _ColumnHeader(
-            columnId: columnId,
-            count: tasks.length,
-            onAdd: canEdit ? () => onOpenNewTask(columnId) : null,
-          ),
+          if (showHeader)
+            _ColumnHeader(
+              columnId: columnId,
+              count: tasks.length,
+              onAdd: canEdit ? () => onOpenNewTask(columnId) : null,
+            ),
           Expanded(
             child: tasks.isEmpty
                 ? _EmptyColumnTarget(
@@ -191,7 +193,9 @@ class _ColumnHeader extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.ink, width: 2)),
+      ),
       child: Row(
         children: [
           Semantics(
@@ -390,12 +394,7 @@ class _TrailingTarget extends StatelessWidget {
   final void Function(TaskDragData data, int index, BoardColumnId column) onHover;
   final void Function(TaskDragData data, BoardColumnId column, int index) onDrop;
 
-  const _TrailingTarget({
-    required this.columnId,
-    required this.endIndex,
-    required this.onHover,
-    required this.onDrop,
-  });
+  const _TrailingTarget({required this.columnId, required this.endIndex, required this.onHover, required this.onDrop});
 
   @override
   Widget build(BuildContext context) {
@@ -403,8 +402,7 @@ class _TrailingTarget extends StatelessWidget {
       onWillAcceptWithDetails: (details) => true,
       onMove: (details) => onHover(details.data, endIndex, columnId),
       onAcceptWithDetails: (details) => onDrop(details.data, columnId, endIndex),
-      builder: (context, candidates, rejected) =>
-          const SizedBox(height: 48, width: double.infinity),
+      builder: (context, candidates, rejected) => const SizedBox(height: 48, width: double.infinity),
     );
   }
 }
@@ -457,24 +455,24 @@ class EmptyColumnMessage extends StatelessWidget {
     final c = AppColors.of(context);
     final (icon, title, hint) = switch (columnId) {
       BoardColumnId.todo => (
-          Icons.add_box_outlined,
-          'Nothing to do',
-          phoneHints ? 'Tap New task to add the first card.' : 'Add a card with + or drag one here.',
-        ),
+        Icons.add_box_outlined,
+        'Nothing to do',
+        phoneHints ? 'Tap New task to add the first card.' : 'Add a card with + or drag one here.',
+      ),
       BoardColumnId.inProgress => (
-          Icons.pending_outlined,
-          'Nothing in progress',
-          phoneHints
-              ? 'Long-press a card in another column and drop it on the In Progress tab.'
-              : 'Drag a card here when work starts.',
-        ),
+        Icons.pending_outlined,
+        'Nothing in progress',
+        phoneHints
+            ? 'Long-press a card in another column and drop it on the In Progress tab.'
+            : 'Drag a card here when work starts.',
+      ),
       BoardColumnId.done => (
-          Icons.check_box_outlined,
-          'Nothing done yet',
-          phoneHints
-              ? 'Long-press a card in another column and drop it on the Done tab.'
-              : 'Drag a card here when it is finished.',
-        ),
+        Icons.check_box_outlined,
+        'Nothing done yet',
+        phoneHints
+            ? 'Long-press a card in another column and drop it on the Done tab.'
+            : 'Drag a card here when it is finished.',
+      ),
     };
     return Center(
       child: Padding(
@@ -484,11 +482,19 @@ class EmptyColumnMessage extends StatelessWidget {
           children: [
             Icon(icon, size: 32, color: c.muted),
             const SizedBox(height: 8),
-            Text(title, textAlign: TextAlign.center, style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15.5)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15.5),
+            ),
             const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 260),
-              child: Text(hint, textAlign: TextAlign.center, style: AppTextStyles.body(color: c.muted).copyWith(height: 1.5)),
+              child: Text(
+                hint,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body(color: c.muted).copyWith(height: 1.5),
+              ),
             ),
           ],
         ),

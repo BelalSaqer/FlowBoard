@@ -26,6 +26,5 @@ class AppBreakpoints {
   /// side-by-side columns, table boards list, side-panel task sheet.
   static const desktop = 1024.0;
 
-  static bool isDesktop(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= desktop;
+  static bool isDesktop(BuildContext context) => MediaQuery.sizeOf(context).width >= desktop;
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/board.dart';
 import '../providers/boards_provider.dart';
 import '../services/deep_link.dart';
@@ -117,10 +118,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final pad = shellPagePadding(context);
-    final board = ref.watch(boardsProvider).firstWhere(
-          (b) => b.id == widget.board.id,
-          orElse: () => widget.board,
-        );
+    final board = ref.watch(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
     final myId = ref.watch(currentMemberStateProvider)?.id;
     final isOwner = myId != null && myId == board.ownerId;
     return AppShell(
@@ -248,7 +246,9 @@ class _DangerAction extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Row(
             children: [
               Icon(icon, size: 22, color: c.overdue),

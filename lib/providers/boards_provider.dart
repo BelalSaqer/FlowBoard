@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/board_templates.dart';
 import '../data/firestore_mappers.dart';
 import '../data/firestore_seed.dart';
@@ -45,18 +47,14 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
     final id = uid;
     if (id == null) return;
 
-    _memberSub = db
-        .collection('boards')
-        .where('memberIds', arrayContains: id)
-        .snapshots()
-        .listen((snap) {
-          _memberBoards = {
-            for (final doc in snap.docs)
-              if (doc.data()['archived'] != true) doc.id: boardFromDoc(doc),
-          };
-          _backfillMembership(snap.docs);
-          _recompute();
-        }, onError: (Object e) => _onListenerError('boards', e));
+    _memberSub = db.collection('boards').where('memberIds', arrayContains: id).snapshots().listen((snap) {
+      _memberBoards = {
+        for (final doc in snap.docs)
+          if (doc.data()['archived'] != true) doc.id: boardFromDoc(doc),
+      };
+      _backfillMembership(snap.docs);
+      _recompute();
+    }, onError: (Object e) => _onListenerError('boards', e));
 
     // The seed/demo boards are a guest-only sandbox for visualization —
     // real accounts (Google or email) start with a genuinely empty
@@ -65,18 +63,14 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
     // this just avoids fetching data a real account wouldn't see anyway.
     if (!isAnonymous) return;
 
-    _demoSub = db
-        .collection('boards')
-        .where('isDemo', isEqualTo: true)
-        .snapshots()
-        .listen((snap) {
-          _demoBoards = {
-            for (final doc in snap.docs)
-              if (doc.data()['archived'] != true) doc.id: boardFromDoc(doc),
-          };
-          _backfillMembership(snap.docs);
-          _recompute();
-        }, onError: (Object e) => _onListenerError('demo boards', e));
+    _demoSub = db.collection('boards').where('isDemo', isEqualTo: true).snapshots().listen((snap) {
+      _demoBoards = {
+        for (final doc in snap.docs)
+          if (doc.data()['archived'] != true) doc.id: boardFromDoc(doc),
+      };
+      _backfillMembership(snap.docs);
+      _recompute();
+    }, onError: (Object e) => _onListenerError('demo boards', e));
   }
 
   // A silently-dropped listener here means the boards list a user is
@@ -87,9 +81,7 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
   // ScaffoldMessenger the undo snackbars already use.
   void _onListenerError(String what, Object error) {
     debugPrint('BoardsNotifier: $what listener error: $error');
-    scaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(content: Text('Lost the live connection to your $what.')),
-    );
+    scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text('Lost the live connection to your $what.')));
   }
 
   void _recompute() {
@@ -115,11 +107,13 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
       if (!needsMemberIds && !needsDemoFlag) continue;
       final members = data['members'] as List<dynamic>? ?? [];
       final memberIds = [for (final m in members) (m as Map)['id'] as String];
-      doc.reference.update({
-        if (needsMemberIds) 'memberIds': memberIds,
-        if (needsMemberIds && !data.containsKey('roles')) 'roles': <String, String>{},
-        if (needsDemoFlag) 'isDemo': true,
-      }).catchError((_) {});
+      doc.reference
+          .update({
+            if (needsMemberIds) 'memberIds': memberIds,
+            if (needsMemberIds && !data.containsKey('roles')) 'roles': <String, String>{},
+            if (needsDemoFlag) 'isDemo': true,
+          })
+          .catchError((_) {});
     }
   }
 
@@ -131,19 +125,21 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
-    final boardRef = await db.collection('boards').add(
-      boardToMap(
-        Board(
-          id: '',
-          name: trimmed,
-          color: color,
-          members: [creator],
-          updatedAt: DateTime.now(),
-          ownerId: creator.id,
-          roles: {creator.id: 'owner'},
-        ),
-      ),
-    );
+    final boardRef = await db
+        .collection('boards')
+        .add(
+          boardToMap(
+            Board(
+              id: '',
+              name: trimmed,
+              color: color,
+              members: [creator],
+              updatedAt: DateTime.now(),
+              ownerId: creator.id,
+              roles: {creator.id: 'owner'},
+            ),
+          ),
+        );
     if (templateTasks.isEmpty) return;
 
     final tasksCol = boardRef.collection('tasks');
@@ -181,10 +177,7 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
   Future<void> renameBoard(String boardId, String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
-    await db.collection('boards').doc(boardId).update({
-      'name': trimmed,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+    await db.collection('boards').doc(boardId).update({'name': trimmed, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
   Future<void> recolorBoard(String boardId, Color color) async {
@@ -227,10 +220,7 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
   /// Enforced both here (UI only exposes this to the owner) and by
   /// security rules (only the owner may change the `roles` map).
   Future<void> setMemberRole(String boardId, String uid, String role) async {
-    await db.collection('boards').doc(boardId).update({
-      'roles.$uid': role,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+    await db.collection('boards').doc(boardId).update({'roles.$uid': role, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
   /// Toggles whether the board's invite link actually admits new members.
@@ -348,22 +338,17 @@ class PresenceNotifier extends StateNotifier<List<Member>> {
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _docs = [];
 
   PresenceNotifier(this.db, this.boardId) : super([]) {
-    _sub = db
-        .collection('boards')
-        .doc(boardId)
-        .collection('presence')
-        .snapshots()
-        .listen(
-          (snap) {
-            _docs = snap.docs;
-            _recompute();
-          },
-          // Logged, but deliberately no banner here unlike the board/task
-          // list listeners above — presence is a "who else is viewing"
-          // nicety, not the data the user actually came for, so a
-          // transient failure here just isn't worth interrupting them for.
-          onError: (Object e) => debugPrint('PresenceNotifier: listener error for board $boardId: $e'),
-        );
+    _sub = db.collection('boards').doc(boardId).collection('presence').snapshots().listen(
+      (snap) {
+        _docs = snap.docs;
+        _recompute();
+      },
+      // Logged, but deliberately no banner here unlike the board/task
+      // list listeners above — presence is a "who else is viewing"
+      // nicety, not the data the user actually came for, so a
+      // transient failure here just isn't worth interrupting them for.
+      onError: (Object e) => debugPrint('PresenceNotifier: listener error for board $boardId: $e'),
+    );
     _sweepTimer = Timer.periodic(const Duration(seconds: 8), (_) => _recompute());
   }
 
@@ -371,8 +356,7 @@ class PresenceNotifier extends StateNotifier<List<Member>> {
     final cutoff = DateTime.now().subtract(_staleAfter);
     state = [
       for (final doc in _docs)
-        if (((doc.data()['lastActiveAt'] as Timestamp?)?.toDate() ?? DateTime(0))
-            .isAfter(cutoff))
+        if (((doc.data()['lastActiveAt'] as Timestamp?)?.toDate() ?? DateTime(0)).isAfter(cutoff))
           memberFromMap(doc.data()),
     ];
   }
@@ -413,10 +397,7 @@ class PresenceHeartbeat {
   }
 
   void _beat() {
-    _doc.set({
-      ...memberToMap(member),
-      'lastActiveAt': FieldValue.serverTimestamp(),
-    });
+    _doc.set({...memberToMap(member), 'lastActiveAt': FieldValue.serverTimestamp()});
   }
 
   void stop() {

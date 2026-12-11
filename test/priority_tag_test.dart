@@ -16,9 +16,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? theme}) {
 }
 
 BoxDecoration _codeBox(WidgetTester tester, String code) {
-  final box = tester.widget<Container>(
-    find.ancestor(of: find.text(code), matching: find.byType(Container)).first,
-  );
+  final box = tester.widget<Container>(find.ancestor(of: find.text(code), matching: find.byType(Container)).first);
   return box.decoration! as BoxDecoration;
 }
 

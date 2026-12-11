@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/csv_export.dart';
 import '../data/firestore_mappers.dart';
 import '../models/activity_entry.dart';
@@ -76,8 +78,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
     );
   }
 
-  CollectionReference<Map<String, dynamic>> get _tasksCol =>
-      db.collection('boards').doc(boardId).collection('tasks');
+  CollectionReference<Map<String, dynamic>> get _tasksCol => db.collection('boards').doc(boardId).collection('tasks');
 
   void _onSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
     final docsById = <String, TaskDoc>{};
@@ -97,11 +98,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
   /// Moves [taskId] into [toColumn] at [toIndex], handling both
   /// cross-column moves and same-column reordering via a fractional
   /// index — only the moved document is written, siblings are untouched.
-  Future<void> moveTask({
-    required String taskId,
-    required BoardColumnId toColumn,
-    required int toIndex,
-  }) async {
+  Future<void> moveTask({required String taskId, required BoardColumnId toColumn, required int toIndex}) async {
     final siblings = state[toColumn]!.where((t) => t.id != taskId).toList();
     final order = _orderForIndex(siblings, toIndex);
     final me = currentMember();
@@ -154,17 +151,12 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
       final data = snap.data();
       if (data == null) return;
       final subtasks = [
-        for (final s in (data['subtasks'] as List<dynamic>? ?? []))
-          Map<String, dynamic>.from(s as Map),
+        for (final s in (data['subtasks'] as List<dynamic>? ?? [])) Map<String, dynamic>.from(s as Map),
       ];
       for (final s in subtasks) {
         if (s['id'] == subtaskId) s['done'] = !(s['done'] as bool? ?? false);
       }
-      txn.update(ref, {
-        'subtasks': subtasks,
-        'updatedAt': FieldValue.serverTimestamp(),
-        'updatedBy': memberToMap(me),
-      });
+      txn.update(ref, {'subtasks': subtasks, 'updatedAt': FieldValue.serverTimestamp(), 'updatedBy': memberToMap(me)});
     });
   }
 
@@ -212,9 +204,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
       // same `usernames` lookup invites use — then restricted to this
       // board's own members, since mentioning someone who can't even see
       // the task wouldn't mean anything.
-      final handles = <String>{
-        for (final match in _mentionPattern.allMatches(trimmed)) match.group(1)!.toLowerCase(),
-      };
+      final handles = <String>{for (final match in _mentionPattern.allMatches(trimmed)) match.group(1)!.toLowerCase()};
       final memberIds = boardMembers.map((m) => m.id).toSet();
       for (final handle in handles) {
         final mentioned = await findMemberByUsername(db, handle);
@@ -360,8 +350,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
   Future<BulkImportResult> bulkImportTasks(List<ParsedCsvTask> rows, List<Member> boardMembers) async {
     final me = currentMember();
     final columnEnds = <BoardColumnId, double>{
-      for (final c in BoardColumnId.values)
-        c: state[c]!.isEmpty ? 0.0 : _docsById[state[c]!.last.id]!.order,
+      for (final c in BoardColumnId.values) c: state[c]!.isEmpty ? 0.0 : _docsById[state[c]!.last.id]!.order,
     };
     final batch = db.batch();
     final warnings = <ImportWarning>[];
@@ -413,10 +402,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
     List<String> suggestions;
     if (gemini.geminiConfigured && task != null) {
       try {
-        suggestions = await gemini.suggestSubtasks(
-          title: task.title,
-          description: task.description,
-        );
+        suggestions = await gemini.suggestSubtasks(title: task.title, description: task.description);
       } catch (_) {
         suggestions = _fallbackSuggestions;
       }
@@ -437,11 +423,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
         for (var i = 0; i < suggestions.length; i++)
           subtaskToMap(SubTask(id: 's-$taskId-$i', text: suggestions[i], done: i == 0)),
       ];
-      txn.update(ref, {
-        'subtasks': subtasks,
-        'updatedAt': FieldValue.serverTimestamp(),
-        'updatedBy': memberToMap(me),
-      });
+      txn.update(ref, {'subtasks': subtasks, 'updatedAt': FieldValue.serverTimestamp(), 'updatedBy': memberToMap(me)});
     });
   }
 

@@ -244,9 +244,19 @@ void main() {
     test('addComment notifies a mentioned board member by username, but not a non-member', () async {
       final db = FakeFirebaseFirestore();
       await db.collection('usernames').doc('bobby').set({'uid': 'bob'});
-      await db.collection('users').doc('bob').set({'id': 'bob', 'name': 'Bob', 'initials': 'BO', 'color': AppColors.priorityHigh.toARGB32()});
+      await db.collection('users').doc('bob').set({
+        'id': 'bob',
+        'name': 'Bob',
+        'initials': 'BO',
+        'color': AppColors.priorityHigh.toARGB32(),
+      });
       await db.collection('usernames').doc('carol').set({'uid': 'carol'});
-      await db.collection('users').doc('carol').set({'id': 'carol', 'name': 'Carol', 'initials': 'CA', 'color': AppColors.priorityHigh.toARGB32()});
+      await db.collection('users').doc('carol').set({
+        'id': 'carol',
+        'name': 'Carol',
+        'initials': 'CA',
+        'color': AppColors.priorityHigh.toARGB32(),
+      });
 
       final notifier = _notifier(db, current: _alice);
       await _settle();

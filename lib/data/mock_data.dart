@@ -14,42 +14,12 @@ import '../theme/app_colors.dart';
 class MockData {
   MockData._();
 
-  static const ana = Member(
-    id: 'ar',
-    name: 'Ana Ruiz',
-    initials: 'AR',
-    color: AppColors.primary,
-  );
-  static const milo = Member(
-    id: 'ms',
-    name: 'Milo Sato',
-    initials: 'MS',
-    color: AppColors.priorityHigh,
-  );
-  static const jun = Member(
-    id: 'jl',
-    name: 'Jun Lee',
-    initials: 'JL',
-    color: AppColors.priorityLow,
-  );
-  static const rae = Member(
-    id: 'rk',
-    name: 'Rae Kim',
-    initials: 'RK',
-    color: AppColors.priorityMedium,
-  );
-  static const theo = Member(
-    id: 'tc',
-    name: 'Theo Cole',
-    initials: 'TC',
-    color: AppColors.accentPink,
-  );
-  static const you = Member(
-    id: 'me',
-    name: 'Belal Saqer',
-    initials: 'BS',
-    color: AppColors.primary,
-  );
+  static const ana = Member(id: 'ar', name: 'Ana Ruiz', initials: 'AR', color: AppColors.primary);
+  static const milo = Member(id: 'ms', name: 'Milo Sato', initials: 'MS', color: AppColors.priorityHigh);
+  static const jun = Member(id: 'jl', name: 'Jun Lee', initials: 'JL', color: AppColors.priorityLow);
+  static const rae = Member(id: 'rk', name: 'Rae Kim', initials: 'RK', color: AppColors.priorityMedium);
+  static const theo = Member(id: 'tc', name: 'Theo Cole', initials: 'TC', color: AppColors.accentPink);
+  static const you = Member(id: 'me', name: 'Belal Saqer', initials: 'BS', color: AppColors.primary);
 
   static const members = [ana, milo, jun, rae, theo];
 
@@ -98,19 +68,14 @@ class MockData {
 
   static Map<BoardColumnId, List<TaskCard>> tasksForBoard(String boardId) {
     if (boardId != 'b1') {
-      return {
-        BoardColumnId.todo: [],
-        BoardColumnId.inProgress: [],
-        BoardColumnId.done: [],
-      };
+      return {BoardColumnId.todo: [], BoardColumnId.inProgress: [], BoardColumnId.done: []};
     }
     return {
       BoardColumnId.todo: [
         TaskCard(
           id: 't1',
           title: 'Refine onboarding copy',
-          description:
-              'Tighten the three intro screens and cut the second CTA.',
+          description: 'Tighten the three intro screens and cut the second CTA.',
           priority: Priority.medium,
           assignee: ana,
           dueDate: DateTime(2026, 9, 18),
@@ -127,8 +92,7 @@ class MockData {
         TaskCard(
           id: 't2',
           title: 'Empty states for offline mode',
-          description:
-              'Placeholder + retry action for every list view when the socket drops.',
+          description: 'Placeholder + retry action for every list view when the socket drops.',
           priority: Priority.low,
           assignee: rae,
           dueDate: DateTime(2026, 9, 22),
@@ -156,8 +120,7 @@ class MockData {
         TaskCard(
           id: 't4',
           title: 'Realtime cursor presence',
-          description:
-              'Sync avatar positions over the websocket channel and fade idle viewers.',
+          description: 'Sync avatar positions over the websocket channel and fade idle viewers.',
           priority: Priority.high,
           assignee: milo,
           dueDate: DateTime(2026, 9, 15),
@@ -167,15 +130,13 @@ class MockData {
               id: 'c1',
               author: milo,
               time: DateTime(2026, 9, 11, 14, 2),
-              body:
-                  'Interpolation is in. Still seeing a jump when a viewer reconnects — I think we replay the last packet twice.',
+              body: 'Interpolation is in. Still seeing a jump when a viewer reconnects — I think we replay the last packet twice.',
             ),
             TaskComment(
               id: 'c2',
               author: jun,
               time: DateTime(2026, 9, 11, 14, 20),
-              body:
-                  'Dedupe on packet id should fix it. I can pick that up after the drag profiling.',
+              body: 'Dedupe on packet id should fix it. I can pick that up after the drag profiling.',
             ),
           ],
           activity: [
@@ -202,8 +163,7 @@ class MockData {
         TaskCard(
           id: 't5',
           title: 'Board drag performance',
-          description:
-              'Frame drops on columns with more than forty cards during drag.',
+          description: 'Frame drops on columns with more than forty cards during drag.',
           priority: Priority.medium,
           assignee: jun,
           dueDate: DateTime(2026, 9, 19),

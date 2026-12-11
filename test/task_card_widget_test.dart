@@ -18,17 +18,16 @@ TaskCard _task({
   DateTime? dueDate,
   List<SubTask> subtasks = const [],
   BoardColumnId column = BoardColumnId.todo,
-}) =>
-    TaskCard(
-      id: 't1',
-      title: 'Refine onboarding copy',
-      description: description,
-      priority: priority,
-      assignee: _ana,
-      column: column,
-      dueDate: dueDate,
-      subtasks: subtasks,
-    );
+}) => TaskCard(
+  id: 't1',
+  title: 'Refine onboarding copy',
+  description: description,
+  priority: priority,
+  assignee: _ana,
+  column: column,
+  dueDate: dueDate,
+  subtasks: subtasks,
+);
 
 Future<void> _pump(WidgetTester tester, TaskCard task, {VoidCallback? onTap, ThemeData? theme}) {
   return tester.pumpWidget(
@@ -36,7 +35,10 @@ Future<void> _pump(WidgetTester tester, TaskCard task, {VoidCallback? onTap, The
       theme: theme ?? AppTheme.light,
       home: Scaffold(
         body: Center(
-          child: SizedBox(width: 300, child: TaskCardWidget(task: task, onTap: onTap)),
+          child: SizedBox(
+            width: 300,
+            child: TaskCardWidget(task: task, onTap: onTap),
+          ),
         ),
       ),
     ),
@@ -59,11 +61,13 @@ void main() {
     testWidgets('shows subtask progress as done/total', (tester) async {
       await _pump(
         tester,
-        _task(subtasks: const [
-          SubTask(id: 's1', text: 'One', done: true),
-          SubTask(id: 's2', text: 'Two', done: false),
-          SubTask(id: 's3', text: 'Three', done: false),
-        ]),
+        _task(
+          subtasks: const [
+            SubTask(id: 's1', text: 'One', done: true),
+            SubTask(id: 's2', text: 'Two', done: false),
+            SubTask(id: 's3', text: 'Three', done: false),
+          ],
+        ),
       );
       expect(find.text('1/3'), findsOneWidget);
     });
@@ -112,7 +116,9 @@ void main() {
     testWidgets('screen readers get one label with the key facts', (tester) async {
       await _pump(tester, _task(dueDate: DateTime(2026, 9, 18)));
       expect(
-        find.bySemanticsLabel(RegExp(r'^Refine onboarding copy, P2 Medium priority, assigned to Ana Ruiz, overdue since Sep 18$')),
+        find.bySemanticsLabel(
+          RegExp(r'^Refine onboarding copy, P2 Medium priority, assigned to Ana Ruiz, overdue since Sep 18$'),
+        ),
         findsOneWidget,
       );
     });

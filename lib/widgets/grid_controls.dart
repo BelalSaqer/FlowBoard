@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -158,7 +159,10 @@ class SignalFab extends StatelessWidget {
                 children: [
                   Icon(Icons.add, size: 22, color: c.onSignal),
                   const SizedBox(width: 8),
-                  Text(label, style: AppTextStyles.button(color: c.onSignal).copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                  Text(
+                    label,
+                    style: AppTextStyles.button(color: c.onSignal).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
@@ -220,7 +224,10 @@ class GridSegmented<T> extends StatelessWidget {
                 Text(s.label, style: AppTextStyles.smallStrong(color: active ? c.canvas : c.ink)),
                 if (s.count != null) ...[
                   const SizedBox(width: 6),
-                  Text(s.count!, style: AppTextStyles.small(color: active ? c.canvas.withValues(alpha: 0.75) : c.muted)),
+                  Text(
+                    s.count!,
+                    style: AppTextStyles.small(color: active ? c.canvas.withValues(alpha: 0.75) : c.muted),
+                  ),
                 ],
               ],
             ),
@@ -301,14 +308,7 @@ class DashedBox extends StatelessWidget {
   final Color? fill;
   final Widget? child;
 
-  const DashedBox({
-    super.key,
-    this.height,
-    required this.color,
-    this.strokeWidth = 1.5,
-    this.fill,
-    this.child,
-  });
+  const DashedBox({super.key, this.height, required this.color, this.strokeWidth = 1.5, this.fill, this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -362,8 +362,7 @@ class DashedRectPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DashedRectPainter old) =>
-      old.color != color || old.strokeWidth != strokeWidth || old.fill != fill;
+  bool shouldRepaint(DashedRectPainter old) => old.color != color || old.strokeWidth != strokeWidth || old.fill != fill;
 }
 
 /// A thin progress bar on the line colour with an ink fill.

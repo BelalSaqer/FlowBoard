@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/saved_filters.dart';
 import '../models/board.dart';
 import '../models/board_column.dart';
@@ -79,10 +80,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
         ],
       ),
     );
@@ -107,16 +105,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (mounted) setState(() => _savedFilters = next);
   }
 
-  int get _filterCount =>
-      _fPriority.length + _fAssigneeIds.length + (_fOverdue ? 1 : 0) + (_fDueSoon ? 1 : 0);
+  int get _filterCount => _fPriority.length + _fAssigneeIds.length + (_fOverdue ? 1 : 0) + (_fDueSoon ? 1 : 0);
 
   List<TaskCard> _filter(Map<BoardColumnId, List<TaskCard>> tasksByColumn) {
     final query = _queryController.text.trim().toLowerCase();
     final all = tasksByColumn.values.expand((l) => l).toList();
     return all.where((t) {
-      if (query.isNotEmpty &&
-          !t.title.toLowerCase().contains(query) &&
-          !t.description.toLowerCase().contains(query)) {
+      if (query.isNotEmpty && !t.title.toLowerCase().contains(query) && !t.description.toLowerCase().contains(query)) {
         return false;
       }
       if (_fPriority.isNotEmpty && !_fPriority.contains(t.priority)) return false;
@@ -199,8 +194,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         selectedAssigneeIds: _fAssigneeIds,
                         overdue: _fOverdue,
                         dueSoon: _fDueSoon,
-                        onTogglePriority: (p) => setState(() => _fPriority.contains(p) ? _fPriority.remove(p) : _fPriority.add(p)),
-                        onToggleAssignee: (id) => setState(() => _fAssigneeIds.contains(id) ? _fAssigneeIds.remove(id) : _fAssigneeIds.add(id)),
+                        onTogglePriority: (p) =>
+                            setState(() => _fPriority.contains(p) ? _fPriority.remove(p) : _fPriority.add(p)),
+                        onToggleAssignee: (id) => setState(
+                          () => _fAssigneeIds.contains(id) ? _fAssigneeIds.remove(id) : _fAssigneeIds.add(id),
+                        ),
                         onToggleOverdue: () => setState(() => _fOverdue = !_fOverdue),
                         onToggleDueSoon: () => setState(() => _fDueSoon = !_fDueSoon),
                         onClear: () => setState(() {

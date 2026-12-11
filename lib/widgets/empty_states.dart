@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -42,7 +43,13 @@ class BoardsEmptyState extends StatelessWidget {
           const SizedBox(height: 28),
           SignalButton(label: 'New board', icon: Icons.add, onPressed: onCreateBoard, expand: true, height: 48),
           const SizedBox(height: 10),
-          LineButton(label: 'Join with an invite link', icon: Icons.link, onPressed: onJoinWithLink, expand: true, height: 48),
+          LineButton(
+            label: 'Join with an invite link',
+            icon: Icons.link,
+            onPressed: onJoinWithLink,
+            expand: true,
+            height: 48,
+          ),
         ],
       ),
     );
@@ -116,7 +123,9 @@ class _LaneGhost extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 1.5))),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.ink, width: 1.5)),
+              ),
               child: Text(
                 label,
                 maxLines: 1,

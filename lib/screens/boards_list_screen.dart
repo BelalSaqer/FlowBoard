@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/board_templates.dart';
 import '../models/board.dart';
 import '../models/member.dart';
@@ -105,9 +106,9 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
           }
           final list = snap.data!.where(_matches).toList();
           if (list.isEmpty) return _Note(text: 'No archived boards.', desktop: desktop);
-          return Column(children: [
-            for (final b in list) ArchivedBoardRow(board: b, phone: !desktop, onRestore: () => _restore(b)),
-          ]);
+          return Column(
+            children: [for (final b in list) ArchivedBoardRow(board: b, phone: !desktop, onRestore: () => _restore(b))],
+          );
         },
       );
     } else if (visible.isEmpty) {
@@ -118,19 +119,31 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
         desktop: desktop,
       );
     } else {
-      content = Column(children: [
-        for (final board in visible)
-          Consumer(
-            key: ValueKey(board.id),
-            builder: (context, ref, _) {
-              final tasks = ref.watch(boardTasksProvider(board.id));
-              final viewers = ref.watch(presenceProvider(board.id));
-              return desktop
-                  ? BoardTableRow(board: board, tasksByColumn: tasks, viewers: viewers, onTap: () => _openBoard(board))
-                  : BoardListRow(board: board, tasksByColumn: tasks, viewers: viewers, onTap: () => _openBoard(board));
-            },
-          ),
-      ]);
+      content = Column(
+        children: [
+          for (final board in visible)
+            Consumer(
+              key: ValueKey(board.id),
+              builder: (context, ref, _) {
+                final tasks = ref.watch(boardTasksProvider(board.id));
+                final viewers = ref.watch(presenceProvider(board.id));
+                return desktop
+                    ? BoardTableRow(
+                        board: board,
+                        tasksByColumn: tasks,
+                        viewers: viewers,
+                        onTap: () => _openBoard(board),
+                      )
+                    : BoardListRow(
+                        board: board,
+                        tasksByColumn: tasks,
+                        viewers: viewers,
+                        onTap: () => _openBoard(board),
+                      );
+              },
+            ),
+        ],
+      );
     }
 
     final subtitle = '${boards.length} ${boards.length == 1 ? 'board' : 'boards'} · ${shared.length} shared with you';
@@ -157,20 +170,18 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                       ],
                     ),
                   ),
-                  if (!showEmpty) ...[
-                    segmented,
-                    const SizedBox(width: 20),
-                  ],
-                  SignalButton(label: 'New board', icon: Icons.add, onPressed: () => _showCreateBoardDialog(context, ref)),
+                  if (!showEmpty) ...[segmented, const SizedBox(width: 20)],
+                  SignalButton(
+                    label: 'New board',
+                    icon: Icons.add,
+                    onPressed: () => _showCreateBoardDialog(context, ref),
+                  ),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
-              child: Column(children: [
-                if (!showEmpty) const BoardTableHeader(),
-                content,
-              ]),
+              child: Column(children: [if (!showEmpty) const BoardTableHeader(), content]),
             ),
           ],
         ),
@@ -215,11 +226,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                 ),
               ),
             ),
-          if (!showEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
-              child: segmented,
-            ),
+          if (!showEmpty) Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 8), child: segmented),
           content,
         ],
       ),
@@ -347,10 +354,7 @@ class _JoinByLinkDialogState extends ConsumerState<_JoinByLinkDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
         SignalButton(label: 'Join', onPressed: _busy ? null : _join, busy: _busy),
       ],
     );
@@ -477,10 +481,7 @@ class _CreateBoardDialogState extends ConsumerState<_CreateBoardDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
+        TextButton(onPressed: _submitting ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
         SignalButton(label: 'Create', onPressed: _submitting ? null : _submit, busy: _submitting),
       ],
     );

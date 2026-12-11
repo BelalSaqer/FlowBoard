@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
@@ -74,7 +75,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         setState(() {
           _emailController.text = email;
           _pendingOAuthCredential = e.credential;
-          _error = 'An account already exists for $email with a password. Sign in below, and your $providerLabel account will be linked for next time.';
+          _error =
+              'An account already exists for $email with a password. Sign in below, and your $providerLabel account will be linked for next time.';
         });
       } else if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') {
         // They just closed the popup — not worth an error message.
@@ -186,10 +188,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             onPressed: () => Navigator.of(context).pop(_SignInFailureChoice.useApple),
             child: const Text('Try Apple instead'),
           ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         ],
       ),
     );
@@ -204,9 +203,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     try {
       await sendPasswordReset(auth, email);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Password reset email sent to $email')),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Password reset email sent to $email')));
       }
     } catch (e) {
       if (mounted) setState(() => _error = friendlyAuthErrorMessage(e));
@@ -255,8 +252,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ],
             Text('Sign in', style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8)),
             const SizedBox(height: 6),
-            Text('Real-time boards your team can edit together.',
-                style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
+            Text(
+              'Real-time boards your team can edit together.',
+              style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5),
+            ),
             const SizedBox(height: 24),
             if (_error != null) ...[
               Semantics(
@@ -266,7 +265,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   children: [
                     Icon(Icons.error_outline, size: 18, color: c.overdue),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue))),
+                    Expanded(
+                      child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue)),
+                    ),
                   ],
                 ),
               ),
@@ -314,7 +315,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Expanded(child: Text('Password', style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5))),
+                Expanded(
+                  child: Text('Password', style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5)),
+                ),
                 _UnderlinedLink(label: 'Forgot password?', onTap: _busy ? null : () => _forgotPassword(auth)),
               ],
             ),
@@ -329,8 +332,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 suffixIcon: IconButton(
                   tooltip: _showPassword ? 'Hide password' : 'Show password',
                   onPressed: () => setState(() => _showPassword = !_showPassword),
-                  icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      size: 20, color: c.muted),
+                  icon: Icon(
+                    _showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    size: 20,
+                    color: c.muted,
+                  ),
                 ),
               ),
             ),
@@ -384,7 +390,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           Container(
             width: 640,
             padding: const EdgeInsets.fromLTRB(56, 48, 56, 48),
-            decoration: BoxDecoration(color: c.lane, border: Border(right: BorderSide(color: c.line))),
+            decoration: BoxDecoration(
+              color: c.lane,
+              border: Border(right: BorderSide(color: c.line)),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -447,7 +456,10 @@ class _GuestButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Continue as guest', style: AppTextStyles.button(color: c.ink).copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(
+              'Continue as guest',
+              style: AppTextStyles.button(color: c.ink).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(width: 8),
             Icon(Icons.arrow_forward, size: 20, color: c.ink),
           ],
@@ -474,11 +486,8 @@ class _UnderlinedLink extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
           child: Text(
             label,
-            style: AppTextStyles.smallStrong(color: c.ink).copyWith(
-              fontSize: 13.5,
-              decoration: TextDecoration.underline,
-              decorationColor: c.ink,
-            ),
+            style: AppTextStyles.smallStrong(color: c.ink)
+                .copyWith(fontSize: 13.5, decoration: TextDecoration.underline, decorationColor: c.ink),
           ),
         ),
       ),

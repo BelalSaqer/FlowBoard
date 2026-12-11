@@ -8,14 +8,14 @@ import 'package:flowboard/theme/app_colors.dart';
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 
 TaskCard _task({DateTime? dueDate, BoardColumnId column = BoardColumnId.todo}) => TaskCard(
-      id: 't1',
-      title: 'Task',
-      description: '',
-      priority: Priority.medium,
-      assignee: _alice,
-      column: column,
-      dueDate: dueDate,
-    );
+  id: 't1',
+  title: 'Task',
+  description: '',
+  priority: Priority.medium,
+  assignee: _alice,
+  column: column,
+  dueDate: dueDate,
+);
 
 void main() {
   group('TaskCard due-date status', () {
@@ -38,10 +38,7 @@ void main() {
     });
 
     test('a task already in Done is never overdue, even with a past due date', () {
-      final task = _task(
-        dueDate: DateTime.now().subtract(const Duration(days: 5)),
-        column: BoardColumnId.done,
-      );
+      final task = _task(dueDate: DateTime.now().subtract(const Duration(days: 5)), column: BoardColumnId.done);
       expect(task.isOverdue, isFalse);
       expect(task.isDueSoon, isFalse);
     });

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/member.dart';
 import '../providers/auth_provider.dart';
 import '../providers/boards_provider.dart';
@@ -99,7 +100,11 @@ class _ErrorScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text('Could not connect to Firebase', style: AppTextStyles.heading(color: c.ink)),
                 const SizedBox(height: 8),
-                Text('$error', textAlign: TextAlign.center, style: AppTextStyles.small(color: c.muted)),
+                Text(
+                  '$error',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.small(color: c.muted),
+                ),
                 const SizedBox(height: 20),
                 SignalButton(label: 'Retry', icon: Icons.refresh, onPressed: onRetry, height: 48),
               ],

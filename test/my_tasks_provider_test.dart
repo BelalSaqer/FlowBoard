@@ -20,13 +20,15 @@ Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 10))
 void main() {
   test('myTasksProvider combines tasks assigned to the current user across every board they belong to', () async {
     final db = FakeFirebaseFirestore();
-    final container = ProviderContainer(overrides: [
-      firestoreProvider.overrideWithValue(db),
-      firebaseAuthProvider.overrideWithValue(
-        MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice', isAnonymous: false)),
-      ),
-      currentMemberStateProvider.overrideWith((ref) => _alice),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        firestoreProvider.overrideWithValue(db),
+        firebaseAuthProvider.overrideWithValue(
+          MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice', isAnonymous: false)),
+        ),
+        currentMemberStateProvider.overrideWith((ref) => _alice),
+      ],
+    );
     addTearDown(container.dispose);
 
     // Keep the autoDispose chain alive across the awaits below.
@@ -57,13 +59,15 @@ void main() {
 
   test('myTasksProvider sorts overdue before due-soon before everything else', () async {
     final db = FakeFirebaseFirestore();
-    final container = ProviderContainer(overrides: [
-      firestoreProvider.overrideWithValue(db),
-      firebaseAuthProvider.overrideWithValue(
-        MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice', isAnonymous: false)),
-      ),
-      currentMemberStateProvider.overrideWith((ref) => _alice),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        firestoreProvider.overrideWithValue(db),
+        firebaseAuthProvider.overrideWithValue(
+          MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice', isAnonymous: false)),
+        ),
+        currentMemberStateProvider.overrideWith((ref) => _alice),
+      ],
+    );
     addTearDown(container.dispose);
     container.listen(myTasksProvider, (_, _) {});
 
@@ -73,8 +77,18 @@ void main() {
     final tasks = container.read(boardTasksProvider(boardId).notifier);
 
     await tasks.addTask(BoardColumnId.todo, 'No due date', assignee: _alice);
-    await tasks.addTask(BoardColumnId.todo, 'Overdue', assignee: _alice, dueDate: DateTime.now().subtract(const Duration(days: 2)));
-    await tasks.addTask(BoardColumnId.todo, 'Due soon', assignee: _alice, dueDate: DateTime.now().add(const Duration(hours: 12)));
+    await tasks.addTask(
+      BoardColumnId.todo,
+      'Overdue',
+      assignee: _alice,
+      dueDate: DateTime.now().subtract(const Duration(days: 2)),
+    );
+    await tasks.addTask(
+      BoardColumnId.todo,
+      'Due soon',
+      assignee: _alice,
+      dueDate: DateTime.now().add(const Duration(hours: 12)),
+    );
     await _settle();
 
     final refs = container.read(myTasksProvider);

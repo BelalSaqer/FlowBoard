@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/board.dart';
 import '../models/board_column.dart';
 import '../models/member.dart';
@@ -34,10 +35,10 @@ class _Counts {
   String get breakdown => total == 0 ? 'No tasks yet' : '$todo to do · $doing in progress · $done done';
 
   factory _Counts.of(BoardTasksState tasks) => _Counts(
-        tasks[BoardColumnId.todo]?.length ?? 0,
-        tasks[BoardColumnId.inProgress]?.length ?? 0,
-        tasks[BoardColumnId.done]?.length ?? 0,
-      );
+    tasks[BoardColumnId.todo]?.length ?? 0,
+    tasks[BoardColumnId.inProgress]?.length ?? 0,
+    tasks[BoardColumnId.done]?.length ?? 0,
+  );
 }
 
 class _Swatch extends StatelessWidget {
@@ -46,8 +47,7 @@ class _Swatch extends StatelessWidget {
   const _Swatch(this.stored, {this.size = 12});
 
   @override
-  Widget build(BuildContext context) =>
-      Container(width: size, height: size, color: displayColor(stored));
+  Widget build(BuildContext context) => Container(width: size, height: size, color: displayColor(stored));
 }
 
 class _Cells extends StatelessWidget {
@@ -77,7 +77,9 @@ class BoardTableHeader extends StatelessWidget {
     final style = AppTextStyles.small(color: c.muted).copyWith(fontWeight: FontWeight.w600);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.ink, width: 2)),
+      ),
       child: _Cells([
         for (final h in ['Board', 'Progress', 'Members', 'Viewing now', 'Updated']) Text(h, style: style),
       ]),
@@ -108,7 +110,9 @@ class BoardTableRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: _Cells([
             Row(
               children: [
@@ -118,15 +122,19 @@ class BoardTableRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(board.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 17, height: 1.3)),
+                      Text(
+                        board.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 17, height: 1.3),
+                      ),
                       const SizedBox(height: 2),
-                      Text(n.breakdown,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.small(color: c.muted)),
+                      Text(
+                        n.breakdown,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.small(color: c.muted),
+                      ),
                     ],
                   ),
                 ),
@@ -138,17 +146,21 @@ class BoardTableRow extends StatelessWidget {
                 const SizedBox(width: 12),
                 SizedBox(
                   width: 44,
-                  child: Text(n.fraction,
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      )),
+                  child: Text(
+                    n.fraction,
+                    textAlign: TextAlign.right,
+                    style: AppTextStyles.bodyStrong(color: c.ink)
+                        .copyWith(fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),
+                  ),
                 ),
               ],
             ),
-            Text(firstNames(board.members),
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.body(color: c.muted)),
+            Text(
+              firstNames(board.members),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.body(color: c.muted),
+            ),
             viewers.isEmpty
                 ? Text('No one', style: AppTextStyles.body(color: c.muted))
                 : Row(
@@ -199,7 +211,9 @@ class BoardListRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -208,17 +222,21 @@ class BoardListRow extends StatelessWidget {
                   _Swatch(board.color, size: 10),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(board.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 18, height: 1.3)),
+                    child: Text(
+                      board.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 18, height: 1.3),
+                    ),
                   ),
-                  Text(n.fraction,
-                      style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      )),
+                  Text(
+                    n.fraction,
+                    style: AppTextStyles.bodyStrong(color: c.ink).copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -265,7 +283,9 @@ class ArchivedBoardRow extends StatelessWidget {
     final c = AppColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: phone ? 20 : 16, vertical: 12),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           _Swatch(board.color, size: phone ? 10 : 12),
@@ -274,12 +294,13 @@ class ArchivedBoardRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(board.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: phone ? 18 : 17, height: 1.3)),
-                Text('Archived · updated ${updatedAgo(board.updatedAt)}',
-                    style: AppTextStyles.small(color: c.muted)),
+                Text(
+                  board.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: phone ? 18 : 17, height: 1.3),
+                ),
+                Text('Archived · updated ${updatedAgo(board.updatedAt)}', style: AppTextStyles.small(color: c.muted)),
               ],
             ),
           ),

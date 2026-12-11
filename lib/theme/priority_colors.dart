@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'app_colors.dart';
 import '../models/priority.dart';
 
@@ -32,4 +33,3 @@ PriorityStyle priorityStyleFor(Priority priority, AppColors c) {
       return PriorityStyle(fill: Colors.transparent, border: c.lineStrong, text: c.muted);
   }
 }
-

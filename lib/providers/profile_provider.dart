@@ -1,7 +1,9 @@
 import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/firestore_mappers.dart';
 import '../data/personas.dart';
 import '../models/member.dart';

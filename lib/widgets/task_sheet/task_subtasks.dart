@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/task_card.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
@@ -57,13 +58,17 @@ class TaskSubtasks extends StatelessWidget {
           for (var i = 0; i < 3; i++)
             Container(
               height: 48,
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
               alignment: Alignment.centerLeft,
               child: Container(height: 12, width: 160.0 + 40 * i, color: c.lane),
             ),
         if (hasAny)
           DecoratedBox(
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.line)),
+            ),
             child: Column(
               children: [
                 for (final s in task.subtasks)
@@ -76,7 +81,9 @@ class TaskSubtasks extends StatelessWidget {
                       onTap: onToggle == null ? null : () => onToggle!(s.id),
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 48),
-                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: c.line)),
+                        ),
                         child: Row(
                           children: [
                             _Check(on: s.done),
@@ -84,10 +91,8 @@ class TaskSubtasks extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 s.text,
-                                style: AppTextStyles.body(color: s.done ? c.muted : c.ink).copyWith(
-                                  fontSize: 14.5,
-                                  decoration: s.done ? TextDecoration.lineThrough : null,
-                                ),
+                                style: AppTextStyles.body(color: s.done ? c.muted : c.ink)
+                                    .copyWith(fontSize: 14.5, decoration: s.done ? TextDecoration.lineThrough : null),
                               ),
                             ),
                           ],

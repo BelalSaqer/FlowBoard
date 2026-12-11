@@ -36,15 +36,9 @@ Future<String?> pickTextFile({required String accept}) {
     web.EventStreamProviders.loadEndEvent.forTarget(reader).listen((_) {
       if (completer.isCompleted) return;
       final result = reader.result;
-      completer.complete(
-        result != null && result.isA<JSString>()
-            ? (result as JSString).toDart
-            : null,
-      );
+      completer.complete(result != null && result.isA<JSString>() ? (result as JSString).toDart : null);
     });
-    web.EventStreamProviders.errorEvent
-        .forTarget(reader)
-        .listen((_) => resolveNull());
+    web.EventStreamProviders.errorEvent.forTarget(reader).listen((_) => resolveNull());
     reader.readAsText(file);
   });
 
@@ -58,12 +52,9 @@ Future<String?> pickTextFile({required String accept}) {
   // grace period after that — long enough for a real 'change' event to
   // land first if a file actually was chosen — treats a still-empty file
   // list as a cancel too.
-  const web.EventStreamProvider<web.Event>('cancel')
-      .forTarget(input)
-      .listen((_) => resolveNull());
+  const web.EventStreamProvider<web.Event>('cancel').forTarget(input).listen((_) => resolveNull());
   late final StreamSubscription<web.Event> focusSub;
-  focusSub =
-      web.EventStreamProviders.focusEvent.forTarget(web.window).listen((_) {
+  focusSub = web.EventStreamProviders.focusEvent.forTarget(web.window).listen((_) {
     focusSub.cancel();
     Future.delayed(const Duration(milliseconds: 300), () {
       if (!completer.isCompleted && hasNoFile()) resolveNull();

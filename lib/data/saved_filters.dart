@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/priority.dart';
 
 /// A named combination of search filters, saved per-device (not synced

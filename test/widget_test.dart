@@ -28,10 +28,7 @@ void main() {
       ProviderScope(
         overrides: [
           firebaseAuthProvider.overrideWithValue(
-            MockFirebaseAuth(
-              signedIn: true,
-              mockUser: MockUser(uid: 'test-uid', isAnonymous: true),
-            ),
+            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'test-uid', isAnonymous: true)),
           ),
           firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
         ],
@@ -61,9 +58,7 @@ void main() {
 
   testWidgets('OnboardingScreen skip triggers onDone', (WidgetTester tester) async {
     var done = false;
-    await tester.pumpWidget(
-      MaterialApp(home: OnboardingScreen(onDone: () => done = true)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OnboardingScreen(onDone: () => done = true)));
 
     expect(find.text('Organize visually'), findsOneWidget);
     await tester.tap(find.text('Skip'));
@@ -83,9 +78,7 @@ void main() {
   testWidgets('SignInScreen offers Google, Apple, email, and guest', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: false)),
-        ],
+        overrides: [firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: false))],
         child: const MaterialApp(home: SignInScreen()),
       ),
     );

@@ -1,10 +1,12 @@
 import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+
 import '../providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/theme_provider.dart';
@@ -51,19 +53,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         content: TextField(controller: controller, autofocus: true),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
         ],
       ),
     );
     if (newName == null || newName.isEmpty || !mounted) return;
     final db = ref.read(firestoreProvider);
-    await db.collection('users').doc(uid).set(
-      {'name': newName, 'initials': initialsFor(newName)},
-      SetOptions(merge: true),
-    );
+    await db.collection('users').doc(uid).set({
+      'name': newName,
+      'initials': initialsFor(newName),
+    }, SetOptions(merge: true));
     if (mounted) ref.invalidate(currentMemberProvider);
   }
 
@@ -89,10 +88,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (context) => SimpleDialog(
         title: const Text('Avatar options'),
         children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop('color'),
-            child: const Text('Pick a colour'),
-          ),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop('color'), child: const Text('Pick a colour')),
           if (hasPhoto)
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop('remove'),
@@ -126,9 +122,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final decoded = img.decodeImage(bytes);
     if (decoded == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('That file could not be read as an image.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('That file could not be read as an image.')));
       }
       return;
     }
@@ -162,10 +157,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return;
     }
 
-    await ref.read(firestoreProvider).collection('users').doc(uid).set(
-      {'photoBase64': base64Encode(jpg)},
-      SetOptions(merge: true),
-    );
+    await ref.read(firestoreProvider).collection('users').doc(uid).set({
+      'photoBase64': base64Encode(jpg),
+    }, SetOptions(merge: true));
   }
 
   Future<void> _editUsername(String uid, String? currentUsername) async {
@@ -177,17 +171,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            prefixText: '@',
-            hintText: 'letters, numbers, underscore',
-          ),
+          decoration: const InputDecoration(prefixText: '@', hintText: 'letters, numbers, underscore'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
         ],
       ),
     );
@@ -198,18 +186,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // this just blunts someone scripting a tight retry loop against it.
     final now = DateTime.now();
     if (_lastUsernameAttempt != null && now.difference(_lastUsernameAttempt!) < const Duration(seconds: 3)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Slow down a moment before trying another username.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Slow down a moment before trying another username.')));
       return;
     }
     _lastUsernameAttempt = now;
 
     final error = await claimUsername(ref.read(firestoreProvider), uid, newUsername, previousUsername: currentUsername);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? 'Username set to @${newUsername.toLowerCase()}')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(error ?? 'Username set to @${newUsername.toLowerCase()}')));
   }
 
   Future<void> _linkGoogle() async {
@@ -218,9 +204,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       await auth.currentUser!.linkWithPopup(GoogleAuthProvider());
       if (mounted) {
         ref.invalidate(currentMemberProvider);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Account linked — you can now sign in with Google.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Account linked — you can now sign in with Google.')));
       }
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
@@ -340,7 +325,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   await ref.read(firebaseAuthProvider).signOut();
                                   if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
                                 },
-                                style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: c.overdue,
+                                  textStyle: AppTextStyles.button(),
+                                ),
                                 icon: const Icon(Icons.logout, size: 20),
                                 label: const Text('Sign out'),
                               ),
@@ -356,7 +344,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
         },
         loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
-        error: (e, _) => Center(child: Text('$e', style: AppTextStyles.body(color: c.overdue))),
+        error: (e, _) => Center(
+          child: Text('$e', style: AppTextStyles.body(color: c.overdue)),
+        ),
       ),
     );
   }

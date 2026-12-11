@@ -31,18 +31,22 @@ String buildBoardCsv(Board board, Map<BoardColumnId, List<TaskCard>> tasksByColu
   for (final column in BoardColumnId.values) {
     for (final task in tasksByColumn[column] ?? const <TaskCard>[]) {
       final doneSubtasks = task.subtasks.where((s) => s.done).length;
-      rows.add([
-        task.title,
-        task.description,
-        column.label,
-        task.priority.label,
-        task.labels.join('; '),
-        task.assignee.name,
-        task.dueDate == null ? '' : '${task.dueDate!.year}-${task.dueDate!.month.toString().padLeft(2, '0')}-${task.dueDate!.day.toString().padLeft(2, '0')}',
-        '$doneSubtasks',
-        '${task.subtasks.length}',
-        '${task.comments.length}',
-      ].map(_csvField).join(','));
+      rows.add(
+        [
+          task.title,
+          task.description,
+          column.label,
+          task.priority.label,
+          task.labels.join('; '),
+          task.assignee.name,
+          task.dueDate == null
+              ? ''
+              : '${task.dueDate!.year}-${task.dueDate!.month.toString().padLeft(2, '0')}-${task.dueDate!.day.toString().padLeft(2, '0')}',
+          '$doneSubtasks',
+          '${task.subtasks.length}',
+          '${task.comments.length}',
+        ].map(_csvField).join(','),
+      );
     }
   }
 
@@ -147,14 +151,18 @@ List<ParsedCsvTask> parseBoardCsv(String csv) {
     final title = field(titleIndex).trim();
     if (title.isEmpty) continue;
     final labelsRaw = field(labelsIndex).trim();
-    rows.add(ParsedCsvTask(
-      title: title,
-      description: field(descIndex).trim(),
-      column: _columnFromLabel(field(columnIndex)),
-      priority: _priorityFromLabel(field(priorityIndex)),
-      labels: labelsRaw.isEmpty ? const [] : labelsRaw.split(';').map((l) => l.trim()).where((l) => l.isNotEmpty).toList(),
-      assigneeName: field(assigneeIndex).trim(),
-    ));
+    rows.add(
+      ParsedCsvTask(
+        title: title,
+        description: field(descIndex).trim(),
+        column: _columnFromLabel(field(columnIndex)),
+        priority: _priorityFromLabel(field(priorityIndex)),
+        labels: labelsRaw.isEmpty
+            ? const []
+            : labelsRaw.split(';').map((l) => l.trim()).where((l) => l.isNotEmpty).toList(),
+        assigneeName: field(assigneeIndex).trim(),
+      ),
+    );
   }
   return rows;
 }

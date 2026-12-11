@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 import 'app_metrics.dart';
 import 'app_text_styles.dart';
@@ -39,13 +40,14 @@ class AppTheme {
       surfaceTint: Colors.transparent,
     );
 
-    final baseText = _plexTextTheme(
-      isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
-    ).apply(bodyColor: c.ink, displayColor: c.ink);
+    final baseText = _plexTextTheme(isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme)
+        .apply(bodyColor: c.ink, displayColor: c.ink);
 
     final radius = BorderRadius.circular(AppRadii.button);
-    OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
-        OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: color, width: width));
+    OutlineInputBorder inputBorder(Color color, [double width = 1]) => OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: color, width: width),
+    );
 
     return ThemeData(
       brightness: brightness,
@@ -137,12 +139,8 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.tag)),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.canvas : c.lineStrong,
-        ),
-        trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.ink : c.lane,
-        ),
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.canvas : c.lineStrong),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.ink : c.lane),
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.ink : c.lineStrong,
         ),
@@ -163,9 +161,7 @@ class AppTheme {
         backgroundColor: c.canvas,
         surfaceTintColor: Colors.transparent,
         modalBarrierColor: c.scrim,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet))),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: c.canvas,
@@ -195,9 +191,7 @@ class AppTheme {
         headerBackgroundColor: c.canvas,
         headerForegroundColor: c.ink,
         todayBorder: BorderSide(color: c.ink),
-        dayForegroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.canvas : c.ink,
-        ),
+        dayForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.canvas : c.ink),
         dayBackgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.ink : Colors.transparent,
         ),
@@ -215,9 +209,7 @@ class AppTheme {
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? c.ink : Colors.transparent,
           ),
-          foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? c.canvas : c.ink,
-          ),
+          foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.canvas : c.ink),
           side: WidgetStatePropertyAll(BorderSide(color: c.lineStrong)),
           shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: radius)),
         ),

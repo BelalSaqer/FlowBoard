@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/board.dart';
 import '../providers/auth_provider.dart';
 import '../providers/notifications_provider.dart';
@@ -112,11 +113,13 @@ void openShellTab(BuildContext context, ShellTab tab, {Board? board}) {
       return;
   }
   nav.popUntil((r) => r.isFirst);
-  nav.push(PageRouteBuilder(
-    pageBuilder: (_, _, _) => screen!,
-    transitionDuration: Duration.zero,
-    reverseTransitionDuration: Duration.zero,
-  ));
+  nav.push(
+    PageRouteBuilder(
+      pageBuilder: (_, _, _) => screen!,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+  );
 }
 
 class GridTopBar extends ConsumerWidget {
@@ -248,7 +251,10 @@ class _TopBarSearch extends StatelessWidget {
           fillColor: c.lane,
           contentPadding: const EdgeInsets.symmetric(vertical: 8),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.button), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.button), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadii.button),
+            borderSide: BorderSide.none,
+          ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadii.button),
             borderSide: BorderSide(color: c.ink, width: 1.5),
@@ -398,8 +404,7 @@ class _BottomNavItem extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Icon(icon, size: 24, color: color),
-                  if (badge != null)
-                    Positioned(left: 14, top: -4, child: CountBadge(count: badge!, ring: true)),
+                  if (badge != null) Positioned(left: 14, top: -4, child: CountBadge(count: badge!, ring: true)),
                 ],
               ),
               const SizedBox(height: 4),
@@ -436,7 +441,12 @@ class ShellPageHeader extends StatelessWidget {
     final desktop = AppBreakpoints.isDesktop(context);
     final pad = shellPagePadding(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(onBack != null && !desktop ? 4 : pad, desktop ? 28 : 8, desktop ? pad : 8, desktop ? 20 : 12),
+      padding: EdgeInsets.fromLTRB(
+        onBack != null && !desktop ? 4 : pad,
+        desktop ? 28 : 8,
+        desktop ? pad : 8,
+        desktop ? 20 : 12,
+      ),
       child: Row(
         crossAxisAlignment: desktop ? CrossAxisAlignment.end : CrossAxisAlignment.center,
         children: [
@@ -459,8 +469,8 @@ class ShellPageHeader extends StatelessWidget {
                   style: desktop
                       ? AppTextStyles.display(color: c.ink).copyWith(fontSize: 44)
                       : (onBack != null
-                          ? AppTextStyles.appBarTitle(color: c.ink)
-                          : AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
+                            ? AppTextStyles.appBarTitle(color: c.ink)
+                            : AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
                 ),
                 if (subtitle != null) ...[
                   SizedBox(height: desktop ? 8 : 2),
@@ -490,7 +500,9 @@ class GridSectionHeader extends StatelessWidget {
     final c = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.ink, width: 2))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.ink, width: 2)),
+      ),
       child: Row(
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 6)],

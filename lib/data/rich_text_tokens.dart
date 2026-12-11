@@ -7,8 +7,7 @@ class RichToken {
   const RichToken({required this.type, required this.text, this.url});
 
   @override
-  bool operator ==(Object other) =>
-      other is RichToken && other.type == type && other.text == text && other.url == url;
+  bool operator ==(Object other) => other is RichToken && other.type == type && other.text == text && other.url == url;
 
   @override
   int get hashCode => Object.hash(type, text, url);

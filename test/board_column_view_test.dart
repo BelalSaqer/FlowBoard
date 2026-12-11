@@ -75,10 +75,12 @@ Iterable<DashedBox> _dashed(WidgetTester tester, Color color) =>
 void main() {
   testWidgets('dragging a card keeps its dashed origin while a slot opens elsewhere', (tester) async {
     final drops = <(BoardColumnId, int)>[];
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(body: SizedBox(width: 400, height: 900, child: _Host(drops))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SizedBox(width: 400, height: 900, child: _Host(drops))),
+      ),
+    );
     const c = AppColors.light;
 
     final gesture = await tester.startGesture(tester.getCenter(find.text('Task 2')));
@@ -107,27 +109,29 @@ void main() {
   });
 
   testWidgets('an empty column shows its empty state', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(
-        body: SizedBox(
-          width: 400,
-          height: 600,
-          child: BoardColumnView(
-            columnId: BoardColumnId.done,
-            tasks: const [],
-            hoverColumn: null,
-            hoverIndex: null,
-            onHover: (_, _, _) {},
-            onDrop: (_, _, _) {},
-            onDragStarted: (_, _) {},
-            onDragEnd: () {},
-            onOpenTask: (_) {},
-            onOpenNewTask: (_) {},
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 600,
+            child: BoardColumnView(
+              columnId: BoardColumnId.done,
+              tasks: const [],
+              hoverColumn: null,
+              hoverIndex: null,
+              onHover: (_, _, _) {},
+              onDrop: (_, _, _) {},
+              onDragStarted: (_, _) {},
+              onDragEnd: () {},
+              onOpenTask: (_) {},
+              onOpenNewTask: (_) {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     expect(find.text('Done'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
     expect(find.text('Nothing done yet'), findsOneWidget);

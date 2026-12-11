@@ -34,9 +34,7 @@ void main() {
 
   test('an email address is not parsed as a mention', () {
     final tokens = parseRichText('reach me at ahmed@company.com for details');
-    expect(tokens, [
-      const RichToken(type: RichTokenType.plain, text: 'reach me at ahmed@company.com for details'),
-    ]);
+    expect(tokens, [const RichToken(type: RichTokenType.plain, text: 'reach me at ahmed@company.com for details')]);
   });
 
   test('a real mention right after an email address still resolves', () {

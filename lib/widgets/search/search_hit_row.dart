@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/task_card.dart';
+
 import 'package:intl/intl.dart';
+
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../overdue_label.dart';
@@ -20,11 +23,18 @@ class SearchHitRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.cardTitle(color: c.ink)),
+              Text(
+                task.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.cardTitle(color: c.ink),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 14,
@@ -37,7 +47,10 @@ class SearchHitRow extends StatelessWidget {
                   if (task.dueDate != null)
                     task.isOverdue
                         ? OverdueLabel(date: task.dueDate!)
-                        : Text('Due · ${DateFormat('MMM d').format(task.dueDate!)}', style: AppTextStyles.smallStrong(color: c.ink)),
+                        : Text(
+                            'Due · ${DateFormat('MMM d').format(task.dueDate!)}',
+                            style: AppTextStyles.smallStrong(color: c.ink),
+                          ),
                 ],
               ),
             ],

@@ -7,10 +7,5 @@ class Member {
   final String initials;
   final Color color;
 
-  const Member({
-    required this.id,
-    required this.name,
-    required this.initials,
-    required this.color,
-  });
+  const Member({required this.id, required this.name, required this.initials, required this.color});
 }

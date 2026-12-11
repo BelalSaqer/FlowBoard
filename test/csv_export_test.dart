@@ -10,13 +10,13 @@ import 'package:flowboard/theme/app_colors.dart';
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
 
 Board _board() => Board(
-      id: 'b1',
-      name: 'Test Board',
-      color: AppColors.primary,
-      members: const [_alice],
-      updatedAt: DateTime(2026, 1, 1),
-      ownerId: 'alice',
-    );
+  id: 'b1',
+  name: 'Test Board',
+  color: AppColors.primary,
+  members: const [_alice],
+  updatedAt: DateTime(2026, 1, 1),
+  ownerId: 'alice',
+);
 
 void main() {
   test('buildBoardCsv emits a header row plus one row per task, quoting fields with commas', () {

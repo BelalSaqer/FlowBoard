@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/board_column.dart';
 import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
@@ -30,7 +31,9 @@ class PhoneColumnTabs extends StatelessWidget {
     const columns = BoardColumnId.values;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           for (var i = 0; i < columns.length; i++)
@@ -53,9 +56,7 @@ class PhoneColumnTabs extends StatelessWidget {
                       child: Container(
                         height: 48,
                         decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: selected ? c.ink : Colors.transparent, width: 2),
-                          ),
+                          border: Border(bottom: BorderSide(color: selected ? c.ink : Colors.transparent, width: 2)),
                         ),
                         alignment: Alignment.center,
                         child: hovering
@@ -65,7 +66,9 @@ class PhoneColumnTabs extends StatelessWidget {
                                   color: c.ink,
                                   strokeWidth: 2,
                                   fill: c.line,
-                                  child: Center(child: _TabLabel(column: columns[i], count: count, selected: true)),
+                                  child: Center(
+                                    child: _TabLabel(column: columns[i], count: count, selected: true),
+                                  ),
                                 ),
                               )
                             : _TabLabel(column: columns[i], count: count, selected: selected),

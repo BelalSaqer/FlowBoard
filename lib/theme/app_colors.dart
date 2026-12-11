@@ -100,8 +100,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// surrounding theme was not built by AppTheme (bare MaterialApps in tests).
   static AppColors of(BuildContext context) {
     final theme = Theme.of(context);
-    return theme.extension<AppColors>() ??
-        (theme.brightness == Brightness.dark ? dark : light);
+    return theme.extension<AppColors>() ?? (theme.brightness == Brightness.dark ? dark : light);
   }
 
   @override
@@ -172,13 +171,7 @@ class AppColors extends ThemeExtension<AppColors> {
   static const accentOrange = Color(0xFFF2A184);
   static const accentAmberDeep = Color(0xFFDEA33C);
 
-  static const List<Color> avatarPalette = [
-    primary,
-    priorityHigh,
-    priorityLow,
-    priorityMedium,
-    accentPink,
-  ];
+  static const List<Color> avatarPalette = [primary, priorityHigh, priorityLow, priorityMedium, accentPink];
 
   // Further stored values: written by the board colour picker in
   // board_settings_screen, drawn through `displayColor` like the rest.

@@ -1,8 +1,10 @@
 import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+
 import '../models/board_column.dart';
 import '../models/conflict_info.dart';
 import '../models/task_card.dart';
@@ -46,9 +48,10 @@ Future<void> showTaskSheet(BuildContext context, {required String boardId, requi
         ),
       ),
       transitionBuilder: (context, animation, _, child) => SlideTransition(
-        position: Tween(begin: const Offset(1, 0), end: Offset.zero)
-            .chain(CurveTween(curve: Curves.easeOutCubic))
-            .animate(animation),
+        position: Tween(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
         child: child,
       ),
     );
@@ -95,9 +98,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
   // `await` gap from the tap or the native file dialog silently no-ops.
   Future<void> _addAttachment(TaskCard task) async {
     if (task.attachments.length >= BoardTasksNotifier.maxAttachments) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Up to ${BoardTasksNotifier.maxAttachments} attachments per task.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Up to ${BoardTasksNotifier.maxAttachments} attachments per task.')));
       return;
     }
     XFile? file;
@@ -115,9 +117,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final decoded = img.decodeImage(bytes);
     if (decoded == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('That file could not be read as an image.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('That file could not be read as an image.')));
       }
       return;
     }
@@ -192,9 +193,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
 
   Future<void> _runAi() async {
     setState(() => _aiLoading = true);
-    await ref
-        .read(boardTasksProvider(widget.boardId).notifier)
-        .generateAiSubtasks(widget.taskId);
+    await ref.read(boardTasksProvider(widget.boardId).notifier).generateAiSubtasks(widget.taskId);
     if (mounted) setState(() => _aiLoading = false);
   }
 
@@ -237,11 +236,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
 
   void _setStatus(BoardColumnId column) {
     final tasks = ref.read(boardTasksProvider(widget.boardId));
-    ref.read(boardTasksProvider(widget.boardId).notifier).moveTask(
-          taskId: widget.taskId,
-          toColumn: column,
-          toIndex: tasks[column]?.length ?? 0,
-        );
+    ref
+        .read(boardTasksProvider(widget.boardId).notifier)
+        .moveTask(taskId: widget.taskId, toColumn: column, toIndex: tasks[column]?.length ?? 0);
   }
 
   @override
@@ -353,10 +350,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 ),
                 const SizedBox(height: 22),
                 TaskComments(comments: task.comments),
-                if (task.activity.isNotEmpty) ...[
-                  const SizedBox(height: 22),
-                  TaskActivity(entries: task.activity),
-                ],
+                if (task.activity.isNotEmpty) ...[const SizedBox(height: 22), TaskActivity(entries: task.activity)],
               ],
             ),
           ),

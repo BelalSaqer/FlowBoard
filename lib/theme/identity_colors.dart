@@ -1,4 +1,5 @@
 import 'package:flutter/painting.dart';
+
 import 'app_colors.dart';
 
 /// Grid swatches used to draw member and board identity colours.

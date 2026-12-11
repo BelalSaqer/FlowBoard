@@ -5,6 +5,5 @@ class SubTask {
 
   const SubTask({required this.id, required this.text, this.done = false});
 
-  SubTask copyWith({bool? done}) =>
-      SubTask(id: id, text: text, done: done ?? this.done);
+  SubTask copyWith({bool? done}) => SubTask(id: id, text: text, done: done ?? this.done);
 }

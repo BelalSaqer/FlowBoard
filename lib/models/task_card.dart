@@ -34,8 +34,7 @@ class TaskCard {
     this.attachments = const [],
   });
 
-  bool get isOverdue =>
-      dueDate != null && column != BoardColumnId.done && dueDate!.isBefore(DateTime.now());
+  bool get isOverdue => dueDate != null && column != BoardColumnId.done && dueDate!.isBefore(DateTime.now());
 
   bool get isDueSoon =>
       dueDate != null &&
