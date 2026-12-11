@@ -1,7 +1,7 @@
 name: flowboard
 description: Real-time task boards a team edits together. Flutter, Riverpod and Firebase.
 publish_to: 'none'
-version: 2.0.0+2
+version: 2.0.1+3
 
 environment:
   sdk: ^3.13.0
