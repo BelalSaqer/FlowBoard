@@ -93,6 +93,10 @@ class FirebaseAuthRepository implements AuthRepository {
       await action();
     } on FirebaseAuthException catch (e, stack) {
       Error.throwWithStackTrace(authFailure(e), stack);
+    } on UnimplementedError catch (e, stack) {
+      // Firebase has sign-in popups on the web only.
+      const message = 'Google and Apple sign-in only work in the web app. Use your email here.';
+      Error.throwWithStackTrace(AuthFailure(message, cause: e), stack);
     }
   }
 }
