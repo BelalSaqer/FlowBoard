@@ -134,7 +134,10 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'roles', 'updatedAt']);
       }
 
-      allow read: if isSignedIn() && (isDemoBoard() || isMember() || isLinkJoinEnabled());
+      // A link that is on opens the board to whoever has its id. It doesn't
+      // put the board in anyone's search results: `list` leaves it out.
+      allow get: if isSignedIn() && (isDemoBoard() || isMember() || isLinkJoinEnabled());
+      allow list: if isSignedIn() && (isDemoBoard() || isMember());
       allow create: if isSignedIn()
         && isMemberOfNew()
         && request.resource.data.ownerId == request.auth.uid;

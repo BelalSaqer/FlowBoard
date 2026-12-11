@@ -7,12 +7,16 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   arrayUnion,
+  collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  query,
   setDoc,
   setLogLevel,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 
 // Refusals are what most of these tests are about, so don't log each one.
@@ -263,6 +267,30 @@ test('joining by link leaves the other members as they were', async () => {
   await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('someone-else')) }));
   await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('stranger'), person('x')) }));
   await assertSucceeds(updateDoc(ref, join));
+});
+
+describe('listing boards', () => {
+  const list = (db, ...filters) => getDocs(query(collection(db, 'boards'), ...filters));
+
+  test('finds your own boards, archived ones too', async () => {
+    const mine = where('memberIds', 'array-contains', 'editor');
+    await assertSucceeds(list(account('editor'), mine));
+    await assertSucceeds(list(account('editor'), mine, where('archived', '==', true)));
+  });
+
+  test('never finds a board because its link is on', async () => {
+    const open = where('linkJoinEnabled', '==', true);
+    for (const db of [account('stranger'), account('editor'), guest(), signedOut()]) {
+      await assertFails(list(db, open));
+      await assertFails(list(db));
+    }
+    await assertFails(list(account('stranger'), where('memberIds', 'array-contains', 'owner')));
+  });
+
+  test('finds the demo boards for guests only', async () => {
+    await assertSucceeds(list(guest(), where('isDemo', '==', true)));
+    await assertFails(list(account('stranger'), where('isDemo', '==', true)));
+  });
 });
 
 describe('the email in a profile', () => {
