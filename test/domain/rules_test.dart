@@ -196,7 +196,9 @@ void main() {
       lastActiveAt: _now.subtract(Duration(seconds: secondsAgo)),
     );
     expect(activeMembers([seen(_alice, 24), seen(_bob, 25)], now: _now), [_alice]);
-    expect(activeMembers([const PresenceEntry(member: _alice)], now: _now), isEmpty);
+    // Our own beat, before the server has set its time: without this we blink
+    // out of the list at every beat.
+    expect(activeMembers([const PresenceEntry(member: _alice)], now: _now), [_alice]);
     expect(presenceStaleAfter, greaterThan(presenceBeat * 2));
   });
 
