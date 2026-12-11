@@ -40,14 +40,6 @@ class BulkImportResult {
   const BulkImportResult({required this.count, required this.warnings});
 }
 
-/// Raw Firestore data for a set of tasks, captured just before a bulk
-/// delete so it can be undone — mirrors [BoardDeleteSnapshot] in
-/// boards_provider.dart.
-class BulkTaskDeleteSnapshot {
-  final Map<String, Map<String, dynamic>> tasks;
-  const BulkTaskDeleteSnapshot({required this.tasks});
-}
-
 /// Holds the task cards for one board, grouped by column, streamed live
 /// from `boards/{boardId}/tasks`. Every mutation writes to Firestore and
 /// the resulting state update flows back through the same snapshot
@@ -269,43 +261,6 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
         'updatedAt': FieldValue.serverTimestamp(),
         'updatedBy': memberToMap(me),
       });
-    }
-    await batch.commit();
-  }
-
-  /// Captures every selected task's raw data, so a bulk delete can be
-  /// undone within the confirmation snackbar's window (see
-  /// [BoardDetailScreen]) by writing them straight back — the same
-  /// snapshot-before-delete pattern [BoardsNotifier.snapshotForUndo] uses
-  /// for whole-board deletion.
-  Future<BulkTaskDeleteSnapshot> snapshotForBulkDeleteUndo(Set<String> taskIds) async {
-    final tasks = <String, Map<String, dynamic>>{};
-    for (final id in taskIds) {
-      final snap = await _tasksCol.doc(id).get();
-      final data = snap.data();
-      if (data != null) tasks[id] = data;
-    }
-    return BulkTaskDeleteSnapshot(tasks: tasks);
-  }
-
-  /// Writes each snapshotted task straight back — but stamped with the
-  /// *current* user as `updatedBy`/`updatedAt`, not the original snapshot's
-  /// values. Writing the raw snapshot verbatim would carry whoever last
-  /// touched that task before the delete (almost never the person tapping
-  /// Undo) into `updatedBy`, which fails the tasks rule's identity check
-  /// (`request.resource.data.updatedBy.id == request.auth.uid`) with a
-  /// permission-denied — caught by actually tapping Undo against the live
-  /// rules rather than trusting the round trip in isolation. Attributing
-  /// the restore to whoever undid it is also just the honest answer: they
-  /// really are the one who caused this write.
-  Future<void> restoreBulkDelete(BulkTaskDeleteSnapshot snapshot) async {
-    final me = currentMember();
-    final batch = db.batch();
-    for (final entry in snapshot.tasks.entries) {
-      final data = Map<String, dynamic>.from(entry.value);
-      data['updatedAt'] = FieldValue.serverTimestamp();
-      data['updatedBy'] = memberToMap(me);
-      batch.set(_tasksCol.doc(entry.key), data);
     }
     await batch.commit();
   }

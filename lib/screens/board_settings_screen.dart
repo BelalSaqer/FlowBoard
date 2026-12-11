@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/board.dart';
 import '../providers/boards_provider.dart';
-import '../services/deep_link.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/member_role_row.dart';
+import '../widgets/undo_snack_bar.dart';
 import 'auth_gate.dart';
 
 const _boardPalette = [
@@ -73,23 +73,8 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
     );
     if (confirmed != true || !mounted) return;
     final notifier = ref.read(boardsProvider.notifier);
-    final snapshot = await notifier.snapshotForUndo(widget.board.id);
-    if (!mounted) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
-
-    final controller = scaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text('"${widget.board.name}" deleted'),
-        action: SnackBarAction(label: 'Undo', onPressed: () {}),
-        duration: const Duration(seconds: 5),
-      ),
-    );
-    final reason = await controller?.closed;
-    if (reason == SnackBarClosedReason.action) {
-      await notifier.restoreBoard(snapshot);
-    } else {
-      await notifier.deleteBoard(widget.board.id);
-    }
+    if (!await offerUndo('"${widget.board.name}" deleted')) await notifier.deleteBoard(widget.board.id);
   }
 
   Future<bool?> _confirm({

@@ -9,7 +9,6 @@ import '../models/task_card.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/profile_provider.dart';
-import '../services/deep_link.dart';
 import '../services/file_export.dart';
 import '../services/file_import.dart';
 import '../theme/app_colors.dart';
@@ -25,6 +24,7 @@ import '../widgets/grid_controls.dart';
 import '../widgets/invite_sheet.dart';
 import '../widgets/new_task_sheet.dart';
 import '../widgets/task_drag_data.dart';
+import '../widgets/undo_snack_bar.dart';
 import 'activity_screen.dart';
 import 'auth_gate.dart';
 import 'board_settings_screen.dart';
@@ -210,30 +210,12 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     if (confirmed != true || !mounted) return;
     final ids = Set<String>.from(_selectedIds);
     final notifier = ref.read(boardTasksProvider(widget.board.id).notifier);
-    final snapshot = await notifier.snapshotForBulkDeleteUndo(ids);
-    if (!mounted) return;
     setState(() {
       _selectionMode = false;
       _selectedIds.clear();
     });
 
-    // Deferred until the snackbar closes without Undo, same as single-task
-    // delete (task_detail_sheet.dart) and whole-board delete
-    // (board_settings_screen.dart) — shown on the app-level
-    // ScaffoldMessenger so the undo window survives navigating away.
-    final controller = scaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text('${ids.length} task${ids.length == 1 ? '' : 's'} deleted'),
-        action: SnackBarAction(label: 'Undo', onPressed: () {}),
-        duration: const Duration(seconds: 5),
-      ),
-    );
-    final reason = await controller?.closed;
-    if (reason == SnackBarClosedReason.action) {
-      await notifier.restoreBulkDelete(snapshot);
-    } else {
-      await notifier.bulkDelete(ids);
-    }
+    if (!await offerUndo('${ids.length} task${ids.length == 1 ? '' : 's'} deleted')) await notifier.bulkDelete(ids);
   }
 
   void _exportCsv(Board board) {
@@ -271,6 +253,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
               'Imported $count task${count == 1 ? '' : 's'} — $warningCount need${warningCount == 1 ? 's' : ''} review.',
             ),
             duration: const Duration(seconds: 8),
+            persist: false,
             action: SnackBarAction(
               label: 'Review',
               onPressed: () => showImportWarningsDialog(context, result.warnings),

@@ -214,14 +214,12 @@ void main() {
       expect(await onlyDoc(db.collection(tasksPath)), task(column: 'done', order: 1000));
     });
 
-    test('bulk delete, then undo', () async {
-      final id = await add();
-      final snapshot = await app.tasks.snapshotForBulkDeleteUndo({id});
-      await app.tasks.bulkDelete({id});
-      expect(await stableDocs(db.collection(tasksPath)), isEmpty);
-      await app.tasks.restoreBulkDelete(snapshot);
-      expect(await onlyDoc(db.collection(tasksPath)), task());
-      await app.tasks.deleteTask(id);
+    test('bulk delete and single delete', () async {
+      final first = await add();
+      final second = await add();
+      await app.tasks.bulkDelete({first});
+      expect((await db.collection(tasksPath).get()).docs.single.id, second);
+      await app.tasks.deleteTask(second);
       expect(await stableDocs(db.collection(tasksPath)), isEmpty);
     });
 

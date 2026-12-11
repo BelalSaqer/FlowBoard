@@ -10,7 +10,6 @@ import '../models/conflict_info.dart';
 import '../models/task_card.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
-import '../services/deep_link.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -19,6 +18,7 @@ import '../widgets/task_sheet/task_discussion.dart';
 import '../widgets/task_sheet/task_image_well.dart';
 import '../widgets/task_sheet/task_properties.dart';
 import '../widgets/task_sheet/task_subtasks.dart';
+import '../widgets/undo_snack_bar.dart';
 import 'auth_gate.dart';
 
 const _maxAttachmentBytes = 120 * 1024;
@@ -218,21 +218,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final title = notifier.taskById(widget.taskId)?.title ?? 'Task';
     Navigator.of(context).maybePop();
 
-    // The delete is deferred until the snackbar closes without the user
-    // tapping Undo — shown on the app-level ScaffoldMessenger (not this
-    // sheet's own context, which is gone the instant it pops) so the
-    // undo window survives navigating away from the task.
-    final controller = scaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text('"$title" deleted'),
-        action: SnackBarAction(label: 'Undo', onPressed: () {}),
-        duration: const Duration(seconds: 5),
-      ),
-    );
-    final reason = await controller?.closed;
-    if (reason != SnackBarClosedReason.action) {
-      await notifier.deleteTask(widget.taskId);
-    }
+    if (!await offerUndo('"$title" deleted')) await notifier.deleteTask(widget.taskId);
   }
 
   void _setStatus(BoardColumnId column) {
