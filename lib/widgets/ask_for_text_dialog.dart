@@ -1,0 +1,55 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Asks for one line of text. Null if they cancelled or left it empty.
+Future<String?> askForText(
+  BuildContext context, {
+  required String title,
+  String initial = '',
+  String? hint,
+  String? prefix,
+}) async {
+  final text = await showDialog<String>(
+    context: context,
+    builder: (_) => _AskForTextDialog(title: title, initial: initial, hint: hint, prefix: prefix),
+  );
+  final trimmed = text?.trim() ?? '';
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+class _AskForTextDialog extends StatefulWidget {
+  final String title;
+  final String initial;
+  final String? hint;
+  final String? prefix;
+  const _AskForTextDialog({required this.title, required this.initial, this.hint, this.prefix});
+
+  @override
+  State<_AskForTextDialog> createState() => _AskForTextDialogState();
+}
+
+class _AskForTextDialogState extends State<_AskForTextDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.of(context).pop(_controller.text);
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      decoration: InputDecoration(prefixText: widget.prefix, hintText: widget.hint),
+      onSubmitted: (_) => _save(),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+      TextButton(onPressed: _save, child: const Text('Save')),
+    ],
+  );
+}

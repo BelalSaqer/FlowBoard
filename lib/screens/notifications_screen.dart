@@ -128,6 +128,7 @@ class _NotificationTile extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     RichText(
+                      textScaler: MediaQuery.textScalerOf(context),
                       text: TextSpan(
                         style: AppTextStyles.body(color: c.ink),
                         children: [

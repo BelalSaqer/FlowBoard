@@ -85,7 +85,7 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
                       child: Semantics(
                         button: true,
                         selected: _color == stored,
-                        label: 'Board colour',
+                        label: colorName(stored),
                         child: InkWell(
                           onTap: () => setState(() => _color = stored),
                           borderRadius: BorderRadius.circular(AppRadii.tag),

@@ -218,6 +218,7 @@ class _RichActivityText extends StatelessWidget {
     final match = RegExp(r"^(.*?)'(.*)'(.*)$").firstMatch(text);
     if (match == null) return Text(text, style: style);
     return RichText(
+      textScaler: MediaQuery.textScalerOf(context),
       text: TextSpan(
         style: style,
         children: [

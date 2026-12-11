@@ -10,6 +10,7 @@ import '../providers/session_provider.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/ask_for_text_dialog.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/member_avatar.dart';
 import '../widgets/profile/profile_sections.dart';
@@ -43,19 +44,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _editName(String uid, String currentName) async {
-    final controller = TextEditingController(text: currentName);
-    final newName = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit name'),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
-        ],
-      ),
-    );
-    if (newName == null || newName.isEmpty || !mounted) return;
+    final newName = await askForText(context, title: 'Edit name', initial: currentName);
+    if (newName == null || !mounted) return;
     await ref.attempt(() => ref.read(profileActionsProvider(uid)).rename(newName));
   }
 
@@ -97,23 +87,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   });
 
   Future<void> _editUsername(String uid, String? currentUsername) async {
-    final controller = TextEditingController(text: currentUsername ?? '');
-    final newUsername = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Choose a username'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(prefixText: '@', hintText: 'letters, numbers, underscore'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
-        ],
-      ),
+    final newUsername = await askForText(
+      context,
+      title: 'Choose a username',
+      initial: currentUsername ?? '',
+      hint: 'letters, numbers, underscore',
+      prefix: '@',
     );
-    if (newUsername == null || newUsername.isEmpty || !mounted) return;
+    if (newUsername == null || !mounted) return;
 
     // Uniqueness is the rules' job. This only slows down rapid retries.
     final now = DateTime.now();

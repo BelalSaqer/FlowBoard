@@ -134,7 +134,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                           Semantics(
                             button: true,
                             selected: _color.toARGB32() == stored.toARGB32(),
-                            label: 'Board colour',
+                            label: colorName(stored),
                             child: InkWell(
                               onTap: () => _pickColor(stored),
                               borderRadius: BorderRadius.circular(AppRadii.tag),

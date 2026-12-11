@@ -1,13 +1,10 @@
 import 'package:flutter/painting.dart';
 
-import 'app_colors.dart';
-
 /// Grid swatches used to draw member and board identity colours.
 ///
-/// Firestore keeps the original colour ints that data/ and providers/ write
-/// (see the "stored identity values" in [AppColors]). Nothing is migrated:
-/// the mapping happens only when drawing, so old documents, new documents
-/// and the seeded demo data all render with the same muted Grid swatches.
+/// Firestore keeps the original colour ints (see `StoredColors`). Nothing is
+/// migrated: the mapping happens only when drawing, so old and new documents
+/// all render with the same muted Grid swatches.
 class IdentitySwatches {
   IdentitySwatches._();
 
@@ -21,6 +18,20 @@ class IdentitySwatches {
   static const slate = Color(0xFF4F7390);
   static const moss = Color(0xFF4E7F55);
   static const stone = Color(0xFF6E6E68);
+
+  /// What screen readers call each swatch.
+  static final names = {
+    green: 'Green',
+    rust: 'Rust',
+    ochre: 'Ochre',
+    indigo: 'Indigo',
+    plum: 'Plum',
+    clay: 'Clay',
+    olive: 'Olive',
+    slate: 'Slate',
+    moss: 'Moss',
+    stone: 'Stone',
+  };
 
   static const all = [green, rust, ochre, indigo, plum, clay, olive, slate, moss, stone];
 }
@@ -39,6 +50,9 @@ const Map<int, Color> _exact = {
   0xFF8C88A8: IdentitySwatches.stone, // old faint grey
   0xFF6C6880: IdentitySwatches.stone, // old muted grey
 };
+
+/// The name of the swatch a stored colour is drawn with.
+String colorName(Color stored) => IdentitySwatches.names[displayColor(stored)]!;
 
 final Map<int, Color> _cache = {};
 

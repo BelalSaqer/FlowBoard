@@ -173,7 +173,7 @@ void main() {
 
     await tester.tapOn(find.byTooltip('Avatar options'));
     await tester.tapText('Pick a colour');
-    await tester.tapOn(find.bySemanticsLabel('Avatar colour'));
+    await tester.tapOn(find.bySemanticsLabel('Plum'));
     expect((await profile())['color'], isNot(aliceMap['color']));
   });
 }
