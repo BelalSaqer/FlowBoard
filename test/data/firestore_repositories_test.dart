@@ -47,11 +47,6 @@ void main() {
       whenCalling(Invocation.method(#update, null)).on(db.doc('boards/b')).thenThrow(_error('permission-denied'));
       await expectLater(FirestoreBoardRepository(db).rename('b', 'x'), throwsA(isA<PermissionFailure>()));
     });
-
-    test('a document that cannot be read becomes a failure on the stream', () async {
-      await db.doc('boards/b/tasks/t').set({'order': 1, 'title': 42});
-      await expectLater(FirestoreTaskRepository(db).watchTasks('b'), emitsError(isA<UnexpectedFailure>()));
-    });
   });
 
   group('boards', () {
@@ -106,6 +101,29 @@ void main() {
       await tasks.toggleSubtask('b', 'gone', 's', by: _alice);
       expect((await db.collection('boards/b/tasks').get()).docs, isEmpty);
     });
+  });
+
+  test('a broken document is left out, and the rest still arrive', () async {
+    final inbox = FirestoreNotificationRepository(db);
+    await inbox.notify(
+      recipient: _bob,
+      actor: _alice,
+      type: NotificationType.assigned,
+      boardId: 'b',
+      taskId: 't',
+      taskTitle: 'fine',
+    );
+    await db.collection('users/bob/notifications').add({
+      'type': 'nonsense',
+      'createdAt': Timestamp.now(),
+      'read': false,
+    });
+    expect((await inbox.watchLatest('bob', limit: 10).first).map((n) => n.taskTitle), ['fine']);
+
+    final tasks = FirestoreTaskRepository(db);
+    await tasks.addTask('b', _task('fine', 1));
+    await db.collection('boards/b/tasks').add({'title': 7, 'order': 2});
+    expect((await tasks.watchTasks('b').first).map((d) => d.task.title), ['fine']);
   });
 
   test('inbox: newest first, limited, with a full unread count', () async {

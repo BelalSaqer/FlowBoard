@@ -33,8 +33,7 @@ class FirestoreBoardRepository implements BoardRepository {
   Stream<List<Board>> _watch(Query<JsonMap> query) => query.snapshots().map((snap) {
     _completeOldBoards(snap.docs);
     return [
-      for (final doc in snap.docs)
-        if (doc.data()['archived'] != true) boardFromDoc(doc),
+      for (final board in readEach(snap, (doc) => doc.data()['archived'] == true ? null : boardFromDoc(doc))) ?board,
     ];
   }).guarded();
 
@@ -63,7 +62,7 @@ class FirestoreBoardRepository implements BoardRepository {
   @override
   Future<List<Board>> fetchArchivedBoards(String uid) => guard(() async {
     final snap = await _boards.where('memberIds', arrayContains: uid).where('archived', isEqualTo: true).get();
-    return [for (final doc in snap.docs) boardFromDoc(doc)];
+    return readEach(snap, boardFromDoc);
   });
 
   @override

@@ -26,6 +26,21 @@ typedef JsonMap = Map<String, dynamic>;
 /// A nested map, which Firestore may hand over with looser key types.
 JsonMap _map(Object? value) => Map<String, dynamic>.from(value! as Map);
 
+/// Reads every document in [snap]. One that can't be read is logged and left
+/// out: anyone may write to someone's inbox, or to a demo board, and one broken
+/// document must not take the rest of the list with it.
+List<T> readEach<T>(QuerySnapshot<JsonMap> snap, T Function(QueryDocumentSnapshot<JsonMap>) read) {
+  final items = <T>[];
+  for (final doc in snap.docs) {
+    try {
+      items.add(read(doc));
+    } on Object catch (e) {
+      debugPrint('Skipped ${doc.reference.path}, which could not be read: $e');
+    }
+  }
+  return items;
+}
+
 List<T> _list<T>(Object? value, T Function(Object?) read) => [
   for (final item in (value as List<dynamic>? ?? const [])) read(item),
 ];

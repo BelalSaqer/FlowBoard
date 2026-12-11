@@ -16,10 +16,7 @@ class FirestorePresenceRepository implements PresenceRepository {
 
   @override
   Stream<List<PresenceEntry>> watch(String boardId) =>
-      _presence(boardId)
-          .snapshots()
-          .map((snap) => [for (final doc in snap.docs) presenceFromMap(doc.data())])
-          .guarded();
+      _presence(boardId).snapshots().map((snap) => readEach(snap, (doc) => presenceFromMap(doc.data()))).guarded();
 
   @override
   Future<void> beat(String boardId, Member member) => guard(
