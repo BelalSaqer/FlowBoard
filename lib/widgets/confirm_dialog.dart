@@ -1,0 +1,28 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
+
+/// Asks before something that is hard to undo. True only if they confirmed.
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  bool destructive = false,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(confirmLabel, style: TextStyle(color: destructive ? AppColors.of(context).overdue : null)),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}

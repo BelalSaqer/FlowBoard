@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 
 /// The FlowBoard mark — three vertical bars (short, tall, medium) on an
@@ -7,25 +8,15 @@ import '../theme/app_colors.dart';
 /// the rest of the app's non-image visual style.
 class FlowBoardLogo extends StatelessWidget {
   final double size;
-  final bool showBackground;
-  final Color? backgroundColor;
-  final Color? barColor;
 
-  const FlowBoardLogo({
-    super.key,
-    this.size = 64,
-    this.showBackground = true,
-    this.backgroundColor,
-    this.barColor,
-  });
+  const FlowBoardLogo({super.key, this.size = 64});
 
   static const _heights = [0.42, 0.82, 0.60];
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final bg = backgroundColor ?? c.ink;
-    final bars = barColor ?? c.canvas;
+
     final corner = size * 0.12;
     final pad = size * 0.24;
     final innerW = size - 2 * pad;
@@ -36,9 +27,7 @@ class FlowBoardLogo extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: showBackground
-          ? BoxDecoration(color: bg, borderRadius: BorderRadius.circular(corner))
-          : null,
+      decoration: BoxDecoration(color: c.ink, borderRadius: BorderRadius.circular(corner)),
       padding: EdgeInsets.all(pad),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -48,10 +37,7 @@ class FlowBoardLogo extends StatelessWidget {
             Container(
               width: barW,
               height: availH * _heights[i],
-              decoration: BoxDecoration(
-                color: bars,
-                borderRadius: BorderRadius.circular(barW * 0.12),
-              ),
+              decoration: BoxDecoration(color: c.canvas, borderRadius: BorderRadius.circular(barW * 0.12)),
             ),
           ],
         ],

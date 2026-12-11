@@ -48,3 +48,18 @@ app.*.map.json
 test/e2e/node_modules/
 test/e2e/test-results/
 test/e2e/playwright-report/
+test/rules/node_modules/
+tool/demo-reset/node_modules/
+
+# Firebase CLI cache and logs
+.firebase/
+*-debug.log
+
+# Secrets: never commit these
+service-account*.json
+*firebase-adminsdk*.json
+*-key.json
+.env*
+*.keystore
+*.jks
+key.properties

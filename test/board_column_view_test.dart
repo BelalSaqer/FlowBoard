@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
-import 'package:flowboard/models/priority.dart';
-import 'package:flowboard/models/task_card.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/domain/models/task_card.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
-import 'package:flowboard/widgets/board_column_view.dart';
+import 'package:flowboard/widgets/board/board_column_view.dart';
+import 'package:flowboard/widgets/board/task_drag_data.dart';
 import 'package:flowboard/widgets/grid_controls.dart';
-import 'package:flowboard/widgets/task_drag_data.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-const _m = Member(id: 'a', name: 'Ana Ruiz', initials: 'AR', color: AppColors.primary);
+const _m = Member(id: 'a', name: 'Ana Ruiz', initials: 'AR', color: StoredColors.primary);
 
 final _tasks = [
   for (var i = 0; i < 3; i++)
@@ -75,10 +75,12 @@ Iterable<DashedBox> _dashed(WidgetTester tester, Color color) =>
 void main() {
   testWidgets('dragging a card keeps its dashed origin while a slot opens elsewhere', (tester) async {
     final drops = <(BoardColumnId, int)>[];
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(body: SizedBox(width: 400, height: 900, child: _Host(drops))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SizedBox(width: 400, height: 900, child: _Host(drops))),
+      ),
+    );
     const c = AppColors.light;
 
     final gesture = await tester.startGesture(tester.getCenter(find.text('Task 2')));
@@ -107,27 +109,29 @@ void main() {
   });
 
   testWidgets('an empty column shows its empty state', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(
-        body: SizedBox(
-          width: 400,
-          height: 600,
-          child: BoardColumnView(
-            columnId: BoardColumnId.done,
-            tasks: const [],
-            hoverColumn: null,
-            hoverIndex: null,
-            onHover: (_, _, _) {},
-            onDrop: (_, _, _) {},
-            onDragStarted: (_, _) {},
-            onDragEnd: () {},
-            onOpenTask: (_) {},
-            onOpenNewTask: (_) {},
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 600,
+            child: BoardColumnView(
+              columnId: BoardColumnId.done,
+              tasks: const [],
+              hoverColumn: null,
+              hoverIndex: null,
+              onHover: (_, _, _) {},
+              onDrop: (_, _, _) {},
+              onDragStarted: (_, _) {},
+              onDragEnd: () {},
+              onOpenTask: (_) {},
+              onOpenNewTask: (_) {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     expect(find.text('Done'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
     expect(find.text('Nothing done yet'), findsOneWidget);

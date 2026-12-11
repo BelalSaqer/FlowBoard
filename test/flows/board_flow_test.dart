@@ -1,0 +1,170 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flowboard/providers/subtask_suggestions_provider.dart';
+import 'package:flowboard/widgets/board/draggable_card.dart';
+import 'package:flowboard/widgets/search/search_filter_panel.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mock_exceptions/mock_exceptions.dart';
+
+import 'flow_harness.dart';
+
+/// What people do on a board, through the real screens.
+void main() {
+  final offline = FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+
+  for (final (device, size) in [('phone', phone), ('desktop', desktop)]) {
+    group(device, () {
+      testWidgets('open a task, work on it, then delete it', (tester) async {
+        final db = await pumpApp(tester, size: size, signedInAs: alice, firestore: await launchBoard());
+        Future<Map<String, dynamic>> stored() async => (await db.doc('boards/launch/tasks/t1').get()).data()!;
+
+        await tester.tapText('Launch');
+        await tester.tapText('Write copy');
+        expect(find.text('Description'), findsOneWidget);
+
+        await tester.tapOn(find.byTooltip('Edit labels'));
+        await tester.tapOn(find.widgetWithText(CheckedPopupMenuItem<String>, 'Design'));
+        expect((await stored())['labels'], ['Design']);
+
+        await tester.tapOn(find.textContaining('uggest'));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect((await stored())['subtasks'], hasLength(SubtaskSuggestions.fallback.length));
+        await tester.tapText(SubtaskSuggestions.fallback[1]);
+        expect(((await stored())['subtasks'] as List).cast<Map<String, dynamic>>()[1]['done'], isTrue);
+
+        await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Looks good');
+        await tester.tapText('Send');
+        expect(find.text('Looks good', findRichText: true), findsOneWidget);
+        expect((await stored())['comments'], hasLength(1));
+
+        await tester.tapOn(find.byTooltip('Change status'));
+        await tester.tapText('Done');
+        expect((await stored())['column'], 'done');
+
+        await tester.tapOn(find.byTooltip('More actions'));
+        await tester.tapText('Delete task');
+        await tester.tapText('Delete');
+        expect((await db.doc('boards/launch/tasks/t1').get()).exists, isTrue, reason: 'Undo is still on offer');
+        await waitOutUndo(tester);
+        expect((await db.doc('boards/launch/tasks/t1').get()).exists, isFalse);
+      });
+
+      testWidgets('drag a card up one column', (tester) async {
+        final db = await pumpApp(tester, size: size, signedInAs: alice, firestore: await launchBoard());
+        await tester.tapText('Launch');
+
+        final card = find.widgetWithText(DraggableCard, 'Write copy');
+        final gesture = await tester.startGesture(tester.getCenter(card));
+        await tester.pump(const Duration(milliseconds: 400));
+        // On the phone the other columns are tabs; on desktop, lanes.
+        final target = size == phone ? find.text('In Progress') : find.widgetWithText(DraggableCard, 'Ship it');
+        for (var i = 1; i <= 10; i++) {
+          await gesture.moveTo(Offset.lerp(tester.getCenter(card), tester.getCenter(target.first), i / 10)!);
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect((await db.doc('boards/launch/tasks/t1').get()).data()!['column'], 'inProgress');
+      });
+    });
+  }
+
+  testWidgets('a failed comment says so and keeps what was typed', (tester) async {
+    final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapText('Write copy');
+    whenCalling(Invocation.method(#update, null)).on(db.doc('boards/launch/tasks/t1')).thenThrow(offline);
+    await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Looks good');
+    await tester.tapText('Send');
+    expect(find.textContaining('No network connection'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Looks good'), findsOneWidget);
+  });
+
+  testWidgets('someone else edits the open task', (tester) async {
+    final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapText('Write copy');
+    await db.doc('boards/launch/tasks/t1').update({
+      'title': 'Write better copy',
+      'updatedBy': bobMap,
+      'updatedAt': Timestamp.fromDate(DateTime.now().add(const Duration(minutes: 1))),
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bob'), findsWidgets);
+    await tester.tapText('OK');
+    expect(find.text('Write better copy'), findsWidgets);
+  });
+
+  testWidgets('keyboard: n for a new task, / for search', (tester) async {
+    final db = await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'What needs doing?'), 'Book the room');
+    await tester.tapText('Bug');
+    await tester.tapText('Create task');
+    final added = await db.collection('boards/launch/tasks').where('title', isEqualTo: 'Book the room').get();
+    expect(added.docs.single.data()['labels'], ['Bug']);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.slash);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Search tasks'), 'ship');
+    await tester.pumpAndSettle();
+    expect(find.text('Ship it'), findsOneWidget);
+    expect(find.text('Book the room'), findsNothing);
+    await tester.tapOn(find.byType(FilterToggle));
+    await tester.tapText('Overdue');
+    await tester.tapText('Apply');
+    expect(find.text('Ship it'), findsNothing);
+  });
+
+  testWidgets('a viewer can look but not change anything', (tester) async {
+    await pumpApp(
+      tester,
+      size: phone,
+      signedInAs: alice,
+      firestore: await launchBoard(aliceRole: 'viewer'),
+    );
+    await tester.tapText('Launch');
+    expect(find.text('View only'), findsOneWidget);
+    expect(find.text('New task'), findsNothing);
+    await tester.tapText('Write copy');
+    expect(find.byTooltip('Change status'), findsNothing);
+    expect(find.text('Send'), findsNothing);
+  });
+
+  testWidgets('select cards and move them together', (tester) async {
+    final db = await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapOn(find.byTooltip('Board menu'));
+    await tester.tapOn(find.textContaining('elect'));
+    await tester.tapText('Write copy');
+    await tester.tapText('Ship it');
+    await tester.tapOn(find.byTooltip('Move to'));
+    await tester.tapText('Move to Done');
+    for (final id in ['t1', 't2']) {
+      expect((await db.doc('boards/launch/tasks/$id').get()).data()!['column'], 'done');
+    }
+  });
+
+  testWidgets('activity lists what happened, newest first, and the cards finished this week', (tester) async {
+    await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapOn(find.byTooltip('Board menu'));
+    await tester.tapText('Activity');
+    expect(find.text('No activity yet'), findsOneWidget);
+    await tester.tapOn(find.byTooltip('Back'));
+
+    await tester.tapText('Write copy');
+    await tester.tapOn(find.byTooltip('Change status'));
+    await tester.tapText('Done');
+    await tester.tapOn(find.byTooltip('Close'));
+    await tester.tapOn(find.byTooltip('Board menu'));
+    await tester.tapText('Activity');
+    expect(find.textContaining("moved 'Write copy' to Done", findRichText: true), findsOneWidget);
+    expect(find.text('1 completed this week'), findsOneWidget);
+  });
+}

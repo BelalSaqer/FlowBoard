@@ -1,0 +1,10 @@
+# LF everywhere, in the repository and in the working copy, so `dart format`
+# and the golden files give the same result on Windows and on CI.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary
+*.ttf binary

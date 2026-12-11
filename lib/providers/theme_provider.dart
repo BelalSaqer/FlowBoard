@@ -1,17 +1,20 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
-const _themeModeKey = 'themeMode';
+import '../data/repositories/preferences_repository.dart';
+import '../data/repositories/repository_providers.dart';
 
+/// Light, dark or system; remembered on this device.
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.system) {
+  final PreferencesRepository _preferences;
+
+  ThemeModeNotifier(this._preferences) : super(ThemeMode.system) {
     _load();
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_themeModeKey);
+    final saved = await _preferences.loadThemeMode();
+    if (!mounted) return;
     state = switch (saved) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
@@ -21,11 +24,10 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     state = mode;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themeModeKey, mode.name);
+    await _preferences.saveThemeMode(mode.name);
   }
 }
 
-final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
-  return ThemeModeNotifier();
-});
+final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
+  (ref) => ThemeModeNotifier(ref.watch(preferencesRepositoryProvider)),
+);

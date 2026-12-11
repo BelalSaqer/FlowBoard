@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models/priority.dart';
 import 'app_colors.dart';
-import '../models/priority.dart';
 
 /// Grid priority codes: P1 High, P2 Medium, P3 Low. Priority is always shown
 /// with the code, never by colour alone.
@@ -32,4 +33,3 @@ PriorityStyle priorityStyleFor(Priority priority, AppColors c) {
       return PriorityStyle(fill: Colors.transparent, border: c.lineStrong, text: c.muted);
   }
 }
-

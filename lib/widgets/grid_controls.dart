@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -158,7 +159,10 @@ class SignalFab extends StatelessWidget {
                 children: [
                   Icon(Icons.add, size: 22, color: c.onSignal),
                   const SizedBox(width: 8),
-                  Text(label, style: AppTextStyles.button(color: c.onSignal).copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                  Text(
+                    label,
+                    style: AppTextStyles.button(color: c.onSignal).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
@@ -220,7 +224,10 @@ class GridSegmented<T> extends StatelessWidget {
                 Text(s.label, style: AppTextStyles.smallStrong(color: active ? c.canvas : c.ink)),
                 if (s.count != null) ...[
                   const SizedBox(width: 6),
-                  Text(s.count!, style: AppTextStyles.small(color: active ? c.canvas.withValues(alpha: 0.75) : c.muted)),
+                  Text(
+                    s.count!,
+                    style: AppTextStyles.small(color: active ? c.canvas.withValues(alpha: 0.75) : c.muted),
+                  ),
                 ],
               ],
             ),
@@ -301,14 +308,7 @@ class DashedBox extends StatelessWidget {
   final Color? fill;
   final Widget? child;
 
-  const DashedBox({
-    super.key,
-    this.height,
-    required this.color,
-    this.strokeWidth = 1.5,
-    this.fill,
-    this.child,
-  });
+  const DashedBox({super.key, this.height, required this.color, this.strokeWidth = 1.5, this.fill, this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -323,25 +323,18 @@ class DashedRectPainter extends CustomPainter {
   final Color color;
   final double strokeWidth;
   final Color? fill;
-  final double dash;
-  final double gap;
-  final double radius;
 
-  const DashedRectPainter({
-    required this.color,
-    this.strokeWidth = 1.5,
-    this.fill,
-    this.dash = 5,
-    this.gap = 4,
-    this.radius = AppRadii.card,
-  });
+  static const _dash = 5.0;
+  static const _gap = 4.0;
+
+  const DashedRectPainter({required this.color, this.strokeWidth = 1.5, this.fill});
 
   @override
   void paint(Canvas canvas, Size size) {
     final inset = strokeWidth / 2;
     final rrect = RRect.fromRectAndRadius(
       Rect.fromLTWH(inset, inset, size.width - strokeWidth, size.height - strokeWidth),
-      Radius.circular(radius),
+      const Radius.circular(AppRadii.card),
     );
     if (fill != null) {
       canvas.drawRRect(rrect, Paint()..color = fill!);
@@ -354,16 +347,15 @@ class DashedRectPainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       var d = 0.0;
       while (d < metric.length) {
-        final next = (d + dash).clamp(0.0, metric.length);
+        final next = (d + _dash).clamp(0.0, metric.length);
         canvas.drawPath(metric.extractPath(d, next), paint);
-        d = next + gap;
+        d = next + _gap;
       }
     }
   }
 
   @override
-  bool shouldRepaint(DashedRectPainter old) =>
-      old.color != color || old.strokeWidth != strokeWidth || old.fill != fill;
+  bool shouldRepaint(DashedRectPainter old) => old.color != color || old.strokeWidth != strokeWidth || old.fill != fill;
 }
 
 /// A thin progress bar on the line colour with an ink fill.

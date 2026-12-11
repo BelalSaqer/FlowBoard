@@ -1,0 +1,8 @@
+{
+  "name": "flowboard-demo-reset",
+  "private": true,
+  "description": "Resets the shared demo boards to the app's demo data",
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

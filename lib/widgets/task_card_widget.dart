@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../models/board_column.dart';
-import '../models/task_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models/board_column.dart';
+import '../domain/models/task_card.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -73,10 +74,8 @@ class TaskCardWidget extends StatelessWidget {
                   task.title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.cardTitle(color: isDone ? c.muted : c.ink).copyWith(
-                    decoration: isDone ? TextDecoration.lineThrough : null,
-                    decorationColor: c.muted,
-                  ),
+                  style: AppTextStyles.cardTitle(color: isDone ? c.muted : c.ink)
+                      .copyWith(decoration: isDone ? TextDecoration.lineThrough : null, decorationColor: c.muted),
                 ),
                 if (task.description.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -100,16 +99,11 @@ class TaskCardWidget extends StatelessWidget {
                           children: [
                             GridProgressBar(value: doneSubtasks / task.subtasks.length, width: 36),
                             const SizedBox(width: 7),
-                            Text(
-                              '$doneSubtasks/${task.subtasks.length}',
-                              style: AppTextStyles.small(color: c.ink),
-                            ),
+                            Text('$doneSubtasks/${task.subtasks.length}', style: AppTextStyles.small(color: c.ink)),
                           ],
                         ),
                       if (showDue)
-                        task.isOverdue
-                            ? OverdueLabel(date: due)
-                            : _DueLabel(date: due, soon: task.isDueSoon),
+                        task.isOverdue ? OverdueLabel(date: due) : _DueLabel(date: due, soon: task.isDueSoon),
                     ],
                   ),
                 ],

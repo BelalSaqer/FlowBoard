@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/board_column.dart';
-import '../models/member.dart';
-import '../models/priority.dart';
-import '../providers/board_tasks_provider.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models/board_column.dart';
+import '../domain/models/member.dart';
+import '../domain/models/priority.dart';
+import '../domain/preset_labels.dart';
+import '../providers/failure_provider.dart';
+import '../providers/task_actions_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/label_colors.dart';
 import '../theme/priority_colors.dart';
 import 'grid_controls.dart';
 import 'member_avatar.dart';
@@ -62,18 +64,25 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   Future<void> _submit() async {
     if (_titleController.text.trim().isEmpty || _submitting) return;
     setState(() => _submitting = true);
-    await ref
-        .read(boardTasksProvider(widget.boardId).notifier)
-        .addTask(
-          _column,
-          _titleController.text,
-          description: _descriptionController.text,
-          priority: _priority,
-          assignee: _assignee,
-          dueDate: _dueDate,
-          labels: _labels.toList(),
-        );
-    if (mounted) Navigator.of(context).pop();
+    final added = await ref.attempt(
+      () => ref
+          .read(taskActionsProvider(widget.boardId))
+          .add(
+            _column,
+            _titleController.text,
+            description: _descriptionController.text,
+            priority: _priority,
+            assignee: _assignee,
+            dueDate: _dueDate,
+            labels: _labels.toList(),
+          ),
+    );
+    if (!mounted) return;
+    if (added) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -162,7 +171,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             selected: _priority,
                             onChanged: (p) => setState(() => _priority = p),
                             segments: [
-                              for (final p in Priority.values.reversed) GridSegment(value: p, label: '${p.code} ${p.label}'),
+                              for (final p in Priority.values.reversed)
+                                GridSegment(value: p, label: '${p.code} ${p.label}'),
                             ],
                           ),
                           const SizedBox(height: 18),
@@ -215,7 +225,9 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                   ),
                   Container(
                     padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
-                    decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.line)),
+                    ),
                     child: SignalButton(
                       label: 'Create task',
                       icon: Icons.add,

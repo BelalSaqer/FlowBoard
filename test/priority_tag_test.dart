@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flowboard/models/priority.dart';
+import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/priority_tag.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? theme}) {
   return tester.pumpWidget(
@@ -16,9 +15,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? theme}) {
 }
 
 BoxDecoration _codeBox(WidgetTester tester, String code) {
-  final box = tester.widget<Container>(
-    find.ancestor(of: find.text(code), matching: find.byType(Container)).first,
-  );
+  final box = tester.widget<Container>(find.ancestor(of: find.text(code), matching: find.byType(Container)).first);
   return box.decoration! as BoxDecoration;
 }
 

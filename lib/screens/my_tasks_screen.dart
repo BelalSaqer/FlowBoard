@@ -1,13 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/rules/task_urgency.dart';
 import '../providers/my_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/overdue_label.dart';
 import '../widgets/priority_tag.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
 import 'task_detail_sheet.dart';
 
 /// Everything assigned to the current user, across every board they're a
@@ -23,20 +27,19 @@ class MyTasksScreen extends ConsumerWidget {
     final refs = ref.watch(myTasksProvider);
     final pad = shellPagePadding(context);
 
-    final overdue = refs.where((r) => r.task.isOverdue).toList();
-    final dueSoon = refs.where((r) => r.task.isDueSoon).toList();
-    final upcoming = refs.where((r) => !r.task.isOverdue && !r.task.isDueSoon && r.task.dueDate != null).toList();
-    final noDueDate = refs.where((r) => r.task.dueDate == null).toList();
+    final now = DateTime.now();
+    List<BoardTaskRef> group(TaskUrgency u) => refs.where((r) => urgencyOf(r.task, now: now) == u).toList();
+    final overdue = group(TaskUrgency.overdue);
+    final dueSoon = group(TaskUrgency.dueSoon);
+    final upcoming = group(TaskUrgency.upcoming);
+    final noDueDate = group(TaskUrgency.noDate);
 
     return AppShell(
       active: ShellTab.myTasks,
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          ShellPageHeader(
-            title: 'My tasks',
-            subtitle: '${refs.length} assigned to you · across every board',
-          ),
+          ShellPageHeader(title: 'My tasks', subtitle: '${refs.length} assigned to you · across every board'),
           if (refs.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
@@ -105,22 +108,29 @@ class _TaskRow extends StatelessWidget {
     final Widget? due = task.dueDate == null
         ? null
         : task.isOverdue
-            ? OverdueLabel(date: task.dueDate!)
-            : Text(
-                '${task.isDueSoon ? 'Due soon · ' : 'Due · '}${DateFormat('MMM d').format(task.dueDate!)}',
-                style: AppTextStyles.smallStrong(color: c.ink),
-              );
+        ? OverdueLabel(date: task.dueDate!)
+        : Text(
+            '${task.isDueSoon ? 'Due soon · ' : 'Due · '}${DateFormat('MMM d').format(task.dueDate!)}',
+            style: AppTextStyles.smallStrong(color: c.ink),
+          );
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => showTaskSheet(context, boardId: ref.board.id, taskId: task.id),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.cardTitle(color: c.ink)),
+              Text(
+                task.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.cardTitle(color: c.ink),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 14,

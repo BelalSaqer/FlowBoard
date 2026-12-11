@@ -1,0 +1,371 @@
+{
+  "boards": {
+    "b1": {
+      "doc": {
+        "name": "Mobile App v2",
+        "color": 4284171744,
+        "members": [
+          {
+            "id": "ms",
+            "name": "Milo Sato",
+            "initials": "MS",
+            "color": 4293419324
+          },
+          {
+            "id": "jl",
+            "name": "Jun Lee",
+            "initials": "JL",
+            "color": 4281310863
+          },
+          {
+            "id": "ar",
+            "name": "Ana Ruiz",
+            "initials": "AR",
+            "color": 4284171744
+          },
+          {
+            "id": "rk",
+            "name": "Rae Kim",
+            "initials": "RK",
+            "color": 4292446994
+          }
+        ],
+        "memberIds": [
+          "ms",
+          "jl",
+          "ar",
+          "rk"
+        ],
+        "ownerId": "ar",
+        "roles": {},
+        "updatedAt": "__serverTimestamp",
+        "isDemo": true
+      },
+      "tasks": {
+        "t1": {
+          "title": "Refine onboarding copy",
+          "description": "Tighten the three intro screens and cut the second CTA.",
+          "priority": "medium",
+          "assignee": {
+            "id": "ar",
+            "name": "Ana Ruiz",
+            "initials": "AR",
+            "color": 4284171744
+          },
+          "dueDate": {
+            "__ts": 1789678800000
+          },
+          "column": "todo",
+          "order": 0.0,
+          "subtasks": [],
+          "comments": [],
+          "activity": [
+            {
+              "id": "a1",
+              "text": "Ana created this card",
+              "time": {
+                "__ts": 1796359210557
+              },
+              "dotColor": 4284171744
+            }
+          ],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        },
+        "t2": {
+          "title": "Empty states for offline mode",
+          "description": "Placeholder + retry action for every list view when the socket drops.",
+          "priority": "low",
+          "assignee": {
+            "id": "rk",
+            "name": "Rae Kim",
+            "initials": "RK",
+            "color": 4292446994
+          },
+          "dueDate": {
+            "__ts": 1790024400000
+          },
+          "column": "todo",
+          "order": 1000.0,
+          "subtasks": [],
+          "comments": [],
+          "activity": [],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        },
+        "t3": {
+          "title": "Audit color contrast",
+          "description": "Priority tags fail 4.5:1 on the dark surface.",
+          "priority": "low",
+          "assignee": {
+            "id": "tc",
+            "name": "Theo Cole",
+            "initials": "TC",
+            "color": 4290921343
+          },
+          "dueDate": {
+            "__ts": 1790283600000
+          },
+          "column": "todo",
+          "order": 2000.0,
+          "subtasks": [],
+          "comments": [
+            {
+              "id": "c0",
+              "author": {
+                "id": "tc",
+                "name": "Theo Cole",
+                "initials": "TC",
+                "color": 4290921343
+              },
+              "time": {
+                "__ts": 1796514010557
+              },
+              "body": "Flagging this before it ships in the dark theme pass."
+            }
+          ],
+          "activity": [],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        },
+        "t4": {
+          "title": "Realtime cursor presence",
+          "description": "Sync avatar positions over the websocket channel and fade idle viewers.",
+          "priority": "high",
+          "assignee": {
+            "id": "ms",
+            "name": "Milo Sato",
+            "initials": "MS",
+            "color": 4293419324
+          },
+          "dueDate": {
+            "__ts": 1789419600000
+          },
+          "column": "inProgress",
+          "order": 0.0,
+          "subtasks": [],
+          "comments": [
+            {
+              "id": "c1",
+              "author": {
+                "id": "ms",
+                "name": "Milo Sato",
+                "initials": "MS",
+                "color": 4293419324
+              },
+              "time": {
+                "__ts": 1789124520000
+              },
+              "body": "Interpolation is in. Still seeing a jump when a viewer reconnects — I think we replay the last packet twice."
+            },
+            {
+              "id": "c2",
+              "author": {
+                "id": "jl",
+                "name": "Jun Lee",
+                "initials": "JL",
+                "color": 4281310863
+              },
+              "time": {
+                "__ts": 1789125600000
+              },
+              "body": "Dedupe on packet id should fix it. I can pick that up after the drag profiling."
+            }
+          ],
+          "activity": [
+            {
+              "id": "a2",
+              "text": "Milo moved this card to In Progress",
+              "time": {
+                "__ts": 1789123260000
+              },
+              "dotColor": 4284171744
+            },
+            {
+              "id": "a3",
+              "text": "Jun changed priority from Medium to High",
+              "time": {
+                "__ts": 1789114080000
+              },
+              "dotColor": 4293419324
+            },
+            {
+              "id": "a4",
+              "text": "Ana attached the websocket RFC",
+              "time": {
+                "__ts": 1789050120000
+              },
+              "dotColor": 4281310863
+            }
+          ],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        },
+        "t5": {
+          "title": "Board drag performance",
+          "description": "Frame drops on columns with more than forty cards during drag.",
+          "priority": "medium",
+          "assignee": {
+            "id": "jl",
+            "name": "Jun Lee",
+            "initials": "JL",
+            "color": 4281310863
+          },
+          "dueDate": {
+            "__ts": 1789765200000
+          },
+          "column": "inProgress",
+          "order": 1000.0,
+          "subtasks": [],
+          "comments": [],
+          "activity": [],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        },
+        "t6": {
+          "title": "Ship push notifications",
+          "description": "Mentions and assignment events, batched per board.",
+          "priority": "high",
+          "assignee": {
+            "id": "ar",
+            "name": "Ana Ruiz",
+            "initials": "AR",
+            "color": 4284171744
+          },
+          "dueDate": {
+            "__ts": 1788469200000
+          },
+          "column": "done",
+          "order": 0.0,
+          "subtasks": [],
+          "comments": [],
+          "activity": [],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        },
+        "t7": {
+          "title": "Settings screen polish",
+          "description": "Grouped rows, new switch component.",
+          "priority": "low",
+          "assignee": {
+            "id": "ms",
+            "name": "Milo Sato",
+            "initials": "MS",
+            "color": 4293419324
+          },
+          "dueDate": {
+            "__ts": 1788296400000
+          },
+          "column": "done",
+          "order": 1000.0,
+          "subtasks": [],
+          "comments": [],
+          "activity": [],
+          "labels": [],
+          "attachments": [],
+          "updatedAt": "__serverTimestamp",
+          "updatedBy": null
+        }
+      }
+    },
+    "b2": {
+      "doc": {
+        "name": "Design System",
+        "color": 4293419324,
+        "members": [
+          {
+            "id": "tc",
+            "name": "Theo Cole",
+            "initials": "TC",
+            "color": 4290921343
+          },
+          {
+            "id": "ar",
+            "name": "Ana Ruiz",
+            "initials": "AR",
+            "color": 4284171744
+          }
+        ],
+        "memberIds": [
+          "tc",
+          "ar"
+        ],
+        "ownerId": "tc",
+        "roles": {},
+        "updatedAt": "__serverTimestamp",
+        "isDemo": true
+      },
+      "tasks": {}
+    },
+    "b3": {
+      "doc": {
+        "name": "Q4 Marketing",
+        "color": 4292446994,
+        "members": [
+          {
+            "id": "rk",
+            "name": "Rae Kim",
+            "initials": "RK",
+            "color": 4292446994
+          },
+          {
+            "id": "ms",
+            "name": "Milo Sato",
+            "initials": "MS",
+            "color": 4293419324
+          },
+          {
+            "id": "tc",
+            "name": "Theo Cole",
+            "initials": "TC",
+            "color": 4290921343
+          }
+        ],
+        "memberIds": [
+          "rk",
+          "ms",
+          "tc"
+        ],
+        "ownerId": "rk",
+        "roles": {},
+        "updatedAt": "__serverTimestamp",
+        "isDemo": true
+      },
+      "tasks": {}
+    },
+    "b4": {
+      "doc": {
+        "name": "Research Backlog",
+        "color": 4281310863,
+        "members": [
+          {
+            "id": "jl",
+            "name": "Jun Lee",
+            "initials": "JL",
+            "color": 4281310863
+          }
+        ],
+        "memberIds": [
+          "jl"
+        ],
+        "ownerId": "jl",
+        "roles": {},
+        "updatedAt": "__serverTimestamp",
+        "isDemo": true
+      },
+      "tasks": {}
+    }
+  }
+}

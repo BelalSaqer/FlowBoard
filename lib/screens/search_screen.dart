@@ -1,17 +1,20 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/saved_filters.dart';
-import '../models/board.dart';
-import '../models/board_column.dart';
-import '../models/priority.dart';
-import '../models/task_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models/board.dart';
+import '../domain/models/priority.dart';
+import '../domain/models/saved_filter.dart';
+import '../domain/rules/task_filter.dart';
 import '../providers/board_tasks_provider.dart';
+import '../providers/saved_filters_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_shell.dart';
-import 'task_detail_sheet.dart';
-import '../widgets/search/search_hit_row.dart';
 import '../widgets/search/search_filter_panel.dart';
+import '../widgets/search/search_hit_row.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
+import 'task_detail_sheet.dart';
 
 /// Real (not decorative) search + filter over a board's tasks: text
 /// match on title, multi-select priority and assignee filters. The
@@ -32,37 +35,12 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _queryController = TextEditingController();
   late bool _filterOpen = widget.openFilters;
-  final Set<Priority> _fPriority = {};
-  final Set<String> _fAssigneeIds = {};
-  bool _fOverdue = false;
-  bool _fDueSoon = false;
-  List<SavedFilter> _savedFilters = [];
-
-  @override
-  void initState() {
-    super.initState();
-    loadSavedFilters(widget.board.id).then((f) {
-      if (mounted) setState(() => _savedFilters = f);
-    });
-  }
+  var _filter = const TaskFilter();
 
   @override
   void dispose() {
     _queryController.dispose();
     super.dispose();
-  }
-
-  void _applySavedFilter(SavedFilter f) {
-    setState(() {
-      _fPriority
-        ..clear()
-        ..addAll(f.priorities);
-      _fAssigneeIds
-        ..clear()
-        ..addAll(f.assigneeIds);
-      _fOverdue = f.overdue;
-      _fDueSoon = f.dueSoon;
-    });
   }
 
   Future<void> _saveCurrentFilter() async {
@@ -79,60 +57,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(controller.text.trim()), child: const Text('Save')),
         ],
       ),
     );
     if (name == null || name.isEmpty || !mounted) return;
-    final next = [
-      ..._savedFilters.where((f) => f.name != name),
-      SavedFilter(
-        name: name,
-        priorities: Set.of(_fPriority),
-        assigneeIds: Set.of(_fAssigneeIds),
-        overdue: _fOverdue,
-        dueSoon: _fDueSoon,
-      ),
-    ];
-    await saveSavedFilters(widget.board.id, next);
-    if (mounted) setState(() => _savedFilters = next);
+    await ref.read(savedFiltersProvider(widget.board.id).notifier).save(SavedFilter(name: name, filter: _filter));
   }
 
-  Future<void> _deleteSavedFilter(SavedFilter f) async {
-    final next = _savedFilters.where((s) => s.name != f.name).toList();
-    await saveSavedFilters(widget.board.id, next);
-    if (mounted) setState(() => _savedFilters = next);
-  }
+  void _toggleOverdue() => setState(() => _filter = _filter.copyWith(overdue: !_filter.overdue));
 
-  int get _filterCount =>
-      _fPriority.length + _fAssigneeIds.length + (_fOverdue ? 1 : 0) + (_fDueSoon ? 1 : 0);
+  void _toggleDueSoon() => setState(() => _filter = _filter.copyWith(dueSoon: !_filter.dueSoon));
 
-  List<TaskCard> _filter(Map<BoardColumnId, List<TaskCard>> tasksByColumn) {
-    final query = _queryController.text.trim().toLowerCase();
-    final all = tasksByColumn.values.expand((l) => l).toList();
-    return all.where((t) {
-      if (query.isNotEmpty &&
-          !t.title.toLowerCase().contains(query) &&
-          !t.description.toLowerCase().contains(query)) {
-        return false;
-      }
-      if (_fPriority.isNotEmpty && !_fPriority.contains(t.priority)) return false;
-      if (_fAssigneeIds.isNotEmpty && !_fAssigneeIds.contains(t.assignee.id)) return false;
-      if (_fOverdue && !t.isOverdue) return false;
-      if (_fDueSoon && !t.isDueSoon) return false;
-      return true;
-    }).toList();
-  }
+  void _togglePriority(Priority p) =>
+      setState(() => _filter = _filter.copyWith(priorities: _toggled(_filter.priorities, p)));
+
+  void _toggleAssignee(String id) =>
+      setState(() => _filter = _filter.copyWith(assigneeIds: _toggled(_filter.assigneeIds, id)));
+
+  static Set<T> _toggled<T>(Set<T> set, T value) => set.contains(value) ? ({...set}..remove(value)) : {...set, value};
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final pad = shellPagePadding(context);
     final tasksByColumn = ref.watch(boardTasksProvider(widget.board.id));
-    final hits = _filter(tasksByColumn);
+    final savedFilters = ref.watch(savedFiltersProvider(widget.board.id));
+    final now = DateTime.now();
+    final search = _filter.copyWith(query: _queryController.text);
+    final hits = [
+      for (final tasks in tasksByColumn.values)
+        for (final task in tasks)
+          if (search.matches(task, now: now)) task,
+    ];
 
     return AppShell(
       active: ShellTab.boards,
@@ -171,22 +128,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         const SizedBox(width: 8),
                         FilterToggle(
                           open: _filterOpen,
-                          count: _filterCount,
+                          count: _filter.count,
                           onTap: () => setState(() => _filterOpen = !_filterOpen),
                         ),
                       ],
                     ),
-                    if (_savedFilters.isNotEmpty) ...[
+                    if (savedFilters.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          for (final f in _savedFilters)
+                          for (final f in savedFilters)
                             SavedFilterChip(
                               filter: f,
-                              onTap: () => _applySavedFilter(f),
-                              onDelete: () => _deleteSavedFilter(f),
+                              onTap: () => setState(() => _filter = f.filter),
+                              onDelete: () => ref.read(savedFiltersProvider(widget.board.id).notifier).delete(f),
                             ),
                         ],
                       ),
@@ -195,22 +152,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       const SizedBox(height: 12),
                       SearchFilterPanel(
                         board: widget.board,
-                        selectedPriorities: _fPriority,
-                        selectedAssigneeIds: _fAssigneeIds,
-                        overdue: _fOverdue,
-                        dueSoon: _fDueSoon,
-                        onTogglePriority: (p) => setState(() => _fPriority.contains(p) ? _fPriority.remove(p) : _fPriority.add(p)),
-                        onToggleAssignee: (id) => setState(() => _fAssigneeIds.contains(id) ? _fAssigneeIds.remove(id) : _fAssigneeIds.add(id)),
-                        onToggleOverdue: () => setState(() => _fOverdue = !_fOverdue),
-                        onToggleDueSoon: () => setState(() => _fDueSoon = !_fDueSoon),
-                        onClear: () => setState(() {
-                          _fPriority.clear();
-                          _fAssigneeIds.clear();
-                          _fOverdue = false;
-                          _fDueSoon = false;
-                        }),
+                        filter: _filter,
+                        onTogglePriority: _togglePriority,
+                        onToggleAssignee: _toggleAssignee,
+                        onToggleOverdue: _toggleOverdue,
+                        onToggleDueSoon: _toggleDueSoon,
+                        onClear: () => setState(() => _filter = const TaskFilter()),
                         onApply: () => setState(() => _filterOpen = false),
-                        onSave: _filterCount > 0 ? _saveCurrentFilter : null,
+                        onSave: _filter.count > 0 ? _saveCurrentFilter : null,
                       ),
                     ],
                     const SizedBox(height: 20),

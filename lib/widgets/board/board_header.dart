@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import '../../models/board.dart';
-import '../../models/board_column.dart';
-import '../../models/member.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/models/board.dart';
+import '../../domain/models/board_column.dart';
+import '../../domain/models/member.dart';
 import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
@@ -48,12 +49,17 @@ class DesktopBoard extends StatelessWidget {
     final overdue = all.where((t) => t.isOverdue).length;
 
     Widget stat(String n, String label) => Text.rich(
-          TextSpan(children: [
-            TextSpan(text: n, style: AppTextStyles.body(color: c.ink).copyWith(fontWeight: FontWeight.w700)),
-            TextSpan(text: ' $label'),
-          ]),
-          style: AppTextStyles.body(color: c.muted),
-        );
+      TextSpan(
+        children: [
+          TextSpan(
+            text: n,
+            style: AppTextStyles.body(color: c.ink).copyWith(fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: ' $label'),
+        ],
+      ),
+      style: AppTextStyles.body(color: c.muted),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,10 +115,15 @@ class DesktopBoard extends StatelessWidget {
                               Icon(Icons.schedule, size: 17, color: c.overdue),
                               const SizedBox(width: 4),
                               Text.rich(
-                                TextSpan(children: [
-                                  TextSpan(text: '$overdue', style: const TextStyle(fontWeight: FontWeight.w700)),
-                                  const TextSpan(text: ' overdue'),
-                                ]),
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '$overdue',
+                                      style: const TextStyle(fontWeight: FontWeight.w700),
+                                    ),
+                                    const TextSpan(text: ' overdue'),
+                                  ],
+                                ),
                                 style: AppTextStyles.body(color: c.overdue),
                               ),
                             ],
@@ -149,10 +160,7 @@ class DesktopBoard extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(32, 0, 32, 28),
-            child: columns,
-          ),
+          child: Padding(padding: const EdgeInsets.fromLTRB(32, 0, 32, 28), child: columns),
         ),
       ],
     );
@@ -276,8 +284,7 @@ class BoardMenu extends StatelessWidget {
       offset: const Offset(0, 46),
       onSelected: onSelected,
       itemBuilder: (context) => [
-        if (!isViewer)
-          PopupMenuItem(value: 'select', child: Text(selectionMode ? 'Exit selection' : 'Select tasks')),
+        if (!isViewer) PopupMenuItem(value: 'select', child: Text(selectionMode ? 'Exit selection' : 'Select tasks')),
         const PopupMenuItem(value: 'activity', child: Text('Activity')),
         const PopupMenuItem(value: 'export', child: Text('Export CSV')),
         if (!isViewer) const PopupMenuItem(value: 'import', child: Text('Import CSV')),

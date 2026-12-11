@@ -1,0 +1,189 @@
+// What firestore.rules lets each kind of person do. Runs on the Firestore
+// emulator under the project id "demo-flowboard": Firebase treats ids starting
+// with "demo-" as offline only, so nothing here can reach the live project.
+import { readFileSync } from 'node:fs';
+import { after, before, beforeEach, describe, test } from 'node:test';
+
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { deleteDoc, doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+
+// Refusals are what most of these tests are about, so don't log each one.
+setLogLevel('silent');
+
+let env;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-flowboard',
+    firestore: { rules: readFileSync('../../firestore.rules', 'utf8') },
+  });
+});
+after(() => env.cleanup());
+
+const account = (uid) => env.authenticatedContext(uid).firestore();
+const guest = (uid = 'guest') =>
+  env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const signedOut = () => env.unauthenticatedContext().firestore();
+
+const person = (id) => ({ id, name: id, initials: 'XX', color: 1 });
+const board = (extra = {}) => ({
+  name: 'Launch',
+  ownerId: 'owner',
+  memberIds: ['owner', 'editor', 'viewer'],
+  members: [person('owner'), person('editor'), person('viewer')],
+  roles: { owner: 'owner', editor: 'editor', viewer: 'viewer' },
+  ...extra,
+});
+const taskBy = (uid, title = 'Task') => ({ title, updatedBy: person(uid) });
+
+// launch: a private board. open: the same with its invite link on.
+// demo: one of the shared demo boards.
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'boards/launch'), board());
+    await setDoc(doc(db, 'boards/open'), board({ linkJoinEnabled: true }));
+    await setDoc(doc(db, 'boards/demo'), board({ isDemo: true }));
+    for (const id of ['launch', 'open', 'demo']) {
+      await setDoc(doc(db, `boards/${id}/tasks/t`), taskBy('owner'));
+    }
+    await setDoc(doc(db, 'users/owner'), person('owner'));
+    await setDoc(doc(db, 'users/owner/notifications/n'), { read: false });
+    await setDoc(doc(db, 'usernames/taken'), { uid: 'owner' });
+  });
+});
+
+describe('a private board', () => {
+  test('members read it, nobody else does', async () => {
+    for (const uid of ['owner', 'editor', 'viewer']) {
+      await assertSucceeds(getDoc(doc(account(uid), 'boards/launch')));
+      await assertSucceeds(getDoc(doc(account(uid), 'boards/launch/tasks/t')));
+    }
+    for (const db of [account('stranger'), guest(), signedOut()]) {
+      await assertFails(getDoc(doc(db, 'boards/launch')));
+      await assertFails(getDoc(doc(db, 'boards/launch/tasks/t')));
+    }
+  });
+
+  test('editors change the board and its tasks, viewers do not', async () => {
+    const editor = account('editor');
+    await assertSucceeds(updateDoc(doc(editor, 'boards/launch'), { name: 'Liftoff' }));
+    await assertSucceeds(setDoc(doc(editor, 'boards/launch/tasks/new'), taskBy('editor')));
+    await assertSucceeds(deleteDoc(doc(editor, 'boards/launch/tasks/new')));
+
+    const viewer = account('viewer');
+    await assertFails(updateDoc(doc(viewer, 'boards/launch'), { name: 'Mine' }));
+    await assertFails(setDoc(doc(viewer, 'boards/launch/tasks/new'), taskBy('viewer')));
+    await assertFails(updateDoc(doc(viewer, 'boards/launch/tasks/t'), taskBy('viewer')));
+    await assertFails(deleteDoc(doc(viewer, 'boards/launch/tasks/t')));
+  });
+
+  test('only the owner changes roles or deletes the board', async () => {
+    const roles = { owner: 'owner', editor: 'editor', viewer: 'editor' };
+    for (const uid of ['viewer', 'editor', 'stranger']) {
+      await assertFails(updateDoc(doc(account(uid), 'boards/launch'), { roles }));
+      await assertFails(deleteDoc(doc(account(uid), 'boards/launch')));
+    }
+    await assertSucceeds(updateDoc(doc(account('owner'), 'boards/launch'), { roles }));
+    await assertSucceeds(deleteDoc(doc(account('owner'), 'boards/launch')));
+  });
+
+  test('a task cannot be written in someone else\'s name', async () => {
+    const editor = account('editor');
+    await assertFails(setDoc(doc(editor, 'boards/launch/tasks/new'), taskBy('owner')));
+    await assertFails(updateDoc(doc(editor, 'boards/launch/tasks/t'), { title: 'Changed' }));
+    await assertSucceeds(updateDoc(doc(editor, 'boards/launch/tasks/t'), taskBy('editor', 'Changed')));
+  });
+
+  test('a new board belongs to whoever creates it', async () => {
+    const mine = board({ ownerId: 'stranger', memberIds: ['stranger'] });
+    await assertSucceeds(setDoc(doc(account('stranger'), 'boards/new'), mine));
+    await assertFails(setDoc(doc(account('stranger'), 'boards/new2'), { ...mine, ownerId: 'owner' }));
+    await assertFails(setDoc(doc(account('stranger'), 'boards/new3'), { ...mine, memberIds: ['owner'] }));
+  });
+});
+
+describe('joining by link', () => {
+  const join = (uid, role = 'editor', extra = {}) => ({
+    memberIds: ['owner', 'editor', 'viewer', uid],
+    members: [...board().members, person(uid)],
+    roles: { ...board().roles, [uid]: role },
+    ...extra,
+  });
+
+  test('works while the link is on', async () => {
+    const db = account('stranger');
+    await assertSucceeds(getDoc(doc(db, 'boards/open')));
+    await assertFails(getDoc(doc(db, 'boards/open/tasks/t')));
+    await assertSucceeds(updateDoc(doc(db, 'boards/open'), join('stranger')));
+    await assertSucceeds(getDoc(doc(db, 'boards/open/tasks/t')));
+  });
+
+  test('is refused while it is off', async () => {
+    await assertFails(updateDoc(doc(account('stranger'), 'boards/launch'), join('stranger')));
+  });
+
+  test('adds only yourself, only as an editor, and changes nothing else', async () => {
+    const ref = doc(account('stranger'), 'boards/open');
+    await assertFails(updateDoc(ref, join('someone-else')));
+    await assertFails(updateDoc(ref, join('stranger', 'owner')));
+    await assertFails(updateDoc(ref, join('stranger', 'editor', { name: 'Mine' })));
+    await assertFails(updateDoc(ref, { ...join('stranger'), memberIds: ['stranger'] }));
+  });
+});
+
+describe('the demo boards', () => {
+  test('are open to every guest, for reading and writing', async () => {
+    await assertSucceeds(getDoc(doc(guest(), 'boards/demo')));
+    await assertSucceeds(setDoc(doc(guest(), 'boards/demo/tasks/new'), taskBy('guest')));
+    await assertSucceeds(deleteDoc(doc(guest(), 'boards/demo/tasks/t')));
+    await assertFails(deleteDoc(doc(guest(), 'boards/demo')));
+  });
+
+  test('are hidden from real accounts', async () => {
+    await assertFails(getDoc(doc(account('stranger'), 'boards/demo')));
+    await assertFails(getDoc(doc(account('stranger'), 'boards/demo/tasks/t')));
+  });
+
+  test('still refuse a task in someone else\'s name', async () => {
+    await assertFails(setDoc(doc(guest(), 'boards/demo/tasks/new'), taskBy('owner')));
+  });
+});
+
+describe('people', () => {
+  test('you write only your own profile and presence', async () => {
+    const db = account('editor');
+    await assertSucceeds(setDoc(doc(db, 'users/editor'), person('editor')));
+    await assertFails(setDoc(doc(db, 'users/owner'), person('editor')));
+    await assertSucceeds(setDoc(doc(db, 'boards/launch/presence/editor'), person('editor')));
+    await assertFails(setDoc(doc(db, 'boards/launch/presence/owner'), person('owner')));
+    await assertFails(getDoc(doc(signedOut(), 'users/owner')));
+  });
+
+  test('a username goes to whoever is first, and only they can give it up', async () => {
+    const db = account('editor');
+    await assertSucceeds(setDoc(doc(db, 'usernames/free_1'), { uid: 'editor' }));
+    await assertFails(setDoc(doc(db, 'usernames/taken'), { uid: 'editor' }));
+    await assertFails(deleteDoc(doc(db, 'usernames/taken')));
+    await assertSucceeds(deleteDoc(doc(account('owner'), 'usernames/taken')));
+  });
+
+  test('a username must be well formed, and claimed for yourself', async () => {
+    const db = account('editor');
+    for (const name of ['ab', 'Upper', 'has-dash', 'x'.repeat(21)]) {
+      await assertFails(setDoc(doc(db, `usernames/${name}`), { uid: 'editor' }));
+    }
+    await assertFails(setDoc(doc(db, 'usernames/fine'), { uid: 'owner' }));
+    await assertFails(setDoc(doc(db, 'usernames/fine'), { uid: 'editor', extra: 1 }));
+  });
+
+  test('anyone signed in can leave a notification, only you can read or clear yours', async () => {
+    const other = account('editor');
+    await assertSucceeds(setDoc(doc(other, 'users/owner/notifications/new'), { read: false }));
+    await assertFails(getDoc(doc(other, 'users/owner/notifications/n')));
+    await assertFails(updateDoc(doc(other, 'users/owner/notifications/n'), { read: true }));
+    await assertSucceeds(updateDoc(doc(account('owner'), 'users/owner/notifications/n'), { read: true }));
+    await assertFails(setDoc(doc(signedOut(), 'users/owner/notifications/new2'), { read: false }));
+  });
+});

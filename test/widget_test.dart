@@ -1,23 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
-import 'package:flowboard/models/member.dart';
-import 'package:flowboard/providers/auth_provider.dart';
-import 'package:flowboard/providers/profile_provider.dart';
-import 'package:flowboard/screens/auth_gate.dart';
+import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
 import 'package:flowboard/screens/sign_in_screen.dart';
 import 'package:flowboard/screens/splash_screen.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/widgets/empty_states.dart';
 import 'package:flowboard/widgets/flowboard_logo.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('Boards list renders seeded boards', (WidgetTester tester) async {
@@ -28,10 +26,7 @@ void main() {
       ProviderScope(
         overrides: [
           firebaseAuthProvider.overrideWithValue(
-            MockFirebaseAuth(
-              signedIn: true,
-              mockUser: MockUser(uid: 'test-uid', isAnonymous: true),
-            ),
+            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'test-uid', isAnonymous: true)),
           ),
           firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
         ],
@@ -61,9 +56,7 @@ void main() {
 
   testWidgets('OnboardingScreen skip triggers onDone', (WidgetTester tester) async {
     var done = false;
-    await tester.pumpWidget(
-      MaterialApp(home: OnboardingScreen(onDone: () => done = true)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OnboardingScreen(onDone: () => done = true)));
 
     expect(find.text('Organize visually'), findsOneWidget);
     await tester.tap(find.text('Skip'));
@@ -83,9 +76,7 @@ void main() {
   testWidgets('SignInScreen offers Google, Apple, email, and guest', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: false)),
-        ],
+        overrides: [firebaseAuthProvider.overrideWithValue(MockFirebaseAuth())],
         child: const MaterialApp(home: SignInScreen()),
       ),
     );
@@ -106,25 +97,23 @@ void main() {
     final db = FakeFirebaseFirestore();
     await db.collection('boards').doc('target-board').set({
       'name': 'Target Board',
-      'color': AppColors.primary.toARGB32(),
+      'color': StoredColors.primary.toARGB32(),
       'ownerId': 'owner',
       'memberIds': ['owner'],
       'roles': {'owner': 'owner'},
       'members': [
-        {'id': 'owner', 'name': 'Owner', 'initials': 'OW', 'color': AppColors.primary.toARGB32()},
+        {'id': 'owner', 'name': 'Owner', 'initials': 'OW', 'color': StoredColors.primary.toARGB32()},
       ],
       'linkJoinEnabled': true,
       'updatedAt': Timestamp.now(),
     });
 
-    const joiner = Member(id: 'joiner', name: 'Joiner', initials: 'JN', color: AppColors.priorityHigh);
+    const joiner = Member(id: 'joiner', name: 'Joiner', initials: 'JN', color: StoredColors.priorityHigh);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          firebaseAuthProvider.overrideWithValue(
-            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'joiner', isAnonymous: false)),
-          ),
+          firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'joiner'))),
           firestoreProvider.overrideWithValue(db),
           currentMemberStateProvider.overrideWith((ref) => joiner),
         ],

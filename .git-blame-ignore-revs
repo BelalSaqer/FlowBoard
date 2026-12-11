@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by `git blame` and by GitHub.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# dart format, 120 columns
+9ddcb95ab905607032e8d364d86a6f9652a1a02c

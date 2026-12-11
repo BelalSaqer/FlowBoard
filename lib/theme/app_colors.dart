@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FlowBoard colour tokens, direction "Grid".
 ///
@@ -100,8 +100,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// surrounding theme was not built by AppTheme (bare MaterialApps in tests).
   static AppColors of(BuildContext context) {
     final theme = Theme.of(context);
-    return theme.extension<AppColors>() ??
-        (theme.brightness == Brightness.dark ? dark : light);
+    return theme.extension<AppColors>() ?? (theme.brightness == Brightness.dark ? dark : light);
   }
 
   @override
@@ -156,33 +155,4 @@ class AppColors extends ThemeExtension<AppColors> {
       lift: Color.lerp(lift, other.lift, t)!,
     );
   }
-
-  // ---------------------------------------------------------------------
-  // Stored identity values. Member and board colours are saved to Firestore
-  // as these exact ints by data/ and providers/, so the values must never
-  // change. Do not draw them directly: pass them through `displayColor`
-  // (theme/identity_colors.dart), which maps each to its Grid swatch.
-  // ---------------------------------------------------------------------
-  static const primary = Color(0xFF5B45E0);
-  static const primaryLight = Color(0xFF8E79FF);
-  static const priorityLow = Color(0xFF2F9E8F);
-  static const priorityMedium = Color(0xFFD98B12);
-  static const priorityHigh = Color(0xFFE8613C);
-  static const accentPink = Color(0xFFC2437F);
-  static const accentOrange = Color(0xFFF2A184);
-  static const accentAmberDeep = Color(0xFFDEA33C);
-
-  static const List<Color> avatarPalette = [
-    primary,
-    priorityHigh,
-    priorityLow,
-    priorityMedium,
-    accentPink,
-  ];
-
-  // Further stored values: written by the board colour picker in
-  // board_settings_screen, drawn through `displayColor` like the rest.
-  static const textMutedLight = Color(0xFF6C6880);
-  static const priorityLowAlt = Color(0xFF3B9E77);
-  static const success = Color(0xFF34C77B);
 }

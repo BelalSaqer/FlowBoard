@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../models/board_column.dart';
-import '../../models/task_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/models/board_column.dart';
+import '../../domain/models/task_card.dart';
+import '../../domain/preset_labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
-import '../../theme/label_colors.dart';
 import '../grid_controls.dart';
 import '../overdue_label.dart';
 import '../priority_tag.dart';
@@ -28,7 +29,9 @@ class TaskSheetHeader extends StatelessWidget {
     final c = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -47,11 +50,13 @@ class TaskSheetHeader extends StatelessWidget {
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'delete',
-                  child: Row(children: [
-                    Icon(Icons.delete_outline, size: 20, color: c.overdue),
-                    const SizedBox(width: 12),
-                    Text('Delete task', style: AppTextStyles.body(color: c.overdue)),
-                  ]),
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, size: 20, color: c.overdue),
+                      const SizedBox(width: 12),
+                      Text('Delete task', style: AppTextStyles.body(color: c.overdue)),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -87,19 +92,28 @@ class TaskPropertyGrid extends StatelessWidget {
     final value = AppTextStyles.bodyStrong(color: c.ink);
     return Column(
       children: [
-        _PropertyRow(label: 'Status', child: _StatusPicker(column: task.column, enabled: canEdit, onChanged: onStatus)),
-        _PropertyRow(label: 'Priority', child: PriorityTag(priority: task.priority, emphasizeWord: true)),
-        _PropertyRow(label: 'Assignee', child: Text(task.assignee.name, style: value, overflow: TextOverflow.ellipsis)),
+        _PropertyRow(
+          label: 'Status',
+          child: _StatusPicker(column: task.column, enabled: canEdit, onChanged: onStatus),
+        ),
+        _PropertyRow(
+          label: 'Priority',
+          child: PriorityTag(priority: task.priority, emphasizeWord: true),
+        ),
+        _PropertyRow(
+          label: 'Assignee',
+          child: Text(task.assignee.name, style: value, overflow: TextOverflow.ellipsis),
+        ),
         _PropertyRow(
           label: 'Due',
           child: task.dueDate == null
               ? Text('No due date', style: AppTextStyles.body(color: c.muted))
               : task.isOverdue
-                  ? OverdueLabel(date: task.dueDate!, withYear: true, fontSize: 14)
-                  : Text(
-                      '${task.isDueSoon ? 'Due soon · ' : ''}${DateFormat('MMM d, y').format(task.dueDate!)}',
-                      style: value,
-                    ),
+              ? OverdueLabel(date: task.dueDate!, withYear: true, fontSize: 14)
+              : Text(
+                  '${task.isDueSoon ? 'Due soon · ' : ''}${DateFormat('MMM d, y').format(task.dueDate!)}',
+                  style: value,
+                ),
         ),
         _PropertyRow(
           label: 'Labels',
@@ -133,8 +147,13 @@ class _PropertyRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: minHeight),
       child: Row(
         children: [
-          SizedBox(width: 104, child: Text(label, style: AppTextStyles.body(color: c.muted))),
-          Expanded(child: Align(alignment: Alignment.centerLeft, child: child)),
+          SizedBox(
+            width: 104,
+            child: Text(label, style: AppTextStyles.body(color: c.muted)),
+          ),
+          Expanded(
+            child: Align(alignment: Alignment.centerLeft, child: child),
+          ),
         ],
       ),
     );
@@ -160,7 +179,10 @@ class _StatusPicker extends StatelessWidget {
       },
       itemBuilder: (_) => [
         for (final col in BoardColumnId.values)
-          PopupMenuItem(value: col, child: Text(col.label, style: AppTextStyles.body(color: c.ink))),
+          PopupMenuItem(
+            value: col,
+            child: Text(col.label, style: AppTextStyles.body(color: c.ink)),
+          ),
       ],
       child: Container(
         height: 34,
@@ -195,8 +217,7 @@ class _LabelMenu extends StatelessWidget {
       tooltip: 'Edit labels',
       onSelected: onToggle,
       itemBuilder: (_) => [
-        for (final l in presetLabels)
-          CheckedPopupMenuItem(value: l, checked: selected.contains(l), child: Text(l)),
+        for (final l in presetLabels) CheckedPopupMenuItem(value: l, checked: selected.contains(l), child: Text(l)),
       ],
       child: Padding(
         padding: const EdgeInsets.all(4),

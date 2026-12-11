@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import '../../models/board_column.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/models/board_column.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../grid_controls.dart';
@@ -9,7 +10,13 @@ class BulkActionBar extends StatelessWidget {
   final void Function(BoardColumnId) onMove;
   final VoidCallback onDelete;
   final VoidCallback onDone;
-  const BulkActionBar({super.key, required this.count, required this.onMove, required this.onDelete, required this.onDone});
+  const BulkActionBar({
+    super.key,
+    required this.count,
+    required this.onMove,
+    required this.onDelete,
+    required this.onDone,
+  });
 
   @override
   Widget build(BuildContext context) {

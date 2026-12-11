@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/member.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models/member.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
@@ -17,26 +19,23 @@ import '../theme/identity_colors.dart';
 class MemberAvatar extends ConsumerWidget {
   final Member member;
   final double size;
-  final Color? ringColor;
 
-  const MemberAvatar({
-    super.key,
-    required this.member,
-    this.size = 26,
-    this.ringColor,
-  });
+  const MemberAvatar({super.key, required this.member, this.size = 26});
+
+  /// Null for a photo that can't be read: the initials are a fine avatar.
+  static Uint8List? _decode(String photo) {
+    try {
+      return base64Decode(photo);
+    } on FormatException catch (e) {
+      debugPrint('Unreadable avatar photo: $e');
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final photoB64 = ref.watch(memberPhotoProvider(member.id)).valueOrNull;
-    Uint8List? bytes;
-    if (photoB64 != null && photoB64.isNotEmpty) {
-      try {
-        bytes = base64Decode(photoB64);
-      } catch (_) {
-        bytes = null;
-      }
-    }
+    final bytes = photoB64 == null || photoB64.isEmpty ? null : _decode(photoB64);
 
     return Container(
       width: size,
@@ -51,17 +50,14 @@ class MemberAvatar extends ConsumerWidget {
         // Stored colour mapped to its Grid swatch; Firestore keeps the original.
         color: displayColor(member.color),
         shape: BoxShape.circle,
-        border: ringColor != null ? Border.all(color: ringColor!, width: 2) : null,
       ),
       alignment: Alignment.center,
       child: bytes != null
           ? Image.memory(bytes, width: size, height: size, fit: BoxFit.cover)
           : Text(
               member.initials,
-              style: AppTextStyles.caption(color: Colors.white).copyWith(
-                fontSize: size * 0.38,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.caption(color: Colors.white)
+                  .copyWith(fontSize: size * 0.38, fontWeight: FontWeight.w600),
             ),
     );
   }

@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/board.dart';
-import '../models/task_card.dart';
+
+import '../domain/models/board.dart';
+import '../domain/models/task_card.dart';
+import '../domain/rules/task_urgency.dart';
 import 'board_tasks_provider.dart';
 import 'boards_provider.dart';
-import '../screens/auth_gate.dart';
+import 'session_provider.dart';
 
 class BoardTaskRef {
   final Board board;
@@ -37,20 +39,6 @@ final myTasksProvider = Provider.autoDispose<List<BoardTaskRef>>((ref) {
     }
   }
 
-  int rank(TaskCard t) {
-    if (t.isOverdue) return 0;
-    if (t.isDueSoon) return 1;
-    if (t.dueDate != null) return 2;
-    return 3;
-  }
-
-  refs.sort((a, b) {
-    final byRank = rank(a.task).compareTo(rank(b.task));
-    if (byRank != 0) return byRank;
-    final aDue = a.task.dueDate;
-    final bDue = b.task.dueDate;
-    if (aDue != null && bDue != null) return aDue.compareTo(bDue);
-    return 0;
-  });
-  return refs;
+  final now = DateTime.now();
+  return refs..sort((a, b) => compareByUrgency(a.task, b.task, now: now));
 });

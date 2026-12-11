@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../models/activity_entry.dart';
-import '../../models/comment.dart';
-import '../../models/member.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/models/activity_entry.dart';
+import '../../domain/models/comment.dart';
+import '../../domain/models/member.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -25,10 +26,17 @@ class TaskComments extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(TextSpan(children: [
-          TextSpan(text: 'Comments', style: sheetSectionStyle(c)),
-          TextSpan(text: '  ${comments.length}', style: AppTextStyles.body(color: c.muted)),
-        ])),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: 'Comments', style: sheetSectionStyle(c)),
+              TextSpan(
+                text: '  ${comments.length}',
+                style: AppTextStyles.body(color: c.muted),
+              ),
+            ],
+          ),
+        ),
         if (comments.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -38,7 +46,9 @@ class TaskComments extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -46,7 +56,9 @@ class TaskComments extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Flexible(child: Text(comment.author.name, style: AppTextStyles.bodyStrong(color: c.ink))),
+                    Flexible(
+                      child: Text(comment.author.name, style: AppTextStyles.bodyStrong(color: c.ink)),
+                    ),
                     const SizedBox(width: 8),
                     Text(DateFormat('MMM d, HH:mm').format(comment.time), style: AppTextStyles.small(color: c.muted)),
                   ],
@@ -137,7 +149,10 @@ class TaskComposer extends StatelessWidget {
     final bottom = 16 + (mq.viewInsets.bottom > 0 ? mq.viewInsets.bottom : mq.padding.bottom);
     return Container(
       padding: EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, bottom),
-      decoration: BoxDecoration(color: c.canvas, border: Border(top: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        color: c.canvas,
+        border: Border(top: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -204,7 +219,9 @@ class TaskConflictBanner extends StatelessWidget {
         children: [
           MemberAvatar(member: editedBy, size: 22),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: AppTextStyles.smallStrong(color: c.ink))),
+          Expanded(
+            child: Text(message, style: AppTextStyles.smallStrong(color: c.ink)),
+          ),
           TextButton(
             onPressed: onDismiss,
             style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),

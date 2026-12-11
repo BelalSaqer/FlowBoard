@@ -1,5 +1,7 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -82,10 +84,7 @@ class TaskImageWell extends StatelessWidget {
               child: InkWell(
                 onTap: onAdd,
                 borderRadius: BorderRadius.circular(4),
-                child: SizedBox(
-                  width: 72,
-                  child: Icon(Icons.add_photo_alternate_outlined, size: 24, color: c.muted),
-                ),
+                child: SizedBox(width: 72, child: Icon(Icons.add_photo_alternate_outlined, size: 24, color: c.muted)),
               ),
             ),
         ],

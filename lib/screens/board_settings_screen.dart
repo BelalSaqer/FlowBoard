@@ -1,25 +1,33 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/board.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models/board.dart';
+import '../domain/stored_colors.dart';
+import '../providers/board_actions_provider.dart';
+import '../providers/board_members_provider.dart';
 import '../providers/boards_provider.dart';
-import '../services/deep_link.dart';
+import '../providers/failure_provider.dart';
+import '../providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
-import '../widgets/app_shell.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/member_role_row.dart';
-import 'auth_gate.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
+import '../widgets/undo_snack_bar.dart';
 
 const _boardPalette = [
-  AppColors.primary,
-  AppColors.primaryLight,
-  AppColors.priorityHigh,
-  AppColors.priorityMedium,
-  AppColors.priorityLowAlt,
-  AppColors.accentPink,
-  AppColors.success,
-  AppColors.textMutedLight,
+  StoredColors.primary,
+  StoredColors.primaryLight,
+  StoredColors.priorityHigh,
+  StoredColors.priorityMedium,
+  StoredColors.priorityLowAlt,
+  StoredColors.accentPink,
+  StoredColors.success,
+  StoredColors.textMutedLight,
 ];
 
 class BoardSettingsScreen extends ConsumerStatefulWidget {
@@ -43,84 +51,48 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
   void _saveName() {
     final name = _nameController.text.trim();
     if (name.isNotEmpty && name != widget.board.name) {
-      ref.read(boardsProvider.notifier).renameBoard(widget.board.id, name);
+      ref.attempt(() => ref.read(boardActionsProvider).rename(widget.board.id, name));
     }
   }
 
   void _pickColor(Color c) {
     setState(() => _color = c);
-    ref.read(boardsProvider.notifier).recolorBoard(widget.board.id, c);
+    ref.attempt(() => ref.read(boardActionsProvider).recolor(widget.board.id, c));
   }
 
   Future<void> _archive() async {
-    final confirmed = await _confirm(
+    final confirmed = await confirm(
+      context,
       title: 'Archive board?',
       body: 'Hides "${widget.board.name}" from everyone. You can restore it later from Boards → Archived.',
       confirmLabel: 'Archive',
     );
-    if (confirmed != true || !mounted) return;
-    await ref.read(boardsProvider.notifier).archiveBoard(widget.board.id);
-    if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    if (!confirmed || !mounted) return;
+    final archived = await ref.attempt(() => ref.read(boardActionsProvider).archive(widget.board.id));
+    if (archived && mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
   Future<void> _delete() async {
-    final confirmed = await _confirm(
+    final confirmed = await confirm(
+      context,
       title: 'Delete board?',
       body: 'Permanently deletes "${widget.board.name}" and all its tasks. This cannot be undone.',
       confirmLabel: 'Delete',
       destructive: true,
     );
-    if (confirmed != true || !mounted) return;
-    final notifier = ref.read(boardsProvider.notifier);
-    final snapshot = await notifier.snapshotForUndo(widget.board.id);
-    if (!mounted) return;
+    if (!confirmed || !mounted) return;
+    final actions = ref.read(boardActionsProvider);
+    final failures = ref.read(failureProvider.notifier);
     Navigator.of(context).popUntil((r) => r.isFirst);
-
-    final controller = scaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text('"${widget.board.name}" deleted'),
-        action: SnackBarAction(label: 'Undo', onPressed: () {}),
-        duration: const Duration(seconds: 5),
-      ),
-    );
-    final reason = await controller?.closed;
-    if (reason == SnackBarClosedReason.action) {
-      await notifier.restoreBoard(snapshot);
-    } else {
-      await notifier.deleteBoard(widget.board.id);
-    }
-  }
-
-  Future<bool?> _confirm({
-    required String title,
-    required String body,
-    required String confirmLabel,
-    bool destructive = false,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(confirmLabel, style: TextStyle(color: destructive ? AppColors.of(context).overdue : null)),
-          ),
-        ],
-      ),
-    );
+    if (await offerUndo('"${widget.board.name}" deleted')) return;
+    await failures.attempt(() => actions.delete(widget.board.id));
   }
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final pad = shellPagePadding(context);
-    final board = ref.watch(boardsProvider).firstWhere(
-          (b) => b.id == widget.board.id,
-          orElse: () => widget.board,
-        );
+    final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
     final myId = ref.watch(currentMemberStateProvider)?.id;
     final isOwner = myId != null && myId == board.ownerId;
     return AppShell(
@@ -198,9 +170,8 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                         onRoleTap: (isOwner && m.id != board.ownerId)
                             ? () async {
                                 final picked = await showRolePickerDialog(context, board.roleOf(m.id));
-                                if (picked != null) {
-                                  await ref.read(boardsProvider.notifier).setMemberRole(board.id, m.id, picked);
-                                }
+                                if (picked == null || !mounted) return;
+                                await ref.attempt(() => ref.read(boardMembersProvider).setRole(board.id, m.id, picked));
                               }
                             : null,
                       ),
@@ -248,7 +219,9 @@ class _DangerAction extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Row(
             children: [
               Icon(icon, size: 22, color: c.overdue),

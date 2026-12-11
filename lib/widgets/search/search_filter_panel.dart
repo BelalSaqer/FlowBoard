@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
-import '../../data/saved_filters.dart';
-import '../../models/board.dart';
-import '../../models/member.dart';
-import '../../models/priority.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/models/board.dart';
+import '../../domain/models/member.dart';
+import '../../domain/models/priority.dart';
+import '../../domain/models/saved_filter.dart';
+import '../../domain/rules/task_filter.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -48,10 +50,7 @@ class FilterToggle extends StatelessWidget {
                   Icon(Icons.filter_list, size: 20, color: fg),
                   const SizedBox(width: 6),
                   Text('Filter', style: AppTextStyles.button(color: fg)),
-                  if (count > 0) ...[
-                    const SizedBox(width: 8),
-                    CountBadge(count: count, ring: open),
-                  ],
+                  if (count > 0) ...[const SizedBox(width: 8), CountBadge(count: count, ring: open)],
                 ],
               ),
             ),
@@ -99,10 +98,7 @@ class SavedFilterChip extends StatelessWidget {
 
 class SearchFilterPanel extends StatelessWidget {
   final Board board;
-  final Set<Priority> selectedPriorities;
-  final Set<String> selectedAssigneeIds;
-  final bool overdue;
-  final bool dueSoon;
+  final TaskFilter filter;
   final void Function(Priority) onTogglePriority;
   final void Function(String) onToggleAssignee;
   final VoidCallback onToggleOverdue;
@@ -114,10 +110,7 @@ class SearchFilterPanel extends StatelessWidget {
   const SearchFilterPanel({
     super.key,
     required this.board,
-    required this.selectedPriorities,
-    required this.selectedAssigneeIds,
-    required this.overdue,
-    required this.dueSoon,
+    required this.filter,
     required this.onTogglePriority,
     required this.onToggleAssignee,
     required this.onToggleOverdue,
@@ -131,9 +124,9 @@ class SearchFilterPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     Widget heading(String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(text, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 15)),
-        );
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 15)),
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(color: c.lane, borderRadius: BorderRadius.circular(AppRadii.card)),
@@ -148,7 +141,7 @@ class SearchFilterPanel extends StatelessWidget {
               for (final p in Priority.values)
                 _ToggleChip(
                   label: '${p.code} ${p.label}',
-                  selected: selectedPriorities.contains(p),
+                  selected: filter.priorities.contains(p),
                   onTap: () => onTogglePriority(p),
                 ),
             ],
@@ -159,8 +152,8 @@ class SearchFilterPanel extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _ToggleChip(label: 'Overdue', icon: Icons.schedule, selected: overdue, onTap: onToggleOverdue),
-              _ToggleChip(label: 'Due soon', icon: Icons.event, selected: dueSoon, onTap: onToggleDueSoon),
+              _ToggleChip(label: 'Overdue', icon: Icons.schedule, selected: filter.overdue, onTap: onToggleOverdue),
+              _ToggleChip(label: 'Due soon', icon: Icons.event, selected: filter.dueSoon, onTap: onToggleDueSoon),
             ],
           ),
           const SizedBox(height: 16),
@@ -173,7 +166,7 @@ class SearchFilterPanel extends StatelessWidget {
                 _ToggleChip(
                   label: m.name,
                   avatar: m,
-                  selected: selectedAssigneeIds.contains(m.id),
+                  selected: filter.assigneeIds.contains(m.id),
                   onTap: () => onToggleAssignee(m.id),
                 ),
             ],

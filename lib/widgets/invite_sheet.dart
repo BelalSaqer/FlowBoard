@@ -1,22 +1,24 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/board.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/failures.dart';
+import '../domain/models/board.dart';
+import '../domain/models/member.dart';
+import '../domain/rules/invite_link.dart';
+import '../providers/board_members_provider.dart';
 import '../providers/boards_provider.dart';
-import '../providers/profile_provider.dart';
-import '../screens/auth_gate.dart';
+import '../providers/failure_provider.dart';
+import '../providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import 'app_shell.dart';
 import 'grid_controls.dart';
 import 'member_role_row.dart';
+import 'shell/page_header.dart';
 
-/// Shareable board link + member list + add-by-email, all real. The
-/// invite link only actually admits new members while `linkJoinEnabled`
-/// is on; opening it takes anyone signed in straight to this board via
-/// `BoardsNotifier.joinBoardByLink` (wired up in main.dart's initial
-/// route parsing).
+/// The invite link, its on/off switch, adding people by email or username, and
+/// who is on the board. The link only admits new people while it is on.
 class InviteSheet extends ConsumerStatefulWidget {
   final Board board;
   const InviteSheet({super.key, required this.board});
@@ -31,60 +33,35 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   String? _error;
   String? _success;
 
-  String _link(Board board) => 'flowboard-app-7539.web.app/join/${board.id}';
-
   @override
   void dispose() {
     _emailController.dispose();
     super.dispose();
   }
 
+  Future<bool> _setLinkJoin(Board board, {required bool on}) =>
+      ref.attempt(() => ref.read(boardMembersProvider).setLinkJoin(board.id, enabled: on));
+
   Future<void> _addMember(Board board) async {
-    final input = _emailController.text.trim();
-    if (input.isEmpty) {
-      setState(() {
-        _error = 'Enter an email or username.';
-        _success = null;
-      });
-      return;
-    }
     setState(() {
       _busy = true;
       _error = null;
       _success = null;
     });
-
-    final db = ref.read(firestoreProvider);
-    // A username can't contain '@' in the middle of an email address, so
-    // this split is unambiguous; a leading '@' (as shown on profiles) is
-    // just username-prefix punctuation, not an email marker.
-    final isEmail = input.contains('@') && !input.startsWith('@');
-    final found = isEmail
-        ? await findMemberByEmail(db, input)
-        : await findMemberByUsername(db, input.startsWith('@') ? input.substring(1) : input);
-
-    if (found == null) {
-      setState(() {
-        _busy = false;
-        _error = isEmail ? 'No account found for that email.' : 'No account found for that username.';
-      });
-      return;
+    String? error;
+    Member? added;
+    try {
+      added = await ref.read(boardMembersProvider).invite(board, _emailController.text);
+    } on AppFailure catch (failure) {
+      error = failure.message;
     }
-    if (board.members.any((m) => m.id == found.id)) {
-      setState(() {
-        _busy = false;
-        _error = '${found.name} is already a member.';
-      });
-      return;
-    }
-
-    await ref.read(boardsProvider.notifier).addMember(board.id, found);
     if (!mounted) return;
+    if (added != null) _emailController.clear();
     setState(() {
       _busy = false;
-      _success = 'Added ${found.name} to the board.';
+      _error = error;
+      _success = added == null ? null : 'Added ${added.name} to the board.';
     });
-    _emailController.clear();
   }
 
   @override
@@ -92,10 +69,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
     final c = AppColors.of(context);
     // Watch the live board so a newly added member shows up immediately
     // without needing to reopen the sheet.
-    final board = ref.watch(boardsProvider).firstWhere(
-          (b) => b.id == widget.board.id,
-          orElse: () => widget.board,
-        );
+    final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
     final isOwner = ref.watch(currentMemberStateProvider)?.id == board.ownerId;
 
     return Container(
@@ -124,7 +98,9 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(child: Text('Share board', style: AppTextStyles.title(color: c.ink))),
+                      Expanded(
+                        child: Text('Share board', style: AppTextStyles.title(color: c.ink)),
+                      ),
                       IconButton(
                         tooltip: 'Close',
                         onPressed: () => Navigator.of(context).maybePop(),
@@ -132,12 +108,9 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                       ),
                     ],
                   ),
-                  Text(
-                    '${board.name} · anyone with the link can edit',
-                    style: AppTextStyles.body(color: c.muted),
-                  ),
+                  Text('${board.name} · anyone with the link can edit', style: AppTextStyles.body(color: c.muted)),
                   const SizedBox(height: 24),
-                  GridSectionHeader(title: 'Invite link'),
+                  const GridSectionHeader(title: 'Invite link'),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -149,7 +122,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                       ),
                       Switch(
                         value: board.linkJoinEnabled,
-                        onChanged: (v) => ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, v),
+                        onChanged: (on) => _setLinkJoin(board, on: on),
                       ),
                     ],
                   ),
@@ -167,7 +140,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                             borderRadius: BorderRadius.circular(AppRadii.button),
                           ),
                           child: Text(
-                            _link(board),
+                            inviteLink(board.id),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.body(color: c.ink),
@@ -180,21 +153,19 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                         icon: Icons.link,
                         height: 48,
                         onPressed: () async {
-                          if (!board.linkJoinEnabled) {
-                            await ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, true);
-                          }
-                          await Clipboard.setData(ClipboardData(text: 'https://${_link(board)}'));
+                          if (!board.linkJoinEnabled && !await _setLinkJoin(board, on: true)) return;
+                          await Clipboard.setData(ClipboardData(text: 'https://${inviteLink(board.id)}'));
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Link copied — anyone with it can now join')),
-                            );
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(const SnackBar(content: Text('Link copied — anyone with it can now join')));
                           }
                         },
                       ),
                     ],
                   ),
                   const SizedBox(height: 28),
-                  GridSectionHeader(title: 'Add member'),
+                  const GridSectionHeader(title: 'Add member'),
                   const SizedBox(height: 8),
                   Text(
                     'By email (Google accounts only) or by @username (works for anyone who\'s set one).',
@@ -224,19 +195,27 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),
-                    Row(children: [
-                      Icon(Icons.error_outline, size: 18, color: c.overdue),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue))),
-                    ]),
+                    Row(
+                      children: [
+                        Icon(Icons.error_outline, size: 18, color: c.overdue),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue)),
+                        ),
+                      ],
+                    ),
                   ],
                   if (_success != null) ...[
                     const SizedBox(height: 8),
-                    Row(children: [
-                      Icon(Icons.check_circle_outline, size: 18, color: c.ink),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(_success!, style: AppTextStyles.smallStrong(color: c.ink))),
-                    ]),
+                    Row(
+                      children: [
+                        Icon(Icons.check_circle_outline, size: 18, color: c.ink),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(_success!, style: AppTextStyles.smallStrong(color: c.ink)),
+                        ),
+                      ],
+                    ),
                   ],
                   const SizedBox(height: 28),
                   GridSectionHeader(title: 'Board members', count: '${board.members.length}'),
@@ -247,9 +226,8 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                       onRoleTap: (isOwner && m.id != board.ownerId)
                           ? () async {
                               final picked = await showRolePickerDialog(context, board.roleOf(m.id));
-                              if (picked != null) {
-                                await ref.read(boardsProvider.notifier).setMemberRole(board.id, m.id, picked);
-                              }
+                              if (picked == null || !mounted) return;
+                              await ref.attempt(() => ref.read(boardMembersProvider).setRole(board.id, m.id, picked));
                             }
                           : null,
                     ),
