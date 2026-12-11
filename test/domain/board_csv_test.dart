@@ -83,6 +83,28 @@ void main() {
     expect(parsed.first.assigneeName, 'Alice');
   });
 
+  test('line breaks, quotes and the due date survive a round trip', () {
+    final task = TaskCard(
+      id: 't1',
+      title: 'Say "hi"',
+      description: 'First line\nSecond, with a comma\n\nLast',
+      priority: Priority.low,
+      assignee: _alice,
+      dueDate: DateTime(2026, 9, 18),
+      column: BoardColumnId.done,
+    );
+    final row = parseBoardCsv(
+      buildBoardCsv(_board(), {
+        BoardColumnId.done: [task],
+      }),
+    ).single;
+    expect((row.title, row.description, row.dueDate), (task.title, task.description, task.dueDate));
+  });
+
+  test('a due date that is no date is left out', () {
+    expect(parseBoardCsv('Title,Due date\nA,next week\nB,').map((r) => r.dueDate), [null, null]);
+  });
+
   test('parseBoardCsv skips rows with no title and defaults missing columns', () {
     const csv = '"Title","Priority"\r\n"","High"\r\n"Just a title",""';
     final parsed = parseBoardCsv(csv);

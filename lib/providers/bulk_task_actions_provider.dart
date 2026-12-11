@@ -56,6 +56,7 @@ class BulkTaskActions {
           priority: row.priority,
           assignee: assignee,
           column: row.column,
+          dueDate: row.dueDate,
           order: order[row.column] = order[row.column]! + orderStep,
           labels: row.labels,
           createdBy: _me,

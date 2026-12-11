@@ -64,6 +64,9 @@ class ParsedCsvTask {
   final List<String> labels;
   final String assigneeName;
 
+  /// Null when the cell is empty or isn't a date like 2026-09-18.
+  final DateTime? dueDate;
+
   const ParsedCsvTask({
     required this.title,
     required this.description,
@@ -71,41 +74,58 @@ class ParsedCsvTask {
     required this.priority,
     required this.labels,
     required this.assigneeName,
+    this.dueDate,
   });
 }
 
-/// Splits one CSV line into fields, honoring double-quoted fields with
-/// `""`-escaped quotes and embedded commas — the exact format
-/// [buildBoardCsv] writes, so a round-tripped export/import is lossless
-/// for every field this cares about.
-List<String> _parseCsvLine(String line) {
-  final fields = <String>[];
-  final buffer = StringBuffer();
+/// Splits CSV text into records of fields. Quoted fields may hold commas, line
+/// breaks and `""` for a quote: the format [buildBoardCsv] writes. Blank lines
+/// are left out.
+List<List<String>> _parseCsv(String csv) {
+  final records = <List<String>>[];
+  var fields = <String>[];
+  final field = StringBuffer();
   var inQuotes = false;
-  for (var i = 0; i < line.length; i++) {
-    final char = line[i];
+
+  void endField() {
+    fields.add(field.toString());
+    field.clear();
+  }
+
+  void endRecord() {
+    endField();
+    if (fields.any((f) => f.trim().isNotEmpty)) records.add(fields);
+    fields = [];
+  }
+
+  for (var i = 0; i < csv.length; i++) {
+    final char = csv[i];
     if (inQuotes) {
-      if (char == '"') {
-        if (i + 1 < line.length && line[i + 1] == '"') {
-          buffer.write('"');
-          i++;
-        } else {
-          inQuotes = false;
-        }
+      if (char != '"') {
+        field.write(char);
+      } else if (i + 1 < csv.length && csv[i + 1] == '"') {
+        field.write('"');
+        i++;
       } else {
-        buffer.write(char);
+        inQuotes = false;
       }
-    } else if (char == '"') {
-      inQuotes = true;
-    } else if (char == ',') {
-      fields.add(buffer.toString());
-      buffer.clear();
-    } else {
-      buffer.write(char);
+      continue;
+    }
+    switch (char) {
+      case '"':
+        inQuotes = true;
+      case ',':
+        endField();
+      case '\n':
+        endRecord();
+      case '\r':
+        break; // The other half of a Windows line end.
+      default:
+        field.write(char);
     }
   }
-  fields.add(buffer.toString());
-  return fields;
+  endRecord();
+  return records;
 }
 
 BoardColumnId _columnFromLabel(String label) {
@@ -129,11 +149,11 @@ Priority _priorityFromLabel(String label) {
 /// user-facing message if there's no header row or no `Title` column at
 /// all, rather than silently importing nothing.
 List<ParsedCsvTask> parseBoardCsv(String csv) {
-  final lines = csv.split(RegExp(r'\r\n|\n')).where((l) => l.trim().isNotEmpty).toList();
-  if (lines.isEmpty) {
+  final records = _parseCsv(csv);
+  if (records.isEmpty) {
     throw const FormatException('That file is empty.');
   }
-  final header = _parseCsvLine(lines.first).map((h) => h.trim().toLowerCase()).toList();
+  final header = records.first.map((h) => h.trim().toLowerCase()).toList();
   final titleIndex = header.indexOf('title');
   if (titleIndex == -1) {
     throw const FormatException('No "Title" column found — expected a header row like the one Export CSV produces.');
@@ -143,10 +163,10 @@ List<ParsedCsvTask> parseBoardCsv(String csv) {
   final priorityIndex = header.indexOf('priority');
   final labelsIndex = header.indexOf('labels');
   final assigneeIndex = header.indexOf('assignee');
+  final dueIndex = header.indexOf('due date');
 
   final rows = <ParsedCsvTask>[];
-  for (final line in lines.skip(1)) {
-    final fields = _parseCsvLine(line);
+  for (final fields in records.skip(1)) {
     String field(int index) => (index != -1 && index < fields.length) ? fields[index] : '';
     final title = field(titleIndex).trim();
     if (title.isEmpty) continue;
@@ -161,6 +181,7 @@ List<ParsedCsvTask> parseBoardCsv(String csv) {
             ? const []
             : labelsRaw.split(';').map((l) => l.trim()).where((l) => l.isNotEmpty).toList(),
         assigneeName: field(assigneeIndex).trim(),
+        dueDate: DateTime.tryParse(field(dueIndex).trim()),
       ),
     );
   }
