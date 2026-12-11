@@ -145,7 +145,7 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-258 Flutter tests cover 89% of the lines in `lib/`, and 15 more check the
+258 Flutter tests cover 89% of the lines in `lib/`, and 31 more check the
 security rules on the Firestore emulator. None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 
@@ -189,9 +189,9 @@ docs/          technical notes, decision records, screenshots
 
 - **A server-side proxy for Gemini**, so suggestions work on the web without
   exposing the key. It needs a paid backend.
-- **Tighter security rules.** The most important gap: an editor can make
-  themselves the owner of a board. All known gaps are
-  [listed](docs/TECHNICAL.md#known-gaps).
+- **Verifying email addresses.** The app sends no verification mail, so an
+  invitation by email trusts the address someone registered with. What else the
+  rules leave open is [listed](docs/TECHNICAL.md#limits).
 - **Editing a task after creating it.** Status, labels, subtasks, attachments
   and comments can change; title, description, priority, assignee and due date
   can't yet. Nor can a member be removed or leave.

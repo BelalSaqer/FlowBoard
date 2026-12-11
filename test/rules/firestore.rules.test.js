@@ -5,7 +5,19 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+import {
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  setDoc,
+  setLogLevel,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 
 // Refusals are what most of these tests are about, so don't log each one.
 setLogLevel('silent');
@@ -20,7 +32,7 @@ before(async () => {
 });
 after(() => env.cleanup());
 
-const account = (uid) => env.authenticatedContext(uid).firestore();
+const account = (uid, token) => env.authenticatedContext(uid, token).firestore();
 const guest = (uid = 'guest') =>
   env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
 const signedOut = () => env.unauthenticatedContext().firestore();
@@ -33,6 +45,12 @@ const board = (extra = {}) => ({
   members: [person('owner'), person('editor'), person('viewer')],
   roles: { owner: 'owner', editor: 'editor', viewer: 'viewer' },
   ...extra,
+});
+// What the app writes to add someone, be it the owner or the person joining.
+const adding = (uid) => ({
+  members: arrayUnion(person(uid)),
+  memberIds: arrayUnion(uid),
+  [`roles.${uid}`]: 'editor',
 });
 const taskBy = (uid, title = 'Task') => ({ title, updatedBy: person(uid) });
 
@@ -185,5 +203,133 @@ describe('people', () => {
     await assertFails(updateDoc(doc(other, 'users/owner/notifications/n'), { read: true }));
     await assertSucceeds(updateDoc(doc(account('owner'), 'users/owner/notifications/n'), { read: true }));
     await assertFails(setDoc(doc(signedOut(), 'users/owner/notifications/new2'), { read: false }));
+  });
+});
+
+describe('taking over a board', () => {
+  const launch = (uid) => doc(account(uid), 'boards/launch');
+
+  test('an editor cannot make themselves the owner', async () => {
+    await assertFails(updateDoc(launch('editor'), { ownerId: 'editor' }));
+    await assertFails(updateDoc(launch('editor'), { name: 'Liftoff', ownerId: 'editor' }));
+  });
+
+  test('an editor cannot add, remove or rewrite members', async () => {
+    await assertFails(updateDoc(launch('editor'), { memberIds: ['editor'] }));
+    await assertFails(updateDoc(launch('editor'), { members: [person('editor')] }));
+    await assertFails(updateDoc(launch('editor'), { memberIds: arrayUnion('friend') }));
+    await assertFails(updateDoc(launch('editor'), adding('friend')));
+  });
+
+  test('someone who joined by link gets no further', async () => {
+    const ref = doc(account('stranger'), 'boards/open');
+    await assertSucceeds(updateDoc(ref, adding('stranger')));
+    await assertSucceeds(updateDoc(ref, { name: 'Ours' }));
+    await assertFails(updateDoc(ref, { ownerId: 'stranger' }));
+    await assertFails(updateDoc(ref, { 'roles.stranger': 'owner' }));
+    await assertFails(deleteDoc(ref));
+  });
+
+  test('an editor still renames, recolours, archives and switches the link', async () => {
+    const change = { name: 'Liftoff', color: 2, archived: true, linkJoinEnabled: true };
+    await assertSucceeds(updateDoc(launch('editor'), change));
+  });
+
+  test('the owner still adds people and sets their roles', async () => {
+    await assertSucceeds(updateDoc(launch('owner'), adding('friend')));
+    await assertSucceeds(updateDoc(launch('owner'), { 'roles.friend': 'viewer' }));
+  });
+
+  test('a guest cannot take over a demo board', async () => {
+    const ref = doc(guest(), 'boards/demo');
+    await assertFails(updateDoc(ref, { ownerId: 'guest' }));
+    await assertFails(updateDoc(ref, { isDemo: false }));
+    await assertFails(updateDoc(ref, { memberIds: ['guest'] }));
+    await assertFails(updateDoc(ref, { members: [person('guest')] }));
+    await assertFails(updateDoc(ref, { roles: {} }));
+    await assertFails(updateDoc(ref, { 'roles.guest': 'owner' }));
+  });
+
+  test('a guest still renames a demo board and adds someone to it', async () => {
+    const ref = doc(guest(), 'boards/demo');
+    await assertSucceeds(updateDoc(ref, { name: 'Ours' }));
+    await assertSucceeds(updateDoc(ref, adding('friend')));
+  });
+});
+
+test('joining by link leaves the other members as they were', async () => {
+  const ref = doc(account('stranger'), 'boards/open');
+  const renamed = { ...person('owner'), name: 'Fool' };
+  const others = board().members.slice(1);
+  const join = adding('stranger');
+  await assertFails(updateDoc(ref, { ...join, members: [renamed, ...others, person('stranger')] }));
+  await assertFails(updateDoc(ref, { ...join, members: [person('stranger')] }));
+  await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('someone-else')) }));
+  await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('stranger'), person('x')) }));
+  await assertSucceeds(updateDoc(ref, join));
+});
+
+describe('listing boards', () => {
+  const list = (db, ...filters) => getDocs(query(collection(db, 'boards'), ...filters));
+
+  test('finds your own boards, archived ones too', async () => {
+    const mine = where('memberIds', 'array-contains', 'editor');
+    await assertSucceeds(list(account('editor'), mine));
+    await assertSucceeds(list(account('editor'), mine, where('archived', '==', true)));
+  });
+
+  test('never finds a board because its link is on', async () => {
+    const open = where('linkJoinEnabled', '==', true);
+    for (const db of [account('stranger'), account('editor'), guest(), signedOut()]) {
+      await assertFails(list(db, open));
+      await assertFails(list(db));
+    }
+    await assertFails(list(account('stranger'), where('memberIds', 'array-contains', 'owner')));
+  });
+
+  test('finds the demo boards for guests only', async () => {
+    await assertSucceeds(list(guest(), where('isDemo', '==', true)));
+    await assertFails(list(account('stranger'), where('isDemo', '==', true)));
+  });
+});
+
+test('nobody can make a demo board', async () => {
+  for (const db of [account('stranger'), guest('stranger')]) {
+    const mine = board({ ownerId: 'stranger', memberIds: ['stranger'] });
+    await assertFails(setDoc(doc(db, 'boards/fake'), { ...mine, isDemo: true }));
+    await assertSucceeds(setDoc(doc(db, 'boards/mine'), mine));
+    await assertFails(updateDoc(doc(db, 'boards/mine'), { isDemo: true }));
+    await env.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), 'boards/mine')));
+  }
+  await assertFails(updateDoc(doc(account('editor'), 'boards/launch'), { isDemo: true }));
+});
+
+describe('the email in a profile', () => {
+  const profile = (email) => ({ ...person('editor'), email });
+
+  test('is the one you signed in with, in lower case, or none', async () => {
+    const ref = doc(account('editor', { email: 'Editor@Example.com' }), 'users/editor');
+    await assertSucceeds(setDoc(ref, person('editor')));
+    await assertSucceeds(setDoc(ref, { email: 'editor@example.com' }, { merge: true }));
+    await assertSucceeds(setDoc(ref, { bio: 'Hello' }, { merge: true }));
+  });
+
+  test('is never somebody else\'s', async () => {
+    const ref = doc(account('editor', { email: 'editor@example.com' }), 'users/editor');
+    await assertFails(setDoc(ref, profile('owner@example.com')));
+    await assertFails(setDoc(ref, profile('Editor@example.com')));
+    await assertSucceeds(setDoc(ref, person('editor')));
+    await assertFails(updateDoc(ref, { email: 'owner@example.com' }));
+  });
+
+  test('stays out of a guest\'s profile', async () => {
+    const ref = doc(guest('editor'), 'users/editor');
+    await assertFails(setDoc(ref, profile('owner@example.com')));
+    await assertSucceeds(setDoc(ref, person('editor')));
+  });
+
+  test('does not stop you deleting your profile', async () => {
+    await assertSucceeds(deleteDoc(doc(account('owner'), 'users/owner')));
+    await assertFails(deleteDoc(doc(account('editor'), 'users/owner')));
   });
 });

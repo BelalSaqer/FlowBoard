@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.1 (December 2026)
+
+Security rules only; the app itself is the same. Each change has tests on the
+Firestore emulator.
+
+### Security
+- Only the owner of a board can change its owner, its members and their roles.
+  An editor could make themselves the owner.
+- Guests can't take over a demo board either.
+- The email address in a profile must be the one its owner signed in with.
+- Boards with the invite link on can be opened with the link, but no longer
+  listed by anyone signed in.
+- Someone joining by link can't change how the other members are shown.
+- Nobody can create a demo board, or turn a board into one.
+
+### Tooling
+- `tool/release.ps1` pushes, builds and deploys a release.
+
 ## 2.0.0 (December 2026)
 
 A new look, and a rebuild of what is underneath it. Data written by 1.0.0 is
