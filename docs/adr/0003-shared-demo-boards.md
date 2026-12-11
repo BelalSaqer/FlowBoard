@@ -21,7 +21,8 @@ other, which is the demo.
 
 - Guests can leave anything on these boards. `tool/demo-reset` puts them back,
   by hand.
-- A guest can edit every field of a demo board document, including its name.
-  The rules allow it because the app's own features do.
+- A guest can rename, recolour or archive a demo board and add people to it.
+  The rules allow it because the app's own features do. They don't let a guest
+  own a demo board, remove anyone, or make another one.
 - A private copy per guest would avoid both, but there would be nobody else on
   the board, and abandoned copies would need a server job to clean up.

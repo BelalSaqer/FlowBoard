@@ -176,40 +176,42 @@ action writes, field by field.
 
 ## Security rules
 
-- **Boards:** members can read. So can anyone signed in while the owner has the
-  invite link on, and guests on demo boards. Members who aren't viewers can
-  edit; only the owner can change `roles` or delete. With the link on, a
-  stranger can join by adding their own id, only as an editor.
+- **Boards:** members can read. A guest can read the demo boards. While the
+  invite link is on, anyone signed in can open the board by its id, but no
+  query finds it for them (`get` and `list` have separate rules).
+- **Editing a board:** members who aren't viewers can rename, recolour and
+  archive it and switch the invite link. Only the owner can change who owns it,
+  who is on it and their roles, or delete it.
+- **Joining by link** adds one person, yourself, as an editor, and leaves
+  everyone else as they were.
 - **Tasks:** members read; owners and editors write. Every create and update
   must carry the caller's own uid in `updatedBy`.
 - **Users:** profiles are readable by anyone signed in and writable by their
-  owner.
+  owner. An email address in a profile must be the one its owner signed in
+  with, in lower case. Guests have none.
 - **Usernames:** a claim is a create of `usernames/{name}`, so the second of
   two simultaneous claims fails. Claims can't be updated.
-- **Demo boards** need an anonymous token. Real accounts can't open them.
+- **Demo boards** need an anonymous token. Real accounts can't open them. A
+  guest can do what an editor can there, and add someone as an editor. Nobody
+  can make a demo board or turn one into an ordinary board from a client; only
+  `tool/demo-reset` can, because the Admin SDK isn't bound by the rules.
 
-### Known gaps
+`test/rules` has a test for each of these, and for the ways around them.
 
-Found by review and by the rules tests, and not closed yet. The first four matter
-most:
+### Limits
 
-- **An editor can take over a board.** The update rule protects `roles`, but not
-  `ownerId`, `memberIds` or `isDemo`. Someone who writes their own id into
-  `ownerId` is the owner. This includes anyone who joined through a link.
-- **An email address in a profile isn't verified.** People write their own
-  profile, so someone could put another person's address in it and receive an
-  invitation meant for them.
-- **Boards with the invite link on can be listed** by anyone signed in, so the
-  link isn't a secret while it is on. Someone joining can also change how other
-  members are shown.
-- **Anyone can mark their own board as a demo.** The app ignores such boards; a
-  different client wouldn't.
+What the rules still allow, on purpose or for want of a server:
 
+- **Unverified email addresses.** Someone can register with a password and an
+  address that isn't theirs, and an invitation by email would then reach them.
+  The app sends no verification mail. Once it does, the rule can also ask for
+  `email_verified`.
 - Anyone signed in can create a notification in anyone's inbox. They can't
   read, change or remove it.
 - Profiles, including the email address in them, can be read by anyone signed
   in, guests included. Inviting by email depends on that lookup.
-- A guest can edit every field of a demo board.
+- A guest can change the name, colour and tasks of a demo board, or archive it.
+  The reset script puts it back.
 - Presence can be read by anyone signed in who knows the board id.
 - `meta/*` can be written by anyone signed in. The app no longer uses it.
 
@@ -343,6 +345,11 @@ for development:
 Dependabot proposes pub and GitHub Actions updates weekly.
 
 ## Deploy
+
+On Windows, `.\tool\release.ps1` does a whole release from a clean `main`: it
+pushes `main` and the release tags, builds, deploys the site and the rules, and
+checks the live cache headers. The tags are listed at the top of the script.
+By hand:
 
 ```bash
 dart run tool/build_web.dart
