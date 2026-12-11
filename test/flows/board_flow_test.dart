@@ -81,11 +81,10 @@ void main() {
     await pumpApp(tester, size: desktop, signedInAs: alice, firestore: db);
     await tester.tapText('Launch');
 
-    // The lifted card's top edge decides, so aim it at the lower half of Second.
+    // To just past the middle of Second, as anyone would.
     final card = find.widgetWithText(DraggableCard, 'Write copy');
     final from = tester.getCenter(card);
-    final to = tester.getRect(find.widgetWithText(DraggableCard, 'Second'));
-    final end = from + Offset(0, to.top + to.height * 0.75 - tester.getRect(card).top);
+    final end = tester.getCenter(find.widgetWithText(DraggableCard, 'Second')) + const Offset(0, 20);
     final gesture = await tester.startGesture(from);
     await tester.pump(const Duration(milliseconds: 400));
     for (var i = 1; i <= 10; i++) {

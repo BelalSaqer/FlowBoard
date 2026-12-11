@@ -15,6 +15,9 @@ class DraggableCard extends StatelessWidget {
   final TaskCard task;
   final int index;
   final BoardColumnId columnId;
+
+  /// How tall the card being dragged is, whichever it is.
+  final double draggedHeight;
   final CardHover onHover;
   final CardDrop onDrop;
   final void Function(TaskDragData data, Size size) onDragStarted;
@@ -29,6 +32,7 @@ class DraggableCard extends StatelessWidget {
     required this.task,
     required this.index,
     required this.columnId,
+    required this.draggedHeight,
     required this.onHover,
     required this.onDrop,
     required this.onDragStarted,
@@ -77,8 +81,9 @@ class DraggableCard extends StatelessWidget {
       onMove: (details) {
         final box = context.findRenderObject();
         if (box is RenderBox) {
-          final local = box.globalToLocal(details.offset);
-          final isTopHalf = local.dy < box.size.height / 2;
+          // The offset is the lifted card's top left corner.
+          final middle = box.globalToLocal(details.offset).dy + draggedHeight / 2;
+          final isTopHalf = middle < box.size.height / 2;
           onHover(details.data, isTopHalf ? index : index + 1, columnId);
         }
       },

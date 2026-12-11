@@ -92,12 +92,12 @@ void main() {
     expect(_dashed(tester, c.lineStrong), hasLength(1), reason: 'origin ghost');
     expect(_dashed(tester, c.ink), isEmpty, reason: 'no slot over its own place');
 
-    // Up to the first card: the slot opens above it, and the origin ghost must
+    // Up past the middle of the first card: the slot opens above it, and the origin ghost must
     // survive the insertion (regression: an unkeyed list rebuilt the dragged
     // card and lost its dragging state).
     final first = tester.getRect(find.ancestor(of: find.text('Task 0'), matching: find.byType(Padding)).first);
     final start = tester.getRect(find.ancestor(of: find.text('Task 2'), matching: find.byType(Padding)).first);
-    await gesture.moveBy(Offset(0, first.top - start.top - 6));
+    await gesture.moveBy(Offset(0, first.top - start.top - 16));
     await tester.pump();
     expect(_dashed(tester, c.ink), hasLength(1), reason: 'drop slot');
     expect(_dashed(tester, c.lineStrong), hasLength(1), reason: 'origin ghost still there');
