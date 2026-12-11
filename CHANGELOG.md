@@ -26,11 +26,23 @@ read and shown as before; nothing was migrated.
 - `N` and `/` work as soon as a board opens.
 - A mention in the inbox says "mentioned you", not "assigned you".
 - A photo that can't be read shows a message.
+- A card dragged down its own column lands where it was dropped, not one place
+  further.
+- A task is overdue when its day is over, not when it starts.
+- CSV import keeps line breaks in descriptions, and due dates.
+- One broken document no longer hides the rest of a list.
+- "Add member" only shows for the owner, who is the only one it works for.
+- You no longer blink out of the list of viewers every 12 seconds.
+- The boards list shows that it is loading instead of "Create your first board".
 
 ### Security
 - A Gemini key can't end up in a web build: the code drops it there, the build
   tool refuses it, and CI checks.
 - `firestore.rules` has tests that run on the emulator.
+
+### Removed
+- "Suggest more", which did nothing.
+- The app's own copy of the demo data. `tool/demo-reset` has it.
 
 ### Tooling
 - Tests for every layer, golden images, and coverage in CI.

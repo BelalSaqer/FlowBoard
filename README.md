@@ -67,13 +67,14 @@ visitor.
 **Finding things**
 - My tasks: everything assigned to you, across boards.
 - Search with filters for priority, assignee and due date, saved per board.
-- CSV export and import. Names that don't match a member are listed for review.
+- CSV export and import of titles, descriptions, columns, priorities, labels,
+  assignees and due dates. Names that don't match a member are listed for review.
 - `N` for a new task, `/` for search, `Esc` to close.
 
 **People**
-- Google, Apple, email or guest sign-in. A guest can turn into an account
-  later without losing anything.
-- Invite by email, by `@username`, or with a link.
+- Google, Apple, email or guest sign-in. A guest who links Google keeps their
+  profile and their own boards.
+- The owner invites by email or `@username`; any editor can share a link.
 - Owner, editor and viewer roles, enforced by the security rules and not only
   hidden in the UI.
 - An inbox for assignments, comments and mentions.
@@ -173,7 +174,7 @@ firebase deploy --only firestore:rules   # after a change to firestore.rules
 ```
 lib/
   domain/      value types and rules
-  data/        repositories, Firestore mappers, demo data
+  data/        repositories and Firestore mappers
   providers/   state and actions
   screens/     one file per page or sheet
   widgets/     shared UI, grouped by where it is used
@@ -188,12 +189,20 @@ docs/          technical notes, decision records, screenshots
 
 - **A server-side proxy for Gemini**, so suggestions work on the web without
   exposing the key. It needs a paid backend.
-- **Tighter rules for notifications and demo boards.** The known gaps are
+- **Tighter security rules.** The most important gap: an editor can make
+  themselves the owner of a board. All known gaps are
   [listed](docs/TECHNICAL.md#known-gaps).
+- **Editing a task after creating it.** Status, labels, subtasks, attachments
+  and comments can change; title, description, priority, assignee and due date
+  can't yet. Nor can a member be removed or leave.
+- **Working offline.** Changes are kept and sent later, but a form waits for the
+  server before it closes.
+- **Opening invite links in the Android app.** They open in the browser.
 - **Google and Apple sign-in on Android.** They use a popup, which only works
   on the web. Email and guest sign-in work everywhere.
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
+- **Suggested subtasks** on the web are the same fixed list for every task.
 - **Saved filters** stay on the device.
 - **CSV import** matches people by name. A name that is missing or ambiguous is
   given to whoever imports, and listed for review.
