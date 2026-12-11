@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board_column.dart';
 import '../../domain/models/task_card.dart';
+import '../../domain/preset_labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
-import '../../theme/label_colors.dart';
 import '../grid_controls.dart';
 import '../overdue_label.dart';
 import '../priority_tag.dart';
