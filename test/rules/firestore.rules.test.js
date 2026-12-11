@@ -5,7 +5,15 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+import {
+  arrayUnion,
+  deleteDoc,
+  doc,
+  getDoc,
+  setDoc,
+  setLogLevel,
+  updateDoc,
+} from 'firebase/firestore';
 
 // Refusals are what most of these tests are about, so don't log each one.
 setLogLevel('silent');
@@ -33,6 +41,12 @@ const board = (extra = {}) => ({
   members: [person('owner'), person('editor'), person('viewer')],
   roles: { owner: 'owner', editor: 'editor', viewer: 'viewer' },
   ...extra,
+});
+// What the app writes to add someone, be it the owner or the person joining.
+const adding = (uid) => ({
+  members: arrayUnion(person(uid)),
+  memberIds: arrayUnion(uid),
+  [`roles.${uid}`]: 'editor',
 });
 const taskBy = (uid, title = 'Task') => ({ title, updatedBy: person(uid) });
 
@@ -186,4 +200,67 @@ describe('people', () => {
     await assertSucceeds(updateDoc(doc(account('owner'), 'users/owner/notifications/n'), { read: true }));
     await assertFails(setDoc(doc(signedOut(), 'users/owner/notifications/new2'), { read: false }));
   });
+});
+
+describe('taking over a board', () => {
+  const launch = (uid) => doc(account(uid), 'boards/launch');
+
+  test('an editor cannot make themselves the owner', async () => {
+    await assertFails(updateDoc(launch('editor'), { ownerId: 'editor' }));
+    await assertFails(updateDoc(launch('editor'), { name: 'Liftoff', ownerId: 'editor' }));
+  });
+
+  test('an editor cannot add, remove or rewrite members', async () => {
+    await assertFails(updateDoc(launch('editor'), { memberIds: ['editor'] }));
+    await assertFails(updateDoc(launch('editor'), { members: [person('editor')] }));
+    await assertFails(updateDoc(launch('editor'), { memberIds: arrayUnion('friend') }));
+    await assertFails(updateDoc(launch('editor'), adding('friend')));
+  });
+
+  test('someone who joined by link gets no further', async () => {
+    const ref = doc(account('stranger'), 'boards/open');
+    await assertSucceeds(updateDoc(ref, adding('stranger')));
+    await assertSucceeds(updateDoc(ref, { name: 'Ours' }));
+    await assertFails(updateDoc(ref, { ownerId: 'stranger' }));
+    await assertFails(updateDoc(ref, { 'roles.stranger': 'owner' }));
+    await assertFails(deleteDoc(ref));
+  });
+
+  test('an editor still renames, recolours, archives and switches the link', async () => {
+    const change = { name: 'Liftoff', color: 2, archived: true, linkJoinEnabled: true };
+    await assertSucceeds(updateDoc(launch('editor'), change));
+  });
+
+  test('the owner still adds people and sets their roles', async () => {
+    await assertSucceeds(updateDoc(launch('owner'), adding('friend')));
+    await assertSucceeds(updateDoc(launch('owner'), { 'roles.friend': 'viewer' }));
+  });
+
+  test('a guest cannot take over a demo board', async () => {
+    const ref = doc(guest(), 'boards/demo');
+    await assertFails(updateDoc(ref, { ownerId: 'guest' }));
+    await assertFails(updateDoc(ref, { isDemo: false }));
+    await assertFails(updateDoc(ref, { memberIds: ['guest'] }));
+    await assertFails(updateDoc(ref, { members: [person('guest')] }));
+    await assertFails(updateDoc(ref, { roles: {} }));
+    await assertFails(updateDoc(ref, { 'roles.guest': 'owner' }));
+  });
+
+  test('a guest still renames a demo board and adds someone to it', async () => {
+    const ref = doc(guest(), 'boards/demo');
+    await assertSucceeds(updateDoc(ref, { name: 'Ours' }));
+    await assertSucceeds(updateDoc(ref, adding('friend')));
+  });
+});
+
+test('joining by link leaves the other members as they were', async () => {
+  const ref = doc(account('stranger'), 'boards/open');
+  const renamed = { ...person('owner'), name: 'Fool' };
+  const others = board().members.slice(1);
+  const join = adding('stranger');
+  await assertFails(updateDoc(ref, { ...join, members: [renamed, ...others, person('stranger')] }));
+  await assertFails(updateDoc(ref, { ...join, members: [person('stranger')] }));
+  await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('someone-else')) }));
+  await assertFails(updateDoc(ref, { ...join, members: arrayUnion(person('stranger'), person('x')) }));
+  await assertSucceeds(updateDoc(ref, join));
 });

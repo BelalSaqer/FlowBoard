@@ -79,8 +79,8 @@ service cloud.firestore {
       function myRole() {
         return resource.data.roles[request.auth.uid];
       }
-      function rolesUnchanged() {
-        return request.resource.data.roles == resource.data.roles;
+      function changes(fields) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
       }
       function isOwner() {
         return isSignedIn() && resource.data.ownerId == request.auth.uid;
@@ -88,16 +88,40 @@ service cloud.firestore {
       function isLinkJoinEnabled() {
         return resource.data.linkJoinEnabled == true;
       }
+      // Whoever can write these four decides who is on the board and who
+      // can delete it, so only the owner may.
+      function keepsMembership() {
+        return !changes(['ownerId', 'members', 'memberIds', 'roles']);
+      }
+      // Exactly one person more than before, as an editor, and everyone who
+      // was there untouched.
+      function addsOneEditor() {
+        let ids = resource.data.memberIds;
+        let people = resource.data.members;
+        let roles = request.resource.data.roles;
+        let newId = request.resource.data.memberIds[ids.size()];
+        return request.resource.data.memberIds == ids.concat([newId])
+          && !(newId in ids)
+          && request.resource.data.members.size() == people.size() + 1
+          && request.resource.data.members.hasAll(people)
+          && request.resource.data.members[people.size()].id == newId
+          && roles.diff(resource.data.get('roles', {})).affectedKeys().hasOnly([newId])
+          && roles[newId] == 'editor';
+      }
+      // A guest can do what an editor can on a demo board, and add someone.
+      // They can't remove anyone, change a role or become the owner.
+      function isGuestOnDemo() {
+        return isDemoBoard()
+          && (keepsMembership() || (!changes(['ownerId']) && addsOneEditor()));
+      }
       // A non-member may add themselves (only themselves, only as
       // 'editor', touching only membership fields) while the board
       // owner has the invite-link toggle on — the same "anyone with the
       // link can join" model as Slack/Notion share links.
       function isSelfJoiningViaLink() {
         return isLinkJoinEnabled()
-          && !(request.auth.uid in resource.data.memberIds)
-          && request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid])
-          && request.resource.data.roles.diff(resource.data.roles).affectedKeys().hasOnly([request.auth.uid])
-          && request.resource.data.roles[request.auth.uid] == 'editor'
+          && addsOneEditor()
+          && request.resource.data.memberIds[resource.data.memberIds.size()] == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'roles', 'updatedAt']);
       }
 
@@ -105,12 +129,12 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && isMemberOfNew()
         && request.resource.data.ownerId == request.auth.uid;
-      // Any non-viewer member can edit board fields (rename, recolor,
-      // add a member, archive); only the owner can change `roles`. Demo
-      // boards bypass membership entirely, same as their read rule.
+      // Any member who isn't a viewer can edit the board (rename, recolor,
+      // archive, switch the invite link). Guests can do that on demo boards.
       allow update: if isSignedIn()
-        && (isDemoBoard()
-            || (isMember() && myRole() != 'viewer' && (rolesUnchanged() || isOwner()))
+        && !changes(['isDemo'])
+        && (isGuestOnDemo()
+            || (isMember() && myRole() != 'viewer' && (keepsMembership() || isOwner()))
             || isSelfJoiningViaLink());
       allow delete: if isOwner();
 
