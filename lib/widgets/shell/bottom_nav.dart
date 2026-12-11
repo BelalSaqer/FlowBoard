@@ -1,0 +1,100 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../grid_controls.dart';
+import 'shell_tabs.dart';
+
+/// The phone's bottom navigation.
+class GridBottomNav extends StatelessWidget {
+  final ShellTab active;
+  final int unread;
+  const GridBottomNav({super.key, required this.active, required this.unread});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    const items = [
+      (ShellTab.boards, 'Boards', Icons.view_kanban_outlined, Icons.view_kanban),
+      (ShellTab.myTasks, 'My tasks', Icons.task_alt_outlined, Icons.task_alt),
+      (ShellTab.inbox, 'Inbox', Icons.notifications_none, Icons.notifications),
+      (ShellTab.profile, 'Profile', Icons.person_outline, Icons.person),
+    ];
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return Container(
+      height: 80 + bottomInset,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      decoration: BoxDecoration(
+        color: c.canvas,
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        children: [
+          for (final (tab, label, icon, filled) in items)
+            Expanded(
+              child: _BottomNavItem(
+                label: label,
+                icon: tab == active ? filled : icon,
+                active: tab == active,
+                badge: tab == ShellTab.inbox && unread > 0 ? unread : null,
+                onTap: () => openShellTab(context, tab),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool active;
+  final int? badge;
+  final VoidCallback onTap;
+  const _BottomNavItem({
+    required this.label,
+    required this.icon,
+    required this.active,
+    required this.onTap,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final color = active ? c.ink : c.muted;
+    return Semantics(
+      button: true,
+      selected: active,
+      label: badge != null ? '$label, $badge unread' : label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: active ? c.ink : Colors.transparent, width: 2)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(icon, size: 24, color: color),
+                  if (badge != null) Positioned(left: 14, top: -4, child: CountBadge(count: badge!, ring: true)),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: AppTextStyles.caption(color: color)
+                    .copyWith(fontWeight: active ? FontWeight.w700 : FontWeight.w500),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

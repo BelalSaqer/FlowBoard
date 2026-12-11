@@ -1,12 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
-
-/// App-lifetime navigator/messenger keys, so the join-link handler (which
-/// fires from a provider callback, not a stable widget) can navigate and
-/// show errors without depending on any particular widget's BuildContext
-/// surviving the async round-trip to Firestore.
-final navigatorKey = GlobalKey<NavigatorState>();
-final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 
 String? _initialJoinBoardId;
 bool _captured = false;

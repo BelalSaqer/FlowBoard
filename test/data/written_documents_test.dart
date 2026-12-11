@@ -5,6 +5,7 @@ import 'package:flowboard/domain/models/board_template.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/rules/board_csv.dart';
+import 'package:flowboard/providers/presence_provider.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,8 +13,8 @@ import '../support/app_harness.dart';
 import '../support/documents.dart';
 
 /// The exact documents each action writes, field by field. Written before the
-/// repository layer existed and kept unchanged since: they are the proof that
-/// restructuring the code did not change what is stored.
+/// repository layer existed. Only the calls have changed since, never an
+/// expected document: the proof that restructuring didn't change what is stored.
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: Color(0xFF111111));
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: Color(0xFF222222));
 
@@ -72,17 +73,15 @@ void main() {
     };
 
     Future<String> add({Member? assignee}) async {
-      app.tasks;
+      await app.open();
+      await app.tasks.add(BoardColumnId.todo, 'Write tests', assignee: assignee);
       await settle();
-      await app.tasks.addTask(BoardColumnId.todo, 'Write tests', assignee: assignee);
-      await settle();
-      return app.tasks.state[BoardColumnId.todo]!.last.id;
+      return app.column(BoardColumnId.todo).last.id;
     }
 
     test('new task, with every field set', () async {
-      app.tasks;
-      await settle();
-      await app.tasks.addTask(
+      await app.open();
+      await app.tasks.add(
         BoardColumnId.inProgress,
         '  Write tests ',
         description: ' All of them ',
@@ -122,7 +121,7 @@ void main() {
 
     test('move to another column adds an activity entry', () async {
       final id = await add();
-      await app.tasks.moveTask(taskId: id, toColumn: BoardColumnId.done, toIndex: 0);
+      await app.tasks.move(id, BoardColumnId.done, 0);
       expect(
         await onlyDoc(db.collection(tasksPath)),
         task(
@@ -136,7 +135,7 @@ void main() {
     test('reorder within a column changes only the order', () async {
       final first = await add();
       await add();
-      await app.tasks.moveTask(taskId: first, toColumn: BoardColumnId.todo, toIndex: 1);
+      await app.tasks.move(first, BoardColumnId.todo, 1);
       final doc = await db.doc('$tasksPath/$first').get();
       expect(stable(doc.data()), task(order: 2000));
     });
@@ -146,7 +145,7 @@ void main() {
       await db.doc('usernames/carol').set({'uid': 'carol'});
       await db.doc('users/carol').set({'id': 'carol', 'name': 'Carol', 'initials': 'CA', 'color': 0xFF333333});
       final id = await add(assignee: _bob);
-      await app.tasks.addComment(id, ' Ready, @carol? ', boardMembers: [_alice, _bob, carol]);
+      await app.tasks.comment(id, ' Ready, @carol? ', boardMembers: [_alice, _bob, carol]);
 
       expect(
         await onlyDoc(db.collection(tasksPath)),
@@ -196,7 +195,7 @@ void main() {
 
     test('suggested subtasks, then ticking one', () async {
       final id = await add();
-      await app.tasks.generateAiSubtasks(id);
+      await app.suggestions.addTo(app.column(BoardColumnId.todo).single);
       List<Object?> subtasks({required bool secondDone}) => [
         {'id': 's-$id-0', 'text': 'Define the presence payload schema', 'done': true},
         {'id': 's-$id-1', 'text': 'Interpolate cursor positions client-side', 'done': secondDone},
@@ -210,23 +209,22 @@ void main() {
 
     test('bulk move', () async {
       final id = await add();
-      await app.tasks.bulkMove({id}, BoardColumnId.done);
+      await app.bulk.move({id}, BoardColumnId.done);
       expect(await onlyDoc(db.collection(tasksPath)), task(column: 'done', order: 1000));
     });
 
     test('bulk delete and single delete', () async {
       final first = await add();
       final second = await add();
-      await app.tasks.bulkDelete({first});
+      await app.bulk.delete({first});
       expect((await db.collection(tasksPath).get()).docs.single.id, second);
-      await app.tasks.deleteTask(second);
+      await app.tasks.delete(second);
       expect(await stableDocs(db.collection(tasksPath)), isEmpty);
     });
 
     test('CSV import', () async {
-      app.tasks;
-      await settle();
-      await app.tasks.bulkImportTasks(
+      await app.open();
+      await app.bulk.import(
         const [
           ParsedCsvTask(
             title: 'Imported',
@@ -237,7 +235,7 @@ void main() {
             labels: ['Bug'],
           ),
         ],
-        const [_alice, _bob],
+        boardMembers: const [_alice, _bob],
       );
       expect(
         await onlyDoc(db.collection(tasksPath)),
@@ -277,9 +275,10 @@ void main() {
     };
 
     Future<String> create() async {
-      await app.boards.createBoard(' Launch ', const Color(0xFF123456), _alice);
+      await app.open();
+      await app.boardActions.create(' Launch ', const Color(0xFF123456));
       await settle();
-      return app.boards.state.singleWhere((b) => b.name == 'Launch').id;
+      return app.boards.singleWhere((b) => b.name == 'Launch').id;
     }
 
     Query<Map<String, dynamic>> created() => db.collection('boards').where('ownerId', isEqualTo: 'alice');
@@ -290,11 +289,10 @@ void main() {
     });
 
     test('new board from a template', () async {
-      await app.boards.createBoard(
+      await app.boardActions.create(
         'Launch',
         const Color(0xFF123456),
-        _alice,
-        templateTasks: const [
+        template: const [
           TemplateTask(title: 'One', description: 'First', column: BoardColumnId.todo, priority: Priority.high),
         ],
       );
@@ -319,31 +317,32 @@ void main() {
 
     test('rename, recolour, archive, restore, link toggle', () async {
       final id = await create();
-      await app.boards.renameBoard(id, ' Liftoff ');
-      await app.boards.recolorBoard(id, const Color(0xFF654321));
-      await app.boards.setLinkJoinEnabled(id, true);
-      await app.boards.archiveBoard(id);
+      await app.boardActions.rename(id, ' Liftoff ');
+      await app.boardActions.recolor(id, const Color(0xFF654321));
+      await app.members.setLinkJoin(id, enabled: true);
+      await app.boardActions.archive(id);
       Map<String, Object?> changed({required bool archived}) =>
           board(name: 'Liftoff', color: 0xFF654321, linkJoinEnabled: true, extra: {'archived': archived});
       expect(await onlyDoc(created()), changed(archived: true));
-      await app.boards.unarchiveBoard(id);
+      await app.boardActions.unarchive(id);
       expect(await onlyDoc(created()), changed(archived: false));
     });
 
     test('add a member, then make them a viewer', () async {
       final id = await create();
-      await app.boards.addMember(id, _bob);
+      await db.doc('users/bob').set({..._bobMap, 'email': 'bob@example.com'});
+      await app.members.invite(app.boards.singleWhere((b) => b.id == id), 'bob@example.com');
       Map<String, Object?> withBob(String role) =>
           board(members: [_aliceMap, _bobMap], memberIds: ['alice', 'bob'], roles: {'alice': 'owner', 'bob': role});
       expect(await onlyDoc(created()), withBob('editor'));
-      await app.boards.setMemberRole(id, 'bob', 'viewer');
+      await app.members.setRole(id, 'bob', 'viewer');
       expect(await onlyDoc(created()), withBob('viewer'));
     });
 
     test('join by link', () async {
       final id = await create();
-      await app.boards.setLinkJoinEnabled(id, true);
-      await AppUnderTest(db, _bob).boards.joinBoardByLink(id, _bob);
+      await app.members.setLinkJoin(id, enabled: true);
+      await AppUnderTest(db, _bob).members.joinByLink(id);
       expect(
         await onlyDoc(created()),
         board(
@@ -364,8 +363,7 @@ void main() {
         'updatedAt': Timestamp(0, 0),
         'ownerId': 'alice',
       });
-      app.boards;
-      await settle();
+      await app.open();
       await settle();
       expect((await db.doc('boards/b1').get()).data()!['isDemo'], isTrue);
     });
@@ -373,17 +371,18 @@ void main() {
     test('delete removes the tasks, then the board', () async {
       final id = await create();
       await db.doc('boards/$id/tasks/t').set({'title': 'x'});
-      await app.boards.deleteBoard(id);
+      await app.boardActions.delete(id);
       expect(await stableDocs(db.collection('boards/$id/tasks')), isEmpty);
       expect((await db.doc('boards/$id').get()).exists, isFalse);
     });
   });
 
   test('presence heartbeat, then leaving', () async {
-    final heartbeat = app.heartbeat()..start();
+    final heartbeat = app.container.listen(presenceHeartbeatProvider(AppUnderTest.boardId), (_, _) {});
     await settle();
     expect(await onlyDoc(db.collection('boards/board-1/presence')), {..._aliceMap, 'lastActiveAt': '<time>'});
-    heartbeat.stop();
+    heartbeat.close();
+    await settle();
     await settle();
     expect(await stableDocs(db.collection('boards/board-1/presence')), isEmpty);
   });

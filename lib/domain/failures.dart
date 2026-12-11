@@ -55,3 +55,6 @@ final class AccountExistsFailure extends AppFailure {
 final class UnexpectedFailure extends AppFailure {
   const UnexpectedFailure([Object? cause]) : super('Something went wrong. Please try again.', cause);
 }
+
+/// What to show for any error that reached the UI.
+String failureMessage(Object error) => (error is AppFailure ? error : UnexpectedFailure(error)).message;

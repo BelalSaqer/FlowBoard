@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/member.dart';
 import '../domain/models/priority.dart';
-import '../providers/board_tasks_provider.dart';
+import '../providers/failure_provider.dart';
+import '../providers/task_actions_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -63,18 +64,25 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   Future<void> _submit() async {
     if (_titleController.text.trim().isEmpty || _submitting) return;
     setState(() => _submitting = true);
-    await ref
-        .read(boardTasksProvider(widget.boardId).notifier)
-        .addTask(
-          _column,
-          _titleController.text,
-          description: _descriptionController.text,
-          priority: _priority,
-          assignee: _assignee,
-          dueDate: _dueDate,
-          labels: _labels.toList(),
-        );
-    if (mounted) Navigator.of(context).pop();
+    final added = await ref.attempt(
+      () => ref
+          .read(taskActionsProvider(widget.boardId))
+          .add(
+            _column,
+            _titleController.text,
+            description: _descriptionController.text,
+            priority: _priority,
+            assignee: _assignee,
+            dueDate: _dueDate,
+            labels: _labels.toList(),
+          ),
+    );
+    if (!mounted) return;
+    if (added) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _submitting = false);
+    }
   }
 
   @override

@@ -1,19 +1,18 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/models/board.dart';
+import '../domain/failures.dart';
 import '../domain/models/notification_entry.dart';
 import '../providers/boards_provider.dart';
-import '../providers/notifications_provider.dart';
-import '../providers/profile_provider.dart';
+import '../providers/failure_provider.dart';
+import '../providers/inbox_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/member_avatar.dart';
-import 'auth_gate.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
 import 'board_detail_screen.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -22,8 +21,7 @@ class NotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = AppColors.of(context);
-    final notifsAsync = ref.watch(notificationsProvider);
-    final me = ref.watch(currentMemberStateProvider);
+    final notifsAsync = ref.watch(inboxProvider);
     final pad = shellPagePadding(context);
 
     return AppShell(
@@ -33,7 +31,7 @@ class NotificationsScreen extends ConsumerWidget {
           final unread = notifs.where((n) => !n.read).toList();
           return Consumer(
             builder: (context, ref, _) {
-              final pageSize = ref.watch(notificationsPageSizeProvider);
+              final pageSize = ref.watch(inboxLimitProvider);
               final canLoadMore = notifs.isNotEmpty && notifs.length >= pageSize;
               return ListView(
                 padding: const EdgeInsets.only(bottom: 32),
@@ -42,11 +40,11 @@ class NotificationsScreen extends ConsumerWidget {
                     title: 'Inbox',
                     subtitle: '${unread.length} unread',
                     actions: [
-                      if (unread.isNotEmpty && me != null)
+                      if (unread.isNotEmpty)
                         LineButton(
                           label: 'Mark all read',
                           icon: Icons.done_all,
-                          onPressed: () => markAllNotificationsRead(ref.read(firestoreProvider), me.id, unread),
+                          onPressed: () => ref.attempt(() => ref.read(markReadProvider)(unread)),
                         ),
                     ],
                   ),
@@ -74,7 +72,7 @@ class NotificationsScreen extends ConsumerWidget {
                                 child: Center(
                                   child: LineButton(
                                     label: 'Load more',
-                                    onPressed: () => ref.read(notificationsPageSizeProvider.notifier).state += 20,
+                                    onPressed: () => ref.read(inboxLimitProvider.notifier).state += inboxPageSize,
                                   ),
                                 ),
                               ),
@@ -90,7 +88,7 @@ class NotificationsScreen extends ConsumerWidget {
         },
         loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
         error: (e, _) => Center(
-          child: Text('$e', style: AppTextStyles.body(color: c.overdue)),
+          child: Text(failureMessage(e), style: AppTextStyles.body(color: c.overdue)),
         ),
       ),
     );
@@ -104,22 +102,15 @@ class _NotificationTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = AppColors.of(context);
-    final me = ref.read(currentMemberStateProvider);
 
     return Material(
       color: entry.read ? Colors.transparent : c.lane,
       child: InkWell(
-        onTap: () async {
-          if (!entry.read && me != null) {
-            unawaited(markNotificationRead(ref.read(firestoreProvider), me.id, entry.id));
-          }
-          final boards = ref.read(boardsProvider);
-          Board? board;
-          for (final b in boards) {
-            if (b.id == entry.boardId) board = b;
-          }
-          if (board != null && context.mounted) {
-            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board!)));
+        onTap: () {
+          if (!entry.read) ref.attempt(() => ref.read(markReadProvider)([entry]));
+          final board = ref.read(boardProvider(entry.boardId));
+          if (board != null) {
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
           }
         },
         child: Container(

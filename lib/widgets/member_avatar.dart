@@ -23,17 +23,20 @@ class MemberAvatar extends ConsumerWidget {
 
   const MemberAvatar({super.key, required this.member, this.size = 26, this.ringColor});
 
+  /// Null for a photo that can't be read: the initials are a fine avatar.
+  static Uint8List? _decode(String photo) {
+    try {
+      return base64Decode(photo);
+    } on FormatException catch (e) {
+      debugPrint('Unreadable avatar photo: $e');
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final photoB64 = ref.watch(memberPhotoProvider(member.id)).valueOrNull;
-    Uint8List? bytes;
-    if (photoB64 != null && photoB64.isNotEmpty) {
-      try {
-        bytes = base64Decode(photoB64);
-      } catch (_) {
-        bytes = null;
-      }
-    }
+    final bytes = photoB64 == null || photoB64.isEmpty ? null : _decode(photoB64);
 
     return Container(
       width: size,

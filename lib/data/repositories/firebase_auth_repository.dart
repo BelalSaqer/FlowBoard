@@ -16,7 +16,7 @@ class FirebaseAuthRepository implements AuthRepository {
   AuthCredential? _pendingCredential;
 
   @override
-  Stream<AuthUser?> watchUser() => _auth.authStateChanges().map(_toUser);
+  Stream<AuthUser?> watchUser() => _auth.userChanges().map(_toUser).distinct();
 
   @override
   AuthUser? get currentUser => _toUser(_auth.currentUser);

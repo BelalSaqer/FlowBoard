@@ -7,9 +7,11 @@ import '../providers/my_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/overdue_label.dart';
 import '../widgets/priority_tag.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
 import 'task_detail_sheet.dart';
 
 /// Everything assigned to the current user, across every board they're a

@@ -1,8 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../providers/auth_provider.dart';
+import '../providers/sign_in_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -19,16 +18,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  bool _busy = false;
-  String? _error;
   bool _showPassword = false;
-
-  // Set when a Google/Apple sign-in fails because this email already
-  // has a password-based account — captured so it can be linked
-  // automatically once the user signs in with that password below,
-  // instead of ending up with two disconnected accounts for one email.
-  AuthCredential? _pendingOAuthCredential;
-
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -39,126 +29,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await action();
-    } catch (e) {
-      if (mounted) setState(() => _error = friendlyAuthErrorMessage(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  SignInController get _signIn => ref.read(signInProvider.notifier);
+
+  Future<void> _withGoogle() async => _prefill(await _signIn.withGoogle());
+
+  Future<void> _withApple() async => _prefill(await _signIn.withApple());
+
+  void _prefill(String? existingEmail) {
+    if (existingEmail != null && mounted) _emailController.text = existingEmail;
   }
 
-  Future<void> _signInWithGoogle(FirebaseAuth auth) => _signInWithOAuth(auth, 'Google', () => signInWithGoogle(auth));
-
-  Future<void> _signInWithApple(FirebaseAuth auth) => _signInWithOAuth(auth, 'Apple', () => signInWithApple(auth));
-
-  Future<void> _signInWithOAuth(FirebaseAuth auth, String providerLabel, Future<void> Function() signIn) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await signIn();
-    } on FirebaseAuthException catch (e) {
-      // Firebase's email-enumeration protection can report this as the
-      // generic invalid-credential code rather than the more specific
-      // account-exists-with-different-credential — but still tends to
-      // populate `email`/`credential` on the exception either way, so we
-      // key off those rather than the error code.
-      final email = e.email;
-      if (email != null && email.isNotEmpty) {
-        setState(() {
-          _emailController.text = email;
-          _pendingOAuthCredential = e.credential;
-          _error =
-              'An account already exists for $email with a password. Sign in below, and your $providerLabel account will be linked for next time.';
-        });
-      } else if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') {
-        // They just closed the popup — not worth an error message.
-        setState(() {});
-      } else {
-        // Anything else (provider not enabled yet, network issue, etc.)
-        // gets Firebase's own mapped message rather than a generic
-        // "sign in with your password instead" guess that would be
-        // actively misleading for, say, operation-not-allowed.
-        setState(() => _error = friendlyAuthErrorMessage(e));
-      }
-    } catch (e) {
-      if (mounted) setState(() => _error = friendlyAuthErrorMessage(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _signInWithEmail(FirebaseAuth auth) async {
+  Future<void> _withEmail() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Enter your email and password.');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await signInWithEmail(auth, email, password);
-      final pendingCredential = _pendingOAuthCredential;
-      if (pendingCredential != null) {
-        _pendingOAuthCredential = null;
-        // Best-effort: link the OAuth credential so next time they can
-        // just tap the provider button. Not fatal if it fails (e.g.
-        // already linked elsewhere) — they're signed in either way.
-        try {
-          await auth.currentUser!.linkWithCredential(pendingCredential);
-        } catch (e) {
-          debugPrint('_signInWithEmail: failed to link pending OAuth credential: $e');
-        }
-      }
-    } on FirebaseAuthException catch (e) {
-      // Firebase now returns the same ambiguous code (invalid-credential,
-      // sometimes still wrong-password/user-not-found on older configs) for
-      // both "no such account" and "wrong password", as an email-enumeration
-      // protection — and that same protection makes
-      // fetchSignInMethodsForEmail() return nothing useful too, so we can't
-      // silently detect which OAuth provider (if any) an account uses.
-      // Instead, surface both "try X instead" escape hatches directly in
-      // the dialog rather than dead-ending in a create-account loop.
-      const ambiguousCodes = {'invalid-credential', 'user-not-found', 'wrong-password'};
-      if (ambiguousCodes.contains(e.code)) {
-        if (mounted) setState(() => _busy = false);
-        final choice = await _resolveSignInFailure(email);
-        if (choice == _SignInFailureChoice.useGoogle) {
-          await _signInWithGoogle(auth);
-        } else if (choice == _SignInFailureChoice.useApple) {
-          await _signInWithApple(auth);
-        } else if (choice == _SignInFailureChoice.createAccount) {
-          await _run(() async {
-            try {
-              await createAccountWithEmail(auth, email, password);
-            } on FirebaseAuthException catch (e) {
-              if (e.code == 'email-already-in-use') {
-                throw FirebaseAuthException(
-                  code: e.code,
-                  message: 'This email is already registered — most likely with Google or Apple. Try one of those above instead.',
-                );
-              }
-              rethrow;
-            }
-          });
-        }
-        return;
-      }
-      if (mounted) setState(() => _error = friendlyAuthErrorMessage(e));
-    } catch (e) {
-      if (mounted) setState(() => _error = friendlyAuthErrorMessage(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final refused = await _signIn.withEmail(email, password);
+    if (!refused || !mounted) return;
+    switch (await _resolveSignInFailure(email)) {
+      case _SignInFailureChoice.useGoogle:
+        await _withGoogle();
+      case _SignInFailureChoice.useApple:
+        await _withApple();
+      case _SignInFailureChoice.createAccount:
+        await _signIn.createAccount(
+          email,
+          password,
+          emailTaken:
+              'This email is already registered — most likely with Google or Apple. '
+              'Try one of those above instead.',
+        );
+      case null:
+        break;
     }
   }
 
@@ -194,50 +94,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     );
   }
 
-  Future<void> _forgotPassword(FirebaseAuth auth) async {
+  Future<void> _forgotPassword() async {
     final email = _emailController.text.trim();
-    if (email.isEmpty) {
-      setState(() => _error = 'Enter your email above first, then tap "Forgot password?".');
-      return;
-    }
-    try {
-      await sendPasswordReset(auth, email);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Password reset email sent to $email')));
-      }
-    } catch (e) {
-      if (mounted) setState(() => _error = friendlyAuthErrorMessage(e));
-    }
+    final sent = await _signIn.sendPasswordReset(email);
+    if (!sent || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Password reset email sent to $email')));
   }
 
-  /// "No account? Create one": the same createAccountWithEmail call the
-  /// failed-sign-in dialog offers, straight from the fields above.
-  Future<void> _createAccount(FirebaseAuth auth) async {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-    if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Enter an email and a password above, then tap "Create one".');
-      return;
-    }
-    await _run(() async {
-      try {
-        await createAccountWithEmail(auth, email, password);
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'email-already-in-use') {
-          throw FirebaseAuthException(
-            code: e.code,
-            message: 'This email is already registered. Sign in instead, or use Google or Apple above.',
-          );
-        }
-        rethrow;
-      }
-    });
-  }
+  /// "No account? Create one", straight from the fields above.
+  Future<void> _createAccount() => _signIn.createAccount(
+    _emailController.text.trim(),
+    _passwordController.text,
+    emailTaken: 'This email is already registered. Sign in instead, or use Google or Apple above.',
+  );
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final auth = ref.read(firebaseAuthProvider);
+    final SignInState(:busy, :error) = ref.watch(signInProvider);
     final desktop = AppBreakpoints.isDesktop(context);
 
     final form = ConstrainedBox(
@@ -257,7 +131,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5),
             ),
             const SizedBox(height: 24),
-            if (_error != null) ...[
+            if (error != null) ...[
               Semantics(
                 liveRegion: true,
                 child: Row(
@@ -266,7 +140,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     Icon(Icons.error_outline, size: 18, color: c.overdue),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(_error!, style: AppTextStyles.smallStrong(color: c.overdue)),
+                      child: Text(error, style: AppTextStyles.smallStrong(color: c.overdue)),
                     ),
                   ],
                 ),
@@ -278,7 +152,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               leading: const GoogleIcon(),
               expand: true,
               height: 48,
-              onPressed: _busy ? null : () => _signInWithGoogle(auth),
+              onPressed: busy ? null : _withGoogle,
             ),
             const SizedBox(height: 10),
             LineButton(
@@ -286,7 +160,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               leading: const AppleIcon(),
               expand: true,
               height: 48,
-              onPressed: _busy ? null : () => _signInWithApple(auth),
+              onPressed: busy ? null : _withApple,
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
@@ -318,7 +192,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Expanded(
                   child: Text('Password', style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5)),
                 ),
-                _UnderlinedLink(label: 'Forgot password?', onTap: _busy ? null : () => _forgotPassword(auth)),
+                _UnderlinedLink(label: 'Forgot password?', onTap: busy ? null : _forgotPassword),
               ],
             ),
             const SizedBox(height: 6),
@@ -327,7 +201,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               obscureText: !_showPassword,
               autofillHints: const [AutofillHints.password],
               style: AppTextStyles.bodyLarge(color: c.ink),
-              onSubmitted: (_) => _busy ? null : _signInWithEmail(auth),
+              onSubmitted: (_) => busy ? null : _withEmail(),
               decoration: InputDecoration(
                 suffixIcon: IconButton(
                   tooltip: _showPassword ? 'Hide password' : 'Show password',
@@ -341,13 +215,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            SignalButton(
-              label: 'Sign in',
-              expand: true,
-              height: 48,
-              busy: _busy,
-              onPressed: () => _signInWithEmail(auth),
-            ),
+            SignalButton(label: 'Sign in', expand: true, height: 48, busy: busy, onPressed: _withEmail),
             const SizedBox(height: 26),
             Divider(color: c.line, height: 1),
             const SizedBox(height: 22),
@@ -358,13 +226,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               style: AppTextStyles.body(color: c.muted),
             ),
             const SizedBox(height: 12),
-            _GuestButton(onPressed: _busy ? null : () => _run(() => signInAsGuest(auth))),
+            _GuestButton(onPressed: busy ? null : _signIn.asGuest),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('No account? ', style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
-                _UnderlinedLink(label: 'Create one', onTap: _busy ? null : () => _createAccount(auth)),
+                _UnderlinedLink(label: 'Create one', onTap: busy ? null : _createAccount),
               ],
             ),
             const SizedBox(height: 24),

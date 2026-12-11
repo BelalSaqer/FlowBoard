@@ -5,28 +5,29 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models/board.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
-import '../domain/rules/board_csv.dart';
-import '../platform/file_export.dart';
-import '../platform/file_import.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
-import '../providers/profile_provider.dart';
-import '../theme/app_colors.dart';
+import '../providers/bulk_task_actions_provider.dart';
+import '../providers/failure_provider.dart';
+import '../providers/presence_provider.dart';
+import '../providers/session_provider.dart';
+import '../providers/task_actions_provider.dart';
 import '../theme/app_metrics.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/board/board_header.dart';
 import '../widgets/board/bulk_action_bar.dart';
-import '../widgets/board/import_warnings_dialog.dart';
+import '../widgets/board/csv_transfer.dart';
 import '../widgets/board/phone_column_tabs.dart';
 import '../widgets/board_column_view.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/invite_sheet.dart';
 import '../widgets/new_task_sheet.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/shell_tabs.dart';
 import '../widgets/task_drag_data.dart';
 import '../widgets/undo_snack_bar.dart';
 import 'activity_screen.dart';
-import 'auth_gate.dart';
 import 'board_settings_screen.dart';
 import 'search_screen.dart';
 import 'task_detail_sheet.dart';
@@ -53,15 +54,8 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   bool _selectionMode = false;
   final Set<String> _selectedIds = {};
 
-  // showModalBottomSheet keeps this route's widgets reachable by the key
-  // dispatch chain even while the sheet is on top and its own TextField
-  // has focus — unlike a full Navigator.push, it doesn't fully deactivate
-  // the page underneath. That's what let 'n'/'/' hijack keystrokes typed
-  // into a sheet's title/comment field even with CallbackShortcuts (which
-  // otherwise correctly respects focused-field consumption). Tracking
-  // "a sheet is open" explicitly and gating the shortcuts on it sidesteps
-  // that entirely, and is arguably the more correct behavior anyway —
-  // 'n' shouldn't open a second new-task sheet over the first one.
+  // A modal sheet covers this page without taking it out of the key event
+  // chain, so N and / typed into a sheet's text field also arrive here.
   bool _sheetOpen = false;
 
   Future<T?> _showSheet<T>(WidgetBuilder builder) async {
@@ -78,10 +72,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   void _newTaskShortcut() {
     if (_sheetOpen) return;
-    final myId = ref.read(currentMemberStateProvider)?.id;
-    final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
-    final isViewer = myId != null && board.roleOf(myId) == 'viewer';
-    if (!isViewer) _openNewTask(_columns[_activeColumn]);
+    _openNewTask(_columns[_activeColumn]);
   }
 
   void _searchShortcut() {
@@ -90,7 +81,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   }
 
   void _openSearch({bool filters = false}) {
-    final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
+    final board = _board;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SearchScreen(board: board, openFilters: filters),
@@ -98,22 +89,14 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     );
   }
 
+  /// The board as it is now, or as it was when this screen opened if it is not
+  /// in the list any more (archived, or access taken away).
+  Board get _board => ref.read(boardProvider(widget.board.id)) ?? widget.board;
+
   static const _columns = BoardColumnId.values;
-
-  PresenceHeartbeat? _heartbeat;
-
-  @override
-  void initState() {
-    super.initState();
-    final me = ref.read(currentMemberStateProvider);
-    if (me != null) {
-      _heartbeat = PresenceHeartbeat(db: ref.read(firestoreProvider), boardId: widget.board.id, member: me)..start();
-    }
-  }
 
   @override
   void dispose() {
-    _heartbeat?.stop();
     _pageController.dispose();
     super.dispose();
   }
@@ -153,9 +136,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   void _onDrop(TaskDragData data, BoardColumnId column, int fallbackIndex) {
     final index = (_hoverColumn == column ? _hoverIndex : null) ?? fallbackIndex;
-    ref
-        .read(boardTasksProvider(widget.board.id).notifier)
-        .moveTask(taskId: data.taskId, toColumn: column, toIndex: index);
+    ref.attempt(() => ref.read(taskActionsProvider(widget.board.id)).move(data.taskId, column, index));
     _onDragEnd();
   }
 
@@ -183,94 +164,34 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   }
 
   Future<void> _bulkMove(BoardColumnId toColumn) async {
-    final ids = Set<String>.from(_selectedIds);
-    setState(() {
-      _selectionMode = false;
-      _selectedIds.clear();
-    });
-    await ref.read(boardTasksProvider(widget.board.id).notifier).bulkMove(ids, toColumn);
+    final ids = Set.of(_selectedIds);
+    _toggleSelectionMode();
+    await ref.attempt(() => ref.read(bulkTaskActionsProvider(widget.board.id)).move(ids, toColumn));
   }
 
   Future<void> _bulkDelete() async {
-    final count = _selectedIds.length;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete $count task${count == 1 ? '' : 's'}?'),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete', style: TextStyle(color: AppColors.of(context).overdue)),
-          ),
-        ],
-      ),
+    final ids = Set.of(_selectedIds);
+    final tasks = '${ids.length} task${ids.length == 1 ? '' : 's'}';
+    final confirmed = await confirm(
+      context,
+      title: 'Delete $tasks?',
+      body: 'This cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
     );
-    if (confirmed != true || !mounted) return;
-    final ids = Set<String>.from(_selectedIds);
-    final notifier = ref.read(boardTasksProvider(widget.board.id).notifier);
-    setState(() {
-      _selectionMode = false;
-      _selectedIds.clear();
-    });
-
-    if (!await offerUndo('${ids.length} task${ids.length == 1 ? '' : 's'} deleted')) await notifier.bulkDelete(ids);
-  }
-
-  void _exportCsv(Board board) {
-    final tasksByColumn = ref.read(boardTasksProvider(board.id));
-    final csv = buildBoardCsv(board, tasksByColumn);
-    final filename = '${board.name.replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_')}_export.csv';
-    final ok = downloadTextFile(filename, csv);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(ok ? 'Downloaded $filename' : 'Export is only available on web.')));
-  }
-
-  Future<void> _importCsv(Board board) async {
-    // Fires with no `await` before it, same gesture-timing requirement as
-    // the avatar photo picker — pickTextFile's own first statement is the
-    // browser file-dialog call.
-    final text = await pickTextFile(accept: '.csv,text/csv');
-    if (text == null || !mounted) return;
-    try {
-      final rows = parseBoardCsv(text);
-      if (rows.isEmpty) {
-        throw const FormatException('No task rows with a Title were found in that file.');
-      }
-      final result = await ref.read(boardTasksProvider(board.id).notifier).bulkImportTasks(rows, board.members);
-      if (!mounted) return;
-      final count = result.count;
-      if (result.warnings.isEmpty) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Imported $count task${count == 1 ? '' : 's'}.')));
-      } else {
-        final warningCount = result.warnings.length;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Imported $count task${count == 1 ? '' : 's'} — $warningCount need${warningCount == 1 ? 's' : ''} review.',
-            ),
-            duration: const Duration(seconds: 8),
-            persist: false,
-            action: SnackBarAction(
-              label: 'Review',
-              onPressed: () => showImportWarningsDialog(context, result.warnings),
-            ),
-          ),
-        );
-      }
-    } on FormatException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-    }
+    if (!confirmed || !mounted) return;
+    // They may leave the board before the Undo offer runs out.
+    final actions = ref.read(bulkTaskActionsProvider(widget.board.id));
+    final failures = ref.read(failureProvider.notifier);
+    _toggleSelectionMode();
+    if (await offerUndo('$tasks deleted')) return;
+    await failures.attempt(() => actions.delete(ids));
   }
 
   void _openNewTask(BoardColumnId column) {
     final me = ref.read(currentMemberStateProvider);
     if (me == null) return;
-    final board = ref.read(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
+    final board = _board;
     if (board.roleOf(me.id) == 'viewer') return;
     _showSheet<void>(
       (_) => NewTaskSheet(boardId: widget.board.id, initialColumn: column, members: board.members, currentMember: me),
@@ -278,18 +199,20 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   }
 
   void _onMenu(String value, Board board) {
-    if (value == 'invite') {
-      _showSheet<void>((_) => InviteSheet(board: board));
-    } else if (value == 'activity') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ActivityScreen(board: board)));
-    } else if (value == 'settings') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardSettingsScreen(board: board)));
-    } else if (value == 'export') {
-      _exportCsv(board);
-    } else if (value == 'import') {
-      _importCsv(board);
-    } else if (value == 'select') {
-      _toggleSelectionMode();
+    void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    switch (value) {
+      case 'invite':
+        _showSheet<void>((_) => InviteSheet(board: board));
+      case 'activity':
+        open(ActivityScreen(board: board));
+      case 'settings':
+        open(BoardSettingsScreen(board: board));
+      case 'export':
+        exportBoardCsv(context, ref, board);
+      case 'import':
+        importBoardCsv(context, ref, board);
+      case 'select':
+        _toggleSelectionMode();
     }
   }
 
@@ -323,7 +246,8 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final board = ref.watch(boardsProvider).firstWhere((b) => b.id == widget.board.id, orElse: () => widget.board);
+    ref.watch(presenceHeartbeatProvider(widget.board.id));
+    final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
     final tasksByColumn = ref.watch(boardTasksProvider(widget.board.id));
     final presence = ref.watch(presenceProvider(widget.board.id));
     final total = tasksByColumn.values.fold<int>(0, (a, l) => a + l.length);
@@ -402,15 +326,6 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
             ],
           );
 
-    // CallbackShortcuts (not a raw HardwareKeyboard hook, which fires
-    // unconditionally regardless of focus). On Flutter web, a focused
-    // EditableText doesn't reliably mark plain character keys as
-    // "handled" — browser-side text composition inserts the character,
-    // but the key event can still bubble to an ancestor Shortcuts/
-    // CallbackShortcuts — so the real guard against hijacking keystrokes
-    // while typing is the explicit _sheetOpen check inside
-    // _newTaskShortcut/_searchShortcut, not this widget's focus handling
-    // by itself.
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyN): _newTaskShortcut,

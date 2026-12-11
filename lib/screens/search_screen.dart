@@ -9,9 +9,11 @@ import '../providers/board_tasks_provider.dart';
 import '../providers/saved_filters_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/search/search_filter_panel.dart';
 import '../widgets/search/search_hit_row.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
 import 'task_detail_sheet.dart';
 
 /// Real (not decorative) search + filter over a board's tasks: text

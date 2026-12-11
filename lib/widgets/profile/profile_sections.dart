@@ -5,9 +5,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
-import '../app_shell.dart';
 import '../grid_controls.dart';
 import '../oauth_icons.dart';
+import '../shell/page_header.dart';
 
 /// Pieces of the profile screen: the identity block, the guest account
 /// section and the avatar colour dialog. The screen (state, uploads and

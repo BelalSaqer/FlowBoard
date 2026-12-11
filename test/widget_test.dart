@@ -1,12 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
-import 'package:flowboard/providers/auth_provider.dart';
-import 'package:flowboard/providers/profile_provider.dart';
-import 'package:flowboard/screens/auth_gate.dart';
+import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
 import 'package:flowboard/screens/sign_in_screen.dart';

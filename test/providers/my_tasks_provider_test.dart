@@ -1,14 +1,13 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/board_column.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
-import 'package:flowboard/providers/auth_provider.dart';
-import 'package:flowboard/providers/board_tasks_provider.dart';
-import 'package:flowboard/providers/boards_provider.dart';
+import 'package:flowboard/providers/board_actions_provider.dart';
 import 'package:flowboard/providers/my_tasks_provider.dart';
-import 'package:flowboard/providers/profile_provider.dart';
-import 'package:flowboard/screens/auth_gate.dart';
+import 'package:flowboard/providers/session_provider.dart';
+import 'package:flowboard/providers/task_actions_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,21 +31,21 @@ void main() {
     // Keep the autoDispose chain alive across the awaits below.
     container.listen(myTasksProvider, (_, _) {});
 
-    await container.read(boardsProvider.notifier).createBoard('Board A', StoredColors.primary, _alice);
+    await container.read(boardActionsProvider).create('Board A', StoredColors.primary);
     await _settle();
     final boardAId = (await db.collection('boards').where('name', isEqualTo: 'Board A').get()).docs.single.id;
 
-    await container.read(boardsProvider.notifier).createBoard('Board B', StoredColors.primary, _alice);
+    await container.read(boardActionsProvider).create('Board B', StoredColors.primary);
     await _settle();
     final boardBId = (await db.collection('boards').where('name', isEqualTo: 'Board B').get()).docs.single.id;
 
-    final tasksA = container.read(boardTasksProvider(boardAId).notifier);
-    await tasksA.addTask(BoardColumnId.todo, 'For Alice on A', assignee: _alice);
-    await tasksA.addTask(BoardColumnId.todo, 'For Bob on A', assignee: _bob);
+    final tasksA = container.read(taskActionsProvider(boardAId));
+    await tasksA.add(BoardColumnId.todo, 'For Alice on A', assignee: _alice);
+    await tasksA.add(BoardColumnId.todo, 'For Bob on A', assignee: _bob);
     await _settle();
 
-    final tasksB = container.read(boardTasksProvider(boardBId).notifier);
-    await tasksB.addTask(BoardColumnId.inProgress, 'For Alice on B', assignee: _alice);
+    final tasksB = container.read(taskActionsProvider(boardBId));
+    await tasksB.add(BoardColumnId.inProgress, 'For Alice on B', assignee: _alice);
     await _settle();
 
     final refs = container.read(myTasksProvider);
@@ -67,19 +66,19 @@ void main() {
     addTearDown(container.dispose);
     container.listen(myTasksProvider, (_, _) {});
 
-    await container.read(boardsProvider.notifier).createBoard('Board A', StoredColors.primary, _alice);
+    await container.read(boardActionsProvider).create('Board A', StoredColors.primary);
     await _settle();
     final boardId = (await db.collection('boards').where('name', isEqualTo: 'Board A').get()).docs.single.id;
-    final tasks = container.read(boardTasksProvider(boardId).notifier);
+    final tasks = container.read(taskActionsProvider(boardId));
 
-    await tasks.addTask(BoardColumnId.todo, 'No due date', assignee: _alice);
-    await tasks.addTask(
+    await tasks.add(BoardColumnId.todo, 'No due date', assignee: _alice);
+    await tasks.add(
       BoardColumnId.todo,
       'Overdue',
       assignee: _alice,
       dueDate: DateTime.now().subtract(const Duration(days: 2)),
     );
-    await tasks.addTask(
+    await tasks.add(
       BoardColumnId.todo,
       'Due soon',
       assignee: _alice,

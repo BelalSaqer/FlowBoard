@@ -2,22 +2,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board.dart';
-import '../domain/models/board_template.dart';
-import '../domain/models/member.dart';
 import '../domain/rules/board_lists.dart';
-import '../domain/rules/invite_link.dart';
-import '../domain/stored_colors.dart';
+import '../providers/board_actions_provider.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
+import '../providers/failure_provider.dart';
+import '../providers/presence_provider.dart';
+import '../providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/identity_colors.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/board_card.dart';
+import '../widgets/boards/create_board_dialog.dart';
+import '../widgets/boards/join_by_link_dialog.dart';
 import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
-import 'auth_gate.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/shell_tabs.dart';
 import 'board_detail_screen.dart';
 
 enum _BoardsFilter { all, shared, archived }
@@ -33,25 +34,11 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
   _BoardsFilter _filter = _BoardsFilter.all;
   String _query = '';
   bool _phoneSearch = false;
-  Future<List<Board>>? _archived;
-
-  Future<List<Board>> _loadArchived() {
-    final uid = ref.read(currentMemberStateProvider)?.id;
-    if (uid == null) return Future.value(const []);
-    return ref.read(boardsProvider.notifier).fetchArchivedBoards(uid);
-  }
-
-  void _setFilter(_BoardsFilter f) {
-    setState(() {
-      _filter = f;
-      if (f == _BoardsFilter.archived) _archived = _loadArchived();
-    });
-  }
 
   Future<void> _restore(Board board) async {
-    await ref.read(boardsProvider.notifier).unarchiveBoard(board.id);
-    if (!mounted) return;
-    setState(() => _archived = _loadArchived());
+    final restored = await ref.attempt(() => ref.read(boardActionsProvider).unarchive(board.id));
+    if (!restored || !mounted) return;
+    ref.invalidate(archivedBoardsProvider);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Restored "${board.name}"')));
   }
 
@@ -72,7 +59,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
 
     final segmented = GridSegmented<_BoardsFilter>(
       selected: _filter,
-      onChanged: _setFilter,
+      onChanged: (f) => setState(() => _filter = f),
       expand: !desktop,
       height: desktop ? 40 : 46,
       segments: [
@@ -90,30 +77,29 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: BoardsEmptyState(
-              onCreateBoard: () => _showCreateBoardDialog(context, ref),
-              onJoinWithLink: () => _showJoinByLinkDialog(context, ref),
-            ),
+            child: BoardsEmptyState(onCreateBoard: _createBoard, onJoinWithLink: _joinByLink),
           ),
         ),
       );
     } else if (_filter == _BoardsFilter.archived) {
-      content = FutureBuilder<List<Board>>(
-        future: _archived,
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return Padding(
+      content = ref
+          .watch(archivedBoardsProvider)
+          .when(
+            data: (archived) {
+              final list = archived.where(_matches).toList();
+              if (list.isEmpty) return _Note(text: 'No archived boards.', desktop: desktop);
+              return Column(
+                children: [
+                  for (final b in list) ArchivedBoardRow(board: b, phone: !desktop, onRestore: () => _restore(b)),
+                ],
+              );
+            },
+            loading: () => Padding(
               padding: const EdgeInsets.all(32),
               child: Center(child: CircularProgressIndicator(color: c.ink)),
-            );
-          }
-          final list = snap.data!.where(_matches).toList();
-          if (list.isEmpty) return _Note(text: 'No archived boards.', desktop: desktop);
-          return Column(
-            children: [for (final b in list) ArchivedBoardRow(board: b, phone: !desktop, onRestore: () => _restore(b))],
+            ),
+            error: (_, _) => _Note(text: "Couldn't load the archived boards.", desktop: desktop),
           );
-        },
-      );
     } else if (visible.isEmpty) {
       content = _Note(
         text: _query.isNotEmpty
@@ -174,11 +160,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                     ),
                   ),
                   if (!showEmpty) ...[segmented, const SizedBox(width: 20)],
-                  SignalButton(
-                    label: 'New board',
-                    icon: Icons.add,
-                    onPressed: () => _showCreateBoardDialog(context, ref),
-                  ),
+                  SignalButton(label: 'New board', icon: Icons.add, onPressed: _createBoard),
                 ],
               ),
             ),
@@ -193,7 +175,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
 
     return AppShell(
       active: ShellTab.boards,
-      floatingActionButton: SignalFab(label: 'New board', onPressed: () => _showCreateBoardDialog(context, ref)),
+      floatingActionButton: SignalFab(label: 'New board', onPressed: _createBoard),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),
         children: [
@@ -236,22 +218,11 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
     );
   }
 
-  void _showCreateBoardDialog(BuildContext context, WidgetRef ref) {
-    final me = ref.read(currentMemberStateProvider);
-    if (me == null) return;
-    showDialog<void>(
-      context: context,
-      builder: (_) => _CreateBoardDialog(creator: me),
-    );
-  }
+  void _createBoard() => showDialog<void>(context: context, builder: (_) => const CreateBoardDialog());
 
-  void _showJoinByLinkDialog(BuildContext context, WidgetRef ref) {
-    final me = ref.read(currentMemberStateProvider);
-    if (me == null) return;
-    showDialog<void>(
-      context: context,
-      builder: (_) => _JoinByLinkDialog(me: me),
-    );
+  Future<void> _joinByLink() async {
+    final board = await showDialog<Board>(context: context, builder: (_) => const JoinByLinkDialog());
+    if (board != null && mounted) _openBoard(board);
   }
 }
 
@@ -266,211 +237,6 @@ class _Note extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: desktop ? 16 : 20, vertical: 24),
       child: Text(text, style: AppTextStyles.body(color: c.muted)),
-    );
-  }
-}
-
-class _JoinByLinkDialog extends ConsumerStatefulWidget {
-  final Member me;
-  const _JoinByLinkDialog({required this.me});
-
-  @override
-  ConsumerState<_JoinByLinkDialog> createState() => _JoinByLinkDialogState();
-}
-
-class _JoinByLinkDialogState extends ConsumerState<_JoinByLinkDialog> {
-  final _controller = TextEditingController();
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _join() async {
-    final boardId = boardIdFromInvite(_controller.text);
-    if (boardId == null) {
-      setState(() => _error = 'Paste an invite link to continue.');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final board = await ref.read(boardsProvider.notifier).joinBoardByLink(boardId, widget.me);
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = e is StateError ? e.message : 'That link doesn\'t look right — check it and try again.';
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return AlertDialog(
-      title: Text('Join with an invite link', style: AppTextStyles.heading(color: c.ink)),
-      content: SizedBox(
-        width: 380,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Invite link', style: AppTextStyles.smallStrong(color: c.ink)),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              style: AppTextStyles.bodyLarge(color: c.ink),
-              decoration: InputDecoration(hintText: inviteLink('...')),
-              onSubmitted: (_) => _join(),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(_error!, style: AppTextStyles.small(color: c.overdue)),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        SignalButton(label: 'Join', onPressed: _busy ? null : _join, busy: _busy),
-      ],
-    );
-  }
-}
-
-class _CreateBoardDialog extends ConsumerStatefulWidget {
-  final Member creator;
-  const _CreateBoardDialog({required this.creator});
-
-  @override
-  ConsumerState<_CreateBoardDialog> createState() => _CreateBoardDialogState();
-}
-
-class _CreateBoardDialogState extends ConsumerState<_CreateBoardDialog> {
-  final _controller = TextEditingController();
-  Color _color = StoredColors.primary;
-  BoardTemplate _template = boardTemplates.first;
-  bool _submitting = false;
-
-  static const _palette = [
-    StoredColors.primary,
-    StoredColors.priorityHigh,
-    StoredColors.priorityMedium,
-    StoredColors.priorityLow,
-    StoredColors.accentPink,
-  ];
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_controller.text.trim().isEmpty || _submitting) return;
-    setState(() => _submitting = true);
-    await ref
-        .read(boardsProvider.notifier)
-        .createBoard(_controller.text, _color, widget.creator, templateTasks: _template.tasks);
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return AlertDialog(
-      title: Text('New board', style: AppTextStyles.heading(color: c.ink)),
-      content: SizedBox(
-        width: 380,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Name', style: AppTextStyles.smallStrong(color: c.ink)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                style: AppTextStyles.bodyLarge(color: c.ink),
-                decoration: const InputDecoration(hintText: 'Board name'),
-                onSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 18),
-              Text('Colour', style: AppTextStyles.smallStrong(color: c.ink)),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  for (final stored in _palette)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Semantics(
-                        button: true,
-                        selected: _color == stored,
-                        label: 'Board colour',
-                        child: InkWell(
-                          onTap: () => setState(() => _color = stored),
-                          borderRadius: BorderRadius.circular(AppRadii.tag),
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: _color == stored ? c.ink : Colors.transparent, width: 2),
-                              borderRadius: BorderRadius.circular(AppRadii.tag),
-                            ),
-                            child: ColoredBox(color: displayColor(stored)),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Text('Starting point', style: AppTextStyles.smallStrong(color: c.ink)),
-              const SizedBox(height: 8),
-              for (final t in boardTemplates)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: InkWell(
-                    onTap: () => setState(() => _template = t),
-                    borderRadius: BorderRadius.circular(AppRadii.card),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: _template == t ? c.lane : Colors.transparent,
-                        border: Border.all(color: _template == t ? c.ink : c.line, width: _template == t ? 2 : 1),
-                        borderRadius: BorderRadius.circular(AppRadii.card),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(t.name, style: AppTextStyles.bodyStrong(color: c.ink)),
-                          Text(t.description, style: AppTextStyles.small(color: c.muted)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: _submitting ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        SignalButton(label: 'Create', onPressed: _submitting ? null : _submit, busy: _submitting),
-      ],
     );
   }
 }

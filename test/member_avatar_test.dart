@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
-import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/theme/identity_colors.dart';
 import 'package:flowboard/widgets/member_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

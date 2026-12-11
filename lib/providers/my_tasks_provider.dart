@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/models/board.dart';
 import '../domain/models/task_card.dart';
 import '../domain/rules/task_urgency.dart';
-import '../screens/auth_gate.dart';
 import 'board_tasks_provider.dart';
 import 'boards_provider.dart';
+import 'session_provider.dart';
 
 class BoardTaskRef {
   final Board board;

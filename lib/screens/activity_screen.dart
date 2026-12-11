@@ -10,7 +10,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
-import '../widgets/app_shell.dart';
+import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
+import '../widgets/shell/shell_tabs.dart';
 
 class ActivityScreen extends ConsumerWidget {
   final Board board;

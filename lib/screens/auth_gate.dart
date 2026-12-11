@@ -1,23 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/models/member.dart';
+import '../domain/failures.dart';
 import '../platform/deep_link.dart';
-import '../providers/auth_provider.dart';
-import '../providers/boards_provider.dart';
-import '../providers/profile_provider.dart';
+import '../providers/board_members_provider.dart';
+import '../providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/app_keys.dart';
 import '../widgets/grid_controls.dart';
 import 'board_detail_screen.dart';
 import 'boards_list_screen.dart';
 import 'sign_in_screen.dart';
 import 'splash_screen.dart';
-
-/// Holds the resolved current-user [Member] once sign-in + profile
-/// resolution complete, so the rest of the app can read it synchronously
-/// instead of threading async state through every provider.
-final currentMemberStateProvider = StateProvider<Member?>((ref) => null);
 
 /// Routes between the sign-in screen and the app based on real Firebase
 /// Auth state, then resolves the signed-in user's profile before
@@ -52,7 +47,7 @@ class _ProfileGate extends ConsumerWidget {
             ref.read(currentMemberStateProvider.notifier).state = m;
           }
           if (joinBoardId != null) {
-            await _handleJoinLink(ref, joinBoardId, m);
+            await _handleJoinLink(ref, joinBoardId);
           }
         });
         return const BoardsListScreen();
@@ -62,18 +57,15 @@ class _ProfileGate extends ConsumerWidget {
     );
   }
 
-  // Uses the app-level navigatorKey/scaffoldMessengerKey rather than a
-  // widget's BuildContext: this fires from a provider callback that can
-  // outlive whichever specific Element happened to be build()ing when it
-  // was scheduled, so there's no single BuildContext guaranteed to still
-  // be mounted after the network round-trip to Firestore.
-  Future<void> _handleJoinLink(WidgetRef ref, String boardId, Member me) async {
+  // Uses the app's navigator and messenger, not a BuildContext: by the time
+  // Firestore answers, the widget that asked may be gone.
+  Future<void> _handleJoinLink(WidgetRef ref, String boardId) async {
     try {
-      final board = await ref.read(boardsProvider.notifier).joinBoardByLink(boardId, me);
+      final board = await ref.read(boardMembersProvider).joinByLink(boardId);
       navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
-    } catch (e) {
+    } on AppFailure catch (failure) {
       scaffoldMessengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text(e is StateError ? e.message : 'Couldn\'t open that invite link.')),
+        SnackBar(content: Text(failure is ValidationFailure ? failure.message : "Couldn't open that invite link.")),
       );
     }
   }
@@ -101,7 +93,7 @@ class _ErrorScreen extends StatelessWidget {
                 Text('Could not connect to Firebase', style: AppTextStyles.heading(color: c.ink)),
                 const SizedBox(height: 8),
                 Text(
-                  '$error',
+                  failureMessage(error),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.small(color: c.muted),
                 ),

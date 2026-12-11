@@ -1,140 +1,71 @@
-import 'dart:math';
+import 'dart:ui' show Color;
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/demo/personas.dart';
-import '../data/firestore/mappers.dart';
-import '../domain/models/member.dart';
+import '../data/repositories/auth_repository.dart';
+import '../data/repositories/profile_repository.dart';
+import '../data/repositories/repository_providers.dart';
+import '../domain/failures.dart';
+import '../domain/models/user_profile.dart';
 import '../domain/rules/names.dart';
-import '../domain/stored_colors.dart';
-import 'auth_provider.dart';
+import 'session_provider.dart';
 
-final firestoreProvider = Provider<FirebaseFirestore>((ref) => FirebaseFirestore.instance);
+/// One person's bio, photo and username.
+final userProfileProvider = StreamProvider.autoDispose.family<UserProfile, String>(
+  (ref, uid) => ref.watch(profileRepositoryProvider).watchProfile(uid),
+);
 
-/// Ensures a `users/{uid}` profile document exists for the signed-in user
-/// and resolves to that user's [Member] representation. Anonymous users
-/// get a random persona (name/initials/color) so a handful of guest tabs
-/// look like distinct collaborators; real accounts use their Google
-/// display name with a color derived deterministically from their uid.
-final currentMemberProvider = FutureProvider<Member>((ref) async {
-  final user = await ref.watch(authStateProvider.future);
-  if (user == null) {
-    throw StateError('currentMemberProvider read while signed out');
+/// One person's avatar photo. `MemberAvatar` watches it, so a new photo shows
+/// everywhere at once without being copied into every document that names them.
+final memberPhotoProvider = StreamProvider.autoDispose.family<String?, String>(
+  (ref, uid) => ref.watch(profileRepositoryProvider).watchPhoto(uid),
+);
+
+/// Changes to the signed-in person's own profile. Every method throws an
+/// [AppFailure] when it fails.
+class ProfileActions {
+  final ProfileRepository _profiles;
+  final AuthRepository _auth;
+  final String uid;
+
+  /// Reads the member again after their name or colour changed.
+  final void Function() _refreshMember;
+
+  ProfileActions(this._profiles, this._auth, this.uid, this._refreshMember);
+
+  Future<void> rename(String name) async {
+    await _profiles.setName(uid, name, initialsFor(name));
+    _refreshMember();
   }
 
-  final db = ref.watch(firestoreProvider);
-  final docRef = db.collection('users').doc(user.uid);
-  final email = user.email?.trim().toLowerCase();
-  final existing = await docRef.get();
-  if (existing.exists) {
-    // Backfill email for accounts created before invite-by-email existed.
-    if (email != null && email.isNotEmpty && existing.data()?['email'] != email) {
-      await docRef.set({'email': email}, SetOptions(merge: true));
-    }
-    return memberFromMap(existing.data()!);
+  Future<void> recolor(Color color) async {
+    await _profiles.setColor(uid, color);
+    _refreshMember();
   }
 
-  final Member member;
-  if (user.isAnonymous) {
-    final persona = personaPool[Random().nextInt(personaPool.length)];
-    member = Member(id: user.uid, name: persona.name, initials: persona.initials, color: persona.color);
-  } else {
-    final name = (user.displayName?.trim().isNotEmpty ?? false) ? user.displayName!.trim() : 'Member';
-    member = Member(
-      id: user.uid,
-      name: name,
-      initials: initialsFor(name),
-      color: StoredColors.avatarPalette[user.uid.hashCode.abs() % StoredColors.avatarPalette.length],
-    );
+  Future<void> setBio(String bio) => _profiles.setBio(uid, bio);
+
+  /// [photo] is a base64 JPEG; null removes the current one.
+  Future<void> setPhoto(String? photo) => _profiles.setPhoto(uid, photo);
+
+  /// Returns the username as it was stored.
+  Future<String> claimUsername(String username, {String? previous}) async {
+    await _profiles.claimUsername(uid, username, previous: previous);
+    return normalizeUsername(username);
   }
 
-  await docRef.set({
-    ...memberToMap(member),
-    if (email != null && email.isNotEmpty) 'email': email,
-    'createdAt': FieldValue.serverTimestamp(),
-  });
-  return member;
-});
-
-/// Looks up a signed-in user by their stored email (Google accounts
-/// only — guests have none). Returns null if no account matches.
-Future<Member?> findMemberByEmail(FirebaseFirestore db, String email) async {
-  final normalized = email.trim().toLowerCase();
-  if (normalized.isEmpty) return null;
-  final snap = await db.collection('users').where('email', isEqualTo: normalized).limit(1).get();
-  if (snap.docs.isEmpty) return null;
-  return memberFromMap(snap.docs.first.data());
+  /// Turns the guest account into a Google account.
+  Future<void> linkGoogle() async {
+    await _auth.linkGoogle();
+    _refreshMember();
+  }
 }
 
-/// Looks up a signed-in user by their reserved username (works for any
-/// account type, including guests, since a username isn't tied to an
-/// email provider). Returns null if no account matches.
-Future<Member?> findMemberByUsername(FirebaseFirestore db, String username) async {
-  final normalized = username.trim().toLowerCase();
-  if (normalized.isEmpty) return null;
-  final mapping = await db.collection('usernames').doc(normalized).get();
-  if (!mapping.exists) return null;
-  final uid = mapping.data()!['uid'] as String;
-  final userDoc = await db.collection('users').doc(uid).get();
-  if (!userDoc.exists) return null;
-  return memberFromMap(userDoc.data()!);
-}
-
-final _usernamePattern = RegExp(r'^[a-z0-9_]{3,20}$');
-
-/// Attempts to reserve [desired] for [uid], releasing [previousUsername]
-/// (if any) once the new one is secured. Returns null on success, or a
-/// user-facing error string. The reservation doc's `create`-only rule is
-/// what actually makes this race-safe against two users claiming the
-/// same name at once — the pre-check here is just for a nicer error
-/// message on the common case.
-Future<String?> claimUsername(FirebaseFirestore db, String uid, String desired, {String? previousUsername}) async {
-  final normalized = desired.trim().toLowerCase();
-  if (!_usernamePattern.hasMatch(normalized)) {
-    return 'Usernames must be 3-20 characters: letters, numbers, and underscores only.';
-  }
-  if (normalized == previousUsername) return null;
-
-  final ref = db.collection('usernames').doc(normalized);
-  final existing = await ref.get();
-  if (existing.exists) {
-    // Reserved by someone else: a real conflict. Reserved by this same
-    // uid already: most likely a previous attempt got interrupted after
-    // claiming the name but before finishing (e.g. the tab closed) —
-    // treat it as success rather than telling the user their own name
-    // is taken and leaving them unable to ever use it.
-    if (existing.data()?['uid'] != uid) {
-      return 'That username is already taken.';
-    }
-  } else {
-    try {
-      await ref.set({'uid': uid});
-    } catch (_) {
-      return 'That username is already taken.';
-    }
-  }
-  if (previousUsername != null && previousUsername.isNotEmpty && previousUsername != normalized) {
-    try {
-      await db.collection('usernames').doc(previousUsername).delete();
-    } catch (e) {
-      // Best-effort cleanup of the old reservation — not fatal if it
-      // fails (the new username is already claimed either way), but
-      // logged so an old username silently never getting released isn't
-      // completely invisible.
-      debugPrint('claimUsername: failed to release previous username "$previousUsername": $e');
-    }
-  }
-  await db.collection('users').doc(uid).set({'username': normalized}, SetOptions(merge: true));
-  return null;
-}
-
-/// Live avatar photo for [uid], watched by [MemberAvatar] so a photo set
-/// on the profile screen shows up everywhere that member is rendered —
-/// task cards, comments, presence, invite lists — without needing to be
-/// denormalized into every place a [Member] snapshot is stored.
-final memberPhotoProvider = StreamProvider.autoDispose.family<String?, String>((ref, uid) {
-  final db = ref.watch(firestoreProvider);
-  return db.collection('users').doc(uid).snapshots().map((s) => s.data()?['photoBase64'] as String?);
-});
+final profileActionsProvider = Provider.autoDispose.family<ProfileActions, String>(
+  (ref, uid) => ProfileActions(
+    ref.watch(profileRepositoryProvider),
+    ref.watch(authRepositoryProvider),
+    uid,
+    () => ref.container.invalidate(currentMemberProvider),
+  ),
+);

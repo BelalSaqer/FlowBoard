@@ -1,25 +1,31 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image/image.dart' as img;
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
+import '../domain/models/member.dart';
 import '../domain/models/task_card.dart';
 import '../domain/rules/edit_conflict.dart';
+import '../platform/photo_picker.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
+import '../providers/failure_provider.dart';
+import '../providers/session_provider.dart';
+import '../providers/subtask_suggestions_provider.dart';
+import '../providers/task_actions_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/rich_text_content.dart';
 import '../widgets/task_sheet/task_discussion.dart';
 import '../widgets/task_sheet/task_image_well.dart';
 import '../widgets/task_sheet/task_properties.dart';
 import '../widgets/task_sheet/task_subtasks.dart';
 import '../widgets/undo_snack_bar.dart';
-import 'auth_gate.dart';
 
 const _maxAttachmentBytes = 120 * 1024;
 
@@ -79,7 +85,7 @@ class TaskDetailSheet extends ConsumerStatefulWidget {
 
 class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
   final _commentController = TextEditingController();
-  bool _aiLoading = false;
+  bool _suggesting = false;
 
   // Snapshot of `updatedAt` as of opening this sheet. A later `updatedAt`
   // from someone other than the current user is a real concurrent edit,
@@ -93,63 +99,15 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     super.dispose();
   }
 
-  // Direct-tap, no intermediate dialog — same browser-gesture requirement
-  // as the profile photo picker: `pickImage()` has to fire with no
-  // `await` gap from the tap or the native file dialog silently no-ops.
-  Future<void> _addAttachment(TaskCard task) async {
-    if (task.attachments.length >= BoardTasksNotifier.maxAttachments) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Up to ${BoardTasksNotifier.maxAttachments} attachments per task.')));
-      return;
-    }
-    XFile? file;
-    try {
-      file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not open the photo picker: $e')));
-      }
-      return;
-    }
-    if (file == null || !mounted) return;
+  TaskActions get _actions => ref.read(taskActionsProvider(widget.boardId));
 
-    final bytes = await file.readAsBytes();
-    final decoded = img.decodeImage(bytes);
-    if (decoded == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('That file could not be read as an image.')));
-      }
-      return;
+  Future<void> _addAttachment(TaskCard task) => ref.attempt(() async {
+    if (task.attachments.length >= TaskActions.maxAttachments) {
+      throw const ValidationFailure('Up to ${TaskActions.maxAttachments} attachments per task.');
     }
-
-    final longestSide = decoded.width > decoded.height ? decoded.width : decoded.height;
-    final resized = longestSide > 256
-        ? img.copyResize(
-            decoded,
-            width: decoded.width >= decoded.height ? 256 : null,
-            height: decoded.height > decoded.width ? 256 : null,
-          )
-        : decoded;
-
-    var quality = 80;
-    var jpg = img.encodeJpg(resized, quality: quality);
-    while (jpg.length > _maxAttachmentBytes && quality > 20) {
-      quality -= 15;
-      jpg = img.encodeJpg(resized, quality: quality);
-    }
-    if (jpg.length > _maxAttachmentBytes) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('That image is too large even after compression — try a different one.')),
-        );
-      }
-      return;
-    }
-
-    await ref.read(boardTasksProvider(widget.boardId).notifier).addAttachment(task.id, base64Encode(jpg));
-  }
+    final image = await pickPhoto(noun: 'image', maxBytes: _maxAttachmentBytes, quality: 80);
+    if (image != null && mounted) await _actions.addAttachment(task.id, image);
+  });
 
   void _viewAttachment(String base64Image, bool canEdit, TaskCard task) {
     showDialog<void>(
@@ -173,7 +131,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       style: IconButton.styleFrom(backgroundColor: Colors.black54),
                       icon: const Icon(Icons.delete_outline, color: Colors.white, size: 18),
                       onPressed: () {
-                        ref.read(boardTasksProvider(widget.boardId).notifier).removeAttachment(task.id, base64Image);
+                        ref.attempt(() => _actions.removeAttachment(task.id, base64Image));
                         Navigator.of(context).pop();
                       },
                     ),
@@ -192,40 +150,50 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     );
   }
 
-  Future<void> _runAi() async {
-    setState(() => _aiLoading = true);
-    await ref.read(boardTasksProvider(widget.boardId).notifier).generateAiSubtasks(widget.taskId);
-    if (mounted) setState(() => _aiLoading = false);
+  Future<void> _suggestSubtasks(TaskCard task) async {
+    setState(() => _suggesting = true);
+    await ref.attempt(() => ref.read(subtaskSuggestionsProvider(widget.boardId)).addTo(task));
+    if (mounted) setState(() => _suggesting = false);
   }
 
-  Future<void> _delete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete task?'),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete', style: TextStyle(color: AppColors.of(context).overdue)),
-          ),
-        ],
-      ),
+  Future<void> _delete(TaskCard task) async {
+    final confirmed = await confirm(
+      context,
+      title: 'Delete task?',
+      body: 'This cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
     );
-    if (confirmed != true || !mounted) return;
-    final notifier = ref.read(boardTasksProvider(widget.boardId).notifier);
-    final title = notifier.taskById(widget.taskId)?.title ?? 'Task';
-    Navigator.of(context).maybePop();
-
-    if (!await offerUndo('"$title" deleted')) await notifier.deleteTask(widget.taskId);
+    if (!confirmed || !mounted) return;
+    // This sheet, and its ref, are gone by the time the Undo offer runs out.
+    final actions = _actions;
+    final failures = ref.read(failureProvider.notifier);
+    unawaited(Navigator.of(context).maybePop());
+    if (await offerUndo('"${task.title}" deleted')) return;
+    await failures.attempt(() => actions.delete(task.id));
   }
 
   void _setStatus(BoardColumnId column) {
-    final tasks = ref.read(boardTasksProvider(widget.boardId));
-    ref
-        .read(boardTasksProvider(widget.boardId).notifier)
-        .moveTask(taskId: widget.taskId, toColumn: column, toIndex: tasks[column]?.length ?? 0);
+    final end = ref.read(boardTasksProvider(widget.boardId))[column]?.length ?? 0;
+    ref.attempt(() => _actions.move(widget.taskId, column, end));
+  }
+
+  void _toggleLabel(TaskCard task, String label) {
+    final labels = task.labels.contains(label)
+        ? [
+            for (final l in task.labels)
+              if (l != label) l,
+          ]
+        : [...task.labels, label];
+    ref.attempt(() => _actions.setLabels(task.id, labels));
+  }
+
+  Future<void> _comment(TaskCard task, List<Member> boardMembers) async {
+    final text = _commentController.text;
+    _commentController.clear();
+    final sent = await ref.attempt(() => _actions.comment(task.id, text, boardMembers: boardMembers));
+    // Nobody should have to type it twice.
+    if (!sent && mounted && _commentController.text.isEmpty) _commentController.text = text;
   }
 
   @override
@@ -233,20 +201,17 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final c = AppColors.of(context);
     final desktop = AppBreakpoints.isDesktop(context);
     final pad = desktop ? 32.0 : 20.0;
-    final notifier = ref.read(boardTasksProvider(widget.boardId).notifier);
     ref.watch(boardTasksProvider(widget.boardId));
-    final task = notifier.taskById(widget.taskId);
-    final taskDoc = notifier.taskDocById(widget.taskId);
+    final taskDoc = ref.read(boardTasksProvider(widget.boardId).notifier).taskDoc(widget.taskId);
+    if (taskDoc == null) return const SizedBox.shrink();
 
-    if (task == null) return const SizedBox.shrink();
-
-    final boardMatches = ref.watch(boardsProvider).where((b) => b.id == widget.boardId);
-    final board = boardMatches.isEmpty ? null : boardMatches.first;
+    final task = taskDoc.task;
+    final board = ref.watch(boardProvider(widget.boardId));
     final myId = ref.watch(currentMemberStateProvider)?.id;
     final canEdit = board == null || myId == null || board.roleOf(myId) != 'viewer';
 
     if (!_baselineCaptured) {
-      _baselineUpdatedAt = taskDoc?.updatedAt;
+      _baselineUpdatedAt = taskDoc.updatedAt;
       _baselineCaptured = true;
     }
 
@@ -266,7 +231,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           ),
         TaskSheetHeader(
           breadcrumb: breadcrumb,
-          onDelete: canEdit ? _delete : null,
+          onDelete: canEdit ? () => _delete(task) : null,
           onClose: () => Navigator.of(context).maybePop(),
         ),
         Expanded(
@@ -292,12 +257,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   task: task,
                   canEdit: canEdit,
                   onStatus: _setStatus,
-                  onToggleLabel: (l) {
-                    final next = task.labels.contains(l)
-                        ? (List<String>.from(task.labels)..remove(l))
-                        : (List<String>.from(task.labels)..add(l));
-                    notifier.setLabels(task.id, next);
-                  },
+                  onToggleLabel: (label) => _toggleLabel(task, label),
                 ),
                 const SizedBox(height: 20),
                 Text('Description', style: sheetSectionStyle(c)),
@@ -312,7 +272,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 TaskImageWell(
                   attachments: task.attachments,
                   canEdit: canEdit,
-                  canAddMore: task.attachments.length < BoardTasksNotifier.maxAttachments,
+                  canAddMore: task.attachments.length < TaskActions.maxAttachments,
                   height: desktop ? 190 : 150,
                   onAdd: () => _addAttachment(task),
                   onView: (b64) => _viewAttachment(b64, canEdit, task),
@@ -321,9 +281,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 TaskSubtasks(
                   task: task,
                   canEdit: canEdit,
-                  loading: _aiLoading,
-                  onSuggest: _runAi,
-                  onToggle: canEdit ? (id) => notifier.toggleSubtask(task.id, id) : null,
+                  loading: _suggesting,
+                  onSuggest: () => _suggestSubtasks(task),
+                  onToggle: canEdit ? (id) => ref.attempt(() => _actions.toggleSubtask(task.id, id)) : null,
                 ),
                 const SizedBox(height: 22),
                 TaskComments(comments: task.comments),
@@ -336,10 +296,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           TaskComposer(
             controller: _commentController,
             horizontalPadding: pad,
-            onSend: () {
-              notifier.addComment(task.id, _commentController.text, boardMembers: board?.members ?? const []);
-              _commentController.clear();
-            },
+            onSend: () => _comment(task, board?.members ?? const []),
           ),
       ],
     );
