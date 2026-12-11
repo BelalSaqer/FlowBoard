@@ -1,14 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/activity_entry.dart';
-import '../models/board.dart';
-import '../models/board_column.dart';
-import '../models/comment.dart';
-import '../models/member.dart';
-import '../models/priority.dart';
-import '../models/subtask.dart';
-import '../models/task_card.dart';
+import '../../domain/models/activity_entry.dart';
+import '../../domain/models/board.dart';
+import '../../domain/models/board_column.dart';
+import '../../domain/models/comment.dart';
+import '../../domain/models/member.dart';
+import '../../domain/models/priority.dart';
+import '../../domain/models/subtask.dart';
+import '../../domain/models/task_card.dart';
+import '../../domain/models/task_doc.dart';
 
 Map<String, dynamic> memberToMap(Member m) => {
   'id': m.id,
@@ -115,19 +116,6 @@ Priority priorityFromString(String s) => Priority.values.firstWhere(
     return Priority.medium;
   },
 );
-
-/// A task document also carries `order` (fractional index within its
-/// column, used for drag-reordering) and `updatedBy` (who last wrote to
-/// it, used for conflict detection) — both read here but not modeled on
-/// [TaskCard] itself, since they're sync-layer concerns, not UI state.
-class TaskDoc {
-  final TaskCard task;
-  final double order;
-  final Member? updatedBy;
-  final DateTime? updatedAt;
-
-  const TaskDoc({required this.task, required this.order, this.updatedBy, this.updatedAt});
-}
 
 TaskDoc taskDocFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
   final data = doc.data()!;

@@ -1,6 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/profile_provider.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
         'id': 'alice',
         'name': 'Alice',
         'initials': 'AL',
-        'color': AppColors.primary.toARGB32(),
+        'color': StoredColors.primary.toARGB32(),
       });
 
       final error = await claimUsername(db, 'alice', 'AliceW');

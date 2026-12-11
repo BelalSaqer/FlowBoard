@@ -1,13 +1,13 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flowboard/models/member.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/notifications_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/screens/auth_gate.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
+const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
 
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 10));
 
@@ -23,7 +23,7 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await db.collection('users').doc('alice').collection('notifications').add({
           'type': 'comment',
-          'actor': {'id': 'bob', 'name': 'Bob', 'initials': 'BO', 'color': AppColors.priorityHigh.toARGB32()},
+          'actor': {'id': 'bob', 'name': 'Bob', 'initials': 'BO', 'color': StoredColors.priorityHigh.toARGB32()},
           'boardId': 'board-1',
           'taskId': 'task-$i',
           'taskTitle': 'Task $i',
@@ -35,7 +35,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await db.collection('users').doc('alice').collection('notifications').add({
           'type': 'comment',
-          'actor': {'id': 'bob', 'name': 'Bob', 'initials': 'BO', 'color': AppColors.priorityHigh.toARGB32()},
+          'actor': {'id': 'bob', 'name': 'Bob', 'initials': 'BO', 'color': StoredColors.priorityHigh.toARGB32()},
           'boardId': 'board-1',
           'taskId': 'read-task-$i',
           'taskTitle': 'Read task $i',

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/deep_link.dart';
+import '../platform/deep_link.dart';
 
 /// Shows "[message]" with an Undo button for five seconds. True if Undo was
 /// tapped.

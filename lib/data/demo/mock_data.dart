@@ -1,11 +1,11 @@
-import '../models/activity_entry.dart';
-import '../models/board.dart';
-import '../models/board_column.dart';
-import '../models/comment.dart';
-import '../models/member.dart';
-import '../models/priority.dart';
-import '../models/task_card.dart';
-import '../theme/app_colors.dart';
+import '../../domain/models/activity_entry.dart';
+import '../../domain/models/board.dart';
+import '../../domain/models/board_column.dart';
+import '../../domain/models/comment.dart';
+import '../../domain/models/member.dart';
+import '../../domain/models/priority.dart';
+import '../../domain/models/task_card.dart';
+import '../../domain/stored_colors.dart';
 
 /// Static seed data standing in for the Firestore-backed repository.
 /// Swap this out for real-time Firestore streams once the Firebase
@@ -14,12 +14,12 @@ import '../theme/app_colors.dart';
 class MockData {
   MockData._();
 
-  static const ana = Member(id: 'ar', name: 'Ana Ruiz', initials: 'AR', color: AppColors.primary);
-  static const milo = Member(id: 'ms', name: 'Milo Sato', initials: 'MS', color: AppColors.priorityHigh);
-  static const jun = Member(id: 'jl', name: 'Jun Lee', initials: 'JL', color: AppColors.priorityLow);
-  static const rae = Member(id: 'rk', name: 'Rae Kim', initials: 'RK', color: AppColors.priorityMedium);
-  static const theo = Member(id: 'tc', name: 'Theo Cole', initials: 'TC', color: AppColors.accentPink);
-  static const you = Member(id: 'me', name: 'Belal Saqer', initials: 'BS', color: AppColors.primary);
+  static const ana = Member(id: 'ar', name: 'Ana Ruiz', initials: 'AR', color: StoredColors.primary);
+  static const milo = Member(id: 'ms', name: 'Milo Sato', initials: 'MS', color: StoredColors.priorityHigh);
+  static const jun = Member(id: 'jl', name: 'Jun Lee', initials: 'JL', color: StoredColors.priorityLow);
+  static const rae = Member(id: 'rk', name: 'Rae Kim', initials: 'RK', color: StoredColors.priorityMedium);
+  static const theo = Member(id: 'tc', name: 'Theo Cole', initials: 'TC', color: StoredColors.accentPink);
+  static const you = Member(id: 'me', name: 'Belal Saqer', initials: 'BS', color: StoredColors.primary);
 
   static const members = [ana, milo, jun, rae, theo];
 
@@ -27,7 +27,7 @@ class MockData {
     Board(
       id: 'b1',
       name: 'Mobile App v2',
-      color: AppColors.primary,
+      color: StoredColors.primary,
       members: [milo, jun, ana, rae],
       updatedAt: DateTime.now().subtract(const Duration(minutes: 2)),
       ownerId: ana.id,
@@ -35,7 +35,7 @@ class MockData {
     Board(
       id: 'b2',
       name: 'Design System',
-      color: AppColors.priorityHigh,
+      color: StoredColors.priorityHigh,
       members: [theo, ana],
       updatedAt: DateTime.now().subtract(const Duration(hours: 1)),
       ownerId: theo.id,
@@ -43,7 +43,7 @@ class MockData {
     Board(
       id: 'b3',
       name: 'Q4 Marketing',
-      color: AppColors.priorityMedium,
+      color: StoredColors.priorityMedium,
       members: [rae, milo, theo],
       updatedAt: DateTime.now().subtract(const Duration(days: 1)),
       ownerId: rae.id,
@@ -51,7 +51,7 @@ class MockData {
     Board(
       id: 'b4',
       name: 'Research Backlog',
-      color: AppColors.priorityLow,
+      color: StoredColors.priorityLow,
       members: [jun],
       updatedAt: DateTime.now().subtract(const Duration(days: 3)),
       ownerId: jun.id,
@@ -85,7 +85,7 @@ class MockData {
               id: 'a1',
               text: 'Ana created this card',
               time: DateTime.now().subtract(const Duration(days: 2)),
-              dotColor: AppColors.primary,
+              dotColor: StoredColors.primary,
             ),
           ],
         ),
@@ -144,19 +144,19 @@ class MockData {
               id: 'a2',
               text: 'Milo moved this card to In Progress',
               time: DateTime(2026, 9, 11, 13, 41),
-              dotColor: AppColors.primary,
+              dotColor: StoredColors.primary,
             ),
             ActivityEntry(
               id: 'a3',
               text: 'Jun changed priority from Medium to High',
               time: DateTime(2026, 9, 11, 11, 8),
-              dotColor: AppColors.priorityHigh,
+              dotColor: StoredColors.priorityHigh,
             ),
             ActivityEntry(
               id: 'a4',
               text: 'Ana attached the websocket RFC',
               time: DateTime(2026, 9, 10, 17, 22),
-              dotColor: AppColors.priorityLow,
+              dotColor: StoredColors.priorityLow,
             ),
           ],
         ),

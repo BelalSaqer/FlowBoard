@@ -4,10 +4,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/firestore_mappers.dart';
-import '../data/personas.dart';
-import '../models/member.dart';
-import '../theme/app_colors.dart';
+import '../data/demo/personas.dart';
+import '../data/firestore/mappers.dart';
+import '../domain/models/member.dart';
+import '../domain/rules/names.dart';
+import '../domain/stored_colors.dart';
 import 'auth_provider.dart';
 
 final firestoreProvider = Provider<FirebaseFirestore>((ref) => FirebaseFirestore.instance);
@@ -45,7 +46,7 @@ final currentMemberProvider = FutureProvider<Member>((ref) async {
       id: user.uid,
       name: name,
       initials: initialsFor(name),
-      color: AppColors.avatarPalette[user.uid.hashCode.abs() % AppColors.avatarPalette.length],
+      color: StoredColors.avatarPalette[user.uid.hashCode.abs() % StoredColors.avatarPalette.length],
     );
   }
 
@@ -137,10 +138,3 @@ final memberPhotoProvider = StreamProvider.autoDispose.family<String?, String>((
   final db = ref.watch(firestoreProvider);
   return db.collection('users').doc(uid).snapshots().map((s) => s.data()?['photoBase64'] as String?);
 });
-
-String initialsFor(String name) {
-  final parts = name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-  if (parts.isEmpty) return '?';
-  if (parts.length == 1) return parts.first.substring(0, min(2, parts.first.length)).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-}

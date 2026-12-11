@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../domain/stored_colors.dart';
 
 class Persona {
   final String name;
@@ -13,4 +13,4 @@ class Persona {
 /// user is always Belal Saqer: profile_provider picks from this pool, and
 /// with a single entry that pick is always the same. The teammates on the
 /// demo boards keep their own names (see mock_data.dart).
-const personaPool = [Persona('Belal Saqer', 'BS', AppColors.primary)];
+const personaPool = [Persona('Belal Saqer', 'BS', StoredColors.primary)];

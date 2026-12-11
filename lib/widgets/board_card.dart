@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/board.dart';
-import '../models/board_column.dart';
-import '../models/member.dart';
+import '../domain/models/board.dart';
+import '../domain/models/board_column.dart';
+import '../domain/models/member.dart';
 import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';

@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/firestore_mappers.dart';
-import '../models/member.dart';
-import '../models/notification_entry.dart';
+import '../data/firestore/mappers.dart';
+import '../domain/models/member.dart';
+import '../domain/models/notification_entry.dart';
 import '../screens/auth_gate.dart';
 import 'profile_provider.dart';
 

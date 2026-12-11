@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/board_templates.dart';
-import '../models/board.dart';
-import '../models/member.dart';
+import '../domain/models/board.dart';
+import '../domain/models/board_template.dart';
+import '../domain/models/member.dart';
+import '../domain/rules/board_lists.dart';
+import '../domain/rules/invite_link.dart';
+import '../domain/stored_colors.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
 import '../theme/app_colors.dart';
@@ -64,7 +67,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
     final desktop = AppBreakpoints.isDesktop(context);
     final boards = ref.watch(boardsProvider);
     final myId = ref.watch(currentMemberStateProvider)?.id;
-    final shared = boards.where((b) => b.ownerId != myId).toList();
+    final shared = sharedBoards(boards, myId: myId);
     final visible = (_filter == _BoardsFilter.shared ? shared : boards).where(_matches).toList();
 
     final segmented = GridSegmented<_BoardsFilter>(
@@ -267,22 +270,6 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Extracts a board id from either a full invite link
-/// (`https://.../join/{id}`, with or without scheme) or a bare id pasted
-/// directly, so this works whether someone pastes the whole URL Copy
-/// Link gave them or just the id at the end of it.
-String? _parseBoardIdFromInput(String input) {
-  final trimmed = input.trim();
-  if (trimmed.isEmpty) return null;
-  final joinIndex = trimmed.indexOf('/join/');
-  if (joinIndex != -1) {
-    final rest = trimmed.substring(joinIndex + '/join/'.length);
-    final id = rest.split(RegExp(r'[/?#]')).first.trim();
-    return id.isEmpty ? null : id;
-  }
-  return trimmed;
-}
-
 class _JoinByLinkDialog extends ConsumerStatefulWidget {
   final Member me;
   const _JoinByLinkDialog({required this.me});
@@ -303,7 +290,7 @@ class _JoinByLinkDialogState extends ConsumerState<_JoinByLinkDialog> {
   }
 
   Future<void> _join() async {
-    final boardId = _parseBoardIdFromInput(_controller.text);
+    final boardId = boardIdFromInvite(_controller.text);
     if (boardId == null) {
       setState(() => _error = 'Paste an invite link to continue.');
       return;
@@ -343,7 +330,7 @@ class _JoinByLinkDialogState extends ConsumerState<_JoinByLinkDialog> {
               controller: _controller,
               autofocus: true,
               style: AppTextStyles.bodyLarge(color: c.ink),
-              decoration: const InputDecoration(hintText: 'flowboard-app-7539.web.app/join/...'),
+              decoration: InputDecoration(hintText: inviteLink('...')),
               onSubmitted: (_) => _join(),
             ),
             if (_error != null) ...[
@@ -371,16 +358,16 @@ class _CreateBoardDialog extends ConsumerStatefulWidget {
 
 class _CreateBoardDialogState extends ConsumerState<_CreateBoardDialog> {
   final _controller = TextEditingController();
-  Color _color = AppColors.primary;
+  Color _color = StoredColors.primary;
   BoardTemplate _template = boardTemplates.first;
   bool _submitting = false;
 
   static const _palette = [
-    AppColors.primary,
-    AppColors.priorityHigh,
-    AppColors.priorityMedium,
-    AppColors.priorityLow,
-    AppColors.accentPink,
+    StoredColors.primary,
+    StoredColors.priorityHigh,
+    StoredColors.priorityMedium,
+    StoredColors.priorityLow,
+    StoredColors.accentPink,
   ];
 
   @override

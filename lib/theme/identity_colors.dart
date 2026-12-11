@@ -26,14 +26,14 @@ class IdentitySwatches {
 }
 
 const Map<int, Color> _exact = {
-  0xFF5B45E0: IdentitySwatches.green, // AppColors.primary
-  0xFFE8613C: IdentitySwatches.rust, // AppColors.priorityHigh
-  0xFFD98B12: IdentitySwatches.ochre, // AppColors.priorityMedium
-  0xFF2F9E8F: IdentitySwatches.indigo, // AppColors.priorityLow
-  0xFFC2437F: IdentitySwatches.plum, // AppColors.accentPink
-  0xFFF2A184: IdentitySwatches.clay, // AppColors.accentOrange
-  0xFFDEA33C: IdentitySwatches.olive, // AppColors.accentAmberDeep
-  0xFF8E79FF: IdentitySwatches.slate, // AppColors.primaryLight
+  0xFF5B45E0: IdentitySwatches.green, // StoredColors.primary
+  0xFFE8613C: IdentitySwatches.rust, // StoredColors.priorityHigh
+  0xFFD98B12: IdentitySwatches.ochre, // StoredColors.priorityMedium
+  0xFF2F9E8F: IdentitySwatches.indigo, // StoredColors.priorityLow
+  0xFFC2437F: IdentitySwatches.plum, // StoredColors.accentPink
+  0xFFF2A184: IdentitySwatches.clay, // StoredColors.accentOrange
+  0xFFDEA33C: IdentitySwatches.olive, // StoredColors.accentAmberDeep
+  0xFF8E79FF: IdentitySwatches.slate, // StoredColors.primaryLight
   0xFF3B9E77: IdentitySwatches.moss, // old board palette green
   0xFF34C77B: IdentitySwatches.olive, // old success green (distinct from moss in the board palette)
   0xFF8C88A8: IdentitySwatches.stone, // old faint grey

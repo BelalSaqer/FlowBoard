@@ -1,51 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../providers/onboarding_provider.dart';
 import 'auth_gate.dart';
 import 'onboarding_screen.dart';
 import 'splash_screen.dart';
 
-const _hasSeenOnboardingKey = 'hasSeenOnboarding';
-
-/// Shows onboarding once on first launch (persisted via SharedPreferences),
-/// then hands off to [AuthGate] for every launch after.
-class RootGate extends StatefulWidget {
+/// Shows onboarding once, on the first launch on this device, then hands over
+/// to [AuthGate].
+class RootGate extends ConsumerWidget {
   const RootGate({super.key});
 
   @override
-  State<RootGate> createState() => _RootGateState();
-}
-
-class _RootGateState extends State<RootGate> {
-  bool? _showOnboarding;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (mounted) {
-      setState(() => _showOnboarding = !(prefs.getBool(_hasSeenOnboardingKey) ?? false));
-    }
-  }
-
-  Future<void> _completeOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hasSeenOnboardingKey, true);
-    if (mounted) setState(() => _showOnboarding = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_showOnboarding == null) {
-      return const SplashScreen();
-    }
-    if (_showOnboarding!) {
-      return OnboardingScreen(onDone: _completeOnboarding);
-    }
-    return const AuthGate();
-  }
+  Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(onboardingProvider)) {
+    null => const SplashScreen(),
+    true => OnboardingScreen(onDone: ref.read(onboardingProvider.notifier).complete),
+    false => const AuthGate(),
+  };
 }

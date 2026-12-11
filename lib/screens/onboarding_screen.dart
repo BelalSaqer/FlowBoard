@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/priority.dart';
+import '../domain/models/priority.dart';
+import '../domain/stored_colors.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -305,12 +306,12 @@ class _CollabIllustration extends StatelessWidget {
           const Positioned(
             right: 0,
             top: 6,
-            child: _CursorTag(name: 'Milo', stored: AppColors.priorityHigh),
+            child: _CursorTag(name: 'Milo', stored: StoredColors.priorityHigh),
           ),
           const Positioned(
             left: 16,
             top: 118,
-            child: _CursorTag(name: 'Jun', stored: AppColors.priorityLow),
+            child: _CursorTag(name: 'Jun', stored: StoredColors.priorityLow),
           ),
           Positioned(
             left: 0,

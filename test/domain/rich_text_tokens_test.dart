@@ -1,4 +1,4 @@
-import 'package:flowboard/data/rich_text_tokens.dart';
+import 'package:flowboard/domain/rules/rich_text_tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

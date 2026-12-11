@@ -2,7 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/board.dart';
+import '../domain/models/board.dart';
+import '../domain/rules/invite_link.dart';
 import '../providers/boards_provider.dart';
 import '../providers/profile_provider.dart';
 import '../screens/auth_gate.dart';
@@ -31,8 +32,6 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   bool _busy = false;
   String? _error;
   String? _success;
-
-  String _link(Board board) => 'flowboard-app-7539.web.app/join/${board.id}';
 
   @override
   void dispose() {
@@ -164,7 +163,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                             borderRadius: BorderRadius.circular(AppRadii.button),
                           ),
                           child: Text(
-                            _link(board),
+                            inviteLink(board.id),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.body(color: c.ink),
@@ -180,7 +179,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                           if (!board.linkJoinEnabled) {
                             await ref.read(boardsProvider.notifier).setLinkJoinEnabled(board.id, true);
                           }
-                          await Clipboard.setData(ClipboardData(text: 'https://${_link(board)}'));
+                          await Clipboard.setData(ClipboardData(text: 'https://${inviteLink(board.id)}'));
                           if (context.mounted) {
                             ScaffoldMessenger.of(
                               context,

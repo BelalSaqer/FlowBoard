@@ -1,9 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/activity_entry.dart';
-import '../../models/comment.dart';
-import '../../models/member.dart';
+import '../../domain/models/activity_entry.dart';
+import '../../domain/models/comment.dart';
+import '../../domain/models/member.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';

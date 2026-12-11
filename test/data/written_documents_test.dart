@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flowboard/data/board_templates.dart';
-import 'package:flowboard/data/csv_export.dart';
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
-import 'package:flowboard/models/priority.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/board_template.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/domain/rules/board_csv.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,19 +1,19 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/auth_provider.dart';
 import 'package:flowboard/providers/board_tasks_provider.dart';
 import 'package:flowboard/providers/boards_provider.dart';
 import 'package:flowboard/providers/my_tasks_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/screens/auth_gate.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
-const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: AppColors.priorityHigh);
+const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
+const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: StoredColors.priorityHigh);
 
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 10));
 
@@ -32,11 +32,11 @@ void main() {
     // Keep the autoDispose chain alive across the awaits below.
     container.listen(myTasksProvider, (_, _) {});
 
-    await container.read(boardsProvider.notifier).createBoard('Board A', AppColors.primary, _alice);
+    await container.read(boardsProvider.notifier).createBoard('Board A', StoredColors.primary, _alice);
     await _settle();
     final boardAId = (await db.collection('boards').where('name', isEqualTo: 'Board A').get()).docs.single.id;
 
-    await container.read(boardsProvider.notifier).createBoard('Board B', AppColors.primary, _alice);
+    await container.read(boardsProvider.notifier).createBoard('Board B', StoredColors.primary, _alice);
     await _settle();
     final boardBId = (await db.collection('boards').where('name', isEqualTo: 'Board B').get()).docs.single.id;
 
@@ -67,7 +67,7 @@ void main() {
     addTearDown(container.dispose);
     container.listen(myTasksProvider, (_, _) {});
 
-    await container.read(boardsProvider.notifier).createBoard('Board A', AppColors.primary, _alice);
+    await container.read(boardsProvider.notifier).createBoard('Board A', StoredColors.primary, _alice);
     await _settle();
     final boardId = (await db.collection('boards').where('name', isEqualTo: 'Board A').get()).docs.single.id;
     final tasks = container.read(boardTasksProvider(boardId).notifier);

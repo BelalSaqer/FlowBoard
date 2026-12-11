@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
+import 'platform/deep_link.dart';
+import 'platform/url_strategy.dart';
 import 'providers/theme_provider.dart';
 import 'screens/root_gate.dart';
-import 'services/deep_link.dart';
-import 'services/url_strategy.dart';
 import 'theme/app_theme.dart';
 
 void main() async {

@@ -1,18 +1,18 @@
-import 'package:flowboard/data/csv_export.dart';
-import 'package:flowboard/models/board.dart';
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
-import 'package:flowboard/models/priority.dart';
-import 'package:flowboard/models/task_card.dart';
-import 'package:flowboard/theme/app_colors.dart';
+import 'package:flowboard/domain/models/board.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/domain/models/task_card.dart';
+import 'package:flowboard/domain/rules/board_csv.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
+const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
 
 Board _board() => Board(
   id: 'b1',
   name: 'Test Board',
-  color: AppColors.primary,
+  color: StoredColors.primary,
   members: const [_alice],
   updatedAt: DateTime(2026),
   ownerId: 'alice',

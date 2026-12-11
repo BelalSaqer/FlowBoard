@@ -1,5 +1,5 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flowboard/models/member.dart';
+import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/providers/board_tasks_provider.dart';
 import 'package:flowboard/providers/boards_provider.dart';
 

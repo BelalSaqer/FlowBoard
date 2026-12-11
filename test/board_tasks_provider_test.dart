@@ -1,14 +1,14 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flowboard/data/csv_export.dart';
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
-import 'package:flowboard/models/priority.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/domain/rules/board_csv.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/board_tasks_provider.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
-const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: AppColors.priorityHigh);
+const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
+const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: StoredColors.priorityHigh);
 
 BoardTasksNotifier _notifier(FakeFirebaseFirestore db, {Member current = _alice}) {
   return BoardTasksNotifier(db, 'board-1', () => current);
@@ -191,14 +191,14 @@ void main() {
         'id': 'bob',
         'name': 'Bob',
         'initials': 'BO',
-        'color': AppColors.priorityHigh.toARGB32(),
+        'color': StoredColors.priorityHigh.toARGB32(),
       });
       await db.collection('usernames').doc('carol').set({'uid': 'carol'});
       await db.collection('users').doc('carol').set({
         'id': 'carol',
         'name': 'Carol',
         'initials': 'CA',
-        'color': AppColors.priorityHigh.toARGB32(),
+        'color': StoredColors.priorityHigh.toARGB32(),
       });
 
       final notifier = _notifier(db);
@@ -302,8 +302,8 @@ void main() {
       final notifier = _notifier(db);
       await _settle();
 
-      const ahmed1 = Member(id: 'ahmed1', name: 'Ahmed', initials: 'AH', color: AppColors.priorityLow);
-      const ahmed2 = Member(id: 'ahmed2', name: 'Ahmed', initials: 'AH', color: AppColors.priorityMedium);
+      const ahmed1 = Member(id: 'ahmed1', name: 'Ahmed', initials: 'AH', color: StoredColors.priorityLow);
+      const ahmed2 = Member(id: 'ahmed2', name: 'Ahmed', initials: 'AH', color: StoredColors.priorityMedium);
 
       final rows = [
         const ParsedCsvTask(

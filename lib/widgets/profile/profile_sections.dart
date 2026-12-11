@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/stored_colors.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -134,7 +135,7 @@ Future<Color?> showAvatarColorDialog(BuildContext context, Color current) {
         spacing: 12,
         runSpacing: 12,
         children: [
-          for (final c in AppColors.avatarPalette)
+          for (final c in StoredColors.avatarPalette)
             Semantics(
               button: true,
               selected: c.toARGB32() == current.toARGB32(),

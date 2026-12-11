@@ -1,14 +1,14 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flowboard/data/board_templates.dart';
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/board_template.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/boards_provider.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
-const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: AppColors.priorityHigh);
+const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
+const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: StoredColors.priorityHigh);
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
 

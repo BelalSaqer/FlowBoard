@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/board.dart';
-import '../models/notification_entry.dart';
+import '../domain/models/board.dart';
+import '../domain/models/notification_entry.dart';
 import '../providers/boards_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/profile_provider.dart';

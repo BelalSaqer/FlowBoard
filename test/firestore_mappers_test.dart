@@ -1,6 +1,6 @@
-import 'package:flowboard/data/firestore_mappers.dart';
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/priority.dart';
+import 'package:flowboard/data/firestore/mappers.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/priority.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/member.dart';
+import '../domain/models/member.dart';
+import '../platform/deep_link.dart';
 import '../providers/auth_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/profile_provider.dart';
-import '../services/deep_link.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/grid_controls.dart';

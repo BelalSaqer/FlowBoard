@@ -1,5 +1,5 @@
-import '../models/board_column.dart';
-import '../models/priority.dart';
+import 'board_column.dart';
+import 'priority.dart';
 
 /// One starter card in a [BoardTemplate] — assigned to whoever creates the
 /// board (a template can't know who else will join yet).

@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/rich_text_tokens.dart';
+import '../domain/rules/rich_text_tokens.dart';
 import '../theme/app_colors.dart';
 
 /// Renders plain text with a minimal, intentionally non-extensible set of

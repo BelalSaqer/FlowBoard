@@ -4,15 +4,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/board_templates.dart';
-import '../data/firestore_mappers.dart';
-import '../data/firestore_seed.dart';
-import '../models/activity_entry.dart';
-import '../models/board.dart';
-import '../models/member.dart';
+import '../data/firestore/demo_seed.dart';
+import '../data/firestore/mappers.dart';
+import '../domain/models/activity_entry.dart';
+import '../domain/models/board.dart';
+import '../domain/models/board_template.dart';
+import '../domain/models/member.dart';
+import '../domain/stored_colors.dart';
+import '../platform/deep_link.dart';
 import '../screens/auth_gate.dart';
-import '../services/deep_link.dart';
-import '../theme/app_colors.dart';
 import 'auth_provider.dart';
 import 'profile_provider.dart';
 
@@ -143,7 +143,7 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
         id: 'a-${DateTime.now().microsecondsSinceEpoch}-${t.title.hashCode}',
         text: '${creator.name} created this card',
         time: DateTime.now(),
-        dotColor: AppColors.primary,
+        dotColor: StoredColors.primary,
       );
       batch.set(tasksCol.doc(), {
         'title': t.title,

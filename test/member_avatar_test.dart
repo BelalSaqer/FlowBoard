@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flowboard/models/member.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/profile_provider.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/identity_colors.dart';
 import 'package:flowboard/widgets/member_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
-const _member = Member(id: 'alice', name: 'Alice', initials: 'AL', color: AppColors.primary);
+const _member = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
 
 void main() {
   testWidgets('MemberAvatar shows initials when no photo is set', (tester) async {
@@ -73,6 +73,6 @@ void main() {
     final container = tester.widget<Container>(find.byType(Container).first);
     final decoration = container.decoration as BoxDecoration;
     // The stored colour is drawn through its Grid swatch.
-    expect(decoration.color, displayColor(AppColors.primary));
+    expect(decoration.color, displayColor(StoredColors.primary));
   });
 }

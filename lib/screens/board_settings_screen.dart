@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/board.dart';
+import '../domain/models/board.dart';
+import '../domain/stored_colors.dart';
 import '../providers/boards_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
@@ -13,14 +14,14 @@ import '../widgets/undo_snack_bar.dart';
 import 'auth_gate.dart';
 
 const _boardPalette = [
-  AppColors.primary,
-  AppColors.primaryLight,
-  AppColors.priorityHigh,
-  AppColors.priorityMedium,
-  AppColors.priorityLowAlt,
-  AppColors.accentPink,
-  AppColors.success,
-  AppColors.textMutedLight,
+  StoredColors.primary,
+  StoredColors.primaryLight,
+  StoredColors.priorityHigh,
+  StoredColors.priorityMedium,
+  StoredColors.priorityLowAlt,
+  StoredColors.accentPink,
+  StoredColors.success,
+  StoredColors.textMutedLight,
 ];
 
 class BoardSettingsScreen extends ConsumerStatefulWidget {

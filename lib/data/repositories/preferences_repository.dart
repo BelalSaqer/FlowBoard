@@ -1,0 +1,16 @@
+import '../../domain/models/saved_filter.dart';
+
+/// Small settings kept on this device only.
+abstract interface class PreferencesRepository {
+  /// 'light', 'dark' or 'system'; null if never chosen.
+  Future<String?> loadThemeMode();
+  Future<void> saveThemeMode(String mode);
+
+  Future<bool> hasSeenOnboarding();
+  Future<void> setOnboardingSeen();
+
+  /// The search filters saved for one board; empty if there are none or they
+  /// can't be read.
+  Future<List<SavedFilter>> loadFilters(String boardId);
+  Future<void> saveFilters(String boardId, List<SavedFilter> filters);
+}

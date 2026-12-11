@@ -5,9 +5,9 @@ import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/board_column.dart';
-import '../models/conflict_info.dart';
-import '../models/task_card.dart';
+import '../domain/models/board_column.dart';
+import '../domain/models/task_card.dart';
+import '../domain/rules/edit_conflict.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
 import '../theme/app_colors.dart';
@@ -250,17 +250,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
       _baselineCaptured = true;
     }
 
-    ConflictInfo? conflict;
-    final docUpdatedAt = taskDoc?.updatedAt;
-    final docUpdatedBy = taskDoc?.updatedBy;
-    if (docUpdatedAt != null &&
-        _baselineUpdatedAt != null &&
-        docUpdatedAt.isAfter(_baselineUpdatedAt!) &&
-        docUpdatedBy != null &&
-        docUpdatedBy.id != myId) {
-      conflict = ConflictInfo(editedBy: docUpdatedBy, at: docUpdatedAt);
-    }
-
+    final conflict = detectConflict(openedAt: _baselineUpdatedAt, current: taskDoc, myId: myId);
     final breadcrumb = [if (board != null) board.name, task.column.label].join(' / ');
 
     return Column(
@@ -289,7 +279,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   TaskConflictBanner(
                     message: conflict.message,
                     editedBy: conflict.editedBy,
-                    onDismiss: () => setState(() => _baselineUpdatedAt = docUpdatedAt),
+                    onDismiss: () => setState(() => _baselineUpdatedAt = conflict.at),
                   ),
                   const SizedBox(height: 16),
                 ],

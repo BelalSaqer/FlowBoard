@@ -4,21 +4,22 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/csv_export.dart';
-import '../data/firestore_mappers.dart';
-import '../models/activity_entry.dart';
-import '../models/board_column.dart';
-import '../models/comment.dart';
-import '../models/member.dart';
-import '../models/notification_entry.dart';
-import '../models/priority.dart';
-import '../models/subtask.dart';
-import '../models/task_card.dart';
-import '../providers/notifications_provider.dart';
+import '../data/firestore/mappers.dart';
+import '../domain/models/activity_entry.dart';
+import '../domain/models/board_column.dart';
+import '../domain/models/comment.dart';
+import '../domain/models/member.dart';
+import '../domain/models/notification_entry.dart';
+import '../domain/models/priority.dart';
+import '../domain/models/subtask.dart';
+import '../domain/models/task_card.dart';
+import '../domain/models/task_doc.dart';
+import '../domain/rules/board_csv.dart';
+import '../domain/stored_colors.dart';
+import '../platform/deep_link.dart';
+import '../platform/gemini_service.dart' as gemini;
 import '../screens/auth_gate.dart';
-import '../services/deep_link.dart';
-import '../services/gemini_service.dart' as gemini;
-import '../theme/app_colors.dart';
+import 'notifications_provider.dart';
 import 'profile_provider.dart';
 
 typedef BoardTasksState = Map<BoardColumnId, List<TaskCard>>;
@@ -106,7 +107,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
         id: 'a-${DateTime.now().microsecondsSinceEpoch}',
         text: '${me.name} moved this card to ${toColumn.label}',
         time: DateTime.now(),
-        dotColor: AppColors.primary,
+        dotColor: StoredColors.primary,
       );
       update['activity'] = FieldValue.arrayUnion([activityToMap(activity)]);
     }
@@ -171,7 +172,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
       id: 'a-${DateTime.now().microsecondsSinceEpoch}',
       text: '${me.name} commented on this card',
       time: DateTime.now(),
-      dotColor: AppColors.priorityLow,
+      dotColor: StoredColors.priorityLow,
     );
     await _tasksCol.doc(taskId).update({
       'comments': FieldValue.arrayUnion([commentToMap(comment)]),
@@ -320,7 +321,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
         id: 'a-${DateTime.now().microsecondsSinceEpoch}-$i',
         text: '${me.name} imported this card',
         time: DateTime.now(),
-        dotColor: AppColors.primary,
+        dotColor: StoredColors.primary,
       );
       batch.set(_tasksCol.doc(), {
         'title': row.title,
@@ -400,7 +401,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
       id: 'a-${DateTime.now().microsecondsSinceEpoch}',
       text: '${me.name} created this card',
       time: DateTime.now(),
-      dotColor: AppColors.primary,
+      dotColor: StoredColors.primary,
     );
     final finalAssignee = assignee ?? me;
     final ref = await _tasksCol.add({
@@ -449,6 +450,6 @@ final boardTasksProvider = StateNotifierProvider.autoDispose.family<BoardTasksNo
   return BoardTasksNotifier(
     ref.watch(firestoreProvider),
     boardId,
-    () => me ?? const Member(id: '_', name: 'You', initials: 'YOU', color: AppColors.primary),
+    () => me ?? const Member(id: '_', name: 'You', initials: 'YOU', color: StoredColors.primary),
   );
 });

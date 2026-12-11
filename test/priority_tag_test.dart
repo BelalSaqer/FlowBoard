@@ -1,4 +1,4 @@
-import 'package:flowboard/models/priority.dart';
+import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/priority_tag.dart';

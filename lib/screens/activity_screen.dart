@@ -1,20 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/activity_entry.dart';
-import '../models/board.dart';
+import '../domain/models/board.dart';
+import '../domain/rules/activity_log.dart';
 import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
 import '../widgets/app_shell.dart';
-
-class _ActivityRow {
-  final ActivityEntry entry;
-  final String taskTitle;
-  const _ActivityRow(this.entry, this.taskTitle);
-}
 
 class ActivityScreen extends ConsumerWidget {
   final Board board;
@@ -24,17 +20,9 @@ class ActivityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tasksByColumn = ref.watch(boardTasksProvider(board.id));
 
-    final rows = <_ActivityRow>[];
-    for (final tasks in tasksByColumn.values) {
-      for (final task in tasks) {
-        for (final entry in task.activity) {
-          rows.add(_ActivityRow(entry, task.title));
-        }
-      }
-    }
-    rows.sort((a, b) => b.entry.time.compareTo(a.entry.time));
+    final rows = boardActivity(tasksByColumn.values.expand((tasks) => tasks));
 
-    final groups = <String, List<_ActivityRow>>{};
+    final groups = <String, List<BoardActivity>>{};
     for (final row in rows) {
       final key = _dayLabel(row.entry.time);
       groups.putIfAbsent(key, () => []).add(row);
@@ -106,7 +94,7 @@ class ActivityScreen extends ConsumerWidget {
 /// vector-only, no-image-assets style used elsewhere (see
 /// the lane ghosts in empty_states.dart).
 class _VelocityChart extends StatelessWidget {
-  final List<_ActivityRow> rows;
+  final List<BoardActivity> rows;
   const _VelocityChart({required this.rows});
 
   static const _barHeight = 56.0;
@@ -116,16 +104,9 @@ class _VelocityChart extends StatelessWidget {
     final c = AppColors.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final days = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
-
-    final counts = {for (final d in days) d: 0};
-    for (final row in rows) {
-      if (!row.entry.text.endsWith('to Done')) continue;
-      final d = DateTime(row.entry.time.year, row.entry.time.month, row.entry.time.day);
-      if (counts.containsKey(d)) counts[d] = counts[d]! + 1;
-    }
-    final total = counts.values.fold(0, (a, b) => a + b);
-    final maxCount = counts.values.fold(0, (a, b) => a > b ? a : b);
+    final days = completedPerDay([for (final row in rows) row.entry], now: now);
+    final total = days.fold(0, (sum, d) => sum + d.count);
+    final maxCount = days.fold(0, (most, d) => math.max(most, d.count));
 
     const weekdayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -153,11 +134,11 @@ class _VelocityChart extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: Tooltip(
-                        message: '${counts[d]} completed on ${d.month}/${d.day}',
+                        message: '${d.count} completed on ${d.day.month}/${d.day.day}',
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          height: maxCount == 0 ? 4 : 4 + (_barHeight - 4) * (counts[d]! / maxCount),
-                          color: d == today ? c.ink : c.lineStrong,
+                          height: maxCount == 0 ? 4 : 4 + (_barHeight - 4) * (d.count / maxCount),
+                          color: d.day == today ? c.ink : c.lineStrong,
                         ),
                       ),
                     ),
@@ -171,9 +152,9 @@ class _VelocityChart extends StatelessWidget {
               for (var i = 0; i < days.length; i++)
                 Expanded(
                   child: Text(
-                    weekdayInitials[days[i].weekday - 1],
+                    weekdayInitials[days[i].day.weekday - 1],
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.caption(color: days[i] == today ? c.ink : c.muted),
+                    style: AppTextStyles.caption(color: days[i].day == today ? c.ink : c.muted),
                   ),
                 ),
             ],
@@ -185,7 +166,7 @@ class _VelocityChart extends StatelessWidget {
 }
 
 class _ActivityTile extends StatelessWidget {
-  final _ActivityRow row;
+  final BoardActivity row;
   const _ActivityTile({required this.row});
 
   @override

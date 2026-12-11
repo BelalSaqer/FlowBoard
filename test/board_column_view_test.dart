@@ -1,7 +1,8 @@
-import 'package:flowboard/models/board_column.dart';
-import 'package:flowboard/models/member.dart';
-import 'package:flowboard/models/priority.dart';
-import 'package:flowboard/models/task_card.dart';
+import 'package:flowboard/domain/models/board_column.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/domain/models/task_card.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/board_column_view.dart';
@@ -10,7 +11,7 @@ import 'package:flowboard/widgets/task_drag_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _m = Member(id: 'a', name: 'Ana Ruiz', initials: 'AR', color: AppColors.primary);
+const _m = Member(id: 'a', name: 'Ana Ruiz', initials: 'AR', color: StoredColors.primary);
 
 final _tasks = [
   for (var i = 0; i < 3; i++)

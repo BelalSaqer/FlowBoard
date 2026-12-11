@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
-import 'package:flowboard/models/member.dart';
 import 'package:flowboard/providers/auth_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/screens/auth_gate.dart';
@@ -10,7 +11,6 @@ import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
 import 'package:flowboard/screens/sign_in_screen.dart';
 import 'package:flowboard/screens/splash_screen.dart';
-import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/widgets/empty_states.dart';
 import 'package:flowboard/widgets/flowboard_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,18 +98,18 @@ void main() {
     final db = FakeFirebaseFirestore();
     await db.collection('boards').doc('target-board').set({
       'name': 'Target Board',
-      'color': AppColors.primary.toARGB32(),
+      'color': StoredColors.primary.toARGB32(),
       'ownerId': 'owner',
       'memberIds': ['owner'],
       'roles': {'owner': 'owner'},
       'members': [
-        {'id': 'owner', 'name': 'Owner', 'initials': 'OW', 'color': AppColors.primary.toARGB32()},
+        {'id': 'owner', 'name': 'Owner', 'initials': 'OW', 'color': StoredColors.primary.toARGB32()},
       ],
       'linkJoinEnabled': true,
       'updatedAt': Timestamp.now(),
     });
 
-    const joiner = Member(id: 'joiner', name: 'Joiner', initials: 'JN', color: AppColors.priorityHigh);
+    const joiner = Member(id: 'joiner', name: 'Joiner', initials: 'JN', color: StoredColors.priorityHigh);
 
     await tester.pumpWidget(
       ProviderScope(

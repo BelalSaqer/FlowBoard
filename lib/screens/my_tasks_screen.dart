@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/rules/task_urgency.dart';
 import '../providers/my_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -24,10 +25,12 @@ class MyTasksScreen extends ConsumerWidget {
     final refs = ref.watch(myTasksProvider);
     final pad = shellPagePadding(context);
 
-    final overdue = refs.where((r) => r.task.isOverdue).toList();
-    final dueSoon = refs.where((r) => r.task.isDueSoon).toList();
-    final upcoming = refs.where((r) => !r.task.isOverdue && !r.task.isDueSoon && r.task.dueDate != null).toList();
-    final noDueDate = refs.where((r) => r.task.dueDate == null).toList();
+    final now = DateTime.now();
+    List<BoardTaskRef> group(TaskUrgency u) => refs.where((r) => urgencyOf(r.task, now: now) == u).toList();
+    final overdue = group(TaskUrgency.overdue);
+    final dueSoon = group(TaskUrgency.dueSoon);
+    final upcoming = group(TaskUrgency.upcoming);
+    final noDueDate = group(TaskUrgency.noDate);
 
     return AppShell(
       active: ShellTab.myTasks,

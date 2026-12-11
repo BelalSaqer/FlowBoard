@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'firestore_mappers.dart';
-import 'mock_data.dart';
+import '../demo/mock_data.dart';
+import 'mappers.dart';
 
 /// One-time seed of the demo boards/tasks into Firestore, guarded by a
 /// transaction on `meta/seed` so concurrent app launches (e.g. two
