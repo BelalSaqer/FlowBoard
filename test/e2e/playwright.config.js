@@ -9,7 +9,7 @@ module.exports = defineConfig({
   expect: { timeout: 20_000 }, // A first guest sign-in can take a while.
   reporter: 'list',
   use: {
-    baseURL: process.env.FLOWBOARD_URL || 'https://flowboard-app-7539.web.app',
+    baseURL: process.env.FLOWBOARD_URL || 'https://flowboard-app.web.app',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

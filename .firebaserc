@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "flowboard-app-7539"
+  },
+  "targets": {
+    "flowboard-app-7539": {
+      "hosting": {
+        "app": ["flowboard-app"],
+        "legacy": ["flowboard-app-7539"]
+      }
+    }
   }
 }

@@ -275,7 +275,7 @@ others can do with it:
 
 | Key | Application restriction | APIs |
 |---|---|---|
-| Web (Browser) | Websites: the two hosting domains and `localhost` | Identity Toolkit, Token Service, Cloud Firestore |
+| Web (Browser) | Websites: `flowboard-app.web.app`, the old `flowboard-app-7539` hosting domains and `localhost` | Identity Toolkit, Token Service, Cloud Firestore |
 | Android | Package name and signing certificate | The same |
 | iOS | Bundle id | The same |
 
@@ -355,9 +355,14 @@ By hand:
 
 ```bash
 dart run tool/build_web.dart
-firebase deploy --only hosting
+firebase deploy --only hosting            # the app and the redirect from the old address
 firebase deploy --only firestore:rules    # after a change to firestore.rules
 ```
+
+The app is served at `flowboard-app.web.app` (hosting target `app`). The first
+address, `flowboard-app-7539.web.app` (target `legacy`), answers every path with
+a 301 to the same path on the new one, so old invite links keep working.
+`--only hosting` deploys both.
 
 Hosting sends every path to `index.html`, so `/join/{boardId}` opens the app.
 HTML, scripts and `version.json` in the root are served with `no-cache`: the

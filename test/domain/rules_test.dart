@@ -231,10 +231,16 @@ void main() {
 
   test('invite links', () {
     expect(boardIdFromInvite(inviteLink('abc')), 'abc');
-    expect(boardIdFromInvite('https://flowboard-app-7539.web.app/join/abc?x=1'), 'abc');
+    expect(inviteLink('abc'), 'flowboard-app.web.app/join/abc');
+    expect(boardIdFromInvite('https://flowboard-app.web.app/join/abc?x=1'), 'abc');
     expect(boardIdFromInvite(' abc '), 'abc');
-    expect(boardIdFromInvite('https://flowboard-app-7539.web.app/join/'), isNull);
+    expect(boardIdFromInvite('https://flowboard-app.web.app/join/'), isNull);
     expect(boardIdFromInvite('  '), isNull);
+  });
+
+  test('invite links made before the move to flowboard-app.web.app still work', () {
+    expect(boardIdFromInvite('https://flowboard-app-7539.web.app/join/abc'), 'abc');
+    expect(boardIdFromInvite('flowboard-app-7539.web.app/join/abc?x=1'), 'abc');
   });
 
   group('activity', () {

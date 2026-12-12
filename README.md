@@ -4,7 +4,7 @@
 
 **A real-time collaborative task board, built with Flutter and Firebase.**
 
-[![Live app](https://img.shields.io/badge/live%20app-flowboard--app--7539.web.app-111111?style=flat-square)](https://flowboard-app-7539.web.app)
+[![Live app](https://img.shields.io/badge/live%20app-flowboard--app.web.app-111111?style=flat-square)](https://flowboard-app.web.app)
 ![Flutter](https://img.shields.io/badge/Flutter-Web%20%2B%20Android-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%C2%B7%20Auth%20%C2%B7%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
 [![CI](https://github.com/BelalSaqer/FlowBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/BelalSaqer/FlowBoard/actions/workflows/ci.yml)
@@ -19,7 +19,7 @@ A team's tasks on one board, live for everyone who has it open:
 - Open a card someone else is editing and you're told, by name, when they save.
 - See who is looking at the board right now.
 
-**[Open the app](https://flowboard-app-7539.web.app)** and choose **Continue as
+**[Open the app](https://flowboard-app.web.app)** and choose **Continue as
 guest**. No account needed; the demo boards are shared, so you may meet another
 visitor.
 
@@ -145,7 +145,7 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-258 Flutter tests cover 89% of the lines in `lib/`, and 31 more check the
+259 Flutter tests cover 89% of the lines in `lib/`, and 31 more check the
 security rules on the Firestore emulator. None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 
@@ -165,7 +165,7 @@ by hand.
 
 ```bash
 dart run tool/build_web.dart
-firebase deploy --only hosting
+firebase deploy --only hosting           # the app and the redirect from the old address
 firebase deploy --only firestore:rules   # after a change to firestore.rules
 ```
 

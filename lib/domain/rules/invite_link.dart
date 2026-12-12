@@ -1,5 +1,9 @@
 /// The app's public address, as shown in invite links.
-const inviteHost = 'flowboard-app-7539.web.app';
+///
+/// Links made before the move use the old address, flowboard-app-7539.web.app.
+/// They still work: that site redirects here, and [boardIdFromInvite] ignores
+/// the host.
+const inviteHost = 'flowboard-app.web.app';
 
 const _path = '/join/';
 

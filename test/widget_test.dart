@@ -105,8 +105,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'flowboard-app-7539.web.app/join/...'),
-      'https://flowboard-app-7539.web.app/join/target-board',
+      find.widgetWithText(TextField, 'flowboard-app.web.app/join/...'),
+      'https://flowboard-app.web.app/join/target-board',
     );
     await tester.tap(find.text('Join'));
     await tester.pumpAndSettle();

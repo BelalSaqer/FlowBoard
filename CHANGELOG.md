@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Moved to flowboard-app.web.app; the old address redirects.
+
 ## 2.0.1 (December 2026)
 
 Security rules only; the app itself is the same. Each change has tests on the

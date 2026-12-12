@@ -8,7 +8,9 @@
 $ErrorActionPreference = 'Stop'
 
 $project = 'flowboard-app-7539'
-$site = "https://$project.web.app/"
+# The app's site. The project's first site, flowboard-app-7539, now only
+# redirects here (see firebase.json).
+$site = 'https://flowboard-app.web.app/'
 $firebase = "$env:APPDATA\npm\firebase.cmd"
 $tags = 'v2.0.0', 'v2.0.1'
 
@@ -53,8 +55,9 @@ foreach ($tag in $tags) {
 # Build the web app. This refuses a build with a Gemini key in it.
 Invoke-Step 'Build the web app' { dart run tool/build_web.dart }
 
-# Deploy the site and the Firestore rules. The quotes matter: without them
-# PowerShell splits the list at the comma.
+# Deploy the sites and the Firestore rules. 'hosting' covers both hosting
+# targets: the app and the redirect from the old address. The quotes matter:
+# without them PowerShell splits the list at the comma.
 Invoke-Step 'Deploy' { & $firebase deploy --only 'hosting,firestore:rules' --project $project }
 
 # Show how browsers may cache the live index.
