@@ -19,13 +19,13 @@ dependencies:
   # UI. material_ui is the package that replaces flutter/material.dart.
   google_fonts: ^6.2.1
   intl: ^0.20.3
-  material_ui: 1.13.0
+  material_ui: 1.14.0
 
   # Firebase and network
   cloud_firestore: ^5.5.0
   firebase_auth: ^5.3.3
   firebase_core: ^3.8.0
-  http: ^1.2.2
+  http: ^1.7.0
 
   # Device and browser
   image: ^4.13.1
