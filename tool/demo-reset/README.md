@@ -32,5 +32,8 @@ again every 12 seconds.
 For a project of your own, set `FLOWBOARD_PROJECT` to its id. On a new project
 the script creates the boards.
 
+The due dates count from the day you run it: one task is a day overdue, the
+others are due over the next month. Run it again when they have passed.
+
 The demo data itself is in `seed.json`. The tests open the app with it, so they
 notice when it stops fitting.

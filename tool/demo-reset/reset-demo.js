@@ -7,8 +7,10 @@
 // It uses the Firebase Admin SDK, which is not bound by firestore.rules. The
 // app can't do this itself: the rules refuse writing a board you don't own.
 //
-// seed.json is the only copy of the demo data. `{"__ts": …}` in it is a moment
-// in milliseconds, and "__serverTimestamp" the time of writing.
+// seed.json is the only copy of the demo data. Its dates count from the day of
+// the reset, so that the demo doesn't grow old in the file: `{"__day": 3}` is
+// the start of the day in three days, `{"__day": -1, "__time": "14:20"}` is
+// yesterday at 14:20, and "__serverTimestamp" is the time of writing.
 
 const admin = require('firebase-admin');
 const seed = require('./seed.json');
@@ -25,17 +27,25 @@ const apply = process.argv.includes('--apply');
 admin.initializeApp({ projectId: PROJECT_ID, credential: admin.credential.applicationDefault() });
 const db = admin.firestore();
 
+const now = new Date();
+
+function dateFrom({ __day: day, __time: time = '00:00' }) {
+  const [hours, minutes] = time.split(':').map(Number);
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, hours, minutes);
+}
+
 function decode(v) {
   if (v === '__serverTimestamp') return admin.firestore.FieldValue.serverTimestamp();
   if (Array.isArray(v)) return v.map(decode);
   if (v && typeof v === 'object') {
-    if (Object.keys(v).length === 1 && typeof v.__ts === 'number') return admin.firestore.Timestamp.fromMillis(v.__ts);
+    if (typeof v.__day === 'number') return admin.firestore.Timestamp.fromDate(dateFrom(v));
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, decode(x)]));
   }
   return v;
 }
 
 const len = (a) => (Array.isArray(a) ? a.length : 0);
+const dayOf = (timestamp) => timestamp?.toDate().toDateString() ?? 'none';
 
 async function main() {
   console.log(`Project: ${PROJECT_ID}   Mode: ${apply ? 'APPLY (writes)' : 'DRY RUN (read only)'}\n`);
@@ -72,6 +82,7 @@ async function main() {
         seen.add(t.id);
         console.log(
           `  RESET   tasks/${t.id}  "${s.title}"  column ${d.column} -> ${s.column}, ` +
+            `due ${dayOf(d.dueDate)} -> ${dayOf(decode(s.dueDate))}, ` +
             `subtasks ${len(d.subtasks)} -> ${len(s.subtasks)}, comments ${len(d.comments)} -> ${len(s.comments)}, ` +
             `activity ${len(d.activity)} -> ${len(s.activity)}`,
         );

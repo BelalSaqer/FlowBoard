@@ -15,9 +15,16 @@ Future<void> addDemoBoards(FirebaseFirestore db) async {
   }
 }
 
+/// As `dateFrom` in tool/demo-reset/reset-demo.js.
+DateTime _dateFrom(int day, String time) {
+  final now = DateTime.now();
+  final [hours, minutes] = [for (final part in time.split(':')) int.parse(part)];
+  return DateTime(now.year, now.month, now.day + day, hours, minutes);
+}
+
 Object? _decode(Object? value) => switch (value) {
   '__serverTimestamp' => FieldValue.serverTimestamp(),
-  {'__ts': final int ms} => Timestamp.fromMillisecondsSinceEpoch(ms),
+  {'__day': final int day} => Timestamp.fromDate(_dateFrom(day, value['__time'] as String? ?? '00:00')),
   Map<String, dynamic>() => {for (final e in value.entries) e.key: _decode(e.value)},
   List<dynamic>() => [for (final v in value) _decode(v)],
   _ => value,

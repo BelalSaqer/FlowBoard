@@ -53,7 +53,7 @@
             "color": 4284171744
           },
           "dueDate": {
-            "__ts": 1789678800000
+            "__day": 13
           },
           "column": "todo",
           "order": 0.0,
@@ -64,7 +64,8 @@
               "id": "a1",
               "text": "Ana created this card",
               "time": {
-                "__ts": 1796359210557
+                "__day": -2,
+                "__time": "07:40"
               },
               "dotColor": 4284171744
             }
@@ -85,7 +86,7 @@
             "color": 4292446994
           },
           "dueDate": {
-            "__ts": 1790024400000
+            "__day": 20
           },
           "column": "todo",
           "order": 1000.0,
@@ -108,7 +109,7 @@
             "color": 4290921343
           },
           "dueDate": {
-            "__ts": 1790283600000
+            "__day": 30
           },
           "column": "todo",
           "order": 2000.0,
@@ -123,7 +124,8 @@
                 "color": 4290921343
               },
               "time": {
-                "__ts": 1796514010557
+                "__day": -1,
+                "__time": "10:40"
               },
               "body": "Flagging this before it ships in the dark theme pass."
             }
@@ -145,7 +147,7 @@
             "color": 4293419324
           },
           "dueDate": {
-            "__ts": 1789419600000
+            "__day": 6
           },
           "column": "inProgress",
           "order": 0.0,
@@ -160,7 +162,8 @@
                 "color": 4293419324
               },
               "time": {
-                "__ts": 1789124520000
+                "__day": -1,
+                "__time": "14:02"
               },
               "body": "Interpolation is in. Still seeing a jump when a viewer reconnects — I think we replay the last packet twice."
             },
@@ -173,7 +176,8 @@
                 "color": 4281310863
               },
               "time": {
-                "__ts": 1789125600000
+                "__day": -1,
+                "__time": "14:20"
               },
               "body": "Dedupe on packet id should fix it. I can pick that up after the drag profiling."
             }
@@ -183,7 +187,8 @@
               "id": "a2",
               "text": "Milo moved this card to In Progress",
               "time": {
-                "__ts": 1789123260000
+                "__day": -1,
+                "__time": "13:41"
               },
               "dotColor": 4284171744
             },
@@ -191,7 +196,8 @@
               "id": "a3",
               "text": "Jun changed priority from Medium to High",
               "time": {
-                "__ts": 1789114080000
+                "__day": -1,
+                "__time": "11:08"
               },
               "dotColor": 4293419324
             },
@@ -199,7 +205,8 @@
               "id": "a4",
               "text": "Ana attached the websocket RFC",
               "time": {
-                "__ts": 1789050120000
+                "__day": -2,
+                "__time": "17:22"
               },
               "dotColor": 4281310863
             }
@@ -220,7 +227,7 @@
             "color": 4281310863
           },
           "dueDate": {
-            "__ts": 1789765200000
+            "__day": -1
           },
           "column": "inProgress",
           "order": 1000.0,
@@ -243,7 +250,7 @@
             "color": 4284171744
           },
           "dueDate": {
-            "__ts": 1788469200000
+            "__day": -3
           },
           "column": "done",
           "order": 0.0,
@@ -266,7 +273,7 @@
             "color": 4293419324
           },
           "dueDate": {
-            "__ts": 1788296400000
+            "__day": -6
           },
           "column": "done",
           "order": 1000.0,
