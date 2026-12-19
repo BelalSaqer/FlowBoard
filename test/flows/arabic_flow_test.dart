@@ -1,3 +1,4 @@
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/widgets/board/draggable_card.dart';
 import 'package:flowboard/widgets/board/letter_shortcut.dart';
@@ -12,13 +13,12 @@ import 'flow_harness.dart';
 
 /// The app from right to left.
 void main() {
-  const arabic = Locale('ar');
-  final ar = lookupAppLocalizations(arabic);
+  final ar = lookupAppLocalizations(const Locale('ar'));
 
   testWidgets('the task panel sits on the left and text keeps its own direction', (tester) async {
     final db = await launchBoard();
     await db.doc('boards/launch/tasks/t1').update({'title': 'كتابة النص', 'description': 'راجع @bob قبل النشر'});
-    await pumpApp(tester, size: desktop, signedInAs: alice, firestore: db, locale: arabic);
+    await pumpApp(tester, size: desktop, signedInAs: alice, firestore: db, language: AppLanguage.arabic);
     await tester.tapText('Launch');
 
     final todo = tester.getCenter(find.widgetWithText(DraggableCard, 'كتابة النص'));
@@ -35,7 +35,13 @@ void main() {
   });
 
   testWidgets('drag a card to the next column on the phone', (tester) async {
-    final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard(), locale: arabic);
+    final db = await pumpApp(
+      tester,
+      size: phone,
+      signedInAs: alice,
+      firestore: await launchBoard(),
+      language: AppLanguage.arabic,
+    );
     await tester.tapText('Launch');
     final todo = tester.getCenter(find.text(ar.columnTodo).first);
     final doing = tester.getCenter(find.text(ar.columnInProgress).first);
@@ -76,7 +82,7 @@ void main() {
   testWidgets('Arabic initials stay two letters', (tester) async {
     final db = await launchBoard();
     await db.doc('users/alice').update({'name': 'بلال صقر', 'initials': 'بص'});
-    await pumpApp(tester, size: phone, signedInAs: alice, firestore: db, locale: arabic);
+    await pumpApp(tester, size: phone, signedInAs: alice, firestore: db, language: AppLanguage.arabic);
     await tester.tapText(ar.profile);
     expect(find.descendant(of: find.byType(MemberAvatar), matching: find.text('ب\u200Aص')), findsWidgets);
   });

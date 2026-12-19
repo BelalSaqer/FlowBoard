@@ -13,10 +13,11 @@ import 'package:flowboard/domain/rules/board_csv.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/l10n/board_templates.dart';
 import 'package:flowboard/l10n/l10n.dart';
+import 'package:flowboard/widgets/dates.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../flows/flow_harness.dart';
 
 final _en = lookupAppLocalizations(const Locale('en'));
 final _ar = lookupAppLocalizations(const Locale('ar'));
@@ -202,6 +203,21 @@ void main() {
       });
     }
 
+    test('every preset label is exported in the language of the app, and imported from either', () {
+      const custom = 'Customer X';
+      final labelled = task.copyWith(labels: [...presetLabels, custom]);
+      for (final (l10n, shown) in [
+        (_en, 'Bug; Feature; Design; Backend; Frontend; Docs; Urgent; $custom'),
+        (_ar, 'خلل; ميزة; تصميم; Backend; Frontend; توثيق; عاجل; $custom'),
+      ]) {
+        final csv = buildBoardCsv(board, {
+          BoardColumnId.inProgress: [labelled],
+        }, l10n.csvWording);
+        expect(csv, contains('"$shown"'));
+        expect(parseBoardCsv(csv, allCsvWordings).single.labels, [...presetLabels, custom]);
+      }
+    });
+
     test('an Arabic file has Arabic headers and values', () {
       final lines = buildBoardCsv(board, {
         BoardColumnId.inProgress: [task],
@@ -231,11 +247,33 @@ void main() {
     }
   });
 
-  testWidgets('the app stays English on an Arabic device until Arabic is switched on', (tester) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('ar')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await pumpApp(tester, size: phone);
-    expect(find.text('Continue as guest'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('Continue as guest'))), TextDirection.ltr);
+  test('an unknown error is one Arabic sentence, never the words of Firebase', () {
+    const sentence = 'حدث خطأ ما. حاول مجددًا.';
+    expect(_ar.failureText(const UnexpectedFailure('From Firebase')), sentence);
+    expect(_ar.messageText(const AppMessage(MessageCode.fromProvider, value: 'From Firebase')), sentence);
+  });
+
+  group('dates', () {
+    setUpAll(() async {
+      await initializeDateFormatting();
+      DateFormat.useNativeDigitsByDefaultFor('ar', false);
+    });
+    final date = DateTime(2026, 12, 18, 9, 5);
+    List<String> written(AppLocalizations l10n) => [
+      l10n.dayMonth(date),
+      l10n.dayMonthYear(date),
+      l10n.weekdayDate(date),
+      l10n.dayMonthTime(date),
+      l10n.clockTime(date),
+      l10n.weekdayInitial(date),
+    ];
+
+    test('in English', () {
+      expect(written(_en), ['Dec 18', 'Dec 18, 2026', 'Fri, 18 Dec 2026', 'Dec 18, 09:05', '09:05', 'F']);
+    });
+
+    test('in Arabic, the day first and with the digits 0 to 9', () {
+      expect(written(_ar), ['18 ديسمبر', '18 ديسمبر 2026', 'الجمعة، 18 ديسمبر 2026', '18 ديسمبر، 09:05', '09:05', 'ج']);
+    });
   });
 }

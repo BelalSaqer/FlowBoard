@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../domain/failures.dart';
 
@@ -27,5 +28,10 @@ AppFailure firestoreFailure(FirebaseException e) => switch (e.code) {
   'permission-denied' || 'unauthenticated' => PermissionFailure(e),
   'unavailable' || 'deadline-exceeded' => NetworkFailure(e),
   'not-found' => NotFoundFailure(e),
-  _ => UnexpectedFailure(e),
+  _ => _unknown(e),
 };
+
+UnexpectedFailure _unknown(FirebaseException e) {
+  debugPrint('Firestore error without a message here: ${e.code}: ${e.message}');
+  return UnexpectedFailure(e);
+}

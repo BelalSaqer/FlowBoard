@@ -46,4 +46,10 @@ void main() {
     await repository.setOnboardingSeen();
     expect(await repository.hasSeenOnboarding(), isTrue);
   });
+
+  test('the language is remembered, and unknown until someone chooses one', () async {
+    expect(await repository.loadLanguage(), isNull);
+    await repository.saveLanguage('ar');
+    expect(await repository.loadLanguage(), 'ar');
+  });
 }

@@ -49,6 +49,24 @@ Future<void> _pump(WidgetTester tester, TaskCard task, {VoidCallback? onTap, The
 
 void main() {
   group('TaskCardWidget', () {
+    testWidgets('previews markdown in an Arabic sentence as plain text', (tester) async {
+      await _pump(
+        tester,
+        _task(description: 'راجع **النص**، ثم افتح [الرابط](https://flowboard-app.web.app) وشغّل `npm run build`.'),
+      );
+      final preview = tester.widget<Text>(find.textContaining('راجع'));
+      expect(preview.data, 'راجع النص، ثم افتح الرابط وشغّل npm run build.');
+      expect(preview.textDirection, TextDirection.rtl);
+
+      await _pump(tester, _task(description: 'افتح https://flowboard-app.web.app ثم راجعه'));
+      expect(find.text('افتح \u2066https://flowboard-app.web.app\u2069 ثم راجعه'), findsOneWidget);
+    });
+
+    testWidgets('previews markdown in an English sentence as plain text', (tester) async {
+      await _pump(tester, _task(description: 'Read the **brief** in [the doc](https://example.com)'));
+      expect(find.text('Read the brief in the doc'), findsOneWidget);
+    });
+
     testWidgets('shows the priority tag, assignee name, title and description', (tester) async {
       await _pump(tester, _task());
 

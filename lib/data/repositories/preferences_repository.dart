@@ -6,6 +6,10 @@ abstract interface class PreferencesRepository {
   Future<String?> loadThemeMode();
   Future<void> saveThemeMode(String mode);
 
+  /// 'en' or 'ar'; null if never chosen.
+  Future<String?> loadLanguage();
+  Future<void> saveLanguage(String code);
+
   Future<bool> hasSeenOnboarding();
   Future<void> setOnboardingSeen();
 

@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/task_card.dart';
@@ -6,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../content_text.dart';
+import '../dates.dart';
 import '../overdue_label.dart';
 import '../priority_tag.dart';
 
@@ -43,7 +43,7 @@ class SearchHitRow extends StatelessWidget {
                     task.isOverdue
                         ? OverdueLabel(date: task.dueDate!)
                         : Text(
-                            context.l10n.dueOn(DateFormat('MMM d').format(task.dueDate!)),
+                            context.l10n.dueOn(context.l10n.dayMonth(task.dueDate!)),
                             style: AppTextStyles.smallStrong(color: c.ink),
                           ),
                 ],

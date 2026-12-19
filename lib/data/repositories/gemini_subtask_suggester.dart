@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import '../../domain/failures.dart';
+import '../../domain/rules/start_language.dart';
 import 'subtask_suggester.dart';
 
 /// The Gemini key given with `--dart-define=GEMINI_API_KEY=...`, for running
@@ -30,11 +31,16 @@ class GeminiSubtaskSuggester implements SubtaskSuggester {
   bool get isConfigured => _apiKey.isNotEmpty;
 
   @override
-  Future<List<String>> suggest({required String title, required String description}) async {
+  Future<List<String>> suggest({required String title, required String description, AppLanguage? language}) async {
+    final written = switch (language) {
+      AppLanguage.arabic => 'Modern Standard Arabic',
+      AppLanguage.english => 'English',
+      null => 'the language of the task title',
+    };
     final prompt =
         'Break this task into 3 to 5 short, concrete, actionable subtasks. '
         'Reply with ONLY the subtasks, one per line, no numbering, no markdown, '
-        'no extra commentary.\n\n'
+        'no extra commentary. Write them in $written.\n\n'
         'Task: $title\n'
         'Description: $description';
 

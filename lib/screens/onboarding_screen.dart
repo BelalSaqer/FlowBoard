@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/grid_controls.dart';
+import '../widgets/language_switch.dart';
 import '../widgets/onboarding_illustrations.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -68,6 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     children: [
                       Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink)),
                       const Spacer(),
+                      const LanguageSwitch(),
                       TextButton(
                         onPressed: widget.onDone,
                         style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),

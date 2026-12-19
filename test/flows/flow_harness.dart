@@ -2,8 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
+import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +25,8 @@ Future<FakeFirebaseFirestore> pumpApp(
   required Size size,
   FakeFirebaseFirestore? firestore,
   MockUser? signedInAs,
-  Locale locale = const Locale('en'),
+  AppLanguage language = AppLanguage.english,
+  void Function()? endVisit,
 }) async {
   tester.view
     ..physicalSize = size
@@ -35,6 +38,7 @@ Future<FakeFirebaseFirestore> pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(
           MockFirebaseAuth(
@@ -43,7 +47,7 @@ Future<FakeFirebaseFirestore> pumpApp(
           ),
         ),
       ],
-      child: FlowBoardApp(locale: locale),
+      child: const FlowBoardApp(),
     ),
   );
   await tester.pumpAndSettle();

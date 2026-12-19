@@ -1,9 +1,9 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import 'dates.dart';
 
 /// "Overdue · Sep 18" with a clock icon, in the overdue colour. Overdue is
 /// never shown by colour alone: the icon and the word are always there.
@@ -20,7 +20,7 @@ class OverdueLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final text = context.l10n.overdueOn(DateFormat(withYear ? 'MMM d, y' : 'MMM d').format(date));
+    final text = context.l10n.overdueOn(withYear ? context.l10n.dayMonthYear(date) : context.l10n.dayMonth(date));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

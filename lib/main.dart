@@ -1,12 +1,18 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import 'data/repositories/device_preferences_repository.dart';
+import 'data/repositories/preferences_repository.dart';
+import 'domain/rules/start_language.dart';
 import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'platform/deep_link.dart';
 import 'platform/url_strategy.dart';
+import 'platform/visit_language.dart';
 import 'providers/failure_provider.dart';
+import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/root_gate.dart';
 import 'theme/app_text_styles.dart';
@@ -16,16 +22,41 @@ import 'widgets/app_keys.dart';
 void main() async {
   // Must run before anything else — see captureInitialDeepLink's doc.
   captureInitialDeepLink();
+  final asked = captureVisitLanguage();
   WidgetsFlutterBinding.ensureInitialized();
   configureUrlStrategy();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const ProviderScope(child: FlowBoardApp()));
+  final language = await languageToStartIn(DevicePreferencesRepository(), asked);
+  setPageLanguage(language.code);
+  runApp(
+    ProviderScope(
+      overrides: [languageStartProvider.overrideWithValue((language: language, endVisit: endVisitLanguage))],
+      child: const FlowBoardApp(),
+    ),
+  );
+}
+
+/// See [startLanguage]. [asked] is what the address asked for.
+Future<AppLanguage> languageToStartIn(
+  PreferencesRepository preferences,
+  ({String? address, String? visit}) asked,
+) async {
+  String? saved;
+  try {
+    saved = await preferences.loadLanguage();
+  } on Object catch (e) {
+    debugPrint('The saved language could not be read: $e');
+  }
+  return startLanguage(
+    address: asked.address,
+    visit: asked.visit,
+    saved: saved,
+    device: WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag(),
+  );
 }
 
 class FlowBoardApp extends ConsumerWidget {
-  /// English until people can switch the language themselves.
-  final Locale locale;
-  const FlowBoardApp({super.key, this.locale = const Locale('en')});
+  const FlowBoardApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,14 +66,18 @@ class FlowBoardApp extends ConsumerWidget {
       final messenger = scaffoldMessengerKey.currentState;
       messenger?.showSnackBar(SnackBar(content: Text(messenger.context.l10n.messageText(notice.message))));
     });
-    AppTextStyles.arabic = locale.languageCode == 'ar';
+    ref.listen(languageProvider, (_, language) => setPageLanguage(language.code));
+    final language = ref.watch(languageProvider);
+    AppTextStyles.arabic = language == AppLanguage.arabic;
+    // Arabic dates would have the digits ٠-٩ while the app's numbers have 0-9.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
       title: 'FlowBoard',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      locale: locale,
+      locale: Locale(language.code),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       theme: AppTheme.light,

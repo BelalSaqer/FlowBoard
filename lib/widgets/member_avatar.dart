@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/member.dart';
+import '../domain/rules/letters.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
@@ -22,8 +23,6 @@ class MemberAvatar extends ConsumerWidget {
 
   const MemberAvatar({super.key, required this.member, this.size = 26});
 
-  static final _arabic = RegExp('[\u0600-\u06FF]');
-
   /// Null for a photo that can't be read: the initials are a fine avatar.
   static Uint8List? _decode(String photo) {
     try {
@@ -39,7 +38,7 @@ class MemberAvatar extends ConsumerWidget {
     final photoB64 = ref.watch(memberPhotoProvider(member.id)).valueOrNull;
     final bytes = photoB64 == null || photoB64.isEmpty ? null : _decode(photoB64);
 
-    final arabic = _arabic.hasMatch(member.initials);
+    final arabic = hasArabicLetters(member.initials);
     return Container(
       width: size,
       height: size,

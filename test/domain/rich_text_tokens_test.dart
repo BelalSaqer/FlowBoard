@@ -52,4 +52,32 @@ void main() {
       const RichToken(type: RichTokenType.plain, text: ' take a look'),
     ]);
   });
+
+  group('plainPreview', () {
+    test('drops the marks, and shows links as their text', () {
+      expect(plainPreview('**Bold**, *italic* and `code`: [docs](https://example.com)'), 'Bold, italic and code: docs');
+      expect(plainPreview('**[docs](https://example.com)**'), 'docs');
+    });
+
+    test('leaves a sign that marks nothing', () {
+      expect(plainPreview('2 * 3 = 6'), '2 * 3 = 6');
+    });
+
+    test('keeps an address in one piece, without the full stop after it', () {
+      expect(
+        plainPreview('افتح https://flowboard-app.web.app/a?b=1.'),
+        'افتح \u2066https://flowboard-app.web.app/a?b=1\u2069.',
+      );
+      expect(plainPreview('(www.example.com)'), '(\u2066www.example.com\u2069)');
+      expect(
+        plainPreview('https://en.wikipedia.org/wiki/Kanban_(board)'),
+        '\u2066https://en.wikipedia.org/wiki/Kanban_(board)\u2069',
+      );
+      expect(plainPreview('https://medium.com/@belal'), '\u2066https://medium.com/@belal\u2069');
+    });
+
+    test('keeps the @ of a name at its start', () {
+      expect(plainPreview('راجع @bob، ثم انشر'), 'راجع \u2066@bob\u2069، ثم انشر');
+    });
+  });
 }

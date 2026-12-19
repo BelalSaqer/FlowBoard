@@ -10,6 +10,7 @@ import 'package:flowboard/domain/models/presence_entry.dart';
 import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/models/task_doc.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/board_actions_provider.dart';
 import 'package:flowboard/providers/board_members_provider.dart';
@@ -17,12 +18,14 @@ import 'package:flowboard/providers/board_tasks_provider.dart';
 import 'package:flowboard/providers/boards_provider.dart';
 import 'package:flowboard/providers/failure_provider.dart';
 import 'package:flowboard/providers/inbox_provider.dart';
+import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/providers/presence_provider.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/providers/subtask_suggestions_provider.dart';
 import 'package:flowboard/providers/task_actions_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/app_harness.dart' show settle;
 import '../support/fake_repositories.dart';
@@ -270,7 +273,7 @@ void main() {
     test('come from the suggester, the first one ticked', () async {
       final container = signedInAs(_ada);
       await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
-      expect(suggester.calls, ['suggest for x']);
+      expect(suggester.calls, ['suggest for x in its language']);
       expect(tasks.calls, ['subtasks [+One, -Two]']);
     });
 
@@ -283,6 +286,32 @@ void main() {
       expect(tasks.calls, hasLength(2));
       expect(tasks.calls, everyElement(contains(SubtaskSuggestions.fallback.first)));
       expect(suggester.calls, hasLength(1));
+    });
+
+    test('are in the language of the title, or of the interface when it has no letters', () async {
+      SharedPreferences.setMockInitialValues({});
+      final container = signedInAs(_ada);
+      Future<void> suggest(String title) => container.read(subtaskSuggestionsProvider('b')).addTo(_task(title, 0).task);
+      await suggest('API جديد');
+      await suggest('2027');
+      await container.read(languageProvider.notifier).choose(AppLanguage.arabic);
+      await suggest('2027');
+      await suggest('Ship');
+      expect(suggester.calls, [
+        'suggest for API جديد in ar',
+        'suggest for 2027 in en',
+        'suggest for 2027 in ar',
+        'suggest for Ship in its language',
+      ]);
+
+      suggester.isConfigured = false;
+      tasks.calls.clear();
+      await suggest('كتابة النص');
+      await suggest('Ship');
+      expect(tasks.calls, [
+        contains(SubtaskSuggestions.fallbackArabic.first),
+        contains(SubtaskSuggestions.fallback.first),
+      ]);
     });
   });
 

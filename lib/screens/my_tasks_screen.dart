@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/rules/task_urgency.dart';
@@ -9,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
 import '../widgets/content_text.dart';
+import '../widgets/dates.dart';
 import '../widgets/overdue_label.dart';
 import '../widgets/priority_tag.dart';
 import '../widgets/shell/app_shell.dart';
@@ -113,8 +113,8 @@ class _TaskRow extends StatelessWidget {
         ? OverdueLabel(date: task.dueDate!)
         : Text(
             task.isDueSoon
-                ? context.l10n.dueSoonOn(DateFormat('MMM d').format(task.dueDate!))
-                : context.l10n.dueOn(DateFormat('MMM d').format(task.dueDate!)),
+                ? context.l10n.dueSoonOn(context.l10n.dayMonth(task.dueDate!))
+                : context.l10n.dueOn(context.l10n.dayMonth(task.dueDate!)),
             style: AppTextStyles.smallStrong(color: c.ink),
           );
     return Material(

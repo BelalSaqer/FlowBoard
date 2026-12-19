@@ -189,6 +189,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         headerBackgroundColor: c.canvas,
         headerForegroundColor: c.ink,
+        // Arabic month names are whole words; at the usual 32 they are cut off.
+        headerHeadlineStyle: AppTextStyles.arabic ? AppTextStyles.plex(const TextStyle(fontSize: 24)) : null,
         todayBorder: BorderSide(color: c.ink),
         dayForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.canvas : c.ink),
         dayBackgroundColor: WidgetStateProperty.resolveWith(

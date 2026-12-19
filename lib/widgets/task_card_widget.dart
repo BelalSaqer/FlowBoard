@@ -1,14 +1,15 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
+import '../domain/rules/rich_text_tokens.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/priority_colors.dart';
 import 'content_text.dart';
+import 'dates.dart';
 import 'grid_controls.dart';
 import 'overdue_label.dart';
 import 'priority_tag.dart';
@@ -28,6 +29,7 @@ class TaskCardWidget extends StatelessWidget {
     final c = AppColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDone = task.column == BoardColumnId.done;
+    final preview = plainPreview(task.description);
     final doneSubtasks = task.subtasks.where((s) => s.done).length;
     final hasSubtasks = task.subtasks.isNotEmpty;
     final due = task.dueDate;
@@ -78,9 +80,9 @@ class TaskCardWidget extends StatelessWidget {
                   style: AppTextStyles.cardTitle(color: isDone ? c.muted : c.ink)
                       .copyWith(decoration: isDone ? TextDecoration.lineThrough : null, decorationColor: c.muted),
                 ),
-                if (task.description.trim().isNotEmpty) ...[
+                if (preview.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  ContentText(task.description, maxLines: 2, style: AppTextStyles.description(color: c.muted)),
+                  ContentText(preview, maxLines: 2, style: AppTextStyles.description(color: c.muted)),
                 ],
                 if (hasFooter) ...[
                   const SizedBox(height: 12),
@@ -117,7 +119,7 @@ class TaskCardWidget extends StatelessWidget {
       l10n.prioritySemantics(task.priority.code, l10n.priorityName(task.priority)),
       l10n.assignedToSemantics(task.assignee.name),
       if (task.subtasks.isNotEmpty) l10n.subtasksSemantics(doneSubtasks, task.subtasks.length),
-      if (task.isOverdue && task.dueDate != null) l10n.overdueSemantics(DateFormat('MMM d').format(task.dueDate!)),
+      if (task.isOverdue && task.dueDate != null) l10n.overdueSemantics(l10n.dayMonth(task.dueDate!)),
     ];
     return parts.join(l10n.listSeparator);
   }
@@ -133,8 +135,8 @@ class _DueLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final text = soon
-        ? context.l10n.dueSoonOn(DateFormat('MMM d').format(date))
-        : context.l10n.dueOn(DateFormat('MMM d').format(date));
+        ? context.l10n.dueSoonOn(context.l10n.dayMonth(date))
+        : context.l10n.dueOn(context.l10n.dayMonth(date));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

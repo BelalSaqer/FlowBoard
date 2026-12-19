@@ -21,6 +21,7 @@ import 'package:flowboard/domain/models/notification_entry.dart';
 import 'package:flowboard/domain/models/presence_entry.dart';
 import 'package:flowboard/domain/models/subtask.dart';
 import 'package:flowboard/domain/models/task_doc.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Hand-written repositories for provider tests. Each writes down the calls it
@@ -184,6 +185,6 @@ class FakeSubtaskSuggester extends FakeRepository implements SubtaskSuggester {
   bool isConfigured = true;
 
   @override
-  Future<List<String>> suggest({required String title, required String description}) =>
-      record('suggest for $title', ['One', 'Two']);
+  Future<List<String>> suggest({required String title, required String description, AppLanguage? language}) =>
+      record('suggest for $title in ${language?.code ?? 'its language'}', ['One', 'Two']);
 }

@@ -1098,5 +1098,6 @@
   "themeDark": "Dark",
   "themeSystem": "System",
   "themeMatchSystem": "Match system",
+  "language": "Language",
   "signOut": "Sign out"
 }

@@ -35,9 +35,11 @@ void main() {
   testWidgets('OnboardingScreen skip triggers onDone', (WidgetTester tester) async {
     var done = false;
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        home: OnboardingScreen(onDone: () => done = true),
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: OnboardingScreen(onDone: () => done = true),
+        ),
       ),
     );
 

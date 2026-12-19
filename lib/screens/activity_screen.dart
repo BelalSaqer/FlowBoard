@@ -11,6 +11,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
+import '../widgets/dates.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/page_header.dart';
 import '../widgets/shell/shell_tabs.dart';
@@ -85,8 +86,7 @@ class ActivityScreen extends ConsumerWidget {
     final diff = today.difference(that).inDays;
     if (diff == 0) return l10n.today;
     if (diff == 1) return l10n.yesterday;
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${months[time.month - 1]} ${time.day}';
+    return l10n.dayMonth(time);
   }
 }
 
@@ -110,8 +110,6 @@ class _VelocityChart extends StatelessWidget {
     final days = completedPerDay([for (final row in rows) row.entry], now: now);
     final total = days.fold(0, (sum, d) => sum + d.count);
     final maxCount = days.fold(0, (most, d) => math.max(most, d.count));
-
-    const weekdayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -155,7 +153,7 @@ class _VelocityChart extends StatelessWidget {
               for (var i = 0; i < days.length; i++)
                 Expanded(
                   child: Text(
-                    weekdayInitials[days[i].day.weekday - 1],
+                    context.l10n.weekdayInitial(days[i].day),
                     textAlign: TextAlign.center,
                     style: AppTextStyles.caption(color: days[i].day == today ? c.ink : c.muted),
                   ),

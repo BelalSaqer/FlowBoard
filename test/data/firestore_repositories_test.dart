@@ -14,6 +14,7 @@ import 'package:flowboard/domain/models/new_task.dart';
 import 'package:flowboard/domain/models/notification_entry.dart';
 import 'package:flowboard/domain/models/subtask.dart';
 import 'package:flowboard/domain/rules/activity_log.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
 
@@ -43,6 +44,16 @@ void main() {
       expect(firestoreFailure(_error('unavailable')), isA<NetworkFailure>());
       expect(firestoreFailure(_error('not-found')), isA<NotFoundFailure>());
       expect(firestoreFailure(_error('internal')), isA<UnexpectedFailure>());
+    });
+
+    test('an unknown code is logged with the words of Firebase', () {
+      final logged = <String?>[];
+      final original = debugPrint;
+      debugPrint = (message, {wrapWidth}) => logged.add(message);
+      addTearDown(() => debugPrint = original);
+      firestoreFailure(FirebaseException(plugin: 'cloud_firestore', code: 'internal', message: 'From Firebase'));
+      firestoreFailure(_error('unavailable'));
+      expect(logged, [allOf(contains('internal'), contains('From Firebase'))]);
     });
 
     test('a write that the rules refuse throws a PermissionFailure', () async {

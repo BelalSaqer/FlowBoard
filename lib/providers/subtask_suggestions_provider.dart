@@ -8,6 +8,9 @@ import '../domain/failures.dart';
 import '../domain/models/member.dart';
 import '../domain/models/subtask.dart';
 import '../domain/models/task_card.dart';
+import '../domain/rules/letters.dart';
+import '../domain/rules/start_language.dart';
+import 'language_provider.dart';
 import 'session_provider.dart';
 
 /// Gives a task its first subtasks: from Gemini where there is a key for it,
@@ -20,13 +23,22 @@ class SubtaskSuggestions {
     'Fade viewers idle for 30s',
     'Reorder header avatars by activity',
   ];
+  static const fallbackArabic = [
+    'تحديد بنية بيانات التواجد',
+    'تنعيم حركة المؤشرات في الواجهة',
+    'تعتيم غير النشطين بعد 30 ثانية',
+    'ترتيب الصور الرمزية للأعضاء حسب النشاط',
+  ];
 
   final SubtaskSuggester _suggester;
   final TaskRepository _tasks;
   final String boardId;
   final Member? _me;
 
-  SubtaskSuggestions(this._suggester, this._tasks, this.boardId, this._me);
+  /// Of the interface.
+  final AppLanguage _language;
+
+  SubtaskSuggestions(this._suggester, this._tasks, this.boardId, this._me, this._language);
 
   /// Suggests subtasks for [task] and saves them, the first one ticked. Does
   /// nothing if the task has subtasks by then. Throws an [AppFailure] when
@@ -41,16 +53,25 @@ class SubtaskSuggestions {
   }
 
   Future<List<String>> _suggest(TaskCard task) async {
+    // The task's language, not the reader's: others on the board read it too.
+    // Arabic titles often start with an English term, so any Arabic letter
+    // counts. Null leaves another language to the model.
+    final AppLanguage? language = hasArabicLetters(task.title)
+        ? AppLanguage.arabic
+        : hasLetters(task.title)
+        ? null
+        : _language;
+    final fixed = language == AppLanguage.arabic ? fallbackArabic : fallback;
     if (!_suggester.isConfigured) {
       // Long enough for the spinner to read as work being done.
       await Future<void>.delayed(const Duration(milliseconds: 900));
-      return fallback;
+      return fixed;
     }
     try {
-      return await _suggester.suggest(title: task.title, description: task.description);
+      return await _suggester.suggest(title: task.title, description: task.description, language: language);
     } on AppFailure catch (e) {
       debugPrint('Using the fixed subtasks: $e');
-      return fallback;
+      return fixed;
     }
   }
 }
@@ -61,5 +82,6 @@ final subtaskSuggestionsProvider = Provider.autoDispose.family<SubtaskSuggestion
     ref.watch(taskRepositoryProvider),
     boardId,
     ref.watch(currentMemberStateProvider),
+    ref.watch(languageProvider),
   ),
 );

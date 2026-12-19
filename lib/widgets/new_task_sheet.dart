@@ -13,6 +13,7 @@ import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/priority_colors.dart';
 import 'content_text.dart';
+import 'dates.dart';
 import 'grid_controls.dart';
 import 'member_avatar.dart';
 
@@ -59,6 +60,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       initialDate: _dueDate,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      cancelText: context.l10n.cancel,
     );
     if (picked != null) setState(() => _dueDate = picked);
   }
@@ -202,7 +204,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                           const SizedBox(height: 18),
                           _FieldLabel(context.l10n.dueDate),
                           LineButton(
-                            label: _formatDate(_dueDate),
+                            label: context.l10n.weekdayDate(_dueDate),
                             icon: Icons.event,
                             trailingIcon: Icons.expand_more,
                             expand: true,
@@ -255,12 +257,6 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       ),
     );
   }
-}
-
-String _formatDate(DateTime d) {
-  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return '${weekdays[d.weekday - 1]}, ${d.day} ${months[d.month - 1]} ${d.year}';
 }
 
 class _FieldLabel extends StatelessWidget {

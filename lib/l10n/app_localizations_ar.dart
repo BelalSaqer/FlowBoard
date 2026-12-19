@@ -487,7 +487,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sampleCursors => 'عرض المؤشرات مباشرةً';
 
   @override
-  String get sampleSubtaskSchema => 'تحديد بنية بيانات الحضور';
+  String get sampleSubtaskSchema => 'تحديد بنية بيانات التواجد';
 
   @override
   String get sampleSubtaskCursors => 'تنعيم حركة المؤشرات في الواجهة';
@@ -1510,6 +1510,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeMatchSystem => 'حسب النظام';
+
+  @override
+  String get language => 'اللغة';
 
   @override
   String get signOut => 'تسجيل الخروج';

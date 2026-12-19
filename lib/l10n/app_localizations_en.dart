@@ -1365,5 +1365,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeMatchSystem => 'Match system';
 
   @override
+  String get language => 'Language';
+
+  @override
   String get signOut => 'Sign out';
 }

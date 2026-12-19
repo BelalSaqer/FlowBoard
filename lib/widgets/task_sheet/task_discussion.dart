@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/activity_entry.dart';
@@ -10,6 +9,7 @@ import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
 import '../content_text.dart';
+import '../dates.dart';
 import '../member_avatar.dart';
 import '../rich_text_content.dart';
 import 'task_properties.dart';
@@ -62,7 +62,7 @@ class TaskComments extends StatelessWidget {
                       child: Text(comment.author.name, style: AppTextStyles.bodyStrong(color: c.ink)),
                     ),
                     const SizedBox(width: 8),
-                    Text(DateFormat('MMM d, HH:mm').format(comment.time), style: AppTextStyles.small(color: c.muted)),
+                    Text(context.l10n.dayMonthTime(comment.time), style: AppTextStyles.small(color: c.muted)),
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -134,7 +134,7 @@ class TaskActivity extends StatelessWidget {
 String _activityTime(AppLocalizations l10n, DateTime t) {
   final now = DateTime.now();
   final today = t.year == now.year && t.month == now.month && t.day == now.day;
-  return today ? l10n.todayAt(DateFormat('HH:mm').format(t)) : DateFormat('MMM d, HH:mm').format(t);
+  return today ? l10n.todayAt(l10n.clockTime(t)) : l10n.dayMonthTime(t);
 }
 
 /// "Write a comment" on the lane colour, and Send, pinned to the bottom.

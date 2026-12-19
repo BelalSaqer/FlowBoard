@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flowboard/data/repositories/gemini_subtask_suggester.dart';
 import 'package:flowboard/domain/failures.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -44,6 +45,19 @@ void main() {
     expect(sent.headers['x-goog-api-key'], 'test-key');
     expect(sent.url.toString(), isNot(contains('test-key')));
     expect(sent.body, contains('Launch'));
+  });
+
+  test('the prompt names the language to write in', () async {
+    late http.Request sent;
+    final suggester = answering(200, reply('Ship'), onRequest: (r) => sent = r);
+    for (final (language, words) in [
+      (AppLanguage.arabic, 'in Modern Standard Arabic'),
+      (AppLanguage.english, 'in English'),
+      (null, 'in the language of the task title'),
+    ]) {
+      await suggester.suggest(title: 'Launch', description: '', language: language);
+      expect(sent.body, contains(words));
+    }
   });
 
   test('a refusal, an empty answer and nonsense all fail cleanly', () {

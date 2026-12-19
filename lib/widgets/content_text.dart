@@ -1,17 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-final _letter = RegExp(r'\p{L}', unicode: true);
-
-/// Hebrew, Arabic and their neighbours, and the older shapes of Arabic letters.
-final _rtlLetter = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
+import '../domain/rules/letters.dart';
 
 /// The direction of what someone wrote, from its first letter, or null when it
 /// has none. An English title keeps its full stop on the right in an Arabic
 /// app, and the other way round.
 TextDirection? contentDirection(String text) {
-  final first = _letter.stringMatch(text);
-  if (first == null) return null;
-  return _rtlLetter.hasMatch(first) ? TextDirection.rtl : TextDirection.ltr;
+  final rtl = readsRightToLeft(text);
+  if (rtl == null) return null;
+  return rtl ? TextDirection.rtl : TextDirection.ltr;
 }
 
 /// A title, name or description that someone typed: read in its own direction,

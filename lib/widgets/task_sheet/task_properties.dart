@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board_column.dart';
@@ -8,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
+import '../dates.dart';
 import '../grid_controls.dart';
 import '../overdue_label.dart';
 import '../priority_tag.dart';
@@ -113,8 +113,8 @@ class TaskPropertyGrid extends StatelessWidget {
               ? OverdueLabel(date: task.dueDate!, withYear: true, fontSize: 14)
               : Text(
                   task.isDueSoon
-                      ? context.l10n.dueSoonOn(DateFormat('MMM d, y').format(task.dueDate!))
-                      : DateFormat('MMM d, y').format(task.dueDate!),
+                      ? context.l10n.dueSoonOn(context.l10n.dayMonthYear(task.dueDate!))
+                      : context.l10n.dayMonthYear(task.dueDate!),
                   style: value,
                 ),
         ),

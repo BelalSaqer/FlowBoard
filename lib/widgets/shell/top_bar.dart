@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board.dart';
+import '../../domain/rules/start_language.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/failure_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../theme/app_colors.dart';
@@ -166,6 +168,16 @@ class _UserMenu extends ConsumerWidget {
     final c = AppColors.of(context);
     final me = ref.watch(currentMemberStateProvider);
     final mode = ref.watch(themeModeProvider);
+    final language = ref.watch(languageProvider);
+    PopupMenuItem<String> choice(String value, String label, {required bool chosen}) => PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          SizedBox(width: 24, child: chosen ? Icon(Icons.check, size: 18, color: c.ink) : null),
+          Text(label),
+        ],
+      ),
+    );
     return PopupMenuButton<String>(
       tooltip: context.l10n.accountMenu,
       offset: const Offset(0, 44),
@@ -179,6 +191,8 @@ class _UserMenu extends ConsumerWidget {
             unawaited(ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark));
           case 'system':
             unawaited(ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system));
+          case 'en' || 'ar':
+            unawaited(ref.read(languageProvider.notifier).choose(AppLanguage.fromCode(value)!));
           case 'signout':
             final nav = Navigator.of(context);
             if (await ref.attempt(ref.read(sessionProvider).signOut)) nav.popUntil((r) => r.isFirst);
@@ -192,15 +206,9 @@ class _UserMenu extends ConsumerWidget {
           ('dark', context.l10n.themeDark, ThemeMode.dark),
           ('system', context.l10n.themeMatchSystem, ThemeMode.system),
         ])
-          PopupMenuItem(
-            value: value,
-            child: Row(
-              children: [
-                SizedBox(width: 24, child: mode == m ? Icon(Icons.check, size: 18, color: c.ink) : null),
-                Text(label),
-              ],
-            ),
-          ),
+          choice(value, label, chosen: mode == m),
+        const PopupMenuDivider(),
+        for (final l in AppLanguage.values) choice(l.code, l.ownName, chosen: language == l),
         const PopupMenuDivider(),
         PopupMenuItem(value: 'signout', child: Text(context.l10n.signOut)),
       ],

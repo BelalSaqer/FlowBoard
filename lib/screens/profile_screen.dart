@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/app_message.dart';
 import '../domain/models/user_profile.dart';
+import '../domain/rules/start_language.dart';
 import '../l10n/l10n.dart';
 import '../platform/photo_picker.dart';
 import '../providers/failure_provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/theme_provider.dart';
@@ -208,6 +210,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             GridSegment(value: ThemeMode.dark, label: context.l10n.themeDark),
                             GridSegment(value: ThemeMode.system, label: context.l10n.themeSystem),
                           ],
+                        ),
+                        const SizedBox(height: 24),
+                        GridSectionHeader(title: context.l10n.language),
+                        const SizedBox(height: 12),
+                        GridSegmented<AppLanguage>(
+                          expand: true,
+                          height: 44,
+                          selected: ref.watch(languageProvider),
+                          onChanged: (l) => ref.read(languageProvider.notifier).choose(l),
+                          segments: [for (final l in AppLanguage.values) GridSegment(value: l, label: l.ownName)],
                         ),
                         if (user != null && user.isAnonymous) ...[
                           const SizedBox(height: 32),

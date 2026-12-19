@@ -9,6 +9,7 @@ import 'preferences_repository.dart';
 /// [PreferencesRepository] on shared_preferences (localStorage on the web).
 class DevicePreferencesRepository implements PreferencesRepository {
   static const _themeMode = 'themeMode';
+  static const _language = 'language';
   static const _onboarding = 'hasSeenOnboarding';
   static String _filters(String boardId) => 'savedFilters_$boardId';
 
@@ -17,6 +18,12 @@ class DevicePreferencesRepository implements PreferencesRepository {
 
   @override
   Future<void> saveThemeMode(String mode) async => (await SharedPreferences.getInstance()).setString(_themeMode, mode);
+
+  @override
+  Future<String?> loadLanguage() async => (await SharedPreferences.getInstance()).getString(_language);
+
+  @override
+  Future<void> saveLanguage(String code) async => (await SharedPreferences.getInstance()).setString(_language, code);
 
   @override
   Future<bool> hasSeenOnboarding() async => (await SharedPreferences.getInstance()).getBool(_onboarding) ?? false;

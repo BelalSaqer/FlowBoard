@@ -27,6 +27,33 @@ final _tokenPattern = RegExp(
 
 final _linkPattern = RegExp(r'^\[([^\]]+)\]\(([^\)]+)\)$');
 
+final _leftToRight = RegExp(r'(?:https?://|www\.)\S+|(?<![a-zA-Z0-9])@[a-z0-9_]{3,20}', caseSensitive: false);
+final _closing = RegExp(r'''[.,;:!?…،؛؟»"'\])}]$''');
+
+/// [text] as a card previews it: what [parseRichText] draws, without the marks
+/// or the addresses of links.
+///
+/// Addresses and @names are isolated (\u2066…\u2069), so that a right-to-left
+/// sentence around them can't put their parts in another order.
+String plainPreview(String text) => _withoutMarks(text).replaceAllMapped(_leftToRight, (match) {
+  var part = match.group(0)!;
+  // The full stop after an address belongs to the sentence. So does a bracket,
+  // unless it was opened inside the address.
+  while (_closing.hasMatch(part) && !(part.endsWith(')') && part.contains('('))) {
+    part = part.substring(0, part.length - 1);
+  }
+  return '\u2066$part\u2069${match.group(0)!.substring(part.length)}';
+});
+
+String _withoutMarks(String text) => [
+  for (final token in parseRichText(text))
+    switch (token.type) {
+      // These can hold other marks, such as a bold link.
+      RichTokenType.bold || RichTokenType.italic || RichTokenType.link => _withoutMarks(token.text),
+      RichTokenType.plain || RichTokenType.mention || RichTokenType.code => token.text,
+    },
+].join();
+
 /// Splits [text] into plain runs and a minimal, intentionally non-
 /// extensible set of inline markers: `@mention`, **bold**, *italic*,
 /// `code`, and [text](url). Pure function so the parsing logic can be

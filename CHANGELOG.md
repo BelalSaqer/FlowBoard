@@ -3,8 +3,11 @@
 ## Unreleased
 
 - Moved to flowboard-app.web.app; the old address redirects.
-- All texts are in language files, in English and Arabic. Arabic is not
-  switched on yet.
+- The app is in Arabic too, from right to left. It starts in the language of
+  the device; the profile, the account menu and the screens before signing in
+  have a switch, and `?lang=ar` or `?lang=en` sets it for one visit.
+- Cards preview a description without its markdown marks, and links as text.
+- Suggested subtasks are in the language of the task.
 - CSV export opens with the right letters in Excel, and file names keep letters
   outside English. Import also reads Arabic files.
 

@@ -161,7 +161,7 @@
   "sampleOffline": "دون اتصال",
   "samplePresence": "على اللوحة الآن",
   "sampleCursors": "عرض المؤشرات مباشرةً",
-  "sampleSubtaskSchema": "تحديد بنية بيانات الحضور",
+  "sampleSubtaskSchema": "تحديد بنية بيانات التواجد",
   "sampleSubtaskCursors": "تنعيم حركة المؤشرات في الواجهة",
   "sampleSubtaskIdle": "تعتيم غير النشطين",
   "progressOf": "{done} من {total}",
@@ -437,5 +437,6 @@
   "themeDark": "داكن",
   "themeSystem": "حسب النظام",
   "themeMatchSystem": "حسب النظام",
+  "language": "اللغة",
   "signOut": "تسجيل الخروج"
 }
