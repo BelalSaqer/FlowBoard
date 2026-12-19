@@ -1,24 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- `flutter build` fills this in. -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Real-time boards your team can edit together.">
+
+  <!-- What chats and social sites show for a link. English only: they don't run
+       the script below. There is no og:url, because some would then send people
+       there instead of to the invite link they were given. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FlowBoard">
+  <meta property="og:title" content="FlowBoard: real-time task boards">
+  <meta property="og:description" content="Real-time boards your team can edit together, in English and Arabic. Try it as a guest, no account needed.">
+  <meta property="og:image" content="https://flowboard-app.web.app/link-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A FlowBoard board with three columns of task cards">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -116,14 +116,6 @@
     });
   </script>
 
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
