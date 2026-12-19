@@ -5,27 +5,29 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 
 const _longestSide = 256;
 const _lowestQuality = 25;
 
 /// Lets the person choose a photo and returns it as a small base64 JPEG, or
-/// null if they chose nothing. [noun] names it in messages ("photo").
+/// null if they chose nothing. [tooLarge] is the message for one that will not
+/// fit [maxBytes].
 ///
 /// Call it directly from a tap. Browsers only open the file dialog for a real
 /// gesture, and an `await` on the way here (a confirmation dialog, say) breaks
 /// that link: nothing would open, without an error.
-Future<String?> pickPhoto({required String noun, required int maxBytes, required int quality}) async {
+Future<String?> pickPhoto({required MessageCode tooLarge, required int maxBytes, required int quality}) async {
   final XFile? file;
   try {
     file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024);
   } on Exception catch (e) {
     debugPrint('Photo picker: $e');
-    throw const ValidationFailure('Could not open the photo picker.');
+    throw const ValidationFailure(AppMessage(MessageCode.pickerFailed));
   }
   if (file == null) return null;
-  return base64Encode(shrinkPhoto(await file.readAsBytes(), noun: noun, maxBytes: maxBytes, quality: quality));
+  return base64Encode(shrinkPhoto(await file.readAsBytes(), tooLarge: tooLarge, maxBytes: maxBytes, quality: quality));
 }
 
 /// Scales [bytes] down and lowers the JPEG [quality] until it fits [maxBytes].
@@ -33,9 +35,9 @@ Future<String?> pickPhoto({required String noun, required int maxBytes, required
 /// Photos are stored inside Firestore documents, which are limited to 1 MiB:
 /// Firebase Storage needs a paid plan. Throws a [ValidationFailure] when this
 /// is not an image or will not fit.
-Uint8List shrinkPhoto(Uint8List bytes, {required String noun, required int maxBytes, required int quality}) {
+Uint8List shrinkPhoto(Uint8List bytes, {required MessageCode tooLarge, required int maxBytes, required int quality}) {
   final decoded = _decode(bytes);
-  if (decoded == null) throw const ValidationFailure('That file could not be read as an image.');
+  if (decoded == null) throw const ValidationFailure(AppMessage(MessageCode.notAnImage));
 
   final landscape = decoded.width >= decoded.height;
   final small = (landscape ? decoded.width : decoded.height) > _longestSide
@@ -48,7 +50,7 @@ Uint8List shrinkPhoto(Uint8List bytes, {required String noun, required int maxBy
     jpg = img.encodeJpg(small, quality: quality);
   }
   if (jpg.length > maxBytes) {
-    throw ValidationFailure('That $noun is too large even after compression — try a different one.');
+    throw ValidationFailure(AppMessage(tooLarge));
   }
   return jpg;
 }

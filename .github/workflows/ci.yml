@@ -32,6 +32,8 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - name: Generated texts are current
+        run: flutter gen-l10n && git diff --exit-code lib/l10n
       - name: Format
         run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
       - name: Analyze

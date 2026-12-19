@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/failures.dart';
+import '../l10n/l10n.dart';
 import '../platform/deep_link.dart';
 import '../providers/board_members_provider.dart';
 import '../providers/session_provider.dart';
@@ -64,7 +65,8 @@ class _ProfileGate extends ConsumerWidget {
       final board = await ref.read(boardMembersProvider).joinByLink(boardId);
       navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));
     } on AppFailure catch (failure) {
-      scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(failure.message)));
+      final messenger = scaffoldMessengerKey.currentState;
+      messenger?.showSnackBar(SnackBar(content: Text(messenger.context.l10n.failureText(failure))));
     }
   }
 }
@@ -88,15 +90,15 @@ class _ErrorScreen extends StatelessWidget {
               children: [
                 Icon(Icons.cloud_off_outlined, size: 32, color: c.ink),
                 const SizedBox(height: 12),
-                Text('Could not connect to Firebase', style: AppTextStyles.heading(color: c.ink)),
+                Text(context.l10n.firebaseUnreachable, style: AppTextStyles.heading(color: c.ink)),
                 const SizedBox(height: 8),
                 Text(
-                  failureMessage(error),
+                  context.l10n.failureText(error),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.small(color: c.muted),
                 ),
                 const SizedBox(height: 20),
-                SignalButton(label: 'Retry', icon: Icons.refresh, onPressed: onRetry, height: 48),
+                SignalButton(label: context.l10n.retry, icon: Icons.refresh, onPressed: onRetry, height: 48),
               ],
             ),
           ),

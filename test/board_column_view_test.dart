@@ -3,6 +3,7 @@ import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/board/board_column_view.dart';
@@ -77,6 +78,7 @@ void main() {
     final drops = <(BoardColumnId, int)>[];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         theme: AppTheme.light,
         home: Scaffold(body: SizedBox(width: 400, height: 900, child: _Host(drops))),
       ),
@@ -111,6 +113,7 @@ void main() {
   testWidgets('an empty column shows its empty state', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         theme: AppTheme.light,
         home: Scaffold(
           body: SizedBox(

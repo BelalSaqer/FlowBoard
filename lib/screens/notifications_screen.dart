@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/failures.dart';
 import '../domain/models/notification_entry.dart';
+import '../l10n/l10n.dart';
 import '../providers/boards_provider.dart';
 import '../providers/failure_provider.dart';
 import '../providers/inbox_provider.dart';
@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/member_avatar.dart';
+import '../widgets/relative_time.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/page_header.dart';
 import '../widgets/shell/shell_tabs.dart';
@@ -37,12 +38,12 @@ class NotificationsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 32),
                 children: [
                   ShellPageHeader(
-                    title: 'Inbox',
-                    subtitle: '${unread.length} unread',
+                    title: context.l10n.inbox,
+                    subtitle: context.l10n.unreadCount(unread.length),
                     actions: [
                       if (unread.isNotEmpty)
                         LineButton(
-                          label: 'Mark all read',
+                          label: context.l10n.markAllRead,
                           icon: Icons.done_all,
                           onPressed: () => ref.attempt(() => ref.read(markReadProvider)(unread)),
                         ),
@@ -60,7 +61,7 @@ class NotificationsScreen extends ConsumerWidget {
                             if (notifs.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 24),
-                                child: Text('No notifications yet', style: AppTextStyles.body(color: c.muted)),
+                                child: Text(context.l10n.noNotifications, style: AppTextStyles.body(color: c.muted)),
                               )
                             else ...[
                               Container(height: 2, color: c.ink),
@@ -71,7 +72,7 @@ class NotificationsScreen extends ConsumerWidget {
                                 padding: const EdgeInsets.only(top: 16),
                                 child: Center(
                                   child: LineButton(
-                                    label: 'Load more',
+                                    label: context.l10n.loadMore,
                                     onPressed: () => ref.read(inboxLimitProvider.notifier).state += inboxPageSize,
                                   ),
                                 ),
@@ -88,7 +89,7 @@ class NotificationsScreen extends ConsumerWidget {
         },
         loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
         error: (e, _) => Center(
-          child: Text(failureMessage(e), style: AppTextStyles.body(color: c.overdue)),
+          child: Text(context.l10n.failureText(e), style: AppTextStyles.body(color: c.overdue)),
         ),
       ),
     );
@@ -98,6 +99,15 @@ class NotificationsScreen extends ConsumerWidget {
 class _NotificationTile extends ConsumerWidget {
   final NotificationEntry entry;
   const _NotificationTile({required this.entry});
+
+  String _text(AppLocalizations l10n) {
+    final (name, title) = (escapeBold(entry.actor.name), escapeBold(entry.taskTitle));
+    return switch (entry.type) {
+      NotificationType.comment => l10n.notificationComment(name, title),
+      NotificationType.assigned => l10n.notificationAssigned(name, title),
+      NotificationType.mention => l10n.notificationMention(name, title),
+    };
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,27 +141,17 @@ class _NotificationTile extends ConsumerWidget {
                       textScaler: MediaQuery.textScalerOf(context),
                       text: TextSpan(
                         style: AppTextStyles.body(color: c.ink),
-                        children: [
-                          TextSpan(
-                            text: '${entry.actor.name} ',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          TextSpan(text: entry.action),
-                          TextSpan(
-                            text: " '${entry.taskTitle}'",
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ],
+                        children: boldSpans(_text(context.l10n), const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(_relativeTime(entry.createdAt), style: AppTextStyles.small(color: c.muted)),
+                    Text(shortAgo(context.l10n, entry.createdAt), style: AppTextStyles.small(color: c.muted)),
                   ],
                 ),
               ),
               if (!entry.read)
                 Semantics(
-                  label: 'Unread',
+                  label: context.l10n.unread,
                   child: Padding(
                     padding: const EdgeInsets.only(left: 8, top: 6),
                     child: Container(
@@ -167,13 +167,4 @@ class _NotificationTile extends ConsumerWidget {
       ),
     );
   }
-}
-
-String _relativeTime(DateTime time) {
-  final diff = DateTime.now().difference(time);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays == 1) return 'yesterday';
-  return '${diff.inDays}d ago';
 }

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -19,7 +20,7 @@ class OverdueLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final text = 'Overdue · ${DateFormat(withYear ? 'MMM d, y' : 'MMM d').format(date)}';
+    final text = context.l10n.overdueOn(DateFormat(withYear ? 'MMM d, y' : 'MMM d').format(date));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

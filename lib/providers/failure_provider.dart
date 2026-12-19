@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 
 /// Something to tell the person. Two notices are never equal, so the same
 /// message twice in a row is shown twice.
 class FailureNotice {
-  final String message;
+  final AppMessage message;
   FailureNotice(this.message);
 }
 
@@ -21,9 +22,9 @@ class FailureReporter extends StateNotifier<FailureNotice?> {
   FailureReporter() : super(null);
 
   /// Shows [message], or the failure's own.
-  void report(AppFailure failure, {String? message}) {
+  void report(AppFailure failure, {AppMessage? message}) {
     debugPrint('$failure');
-    state = FailureNotice(message ?? failure.message);
+    state = FailureNotice(message ?? failure.notice);
   }
 
   /// Runs [action] and reports its failure. True if it worked.

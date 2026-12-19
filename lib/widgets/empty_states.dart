@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -21,30 +22,36 @@ class BoardsEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: [
-          const SizedBox(
+          SizedBox(
             width: 240,
             height: 96,
             child: Row(
               children: [
-                _LaneGhost(label: 'To Do', cards: 2),
-                _LaneGhost(label: 'In Progress', cards: 1),
-                _LaneGhost(label: 'Done', cards: 0),
+                _LaneGhost(label: context.l10n.columnTodo, cards: 2),
+                _LaneGhost(label: context.l10n.columnInProgress, cards: 1),
+                _LaneGhost(label: context.l10n.columnDone, cards: 0),
               ],
             ),
           ),
           const SizedBox(height: 28),
-          Text('Create your first board', style: AppTextStyles.heading(color: c.ink)),
+          Text(context.l10n.createFirstBoard, style: AppTextStyles.heading(color: c.ink)),
           const SizedBox(height: 8),
           Text(
-            'Boards hold your columns and cards.\nInvite the team once it is set up.',
+            context.l10n.createFirstBoardBody,
             textAlign: TextAlign.center,
             style: AppTextStyles.body(color: c.muted),
           ),
           const SizedBox(height: 28),
-          SignalButton(label: 'New board', icon: Icons.add, onPressed: onCreateBoard, expand: true, height: 48),
+          SignalButton(
+            label: context.l10n.newBoard,
+            icon: Icons.add,
+            onPressed: onCreateBoard,
+            expand: true,
+            height: 48,
+          ),
           const SizedBox(height: 10),
           LineButton(
-            label: 'Join with an invite link',
+            label: context.l10n.joinWithInviteLink,
             icon: Icons.link,
             onPressed: onJoinWithLink,
             expand: true,
@@ -72,31 +79,31 @@ class BoardTasksEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 280,
               height: 104,
               child: Row(
                 children: [
-                  _LaneGhost(label: 'To Do', cards: 2),
-                  _LaneGhost(label: 'In Progress', cards: 1),
-                  _LaneGhost(label: 'Done', cards: 0),
+                  _LaneGhost(label: context.l10n.columnTodo, cards: 2),
+                  _LaneGhost(label: context.l10n.columnInProgress, cards: 1),
+                  _LaneGhost(label: context.l10n.columnDone, cards: 0),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            Text('No tasks yet', style: AppTextStyles.heading(color: c.ink)),
+            Text(context.l10n.noTasksYet, style: AppTextStyles.heading(color: c.ink)),
             const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 340),
               child: Text(
-                'Add the first card and drag it across the columns as the work moves.',
+                context.l10n.emptyBoardBody,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.body(color: c.muted),
               ),
             ),
             if (onAddFirstTask != null) ...[
               const SizedBox(height: 24),
-              SignalButton(label: 'Add the first task', icon: Icons.add, onPressed: onAddFirstTask, height: 44),
+              SignalButton(label: context.l10n.addFirstTask, icon: Icons.add, onPressed: onAddFirstTask, height: 44),
             ],
           ],
         ),

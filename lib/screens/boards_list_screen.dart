@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board.dart';
 import '../domain/rules/board_lists.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_actions_provider.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
@@ -39,7 +40,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
     final restored = await ref.attempt(() => ref.read(boardActionsProvider).unarchive(board.id));
     if (!restored || !mounted) return;
     ref.invalidate(archivedBoardsProvider);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Restored "${board.name}"')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.restoredBoard(board.name))));
   }
 
   void _openBoard(Board board) {
@@ -64,9 +65,9 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
       expand: !desktop,
       height: desktop ? 40 : 46,
       segments: [
-        GridSegment(value: _BoardsFilter.all, label: 'All', count: '${boards.length}'),
-        GridSegment(value: _BoardsFilter.shared, label: 'Shared', count: '${shared.length}'),
-        const GridSegment(value: _BoardsFilter.archived, label: 'Archived'),
+        GridSegment(value: _BoardsFilter.all, label: context.l10n.filterAll, count: '${boards.length}'),
+        GridSegment(value: _BoardsFilter.shared, label: context.l10n.filterShared, count: '${shared.length}'),
+        GridSegment(value: _BoardsFilter.archived, label: context.l10n.filterArchived),
       ],
     );
 
@@ -90,7 +91,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
           .when(
             data: (archived) {
               final list = archived.where(_matches).toList();
-              if (list.isEmpty) return _Note(text: 'No archived boards.', desktop: desktop);
+              if (list.isEmpty) return _Note(text: context.l10n.noArchivedBoards, desktop: desktop);
               return Column(
                 children: [
                   for (final b in list) ArchivedBoardRow(board: b, phone: !desktop, onRestore: () => _restore(b)),
@@ -98,13 +99,11 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
               );
             },
             loading: () => const _Loading(),
-            error: (_, _) => _Note(text: "Couldn't load the archived boards.", desktop: desktop),
+            error: (_, _) => _Note(text: context.l10n.archivedBoardsFailed, desktop: desktop),
           );
     } else if (visible.isEmpty) {
       content = _Note(
-        text: _query.isNotEmpty
-            ? 'No boards match "$_query".'
-            : 'No shared boards yet. Boards other people invite you to show up here.',
+        text: _query.isNotEmpty ? context.l10n.noBoardsMatch(_query) : context.l10n.noSharedBoards,
         desktop: desktop,
       );
     } else {
@@ -135,9 +134,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
       );
     }
 
-    final subtitle = loading
-        ? ' '
-        : '${boards.length} ${boards.length == 1 ? 'board' : 'boards'} · ${shared.length} shared with you';
+    final subtitle = loading ? ' ' : context.l10n.boardsSubtitle(boards.length, shared.length);
 
     if (desktop) {
       return AppShell(
@@ -155,14 +152,14 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Boards', style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 44)),
+                        Text(context.l10n.boards, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 44)),
                         const SizedBox(height: 8),
                         Text(subtitle, style: AppTextStyles.body(color: c.muted)),
                       ],
                     ),
                   ),
                   if (!showEmpty) ...[segmented, const SizedBox(width: 20)],
-                  SignalButton(label: 'New board', icon: Icons.add, onPressed: _createBoard),
+                  SignalButton(label: context.l10n.newBoard, icon: Icons.add, onPressed: _createBoard),
                 ],
               ),
             ),
@@ -177,7 +174,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
 
     return AppShell(
       active: ShellTab.boards,
-      floatingActionButton: SignalFab(label: 'New board', onPressed: _createBoard),
+      floatingActionButton: SignalFab(label: context.l10n.newBoard, onPressed: _createBoard),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),
         children: [
@@ -186,10 +183,10 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Boards', style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
+                  child: Text(context.l10n.boards, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
                 ),
                 IconButton(
-                  tooltip: _phoneSearch ? 'Close search' : 'Search boards',
+                  tooltip: _phoneSearch ? context.l10n.closeSearch : context.l10n.searchBoards,
                   iconSize: 24,
                   onPressed: () => setState(() {
                     _phoneSearch = !_phoneSearch;
@@ -208,7 +205,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                 onChanged: (q) => setState(() => _query = q),
                 style: AppTextStyles.body(color: c.ink),
                 decoration: InputDecoration(
-                  hintText: 'Search boards by name',
+                  hintText: context.l10n.searchBoardsHint,
                   prefixIcon: Icon(Icons.search, size: 20, color: c.muted),
                 ),
               ),

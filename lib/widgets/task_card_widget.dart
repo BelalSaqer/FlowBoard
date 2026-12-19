@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -34,7 +35,7 @@ class TaskCardWidget extends StatelessWidget {
 
     return Semantics(
       button: onTap != null,
-      label: _semanticLabel(doneSubtasks),
+      label: _semanticLabel(context.l10n, doneSubtasks),
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
@@ -115,15 +116,15 @@ class TaskCardWidget extends StatelessWidget {
     );
   }
 
-  String _semanticLabel(int doneSubtasks) {
+  String _semanticLabel(AppLocalizations l10n, int doneSubtasks) {
     final parts = <String>[
       task.title,
-      '${task.priority.code} ${task.priority.label} priority',
-      'assigned to ${task.assignee.name}',
-      if (task.subtasks.isNotEmpty) '$doneSubtasks of ${task.subtasks.length} subtasks done',
-      if (task.isOverdue && task.dueDate != null) 'overdue since ${DateFormat('MMM d').format(task.dueDate!)}',
+      l10n.prioritySemantics(task.priority.code, l10n.priorityName(task.priority)),
+      l10n.assignedToSemantics(task.assignee.name),
+      if (task.subtasks.isNotEmpty) l10n.subtasksSemantics(doneSubtasks, task.subtasks.length),
+      if (task.isOverdue && task.dueDate != null) l10n.overdueSemantics(DateFormat('MMM d').format(task.dueDate!)),
     ];
-    return parts.join(', ');
+    return parts.join(l10n.listSeparator);
   }
 }
 
@@ -136,7 +137,9 @@ class _DueLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final text = '${soon ? 'Due soon' : 'Due'} · ${DateFormat('MMM d').format(date)}';
+    final text = soon
+        ? context.l10n.dueSoonOn(DateFormat('MMM d').format(date))
+        : context.l10n.dueOn(DateFormat('MMM d').format(date));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

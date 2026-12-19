@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/member.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -18,9 +19,9 @@ class PresenceLine extends StatelessWidget {
   Widget build(BuildContext context) {
     if (viewers.isEmpty) return const SizedBox.shrink();
     final c = AppColors.of(context);
-    final names = presenceNames(viewers, short: short);
+    final names = presenceNames(context.l10n, viewers, short: short);
     return Semantics(
-      label: '${viewers.length} viewing: $names',
+      label: context.l10n.viewingSemantics(viewers.length, names),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -28,7 +29,7 @@ class PresenceLine extends StatelessWidget {
           Icon(Icons.visibility_outlined, size: fontSize + 5, color: c.ink),
           const SizedBox(width: 6),
           Text(
-            '${viewers.length} viewing',
+            context.l10n.viewingCount(viewers.length),
             style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: fontSize),
           ),
           const SizedBox(width: 6),
@@ -47,8 +48,8 @@ class PresenceLine extends StatelessWidget {
 }
 
 /// "Rae Kim, Belal Saqer" (or first names), with "+N" past three people.
-String presenceNames(List<Member> viewers, {bool short = false}) {
+String presenceNames(AppLocalizations l10n, List<Member> viewers, {bool short = false}) {
   String name(Member m) => short ? m.name.split(' ').first : m.name;
-  if (viewers.length <= 3) return viewers.map(name).join(', ');
-  return '${viewers.take(2).map(name).join(', ')} +${viewers.length - 2}';
+  if (viewers.length <= 3) return viewers.map(name).join(l10n.listSeparator);
+  return l10n.namesMore(viewers.take(2).map(name).join(l10n.listSeparator), viewers.length - 2);
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/repository_providers.dart';
 import '../data/repositories/task_repository.dart';
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/member.dart';
@@ -15,7 +16,7 @@ import 'board_tasks_provider.dart';
 import 'session_provider.dart';
 
 /// An imported row that someone should check, and why.
-typedef ImportWarning = ({String taskTitle, String message});
+typedef ImportWarning = ({String taskTitle, AppMessage message});
 
 typedef ImportResult = ({int count, List<ImportWarning> warnings});
 

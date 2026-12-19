@@ -1,0 +1,1102 @@
+{
+  "@@locale": "en",
+  "@_1": {
+    "description": "Shared"
+  },
+  "cancel": "Cancel",
+  "save": "Save",
+  "close": "Close",
+  "delete": "Delete",
+  "undo": "Undo",
+  "ok": "OK",
+  "doneButton": "Done",
+  "apply": "Apply",
+  "clear": "Clear",
+  "back": "Back",
+  "add": "Add",
+  "retry": "Retry",
+  "restore": "Restore",
+  "activity": "Activity",
+  "boards": "Boards",
+  "newBoard": "New board",
+  "newTask": "New task",
+  "inviteLink": "Invite link",
+  "joinWithInviteLink": "Join with an invite link",
+  "description": "Description",
+  "priority": "Priority",
+  "assignee": "Assignee",
+  "dueDate": "Due date",
+  "labels": "Labels",
+  "overdue": "Overdue",
+  "dueSoon": "Due soon",
+  "noDueDate": "No due date",
+  "noTasksYet": "No tasks yet",
+  "suggestedSubtasks": "Suggested subtasks",
+  "undoHint": "You can undo it for a few seconds.",
+  "itemDeleted": "\"{name}\" deleted",
+  "@itemDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listSeparator": ", ",
+  "namesAnd": "{names} and {last}",
+  "@namesAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "namesMore": "{names} +{count}",
+  "@namesMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@_2": {
+    "description": "Columns, priorities, labels, roles"
+  },
+  "columnTodo": "To Do",
+  "columnInProgress": "In Progress",
+  "columnDone": "Done",
+  "priorityLow": "Low",
+  "priorityMedium": "Medium",
+  "priorityHigh": "High",
+  "prioritySemantics": "{code} {priority} priority",
+  "@prioritySemantics": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "labelBug": "Bug",
+  "labelFeature": "Feature",
+  "labelDesign": "Design",
+  "labelBackend": "Backend",
+  "labelFrontend": "Frontend",
+  "labelDocs": "Docs",
+  "labelUrgent": "Urgent",
+  "roleOwner": "Owner",
+  "roleEditor": "Editor",
+  "roleViewer": "Viewer",
+  "@_3": {
+    "description": "Colour names, read by screen readers"
+  },
+  "colorGreen": "Green",
+  "colorRust": "Rust",
+  "colorOchre": "Ochre",
+  "colorIndigo": "Indigo",
+  "colorPlum": "Plum",
+  "colorClay": "Clay",
+  "colorOlive": "Olive",
+  "colorSlate": "Slate",
+  "colorMoss": "Moss",
+  "colorStone": "Stone",
+  "@_4": {
+    "description": "Failures and other messages (see AppMessage)"
+  },
+  "messageNetwork": "No network connection. Check your connection and try again.",
+  "messagePermission": "You don't have permission to do that.",
+  "messageNotFound": "That isn't there any more. Someone may have deleted it.",
+  "messageUnexpected": "Something went wrong. Please try again.",
+  "messageAccountExists": "An account already exists for {email} with a password.",
+  "@messageAccountExists": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "messageAccountExistsGoogle": "An account already exists for {email} with a password. Sign in below, and your Google account will be linked for next time.",
+  "@messageAccountExistsGoogle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "messageAccountExistsApple": "An account already exists for {email} with a password. Sign in below, and your Apple account will be linked for next time.",
+  "@messageAccountExistsApple": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "messageOauthWebOnly": "Google and Apple sign-in only work in the web app. Use your email here.",
+  "messageInvalidEmail": "That email address looks invalid.",
+  "messageAccountDisabled": "This account has been disabled.",
+  "messageNoAccountForEmail": "No account found for that email.",
+  "messageNoAccountForUsername": "No account found for that username.",
+  "messageBadCredentials": "Incorrect email or password.",
+  "messageEmailInUse": "An account already exists for that email.",
+  "messageEmailTakenSignIn": "This email is already registered. Sign in instead, or use Google or Apple above.",
+  "messageEmailTakenTryProvider": "This email is already registered — most likely with Google or Apple. Try one of those above instead.",
+  "messageGoogleAccountInUse": "That Google account is already linked to a different FlowBoard account.",
+  "messageWeakPassword": "Choose a password with at least 6 characters.",
+  "messageTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+  "messageSignInCancelled": "Sign-in was cancelled.",
+  "messageSignInMethodDisabled": "This sign-in method isn't enabled for this app yet.",
+  "messageFromProvider": "{text}",
+  "@messageFromProvider": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "messageEnterEmailAndPassword": "Enter your email and password.",
+  "messageCreateNeedsEmailAndPassword": "Enter an email and a password above, then tap \"Create one\".",
+  "messageResetNeedsEmail": "Enter your email above first, then tap \"Forgot password?\".",
+  "messageUsernameTaken": "That username is already taken.",
+  "messageUsernameInvalid": "Usernames must be 3-20 characters: letters, numbers, and underscores only.",
+  "messagePickerFailed": "Could not open the photo picker.",
+  "messageNotAnImage": "That file could not be read as an image.",
+  "messagePhotoTooLarge": "That photo is too large even after compression — try a different one.",
+  "messageImageTooLarge": "That image is too large even after compression — try a different one.",
+  "messageAttachmentLimit": "Up to {count} attachments per task.",
+  "@messageAttachmentLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageLostBoards": "Lost the live connection to your boards.",
+  "messageLostDemoBoards": "Lost the live connection to your demo boards.",
+  "messageLostTasks": "Lost the live connection to this board's tasks.",
+  "messageEnterEmailOrUsername": "Enter an email or username.",
+  "messageAlreadyMember": "{name} is already a member.",
+  "@messageAlreadyMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageInviteClosed": "This invite link doesn't work any more. Ask for a new one.",
+  "messageCsvEmpty": "That file is empty.",
+  "messageCsvNoTitle": "No \"Title\" column found — expected a header row like the one Export CSV produces.",
+  "messageImportNoMember": "No board member named \"{name}\" — assigned to you instead.",
+  "@messageImportNoMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageImportSeveralMembers": "{count} board members are named \"{name}\" — assigned to the first one; double-check this is the right person.",
+  "@messageImportSeveralMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@_5": {
+    "description": "Sign-in"
+  },
+  "firebaseUnreachable": "Could not connect to Firebase",
+  "signIn": "Sign in",
+  "signInTagline": "Real-time boards your team can edit together.",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "orWithEmail": "or with email",
+  "email": "Email",
+  "password": "Password",
+  "forgotPassword": "Forgot password?",
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "justLooking": "Just looking around?",
+  "guestPitch": "Try FlowBoard without an account, with demo boards to explore. You can sign in any time.",
+  "continueAsGuest": "Continue as guest",
+  "noAccount": "No account? ",
+  "createOne": "Create one",
+  "signInHeadline": "Boards your team edits together, live.",
+  "signInPresence": "See who is on a board while you work",
+  "signInDrag": "Drag cards and everyone sees it move",
+  "signInAi": "Break big tasks into subtasks with AI",
+  "signInFailedTitle": "Couldn't sign in",
+  "signInFailedBody": "Either the password is wrong, there's no account yet for {email}, or this email is already registered through Google or Apple (which don't use a password here).",
+  "@signInFailedBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "createAccount": "Create account",
+  "tryGoogle": "Try Google instead",
+  "tryApple": "Try Apple instead",
+  "passwordResetSent": "Password reset email sent to {email}",
+  "@passwordResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@_6": {
+    "description": "Onboarding"
+  },
+  "onboardingOrganizeTitle": "Organize visually",
+  "onboardingOrganizeBody": "Columns, cards and priorities that read at a glance. Drag work across the board as it moves.",
+  "onboardingLiveTitle": "Work together, live",
+  "onboardingLiveBody": "See who is on the board, where their cursor is, and what changed the moment it happens.",
+  "onboardingAiTitle": "Let AI break it down",
+  "onboardingAiBody": "Turn a vague card into a concrete checklist. Accept the subtasks you want, edit the rest.",
+  "skip": "Skip",
+  "next": "Next",
+  "getStarted": "Get started",
+  "pageOf": "Page {page} of {total}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sampleCopy": "Copy",
+  "sampleOffline": "Offline",
+  "samplePresence": "Presence",
+  "sampleCursors": "Realtime cursor presence",
+  "sampleSubtaskSchema": "Define the presence payload schema",
+  "sampleSubtaskCursors": "Interpolate cursor positions client-side",
+  "sampleSubtaskIdle": "Fade idle viewers",
+  "progressOf": "{done} of {total}",
+  "@progressOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@_7": {
+    "description": "Boards list"
+  },
+  "restoredBoard": "Restored \"{name}\"",
+  "@restoredBoard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterShared": "Shared",
+  "filterArchived": "Archived",
+  "noArchivedBoards": "No archived boards.",
+  "archivedBoardsFailed": "Couldn't load the archived boards.",
+  "noBoardsMatch": "No boards match \"{query}\".",
+  "@noBoardsMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noSharedBoards": "No shared boards yet. Boards other people invite you to show up here.",
+  "boardsSubtitle": "{count, plural, one{1 board} other{{count} boards}} · {shared} shared with you",
+  "@boardsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shared": {
+        "type": "int"
+      }
+    }
+  },
+  "searchBoards": "Search boards",
+  "closeSearch": "Close search",
+  "searchBoardsHint": "Search boards by name",
+  "tableBoard": "Board",
+  "tableProgress": "Progress",
+  "tableMembers": "Members",
+  "tableViewing": "Viewing now",
+  "tableUpdated": "Updated",
+  "taskBreakdown": "{todo} to do · {doing} in progress · {done} done",
+  "@taskBreakdown": {
+    "placeholders": {
+      "todo": {
+        "type": "int"
+      },
+      "doing": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "noOne": "No one",
+  "membersUpdated": "{count, plural, one{1 member} other{{count} members}} · updated {time}",
+  "@membersUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "namesViewing": "{names} viewing now",
+  "@namesViewing": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "archivedUpdated": "Archived · updated {time}",
+  "@archivedUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "createFirstBoard": "Create your first board",
+  "createFirstBoardBody": "Boards hold your columns and cards.\nInvite the team once it is set up.",
+  "@_8": {
+    "description": "New board, joining"
+  },
+  "name": "Name",
+  "boardName": "Board name",
+  "colour": "Colour",
+  "startingPoint": "Starting point",
+  "create": "Create",
+  "join": "Join",
+  "pasteInviteLink": "Paste an invite link to continue.",
+  "templateBlank": "Blank",
+  "templateBlankBody": "Three empty columns.",
+  "templateSprint": "Sprint board",
+  "templateSprintBody": "Plan, work, and ship a two-week sprint.",
+  "templateSprintGoal": "Write sprint goal",
+  "templateSprintBacklog": "Groom backlog",
+  "templateSprintEstimate": "Estimate story points",
+  "templateSprintStandup": "Daily standup notes",
+  "templateSprintKickoff": "Sprint kickoff",
+  "templateContent": "Content calendar",
+  "templateContentBody": "Plan and track posts from idea to published.",
+  "templateContentIdeas": "Brainstorm post ideas",
+  "templateContentOutline": "Draft outline",
+  "templateContentDraft": "Write first draft",
+  "templateContentCover": "Design cover image",
+  "templateContentCreated": "Content calendar created",
+  "templateBugs": "Bug tracker",
+  "templateBugsBody": "Triage, fix, and verify issues.",
+  "templateBugsTriage": "Triage new reports",
+  "templateBugsReproduce": "Reproduce and label severity",
+  "templateBugsFix": "Fix and add a regression test",
+  "templateBugsCreated": "Bug tracker created",
+  "@_9": {
+    "description": "Board"
+  },
+  "statTasks": "{count, plural, one{<b>1</b> task} other{<b>{count}</b> tasks}}",
+  "@statTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statDone": "<b>{count}</b> done",
+  "@statDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statOverdue": "<b>{count}</b> overdue",
+  "@statOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedAt": "Updated {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filter": "Filter",
+  "share": "Share",
+  "filterAndSearch": "Filter and search (/)",
+  "viewOnly": "View only",
+  "boardMenu": "Board menu",
+  "selectTasks": "Select tasks",
+  "exitSelection": "Exit selection",
+  "exportCsv": "Export CSV",
+  "importCsv": "Import CSV",
+  "boardSettings": "Board settings",
+  "columnSemantics": "{column}, {count, plural, one{1 task} other{{count} tasks}}",
+  "@columnSemantics": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "columnTabSemantics": "{column}, {count}",
+  "@columnTabSemantics": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addTaskTo": "Add a task to {column} (n)",
+  "@addTaskTo": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToSelect": "Tap cards to select",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveTo": "Move to",
+  "moveToColumn": "Move to {column}",
+  "@moveToColumn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTasksTitle": "{count, plural, one{Delete 1 task?} other{Delete {count} tasks?}}",
+  "@deleteTasksTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksDeleted": "{count, plural, one{1 task deleted} other{{count} tasks deleted}}",
+  "@tasksDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyTodoTitle": "Nothing to do",
+  "emptyTodoPhone": "Tap New task to add the first card.",
+  "emptyTodoDesktop": "Add a card with + or drag one here.",
+  "emptyProgressTitle": "Nothing in progress",
+  "emptyProgressPhone": "Long-press a card in another column and drop it on the In Progress tab.",
+  "emptyProgressDesktop": "Drag a card here when work starts.",
+  "emptyDoneTitle": "Nothing done yet",
+  "emptyDonePhone": "Long-press a card in another column and drop it on the Done tab.",
+  "emptyDoneDesktop": "Drag a card here when it is finished.",
+  "emptyBoardBody": "Add the first card and drag it across the columns as the work moves.",
+  "addFirstTask": "Add the first task",
+  "viewingCount": "{count} viewing",
+  "@viewingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewingSemantics": "{count} viewing: {names}",
+  "@viewingSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "assignedToSemantics": "assigned to {name}",
+  "@assignedToSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subtasksSemantics": "{done} of {total} subtasks done",
+  "@subtasksSemantics": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "overdueSemantics": "overdue since {date}",
+  "@overdueSemantics": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Due · {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueSoonOn": "Due soon · {date}",
+  "@dueSoonOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueOn": "Overdue · {date}",
+  "@overdueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@_10": {
+    "description": "CSV"
+  },
+  "csvTitle": "Title",
+  "csvColumn": "Column",
+  "csvSubtasksDone": "Subtasks done",
+  "csvSubtasksTotal": "Subtasks total",
+  "csvComments": "Comments",
+  "csvDownloaded": "Downloaded {file}",
+  "@csvDownloaded": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "csvWebOnly": "Export is only available on web.",
+  "csvNoRows": "No task rows with a Title were found in that file.",
+  "csvImported": "{count, plural, one{Imported 1 task.} other{Imported {count} tasks.}}",
+  "@csvImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportedReview": "{count, plural, one{Imported 1 task} other{Imported {count} tasks}} — {review, plural, one{1 needs} other{{review} need}} review.",
+  "@csvImportedReview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "review": "Review",
+  "needReviewTitle": "{count, plural, one{1 task need review} other{{count} tasks need review}}",
+  "@needReviewTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@_11": {
+    "description": "Board settings, sharing, members"
+  },
+  "archiveBoardTitle": "Archive board?",
+  "archiveBoardBody": "Hides \"{name}\" from everyone. You can restore it later from Boards → Archived.",
+  "@archiveBoardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archive": "Archive",
+  "archiveBoard": "Archive board",
+  "archiveBoardHint": "Hide it from everyone. Restorable later from Boards → Archived.",
+  "deleteBoardTitle": "Delete board?",
+  "deleteBoardBody": "Permanently deletes \"{name}\" and all its tasks. You can undo it for a few seconds.",
+  "@deleteBoardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBoard": "Delete board",
+  "deleteBoardHint": "Permanent. All tasks and their history go too.",
+  "boardColour": "Board colour",
+  "members": "Members",
+  "tapRole": "Tap a role to change it.",
+  "dangerZone": "Danger zone",
+  "changeRole": "Change role",
+  "shareBoard": "Share board",
+  "shareSubtitle": "{board} · anyone with the link can edit",
+  "@shareSubtitle": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOn": "Anyone with the link can join",
+  "linkOff": "Link disabled",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied — anyone with it can now join",
+  "addMember": "Add member",
+  "addMemberHint": "By email, or by @username for anyone who has set one.",
+  "addMemberField": "email or @username",
+  "memberAdded": "Added {name} to the board.",
+  "@memberAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembers": "Board members",
+  "@_12": {
+    "description": "Task"
+  },
+  "inColumn": "In {column}",
+  "@inColumn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "taskTitle": "Title",
+  "taskTitleHint": "What needs doing?",
+  "formatHint": "**bold**  *italic*  `code`  [link](url)",
+  "createTask": "Create task",
+  "closeTask": "Close task",
+  "removeAttachment": "Remove attachment",
+  "openAttachment": "Open attachment",
+  "addAttachment": "Add attachment",
+  "addImage": "Add an image",
+  "deleteTaskTitle": "Delete task?",
+  "deleteTask": "Delete task",
+  "noDescription": "No description yet.",
+  "alsoEdited": "{name} also edited this card — showing the latest version",
+  "@alsoEdited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "status": "Status",
+  "changeStatus": "Change status",
+  "due": "Due",
+  "none": "None",
+  "editLabels": "Edit labels",
+  "comments": "Comments",
+  "noComments": "No comments yet.",
+  "writeComment": "Write a comment",
+  "send": "Send",
+  "thinking": "Thinking…",
+  "suggestSubtasks": "Suggest subtasks",
+  "@_13": {
+    "description": "History: stored in English, shown through these"
+  },
+  "historyCreated": "{name} created this card",
+  "@historyCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyImported": "{name} imported this card",
+  "@historyImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMoved": "{name} moved this card to {column}",
+  "@historyMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCommented": "{name} commented on this card",
+  "@historyCommented": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyPriority": "{name} changed priority from {from} to {to}",
+  "@historyPriority": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCreatedTask": "{name} created <b>'{title}'</b>",
+  "@historyCreatedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "historyImportedTask": "{name} imported <b>'{title}'</b>",
+  "@historyImportedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMovedTask": "{name} moved <b>'{title}'</b> to {column}",
+  "@historyMovedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCommentedTask": "{name} commented on <b>'{title}'</b>",
+  "@historyCommentedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@_14": {
+    "description": "Activity"
+  },
+  "allMembers": "{board} · all members",
+  "@allMembers": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "noActivity": "No activity yet",
+  "eventCount": "{count} events",
+  "@eventCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "todayAt": "Today, {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "velocity": "Velocity",
+  "completedThisWeek": "{count} completed this week",
+  "@completedThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completedOn": "{count} completed on {date}",
+  "@completedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@_15": {
+    "description": "My tasks"
+  },
+  "myTasks": "My tasks",
+  "assignedToYou": "{count} assigned to you · across every board",
+  "@assignedToYou": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingAssigned": "Nothing assigned to you right now.",
+  "upcoming": "Upcoming",
+  "@_16": {
+    "description": "Inbox"
+  },
+  "inbox": "Inbox",
+  "unreadCount": "{count} unread",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllRead": "Mark all read",
+  "noNotifications": "No notifications yet",
+  "loadMore": "Load more",
+  "unread": "Unread",
+  "tabUnread": "{tab}, {count} unread",
+  "@tabUnread": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationComment": "<b>{name}</b> commented on a task assigned to you <b>'{title}'</b>",
+  "@notificationComment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAssigned": "<b>{name}</b> assigned you <b>'{title}'</b>",
+  "@notificationAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMention": "<b>{name}</b> mentioned you in a comment on <b>'{title}'</b>",
+  "@notificationMention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@_17": {
+    "description": "Times"
+  },
+  "justNow": "just now",
+  "yesterdayAgo": "yesterday",
+  "minutesAgo": "{count, plural, one{1 minute ago} other{{count} minutes ago}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, one{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, one{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgoShort": "{count}m ago",
+  "@minutesAgoShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgoShort": "{count}h ago",
+  "@hoursAgoShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgoShort": "{count}d ago",
+  "@daysAgoShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@_18": {
+    "description": "Search"
+  },
+  "search": "Search",
+  "searchMatches": "{board} · {count, plural, one{1 match} other{{count} matches}}",
+  "@searchMatches": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchTasks": "Search tasks",
+  "searchTasksAndBoards": "Search tasks and boards",
+  "noMatchingTasks": "No matching tasks",
+  "saveFilter": "Save this filter",
+  "saveFilterHint": "e.g. My overdue, high priority",
+  "filterSemantics": "Filter, {count} active",
+  "@filterSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "applyFilter": "Apply \"{name}\" (long-press to delete)",
+  "@applyFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@_19": {
+    "description": "Profile"
+  },
+  "profile": "Profile",
+  "account": "Account",
+  "accountMenu": "Account menu",
+  "guestAccount": "Guest account",
+  "guestAccountBody": "You are using a guest account. Link Google to keep this profile and its boards.",
+  "linkGoogle": "Link Google account",
+  "accountLinked": "Account linked — you can now sign in with Google.",
+  "editName": "Edit name",
+  "editProfile": "Edit profile",
+  "avatarOptions": "Avatar options",
+  "avatarColour": "Choose avatar colour",
+  "pickColour": "Pick a colour",
+  "uploadPhoto": "Upload photo",
+  "removePhoto": "Remove photo",
+  "setUsername": "Set a username",
+  "chooseUsername": "Choose a username",
+  "usernameHint": "letters, numbers, underscore",
+  "usernameSlowDown": "Slow down a moment before trying another username.",
+  "usernameSet": "Username set to @{username}",
+  "@usernameSet": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "bio": "Bio",
+  "bioHint": "A line about you",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "themeMatchSystem": "Match system",
+  "signOut": "Sign out"
+}

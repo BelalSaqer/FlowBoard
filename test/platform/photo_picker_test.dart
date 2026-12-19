@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flowboard/domain/app_message.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/platform/photo_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +19,7 @@ void main() {
   }
 
   Uint8List shrink(Uint8List bytes, {int maxBytes = 180 * 1024}) =>
-      shrinkPhoto(bytes, noun: 'photo', maxBytes: maxBytes, quality: 82);
+      shrinkPhoto(bytes, tooLarge: MessageCode.photoTooLarge, maxBytes: maxBytes, quality: 82);
 
   Matcher says(String message) =>
       throwsA(isA<ValidationFailure>().having((f) => f.message, 'message', contains(message)));

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board_column.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../grid_controls.dart';
@@ -31,21 +32,26 @@ class BulkActionBar extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              count == 0 ? 'Tap cards to select' : '$count selected',
+              count == 0 ? context.l10n.tapToSelect : context.l10n.selectedCount(count),
               style: AppTextStyles.bodyStrong(color: c.ink),
             ),
           ),
-          TextButton(onPressed: onDone, child: const Text('Done')),
+          TextButton(onPressed: onDone, child: Text(context.l10n.doneButton)),
           const SizedBox(width: 8),
           PopupMenuButton<BoardColumnId>(
-            tooltip: 'Move to',
+            tooltip: context.l10n.moveTo,
             enabled: count > 0,
             onSelected: onMove,
             itemBuilder: (context) => [
-              for (final col in BoardColumnId.values) PopupMenuItem(value: col, child: Text('Move to ${col.label}')),
+              for (final col in BoardColumnId.values)
+                PopupMenuItem(value: col, child: Text(context.l10n.moveToColumn(context.l10n.columnName(col)))),
             ],
             child: IgnorePointer(
-              child: LineButton(label: 'Move to', trailingIcon: Icons.expand_more, onPressed: count > 0 ? () {} : null),
+              child: LineButton(
+                label: context.l10n.moveTo,
+                trailingIcon: Icons.expand_more,
+                onPressed: count > 0 ? () {} : null,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -57,7 +63,7 @@ class BulkActionBar extends StatelessWidget {
                 foregroundColor: c.overdue,
                 side: BorderSide(color: count > 0 ? c.overdue : c.line),
               ),
-              child: const Text('Delete'),
+              child: Text(context.l10n.delete),
             ),
           ),
         ],

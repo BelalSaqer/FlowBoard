@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board_column.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 
@@ -16,22 +17,18 @@ class EmptyColumnMessage extends StatelessWidget {
     final (icon, title, hint) = switch (columnId) {
       BoardColumnId.todo => (
         Icons.add_box_outlined,
-        'Nothing to do',
-        phoneHints ? 'Tap New task to add the first card.' : 'Add a card with + or drag one here.',
+        context.l10n.emptyTodoTitle,
+        phoneHints ? context.l10n.emptyTodoPhone : context.l10n.emptyTodoDesktop,
       ),
       BoardColumnId.inProgress => (
         Icons.pending_outlined,
-        'Nothing in progress',
-        phoneHints
-            ? 'Long-press a card in another column and drop it on the In Progress tab.'
-            : 'Drag a card here when work starts.',
+        context.l10n.emptyProgressTitle,
+        phoneHints ? context.l10n.emptyProgressPhone : context.l10n.emptyProgressDesktop,
       ),
       BoardColumnId.done => (
         Icons.check_box_outlined,
-        'Nothing done yet',
-        phoneHints
-            ? 'Long-press a card in another column and drop it on the Done tab.'
-            : 'Drag a card here when it is finished.',
+        context.l10n.emptyDoneTitle,
+        phoneHints ? context.l10n.emptyDonePhone : context.l10n.emptyDoneDesktop,
       ),
     };
     return Center(

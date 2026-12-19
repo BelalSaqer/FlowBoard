@@ -4,11 +4,13 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/member.dart';
 import '../domain/models/task_card.dart';
 import '../domain/rules/edit_conflict.dart';
+import '../l10n/l10n.dart';
 import '../platform/photo_picker.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
@@ -38,7 +40,7 @@ Future<void> showTaskSheet(BuildContext context, {required String boardId, requi
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Close task',
+      barrierLabel: context.l10n.closeTask,
       barrierColor: c.scrim,
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, _, _) => Align(
@@ -103,9 +105,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
 
   Future<void> _addAttachment(TaskCard task) => ref.attempt(() async {
     if (task.attachments.length >= TaskActions.maxAttachments) {
-      throw const ValidationFailure('Up to ${TaskActions.maxAttachments} attachments per task.');
+      throw const ValidationFailure(AppMessage(MessageCode.attachmentLimit, count: TaskActions.maxAttachments));
     }
-    final image = await pickPhoto(noun: 'image', maxBytes: _maxAttachmentBytes, quality: 80);
+    final image = await pickPhoto(tooLarge: MessageCode.imageTooLarge, maxBytes: _maxAttachmentBytes, quality: 80);
     if (image != null && mounted) await _actions.addAttachment(task.id, image);
   });
 
@@ -127,7 +129,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 children: [
                   if (canEdit)
                     IconButton(
-                      tooltip: 'Remove attachment',
+                      tooltip: context.l10n.removeAttachment,
                       style: IconButton.styleFrom(backgroundColor: Colors.black54),
                       icon: const Icon(Icons.delete_outline, color: Colors.white, size: 18),
                       onPressed: () {
@@ -136,7 +138,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       },
                     ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: context.l10n.close,
                     style: IconButton.styleFrom(backgroundColor: Colors.black54),
                     icon: const Icon(Icons.close, color: Colors.white, size: 18),
                     onPressed: () => Navigator.of(context).pop(),
@@ -159,17 +161,18 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
   Future<void> _delete(TaskCard task) async {
     final confirmed = await confirm(
       context,
-      title: 'Delete task?',
-      body: 'You can undo it for a few seconds.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteTaskTitle,
+      body: context.l10n.undoHint,
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
     // This sheet, and its ref, are gone by the time the Undo offer runs out.
     final actions = _actions;
     final failures = ref.read(failureProvider.notifier);
+    final deleted = context.l10n.itemDeleted(task.title);
     unawaited(Navigator.of(context).maybePop());
-    if (await offerUndo('"${task.title}" deleted')) return;
+    if (await offerUndo(deleted)) return;
     await failures.attempt(() => actions.delete(task.id));
   }
 
@@ -216,7 +219,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     }
 
     final conflict = detectConflict(openedAt: _baselineUpdatedAt, current: taskDoc, myId: myId);
-    final breadcrumb = [if (board != null) board.name, task.column.label].join(' / ');
+    final breadcrumb = [if (board != null) board.name, context.l10n.columnName(task.column)].join(' / ');
 
     return Column(
       children: [
@@ -242,7 +245,6 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
               children: [
                 if (conflict != null) ...[
                   TaskConflictBanner(
-                    message: conflict.message,
                     editedBy: conflict.editedBy,
                     onDismiss: () => setState(() => _baselineUpdatedAt = conflict.at),
                   ),
@@ -260,10 +262,13 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   onToggleLabel: (label) => _toggleLabel(task, label),
                 ),
                 const SizedBox(height: 20),
-                Text('Description', style: sheetSectionStyle(c)),
+                Text(context.l10n.description, style: sheetSectionStyle(c)),
                 const SizedBox(height: 6),
                 task.description.isEmpty
-                    ? Text('No description yet.', style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5))
+                    ? Text(
+                        context.l10n.noDescription,
+                        style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5),
+                      )
                     : RichTextContent(
                         text: task.description,
                         style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5, height: 1.6),

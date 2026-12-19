@@ -99,7 +99,7 @@ void main() {
     return container;
   }
 
-  String? shown(ProviderContainer container) => container.read(failureProvider)?.message;
+  String? shown(ProviderContainer container) => container.read(failureProvider)?.message.english;
 
   group('boards', () {
     for (final isGuest in [true, false]) {

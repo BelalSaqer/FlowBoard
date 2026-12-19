@@ -4,6 +4,7 @@ import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
@@ -19,6 +20,7 @@ void main() {
   testWidgets('BoardsEmptyState renders its call to action', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Scaffold(
           body: BoardsEmptyState(onCreateBoard: () {}, onJoinWithLink: () {}),
         ),
@@ -32,7 +34,12 @@ void main() {
 
   testWidgets('OnboardingScreen skip triggers onDone', (WidgetTester tester) async {
     var done = false;
-    await tester.pumpWidget(MaterialApp(home: OnboardingScreen(onDone: () => done = true)));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: OnboardingScreen(onDone: () => done = true),
+      ),
+    );
 
     expect(find.text('Organize visually'), findsOneWidget);
     await tester.tap(find.text('Skip'));
@@ -42,7 +49,7 @@ void main() {
   });
 
   testWidgets('SplashScreen shows the brand mark and app name', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    await tester.pumpWidget(const MaterialApp(localizationsDelegates: appLocalizationsDelegates, home: SplashScreen()));
 
     expect(find.byType(FlowBoardLogo), findsOneWidget);
     expect(find.text('FlowBoard'), findsOneWidget);
@@ -53,7 +60,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [firebaseAuthProvider.overrideWithValue(MockFirebaseAuth())],
-        child: const MaterialApp(home: SignInScreen()),
+        child: const MaterialApp(localizationsDelegates: appLocalizationsDelegates, home: SignInScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -93,7 +100,7 @@ void main() {
           firestoreProvider.overrideWithValue(db),
           currentMemberStateProvider.overrideWith((ref) => joiner),
         ],
-        child: const MaterialApp(home: BoardsListScreen()),
+        child: const MaterialApp(localizationsDelegates: appLocalizationsDelegates, home: BoardsListScreen()),
       ),
     );
     await tester.pumpAndSettle();

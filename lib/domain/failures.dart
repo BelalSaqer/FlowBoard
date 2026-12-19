@@ -1,15 +1,20 @@
-/// Everything that can go wrong in the data layer, with a [message] that is
-/// fit to show as it is.
+import 'app_message.dart';
+
+/// Everything that can go wrong in the data layer, with a [notice] that is
+/// fit to show to the person.
 ///
 /// Repositories turn every Firebase and network exception into one of these,
 /// so nothing above them has to know an error code.
 sealed class AppFailure implements Exception {
-  final String message;
-
   /// The original error, for logs.
   final Object? cause;
 
-  const AppFailure(this.message, [this.cause]);
+  const AppFailure([this.cause]);
+
+  AppMessage get notice;
+
+  /// [notice] in English, for logs. The UI shows `failureText` instead.
+  String get message => notice.english;
 
   @override
   String toString() => cause == null ? '$runtimeType: $message' : '$runtimeType: $message ($cause)';
@@ -17,44 +22,59 @@ sealed class AppFailure implements Exception {
 
 /// The server could not be reached.
 final class NetworkFailure extends AppFailure {
-  const NetworkFailure([Object? cause]) : super('No network connection. Check your connection and try again.', cause);
+  const NetworkFailure([super.cause]);
+
+  @override
+  AppMessage get notice => const AppMessage(MessageCode.network);
 }
 
 /// The security rules said no.
 final class PermissionFailure extends AppFailure {
-  const PermissionFailure([Object? cause]) : super("You don't have permission to do that.", cause);
+  const PermissionFailure([super.cause]);
+
+  @override
+  AppMessage get notice => const AppMessage(MessageCode.permission);
 }
 
 /// The document is gone, most likely deleted by someone else.
 final class NotFoundFailure extends AppFailure {
-  const NotFoundFailure([Object? cause]) : super("That isn't there any more. Someone may have deleted it.", cause);
+  const NotFoundFailure([super.cause]);
+
+  @override
+  AppMessage get notice => const AppMessage(MessageCode.notFound);
 }
 
-/// The request makes no sense as it stands. The message says why.
+/// The request makes no sense as it stands. The notice says why.
 final class ValidationFailure extends AppFailure {
-  const ValidationFailure(super.message);
+  @override
+  final AppMessage notice;
+  const ValidationFailure(this.notice);
 }
 
 enum AuthProblem { cancelled, badCredentials, emailInUse, accountInUse, other }
 
 /// Signing in, or changing the account, failed.
 final class AuthFailure extends AppFailure {
+  @override
+  final AppMessage notice;
   final AuthProblem problem;
-  const AuthFailure(String message, {this.problem = AuthProblem.other, Object? cause}) : super(message, cause);
+  const AuthFailure(this.notice, {this.problem = AuthProblem.other, Object? cause}) : super(cause);
 }
 
 /// Google or Apple sign-in hit an email that already has a password account.
 /// The provider is linked the next time that person signs in by password.
 final class AccountExistsFailure extends AppFailure {
   final String email;
-  const AccountExistsFailure(this.email, [Object? cause])
-    : super('An account already exists for $email with a password.', cause);
+  const AccountExistsFailure(this.email, [super.cause]);
+
+  @override
+  AppMessage get notice => AppMessage(MessageCode.accountExists, value: email);
 }
 
 /// Anything else.
 final class UnexpectedFailure extends AppFailure {
-  const UnexpectedFailure([Object? cause]) : super('Something went wrong. Please try again.', cause);
-}
+  const UnexpectedFailure([super.cause]);
 
-/// What to show for any error that reached the UI.
-String failureMessage(Object error) => (error is AppFailure ? error : UnexpectedFailure(error)).message;
+  @override
+  AppMessage get notice => const AppMessage(MessageCode.unexpected);
+}

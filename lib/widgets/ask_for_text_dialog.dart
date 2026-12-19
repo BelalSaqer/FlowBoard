@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
+
 /// Asks for one line of text. Null if they cancelled or left it empty.
 Future<String?> askForText(
   BuildContext context, {
@@ -48,8 +50,8 @@ class _AskForTextDialogState extends State<_AskForTextDialog> {
       onSubmitted: (_) => _save(),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-      TextButton(onPressed: _save, child: const Text('Save')),
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+      TextButton(onPressed: _save, child: Text(context.l10n.save)),
     ],
   );
 }

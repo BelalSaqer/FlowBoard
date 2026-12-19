@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/app_message.dart';
+import '../l10n/l10n.dart';
 import '../providers/sign_in_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
@@ -50,13 +52,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       case _SignInFailureChoice.useApple:
         await _withApple();
       case _SignInFailureChoice.createAccount:
-        await _signIn.createAccount(
-          email,
-          password,
-          emailTaken:
-              'This email is already registered — most likely with Google or Apple. '
-              'Try one of those above instead.',
-        );
+        await _signIn.createAccount(email, password, emailTaken: const AppMessage(MessageCode.emailTakenTryProvider));
       case null:
         break;
     }
@@ -66,29 +62,29 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return showDialog<_SignInFailureChoice>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Couldn\'t sign in'),
+        title: Text(context.l10n.signInFailedTitle),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
-              'Either the password is wrong, there\'s no account yet for $email, or this email is already registered through Google or Apple (which don\'t use a password here).',
+              context.l10n.signInFailedBody(email),
               style: AppTextStyles.small(color: AppColors.of(context).muted),
             ),
           ),
           const SizedBox(height: 12),
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(_SignInFailureChoice.createAccount),
-            child: const Text('Create account'),
+            child: Text(context.l10n.createAccount),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(_SignInFailureChoice.useGoogle),
-            child: const Text('Try Google instead'),
+            child: Text(context.l10n.tryGoogle),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(_SignInFailureChoice.useApple),
-            child: const Text('Try Apple instead'),
+            child: Text(context.l10n.tryApple),
           ),
-          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
         ],
       ),
     );
@@ -98,14 +94,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final email = _emailController.text.trim();
     final sent = await _signIn.sendPasswordReset(email);
     if (!sent || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Password reset email sent to $email')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.passwordResetSent(email))));
   }
 
   /// "No account? Create one", straight from the fields above.
   Future<void> _createAccount() => _signIn.createAccount(
     _emailController.text.trim(),
     _passwordController.text,
-    emailTaken: 'This email is already registered. Sign in instead, or use Google or Apple above.',
+    emailTaken: const AppMessage(MessageCode.emailTakenSignIn),
   );
 
   @override
@@ -124,12 +120,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink).copyWith(fontSize: 22)),
               const SizedBox(height: 28),
             ],
-            Text('Sign in', style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8)),
-            const SizedBox(height: 6),
             Text(
-              'Real-time boards your team can edit together.',
-              style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5),
+              context.l10n.signIn,
+              style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8),
             ),
+            const SizedBox(height: 6),
+            Text(context.l10n.signInTagline, style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
             const SizedBox(height: 24),
             if (error != null) ...[
               Semantics(
@@ -140,7 +136,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     Icon(Icons.error_outline, size: 18, color: c.overdue),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(error, style: AppTextStyles.smallStrong(color: c.overdue)),
+                      child: Text(context.l10n.messageText(error), style: AppTextStyles.smallStrong(color: c.overdue)),
                     ),
                   ],
                 ),
@@ -148,7 +144,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: 14),
             ],
             LineButton(
-              label: 'Continue with Google',
+              label: context.l10n.continueWithGoogle,
               leading: const GoogleIcon(),
               expand: true,
               height: 48,
@@ -156,7 +152,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
             const SizedBox(height: 10),
             LineButton(
-              label: 'Continue with Apple',
+              label: context.l10n.continueWithApple,
               leading: const AppleIcon(),
               expand: true,
               height: 48,
@@ -169,13 +165,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   Expanded(child: Divider(color: c.line, height: 1)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('or with email', style: AppTextStyles.small(color: c.muted)),
+                    child: Text(context.l10n.orWithEmail, style: AppTextStyles.small(color: c.muted)),
                   ),
                   Expanded(child: Divider(color: c.line, height: 1)),
                 ],
               ),
             ),
-            Text('Email', style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5)),
+            Text(context.l10n.email, style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5)),
             const SizedBox(height: 6),
             TextField(
               controller: _emailController,
@@ -190,9 +186,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: Text('Password', style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5)),
+                  child: Text(
+                    context.l10n.password,
+                    style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5),
+                  ),
                 ),
-                _UnderlinedLink(label: 'Forgot password?', onTap: busy ? null : _forgotPassword),
+                _UnderlinedLink(label: context.l10n.forgotPassword, onTap: busy ? null : _forgotPassword),
               ],
             ),
             const SizedBox(height: 6),
@@ -204,7 +203,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               onSubmitted: (_) => busy ? null : _withEmail(),
               decoration: InputDecoration(
                 suffixIcon: IconButton(
-                  tooltip: _showPassword ? 'Hide password' : 'Show password',
+                  tooltip: _showPassword ? context.l10n.hidePassword : context.l10n.showPassword,
                   onPressed: () => setState(() => _showPassword = !_showPassword),
                   icon: Icon(
                     _showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -215,24 +214,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            SignalButton(label: 'Sign in', expand: true, height: 48, busy: busy, onPressed: _withEmail),
+            SignalButton(label: context.l10n.signIn, expand: true, height: 48, busy: busy, onPressed: _withEmail),
             const SizedBox(height: 26),
             Divider(color: c.line, height: 1),
             const SizedBox(height: 22),
-            Text('Just looking around?', style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15.5)),
+            Text(context.l10n.justLooking, style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15.5)),
             const SizedBox(height: 4),
-            Text(
-              'Try FlowBoard without an account, with demo boards to explore. You can sign in any time.',
-              style: AppTextStyles.body(color: c.muted),
-            ),
+            Text(context.l10n.guestPitch, style: AppTextStyles.body(color: c.muted)),
             const SizedBox(height: 12),
             _GuestButton(onPressed: busy ? null : _signIn.asGuest),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('No account? ', style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
-                _UnderlinedLink(label: 'Create one', onTap: busy ? null : _createAccount),
+                Text(context.l10n.noAccount, style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
+                _UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
               ],
             ),
             const SizedBox(height: 24),
@@ -268,14 +264,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink).copyWith(fontSize: 24)),
                 const Spacer(),
                 Text(
-                  'Boards your team edits together, live.',
+                  context.l10n.signInHeadline,
                   style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 56, letterSpacing: -1.6, height: 1.02),
                 ),
                 const SizedBox(height: 32),
-                for (final (icon, text) in const [
-                  (Icons.visibility_outlined, 'See who is on a board while you work'),
-                  (Icons.pan_tool_outlined, 'Drag cards and everyone sees it move'),
-                  (Icons.auto_awesome, 'Break big tasks into subtasks with AI'),
+                for (final (icon, text) in [
+                  (Icons.visibility_outlined, context.l10n.signInPresence),
+                  (Icons.pan_tool_outlined, context.l10n.signInDrag),
+                  (Icons.auto_awesome, context.l10n.signInAi),
                 ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
@@ -325,7 +321,7 @@ class _GuestButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Continue as guest',
+              context.l10n.continueAsGuest,
               style: AppTextStyles.button(color: c.ink).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             const SizedBox(width: 8),

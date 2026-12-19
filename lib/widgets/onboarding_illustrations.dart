@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/priority.dart';
 import '../domain/stored_colors.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -74,14 +75,14 @@ class OrganizeIllustration extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          lane('To Do', const [
-            _MiniCard(priority: Priority.medium, title: 'Copy'),
-            _MiniCard(priority: Priority.low, title: 'Offline'),
+          lane(context.l10n.columnTodo, [
+            _MiniCard(priority: Priority.medium, title: context.l10n.sampleCopy),
+            _MiniCard(priority: Priority.low, title: context.l10n.sampleOffline),
           ]),
           const SizedBox(width: 8),
-          lane('In Progress', const [_MiniCard(priority: Priority.high, title: 'Presence')]),
+          lane(context.l10n.columnInProgress, [_MiniCard(priority: Priority.high, title: context.l10n.samplePresence)]),
           const SizedBox(width: 8),
-          lane('Done', const []),
+          lane(context.l10n.columnDone, const []),
         ],
       ),
     );
@@ -117,7 +118,7 @@ class CollabIllustration extends StatelessWidget {
                 children: [
                   const PriorityTag(priority: Priority.high),
                   const SizedBox(height: 8),
-                  Text('Realtime cursor presence', style: AppTextStyles.cardTitle(color: c.ink)),
+                  Text(context.l10n.sampleCursors, style: AppTextStyles.cardTitle(color: c.ink)),
                 ],
               ),
             ),
@@ -139,9 +140,9 @@ class CollabIllustration extends StatelessWidget {
               children: [
                 Icon(Icons.visibility_outlined, size: 19, color: c.ink),
                 const SizedBox(width: 6),
-                Text('2 viewing', style: AppTextStyles.bodyStrong(color: c.ink)),
+                Text(context.l10n.viewingCount(2), style: AppTextStyles.bodyStrong(color: c.ink)),
                 const SizedBox(width: 6),
-                Text('Milo, Jun', style: AppTextStyles.body(color: c.muted)),
+                Text(['Milo', 'Jun'].join(context.l10n.listSeparator), style: AppTextStyles.body(color: c.muted)),
               ],
             ),
           ),
@@ -181,11 +182,7 @@ class AiIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    const items = [
-      'Define the presence payload schema',
-      'Interpolate cursor positions client-side',
-      'Fade idle viewers',
-    ];
+    final items = [context.l10n.sampleSubtaskSchema, context.l10n.sampleSubtaskCursors, context.l10n.sampleSubtaskIdle];
     return SizedBox(
       width: 300,
       child: Column(
@@ -195,9 +192,9 @@ class AiIllustration extends StatelessWidget {
             children: [
               Icon(Icons.auto_awesome, size: 18, color: c.ink),
               const SizedBox(width: 8),
-              Text('Suggested subtasks', style: AppTextStyles.column(color: c.ink)),
+              Text(context.l10n.suggestedSubtasks, style: AppTextStyles.column(color: c.ink)),
               const SizedBox(width: 8),
-              Text('1 of 3', style: AppTextStyles.small(color: c.muted)),
+              Text(context.l10n.progressOf(1, items.length), style: AppTextStyles.small(color: c.muted)),
             ],
           ),
           const SizedBox(height: 8),

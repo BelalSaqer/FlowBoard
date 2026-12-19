@@ -1,0 +1,10 @@
+# `flutter gen-l10n` (also run by `flutter pub get`) writes the Dart code next
+# to the .arb files. It is committed; CI checks that it is current.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+format: true
+# The generated list of Flutter's delegates, which this app doesn't use (see
+# appLocalizationsDelegates), names classes that moved to material_ui.
+header: "// ignore_for_file: deprecated_member_use"

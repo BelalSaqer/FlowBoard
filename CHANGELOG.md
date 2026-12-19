@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Moved to flowboard-app.web.app; the old address redirects.
+- All texts are in language files, in English and Arabic. Arabic is not
+  switched on yet.
+- CSV export opens with the right letters in Excel, and file names keep letters
+  outside English. Import also reads Arabic files.
 
 ## 2.0.1 (December 2026)
 

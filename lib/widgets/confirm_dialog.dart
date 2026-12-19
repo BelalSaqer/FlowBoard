@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 
 /// Asks before something that is hard to undo. True only if they confirmed.
@@ -16,7 +17,7 @@ Future<bool> confirm(
       title: Text(title),
       content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.l10n.cancel)),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel, style: TextStyle(color: destructive ? AppColors.of(context).overdue : null)),

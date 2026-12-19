@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/failure_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/theme_provider.dart';
@@ -34,10 +35,10 @@ class GridTopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = AppColors.of(context);
     final items = <(ShellTab, String)>[
-      (ShellTab.boards, 'Boards'),
-      (ShellTab.myTasks, 'My tasks'),
-      (ShellTab.inbox, 'Inbox'),
-      if (board != null) (ShellTab.activity, 'Activity'),
+      (ShellTab.boards, context.l10n.boards),
+      (ShellTab.myTasks, context.l10n.myTasks),
+      (ShellTab.inbox, context.l10n.inbox),
+      if (board != null) (ShellTab.activity, context.l10n.activity),
     ];
     return Container(
       height: 56,
@@ -92,7 +93,7 @@ class _TopBarItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: badge != null ? '$label, $badge unread' : label,
+      label: badge != null ? context.l10n.tabUnread(label, badge!) : label,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -135,7 +136,7 @@ class _TopBarSearch extends StatelessWidget {
         onChanged: onChanged,
         style: AppTextStyles.body(color: c.ink),
         decoration: InputDecoration(
-          hintText: 'Search tasks and boards',
+          hintText: context.l10n.searchTasksAndBoards,
           hintStyle: AppTextStyles.body(color: c.muted),
           prefixIcon: Icon(Icons.search, size: 19, color: c.muted),
           prefixIconConstraints: const BoxConstraints(minWidth: 36),
@@ -166,7 +167,7 @@ class _UserMenu extends ConsumerWidget {
     final me = ref.watch(currentMemberStateProvider);
     final mode = ref.watch(themeModeProvider);
     return PopupMenuButton<String>(
-      tooltip: 'Account menu',
+      tooltip: context.l10n.accountMenu,
       offset: const Offset(0, 44),
       onSelected: (value) async {
         switch (value) {
@@ -184,12 +185,12 @@ class _UserMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
-        const PopupMenuItem(value: 'profile', child: Text('Profile')),
+        PopupMenuItem(value: 'profile', child: Text(context.l10n.profile)),
         const PopupMenuDivider(),
         for (final (value, label, m) in [
-          ('light', 'Light', ThemeMode.light),
-          ('dark', 'Dark', ThemeMode.dark),
-          ('system', 'Match system', ThemeMode.system),
+          ('light', context.l10n.themeLight, ThemeMode.light),
+          ('dark', context.l10n.themeDark, ThemeMode.dark),
+          ('system', context.l10n.themeMatchSystem, ThemeMode.system),
         ])
           PopupMenuItem(
             value: value,
@@ -201,14 +202,14 @@ class _UserMenu extends ConsumerWidget {
             ),
           ),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'signout', child: Text('Sign out')),
+        PopupMenuItem(value: 'signout', child: Text(context.l10n.signOut)),
       ],
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(me?.name ?? 'Account', style: AppTextStyles.bodyStrong(color: c.ink)),
+            Text(me?.name ?? context.l10n.account, style: AppTextStyles.bodyStrong(color: c.ink)),
             const SizedBox(width: 6),
             Icon(Icons.expand_more, size: 20, color: c.muted),
           ],

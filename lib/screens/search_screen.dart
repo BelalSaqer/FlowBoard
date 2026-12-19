@@ -5,6 +5,7 @@ import '../domain/models/board.dart';
 import '../domain/models/priority.dart';
 import '../domain/models/saved_filter.dart';
 import '../domain/rules/task_filter.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/saved_filters_provider.dart';
 import '../theme/app_colors.dart';
@@ -45,7 +46,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _saveCurrentFilter() async {
-    final name = await askForText(context, title: 'Save this filter', hint: 'e.g. My overdue, high priority');
+    final name = await askForText(context, title: context.l10n.saveFilter, hint: context.l10n.saveFilterHint);
     if (name == null || !mounted) return;
     await ref.read(savedFiltersProvider(widget.board.id).notifier).save(SavedFilter(name: name, filter: _filter));
   }
@@ -83,8 +84,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           ShellPageHeader(
-            title: 'Search',
-            subtitle: '${widget.board.name} · ${hits.length} ${hits.length == 1 ? 'match' : 'matches'}',
+            title: context.l10n.search,
+            subtitle: context.l10n.searchMatches(widget.board.name, hits.length),
             onBack: () => Navigator.of(context).maybePop(),
           ),
           Padding(
@@ -105,7 +106,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             onChanged: (_) => setState(() {}),
                             style: AppTextStyles.bodyLarge(color: c.ink),
                             decoration: InputDecoration(
-                              hintText: 'Search tasks',
+                              hintText: context.l10n.searchTasks,
                               prefixIcon: Icon(Icons.search, size: 20, color: c.muted),
                             ),
                           ),
@@ -151,7 +152,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     if (hits.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text('No matching tasks', style: AppTextStyles.body(color: c.muted)),
+                        child: Text(context.l10n.noMatchingTasks, style: AppTextStyles.body(color: c.muted)),
                       )
                     else ...[
                       Container(height: 2, color: c.ink),

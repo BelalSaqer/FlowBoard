@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import '../l10n/l10n.dart';
+
 /// Grid swatches used to draw member and board identity colours.
 ///
 /// Firestore keeps the original colour ints (see `StoredColors`). Nothing is
@@ -19,20 +21,6 @@ class IdentitySwatches {
   static const moss = Color(0xFF4E7F55);
   static const stone = Color(0xFF6E6E68);
 
-  /// What screen readers call each swatch.
-  static final names = {
-    green: 'Green',
-    rust: 'Rust',
-    ochre: 'Ochre',
-    indigo: 'Indigo',
-    plum: 'Plum',
-    clay: 'Clay',
-    olive: 'Olive',
-    slate: 'Slate',
-    moss: 'Moss',
-    stone: 'Stone',
-  };
-
   static const all = [green, rust, ochre, indigo, plum, clay, olive, slate, moss, stone];
 }
 
@@ -51,8 +39,19 @@ const Map<int, Color> _exact = {
   0xFF6C6880: IdentitySwatches.stone, // old muted grey
 };
 
-/// The name of the swatch a stored colour is drawn with.
-String colorName(Color stored) => IdentitySwatches.names[displayColor(stored)]!;
+/// What screen readers call the swatch a stored colour is drawn with.
+String colorName(AppLocalizations l10n, Color stored) => switch (displayColor(stored)) {
+  IdentitySwatches.green => l10n.colorGreen,
+  IdentitySwatches.rust => l10n.colorRust,
+  IdentitySwatches.ochre => l10n.colorOchre,
+  IdentitySwatches.indigo => l10n.colorIndigo,
+  IdentitySwatches.plum => l10n.colorPlum,
+  IdentitySwatches.clay => l10n.colorClay,
+  IdentitySwatches.olive => l10n.colorOlive,
+  IdentitySwatches.slate => l10n.colorSlate,
+  IdentitySwatches.moss => l10n.colorMoss,
+  _ => l10n.colorStone,
+};
 
 final Map<int, Color> _cache = {};
 

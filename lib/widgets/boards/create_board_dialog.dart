@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/models/board_template.dart';
 import '../../domain/stored_colors.dart';
+import '../../l10n/board_templates.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/board_actions_provider.dart';
 import '../../providers/failure_provider.dart';
 import '../../theme/app_colors.dart';
@@ -22,7 +23,7 @@ class CreateBoardDialog extends ConsumerStatefulWidget {
 class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
   final _controller = TextEditingController();
   Color _color = StoredColors.primary;
-  BoardTemplate _template = boardTemplates.first;
+  int _template = 0;
   bool _submitting = false;
 
   static const _palette = [
@@ -41,9 +42,10 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
 
   Future<void> _submit() async {
     if (_controller.text.trim().isEmpty || _submitting) return;
+    final template = boardTemplates(context.l10n)[_template];
     setState(() => _submitting = true);
     final created = await ref.attempt(
-      () => ref.read(boardActionsProvider).create(_controller.text, _color, template: _template.tasks),
+      () => ref.read(boardActionsProvider).create(_controller.text, _color, template: template.tasks),
     );
     if (!mounted) return;
     if (created) {
@@ -57,7 +59,7 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return AlertDialog(
-      title: Text('New board', style: AppTextStyles.heading(color: c.ink)),
+      title: Text(context.l10n.newBoard, style: AppTextStyles.heading(color: c.ink)),
       content: SizedBox(
         width: 380,
         child: SingleChildScrollView(
@@ -65,17 +67,17 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Name', style: AppTextStyles.smallStrong(color: c.ink)),
+              Text(context.l10n.name, style: AppTextStyles.smallStrong(color: c.ink)),
               const SizedBox(height: 6),
               TextField(
                 controller: _controller,
                 autofocus: true,
                 style: AppTextStyles.bodyLarge(color: c.ink),
-                decoration: const InputDecoration(hintText: 'Board name'),
+                decoration: InputDecoration(hintText: context.l10n.boardName),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 18),
-              Text('Colour', style: AppTextStyles.smallStrong(color: c.ink)),
+              Text(context.l10n.colour, style: AppTextStyles.smallStrong(color: c.ink)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -85,7 +87,7 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
                       child: Semantics(
                         button: true,
                         selected: _color == stored,
-                        label: colorName(stored),
+                        label: colorName(context.l10n, stored),
                         child: InkWell(
                           onTap: () => setState(() => _color = stored),
                           borderRadius: BorderRadius.circular(AppRadii.tag),
@@ -105,20 +107,20 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
                 ],
               ),
               const SizedBox(height: 18),
-              Text('Starting point', style: AppTextStyles.smallStrong(color: c.ink)),
+              Text(context.l10n.startingPoint, style: AppTextStyles.smallStrong(color: c.ink)),
               const SizedBox(height: 8),
-              for (final t in boardTemplates)
+              for (final (i, t) in boardTemplates(context.l10n).indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: InkWell(
-                    onTap: () => setState(() => _template = t),
+                    onTap: () => setState(() => _template = i),
                     borderRadius: BorderRadius.circular(AppRadii.card),
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: _template == t ? c.lane : Colors.transparent,
-                        border: Border.all(color: _template == t ? c.ink : c.line, width: _template == t ? 2 : 1),
+                        color: _template == i ? c.lane : Colors.transparent,
+                        border: Border.all(color: _template == i ? c.ink : c.line, width: _template == i ? 2 : 1),
                         borderRadius: BorderRadius.circular(AppRadii.card),
                       ),
                       child: Column(
@@ -136,8 +138,8 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _submitting ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        SignalButton(label: 'Create', onPressed: _submitting ? null : _submit, busy: _submitting),
+        TextButton(onPressed: _submitting ? null : () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+        SignalButton(label: context.l10n.create, onPressed: _submitting ? null : _submit, busy: _submitting),
       ],
     );
   }

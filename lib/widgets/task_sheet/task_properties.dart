@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/models/board_column.dart';
 import '../../domain/models/task_card.dart';
 import '../../domain/preset_labels.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -44,7 +45,7 @@ class TaskSheetHeader extends StatelessWidget {
           ),
           if (onDelete != null)
             PopupMenuButton<String>(
-              tooltip: 'More actions',
+              tooltip: context.l10n.moreActions,
               icon: Icon(Icons.more_horiz, size: 22, color: c.ink),
               onSelected: (_) => onDelete!(),
               itemBuilder: (_) => [
@@ -54,14 +55,14 @@ class TaskSheetHeader extends StatelessWidget {
                     children: [
                       Icon(Icons.delete_outline, size: 20, color: c.overdue),
                       const SizedBox(width: 12),
-                      Text('Delete task', style: AppTextStyles.body(color: c.overdue)),
+                      Text(context.l10n.deleteTask, style: AppTextStyles.body(color: c.overdue)),
                     ],
                   ),
                 ),
               ],
             ),
           IconButton(
-            tooltip: 'Close',
+            tooltip: context.l10n.close,
             onPressed: onClose,
             icon: Icon(Icons.close, size: 22, color: c.ink),
           ),
@@ -93,38 +94,40 @@ class TaskPropertyGrid extends StatelessWidget {
     return Column(
       children: [
         _PropertyRow(
-          label: 'Status',
+          label: context.l10n.status,
           child: _StatusPicker(column: task.column, enabled: canEdit, onChanged: onStatus),
         ),
         _PropertyRow(
-          label: 'Priority',
+          label: context.l10n.priority,
           child: PriorityTag(priority: task.priority, emphasizeWord: true),
         ),
         _PropertyRow(
-          label: 'Assignee',
+          label: context.l10n.assignee,
           child: Text(task.assignee.name, style: value, overflow: TextOverflow.ellipsis),
         ),
         _PropertyRow(
-          label: 'Due',
+          label: context.l10n.due,
           child: task.dueDate == null
-              ? Text('No due date', style: AppTextStyles.body(color: c.muted))
+              ? Text(context.l10n.noDueDate, style: AppTextStyles.body(color: c.muted))
               : task.isOverdue
               ? OverdueLabel(date: task.dueDate!, withYear: true, fontSize: 14)
               : Text(
-                  '${task.isDueSoon ? 'Due soon · ' : ''}${DateFormat('MMM d, y').format(task.dueDate!)}',
+                  task.isDueSoon
+                      ? context.l10n.dueSoonOn(DateFormat('MMM d, y').format(task.dueDate!))
+                      : DateFormat('MMM d, y').format(task.dueDate!),
                   style: value,
                 ),
         ),
         _PropertyRow(
-          label: 'Labels',
+          label: context.l10n.labels,
           minHeight: 44,
           child: Wrap(
             spacing: 6,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (final l in task.labels) LabelChip(label: l),
-              if (task.labels.isEmpty && !canEdit) Text('None', style: AppTextStyles.body(color: c.muted)),
+              for (final l in task.labels) LabelChip(label: context.l10n.labelName(l)),
+              if (task.labels.isEmpty && !canEdit) Text(context.l10n.none, style: AppTextStyles.body(color: c.muted)),
               if (canEdit) _LabelMenu(selected: task.labels, onToggle: onToggleLabel),
             ],
           ),
@@ -169,10 +172,10 @@ class _StatusPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final text = Text(column.label, style: AppTextStyles.bodyStrong(color: c.ink));
+    final text = Text(context.l10n.columnName(column), style: AppTextStyles.bodyStrong(color: c.ink));
     if (!enabled) return text;
     return PopupMenuButton<BoardColumnId>(
-      tooltip: 'Change status',
+      tooltip: context.l10n.changeStatus,
       initialValue: column,
       onSelected: (v) {
         if (v != column) onChanged(v);
@@ -181,7 +184,7 @@ class _StatusPicker extends StatelessWidget {
         for (final col in BoardColumnId.values)
           PopupMenuItem(
             value: col,
-            child: Text(col.label, style: AppTextStyles.body(color: c.ink)),
+            child: Text(context.l10n.columnName(col), style: AppTextStyles.body(color: c.ink)),
           ),
       ],
       child: Container(
@@ -214,10 +217,11 @@ class _LabelMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return PopupMenuButton<String>(
-      tooltip: 'Edit labels',
+      tooltip: context.l10n.editLabels,
       onSelected: onToggle,
       itemBuilder: (_) => [
-        for (final l in presetLabels) CheckedPopupMenuItem(value: l, checked: selected.contains(l), child: Text(l)),
+        for (final l in presetLabels)
+          CheckedPopupMenuItem(value: l, checked: selected.contains(l), child: Text(context.l10n.labelName(l))),
       ],
       child: Padding(
         padding: const EdgeInsets.all(4),

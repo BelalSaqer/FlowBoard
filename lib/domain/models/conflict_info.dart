@@ -8,8 +8,6 @@ class ConflictInfo {
 
   const ConflictInfo({required this.editedBy, required this.at});
 
-  String get message => '${editedBy.name} also edited this card — showing the latest version';
-
   @override
   bool operator ==(Object other) => other is ConflictInfo && other.editedBy == editedBy && other.at == at;
 

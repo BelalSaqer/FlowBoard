@@ -1,4 +1,5 @@
 import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/priority_tag.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? theme}) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
       theme: theme ?? AppTheme.light,
       home: Scaffold(body: Center(child: child)),
     ),

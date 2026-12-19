@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/repository_providers.dart';
 import '../data/repositories/task_repository.dart';
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
@@ -30,8 +31,7 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
         state = _byColumn(docs);
       },
       // Without this the board would quietly stop updating.
-      onError: (Object e) =>
-          failures.report(e as AppFailure, message: "Lost the live connection to this board's tasks."),
+      onError: (Object e) => failures.report(e as AppFailure, message: const AppMessage(MessageCode.lostTasks)),
     );
   }
 

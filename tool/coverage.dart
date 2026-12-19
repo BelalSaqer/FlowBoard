@@ -6,7 +6,7 @@ import 'dart:io';
 ///     flutter test --coverage && dart run tool/coverage.dart
 ///
 /// Files that no test imports are missing from lcov.info and would make the
-/// number look better than it is, so they are listed.
+/// number look better than it is, so they are listed. Generated code is left out.
 void main() {
   final folders = <String, ({int hit, int found})>{};
   final covered = <String>{};
@@ -15,7 +15,7 @@ void main() {
     if (line.startsWith('SF:')) {
       file = line.substring(3).replaceAll(r'\', '/');
       covered.add(file);
-    } else if (line.startsWith('DA:')) {
+    } else if (line.startsWith('DA:') && !_isGenerated(file)) {
       final hit = line.split(',')[1] == '0' ? 0 : 1;
       final folder = file.split('/').length > 2 ? file.split('/')[1] : '(root)';
       for (final key in [folder, 'Total']) {
@@ -39,6 +39,8 @@ void main() {
   if (missing.isEmpty) return;
   stdout.writeln('\nNot in the report (no test loads them, or nothing to run): ${missing.join(', ')}');
 }
+
+bool _isGenerated(String path) => path.startsWith('lib/l10n/app_localizations');
 
 void _row(String name, ({int hit, int found}) lines) =>
     stdout.writeln('| $name | ${lines.found} | ${(100 * lines.hit / lines.found).toStringAsFixed(1)}% |');

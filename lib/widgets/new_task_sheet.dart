@@ -5,6 +5,7 @@ import '../domain/models/board_column.dart';
 import '../domain/models/member.dart';
 import '../domain/models/priority.dart';
 import '../domain/preset_labels.dart';
+import '../l10n/l10n.dart';
 import '../providers/failure_provider.dart';
 import '../providers/task_actions_provider.dart';
 import '../theme/app_colors.dart';
@@ -118,13 +119,16 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('New task', style: AppTextStyles.title(color: c.ink)),
-                              Text('In ${_column.label}', style: AppTextStyles.body(color: c.muted)),
+                              Text(context.l10n.newTask, style: AppTextStyles.title(color: c.ink)),
+                              Text(
+                                context.l10n.inColumn(context.l10n.columnName(_column)),
+                                style: AppTextStyles.body(color: c.muted),
+                              ),
                             ],
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: context.l10n.close,
                           onPressed: () => Navigator.of(context).maybePop(),
                           icon: Icon(Icons.close, color: c.ink),
                         ),
@@ -137,23 +141,20 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const _FieldLabel('Title'),
+                          _FieldLabel(context.l10n.taskTitle),
                           TextField(
                             controller: _titleController,
                             autofocus: true,
                             style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontWeight: FontWeight.w600),
-                            decoration: const InputDecoration(hintText: 'What needs doing?'),
+                            decoration: InputDecoration(hintText: context.l10n.taskTitleHint),
                           ),
                           const SizedBox(height: 18),
                           Row(
                             children: [
-                              const Expanded(child: _FieldLabel('Description')),
+                              Expanded(child: _FieldLabel(context.l10n.description)),
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
-                                child: Text(
-                                  '**bold**  *italic*  `code`  [link](url)',
-                                  style: AppTextStyles.small(color: c.muted),
-                                ),
+                                child: Text(context.l10n.formatHint, style: AppTextStyles.small(color: c.muted)),
                               ),
                             ],
                           ),
@@ -164,7 +165,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             style: AppTextStyles.body(color: c.ink),
                           ),
                           const SizedBox(height: 18),
-                          const _FieldLabel('Priority'),
+                          _FieldLabel(context.l10n.priority),
                           GridSegmented<Priority>(
                             expand: true,
                             height: 44,
@@ -172,11 +173,11 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             onChanged: (p) => setState(() => _priority = p),
                             segments: [
                               for (final p in Priority.values.reversed)
-                                GridSegment(value: p, label: '${p.code} ${p.label}'),
+                                GridSegment(value: p, label: '${p.code} ${context.l10n.priorityName(p)}'),
                             ],
                           ),
                           const SizedBox(height: 18),
-                          const _FieldLabel('Assignee'),
+                          _FieldLabel(context.l10n.assignee),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -190,7 +191,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             ],
                           ),
                           const SizedBox(height: 18),
-                          const _FieldLabel('Due date'),
+                          _FieldLabel(context.l10n.dueDate),
                           LineButton(
                             label: _formatDate(_dueDate),
                             icon: Icons.event,
@@ -200,14 +201,14 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             onPressed: _pickDueDate,
                           ),
                           const SizedBox(height: 18),
-                          const _FieldLabel('Labels'),
+                          _FieldLabel(context.l10n.labels),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
                             children: [
                               for (final label in presetLabels)
                                 LabelChip(
-                                  label: label,
+                                  label: context.l10n.labelName(label),
                                   selected: _labels.contains(label),
                                   onTap: () => setState(() {
                                     if (_labels.contains(label)) {
@@ -229,7 +230,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                       border: Border(top: BorderSide(color: c.line)),
                     ),
                     child: SignalButton(
-                      label: 'Create task',
+                      label: context.l10n.createTask,
                       icon: Icons.add,
                       expand: true,
                       height: 48,

@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
+import '../../domain/app_message.dart';
 import '../../domain/failures.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/user_profile.dart';
@@ -91,10 +92,10 @@ class FirestoreProfileRepository implements ProfileRepository {
   // first is just for a quicker answer in the ordinary case.
   @override
   Future<void> claimUsername(String uid, String username, {String? previous}) async {
-    const taken = ValidationFailure('That username is already taken.');
+    const taken = ValidationFailure(AppMessage(MessageCode.usernameTaken));
     final name = normalizeUsername(username);
     if (!isValidUsername(name)) {
-      throw const ValidationFailure('Usernames must be 3-20 characters: letters, numbers, and underscores only.');
+      throw const ValidationFailure(AppMessage(MessageCode.usernameInvalid));
     }
     if (name == previous) return;
 

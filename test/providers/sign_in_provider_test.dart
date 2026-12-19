@@ -1,4 +1,5 @@
 import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/domain/app_message.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/providers/sign_in_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_repositories.dart';
 
 void main() {
+  const taken = AppMessage(MessageCode.emailTakenSignIn);
+
   late FakeAuthRepository auth;
   late ProviderContainer container;
   late List<bool> busy;
@@ -20,7 +23,7 @@ void main() {
   });
 
   SignInController signIn() => container.read(signInProvider.notifier);
-  String? error() => container.read(signInProvider).error;
+  String? error() => container.read(signInProvider).error?.english;
 
   test('the form is busy for as long as signing in takes', () async {
     await signIn().asGuest();
@@ -36,7 +39,7 @@ void main() {
   });
 
   test('closing the Google popup is not an error', () async {
-    auth.failure = const AuthFailure('Closed.', problem: AuthProblem.cancelled);
+    auth.failure = const AuthFailure(AppMessage(MessageCode.signInCancelled), problem: AuthProblem.cancelled);
     expect(await signIn().withGoogle(), isNull);
     expect(error(), isNull);
   });
@@ -49,7 +52,7 @@ void main() {
   });
 
   test('refused credentials are reported to the screen, without an error', () async {
-    auth.failure = const AuthFailure('Incorrect.', problem: AuthProblem.badCredentials);
+    auth.failure = const AuthFailure(AppMessage(MessageCode.badCredentials), problem: AuthProblem.badCredentials);
     expect(await signIn().withEmail('ada@example.com', 'secret'), isTrue);
     expect(error(), isNull);
   });
@@ -57,7 +60,7 @@ void main() {
   test('empty fields never reach the server', () async {
     expect(await signIn().withEmail(' ', 'secret'), isFalse);
     expect(error(), 'Enter your email and password.');
-    await signIn().createAccount('ada@example.com', '', emailTaken: 'Taken.');
+    await signIn().createAccount('ada@example.com', '', emailTaken: taken);
     expect(error(), startsWith('Enter an email and a password'));
     expect(await signIn().sendPasswordReset(''), isFalse);
     expect(error(), startsWith('Enter your email above first'));
@@ -65,9 +68,9 @@ void main() {
   });
 
   test('creating an account for a taken email explains it in the words given', () async {
-    auth.failure = const AuthFailure('Exists.', problem: AuthProblem.emailInUse);
-    await signIn().createAccount('ada@example.com', 'secret', emailTaken: 'Taken.');
-    expect(error(), 'Taken.');
+    auth.failure = const AuthFailure(AppMessage(MessageCode.emailInUse), problem: AuthProblem.emailInUse);
+    await signIn().createAccount('ada@example.com', 'secret', emailTaken: taken);
+    expect(error(), taken.english);
   });
 
   test('password reset says whether the email was sent', () async {

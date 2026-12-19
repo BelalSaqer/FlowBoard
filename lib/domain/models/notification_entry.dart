@@ -23,13 +23,6 @@ class NotificationEntry {
     required this.createdAt,
   });
 
-  /// What [actor] did, to go between their name and the task's title.
-  String get action => switch (type) {
-    NotificationType.comment => 'commented on a task assigned to you',
-    NotificationType.assigned => 'assigned you',
-    NotificationType.mention => 'mentioned you in a comment on',
-  };
-
   NotificationEntry copyWith({
     String? id,
     NotificationType? type,

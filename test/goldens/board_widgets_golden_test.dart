@@ -9,6 +9,7 @@ import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/models/subtask.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/board/column_header.dart';
@@ -65,6 +66,7 @@ void main() {
           ProviderScope(
             overrides: [firestoreProvider.overrideWithValue(FakeFirebaseFirestore())],
             child: MaterialApp(
+              localizationsDelegates: appLocalizationsDelegates,
               debugShowCheckedModeBanner: false,
               theme: theme,
               home: Builder(

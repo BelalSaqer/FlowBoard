@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/repository_providers.dart';
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 
 class SignInState {
   final bool busy;
-  final String? error;
+  final AppMessage? error;
   const SignInState({this.busy = false, this.error});
 }
 
@@ -21,12 +22,12 @@ class SignInController extends StateNotifier<SignInState> {
 
   /// Returns the email when it already has a password account, so the form can
   /// fill it in.
-  Future<String?> withGoogle() => _withProvider('Google', _auth.signInWithGoogle);
+  Future<String?> withGoogle() => _withProvider(MessageCode.accountExistsGoogle, _auth.signInWithGoogle);
 
   /// Like [withGoogle].
-  Future<String?> withApple() => _withProvider('Apple', _auth.signInWithApple);
+  Future<String?> withApple() => _withProvider(MessageCode.accountExistsApple, _auth.signInWithApple);
 
-  Future<String?> _withProvider(String name, Future<void> Function() signIn) async {
+  Future<String?> _withProvider(MessageCode linkMessage, Future<void> Function() signIn) async {
     String? existingEmail;
     await _run(
       signIn,
@@ -34,12 +35,11 @@ class SignInController extends StateNotifier<SignInState> {
         switch (failure) {
           case AccountExistsFailure(:final email):
             existingEmail = email;
-            return 'An account already exists for $email with a password. Sign in below, and your $name account '
-                'will be linked for next time.';
+            return AppMessage(linkMessage, value: email);
           case AuthFailure(problem: AuthProblem.cancelled):
             return null; // They closed the popup; they know.
           default:
-            return failure.message;
+            return failure.notice;
         }
       },
     );
@@ -52,7 +52,7 @@ class SignInController extends StateNotifier<SignInState> {
   /// is no such account, so the screen offers the ways out instead of an error.
   Future<bool> withEmail(String email, String password) async {
     if (email.trim().isEmpty || password.isEmpty) {
-      state = const SignInState(error: 'Enter your email and password.');
+      state = const SignInState(error: AppMessage(MessageCode.enterEmailAndPassword));
       return false;
     }
     var refused = false;
@@ -60,49 +60,49 @@ class SignInController extends StateNotifier<SignInState> {
       () => _auth.signInWithEmail(email, password),
       describe: (failure) {
         refused = failure is AuthFailure && failure.problem == AuthProblem.badCredentials;
-        return refused ? null : failure.message;
+        return refused ? null : failure.notice;
       },
     );
     return refused;
   }
 
   /// [emailTaken] is the message for an email that already has an account.
-  Future<void> createAccount(String email, String password, {required String emailTaken}) async {
+  Future<void> createAccount(String email, String password, {required AppMessage emailTaken}) async {
     if (email.trim().isEmpty || password.isEmpty) {
-      state = const SignInState(error: 'Enter an email and a password above, then tap "Create one".');
+      state = const SignInState(error: AppMessage(MessageCode.createNeedsEmailAndPassword));
       return;
     }
     await _run(
       () => _auth.createAccount(email, password),
       describe: (failure) =>
-          failure is AuthFailure && failure.problem == AuthProblem.emailInUse ? emailTaken : failure.message,
+          failure is AuthFailure && failure.problem == AuthProblem.emailInUse ? emailTaken : failure.notice,
     );
   }
 
   /// True if the reset email was sent.
   Future<bool> sendPasswordReset(String email) async {
     if (email.trim().isEmpty) {
-      state = const SignInState(error: 'Enter your email above first, then tap "Forgot password?".');
+      state = const SignInState(error: AppMessage(MessageCode.resetNeedsEmail));
       return false;
     }
     try {
       await _auth.sendPasswordReset(email);
       return true;
     } on AppFailure catch (failure) {
-      if (mounted) state = SignInState(error: failure.message);
+      if (mounted) state = SignInState(error: failure.notice);
       return false;
     }
   }
 
   /// Runs [action] with the form disabled. [describe] turns a failure into the
   /// message to show, or null for none.
-  Future<void> _run(Future<void> Function() action, {String? Function(AppFailure)? describe}) async {
+  Future<void> _run(Future<void> Function() action, {AppMessage? Function(AppFailure)? describe}) async {
     state = const SignInState(busy: true);
-    String? error;
+    AppMessage? error;
     try {
       await action();
     } on AppFailure catch (failure) {
-      error = describe == null ? failure.message : describe(failure);
+      error = describe == null ? failure.notice : describe(failure);
     } finally {
       if (mounted) state = SignInState(error: error);
     }

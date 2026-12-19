@@ -6,6 +6,7 @@ import '../domain/failures.dart';
 import '../domain/models/board.dart';
 import '../domain/models/member.dart';
 import '../domain/rules/invite_link.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_members_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/failure_provider.dart';
@@ -48,19 +49,19 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
       _error = null;
       _success = null;
     });
-    String? error;
+    AppFailure? error;
     Member? added;
     try {
       added = await ref.read(boardMembersProvider).invite(board, _emailController.text);
     } on AppFailure catch (failure) {
-      error = failure.message;
+      error = failure;
     }
     if (!mounted) return;
     if (added != null) _emailController.clear();
     setState(() {
       _busy = false;
-      _error = error;
-      _success = added == null ? null : 'Added ${added.name} to the board.';
+      _error = error == null ? null : context.l10n.failureText(error);
+      _success = added == null ? null : context.l10n.memberAdded(added.name);
     });
   }
 
@@ -104,24 +105,24 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Share board', style: AppTextStyles.title(color: c.ink)),
+                        child: Text(context.l10n.shareBoard, style: AppTextStyles.title(color: c.ink)),
                       ),
                       IconButton(
-                        tooltip: 'Close',
+                        tooltip: context.l10n.close,
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: Icon(Icons.close, color: c.ink),
                       ),
                     ],
                   ),
-                  Text('${board.name} · anyone with the link can edit', style: AppTextStyles.body(color: c.muted)),
+                  Text(context.l10n.shareSubtitle(board.name), style: AppTextStyles.body(color: c.muted)),
                   const SizedBox(height: 24),
-                  const GridSectionHeader(title: 'Invite link'),
+                  GridSectionHeader(title: context.l10n.inviteLink),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: Text(
-                          board.linkJoinEnabled ? 'Anyone with the link can join' : 'Link disabled',
+                          board.linkJoinEnabled ? context.l10n.linkOn : context.l10n.linkOff,
                           style: AppTextStyles.body(color: c.ink),
                         ),
                       ),
@@ -154,16 +155,15 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                       ),
                       const SizedBox(width: 8),
                       SignalButton(
-                        label: 'Copy link',
+                        label: context.l10n.copyLink,
                         icon: Icons.link,
                         height: 48,
                         onPressed: () async {
                           if (!board.linkJoinEnabled && !await _setLinkJoin(board, on: true)) return;
                           await Clipboard.setData(ClipboardData(text: 'https://${inviteLink(board.id)}'));
                           if (context.mounted) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(const SnackBar(content: Text('Link copied — anyone with it can now join')));
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
                           }
                         },
                       ),
@@ -171,12 +171,9 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                   ),
                   if (canAdd) ...[
                     const SizedBox(height: 28),
-                    const GridSectionHeader(title: 'Add member'),
+                    GridSectionHeader(title: context.l10n.addMember),
                     const SizedBox(height: 8),
-                    Text(
-                      'By email, or by @username for anyone who has set one.',
-                      style: AppTextStyles.small(color: c.muted),
-                    ),
+                    Text(context.l10n.addMemberHint, style: AppTextStyles.small(color: c.muted)),
                     const SizedBox(height: 10),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,13 +183,13 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                             controller: _emailController,
                             keyboardType: TextInputType.text,
                             style: AppTextStyles.body(color: c.ink),
-                            decoration: const InputDecoration(hintText: 'email or @username'),
+                            decoration: InputDecoration(hintText: context.l10n.addMemberField),
                             onSubmitted: (_) => _addMember(board),
                           ),
                         ),
                         const SizedBox(width: 8),
                         LineButton(
-                          label: 'Add',
+                          label: context.l10n.add,
                           icon: Icons.person_add_alt,
                           height: 48,
                           onPressed: _busy ? null : () => _addMember(board),
@@ -225,7 +222,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                     ],
                   ],
                   const SizedBox(height: 28),
-                  GridSectionHeader(title: 'Board members', count: '${board.members.length}'),
+                  GridSectionHeader(title: context.l10n.boardMembers, count: '${board.members.length}'),
                   for (final m in board.members)
                     MemberRoleRow(
                       member: m,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/stored_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -47,7 +48,7 @@ class ProfileIdentity extends StatelessWidget {
               right: -4,
               bottom: -4,
               child: Tooltip(
-                message: 'Upload photo',
+                message: context.l10n.uploadPhoto,
                 child: Material(
                   color: c.canvas,
                   shape: CircleBorder(side: BorderSide(color: c.ink, width: 1.5)),
@@ -79,7 +80,7 @@ class ProfileIdentity extends StatelessWidget {
                 onTap: onEditUsername,
                 borderRadius: BorderRadius.circular(AppRadii.tag),
                 child: Text(
-                  hasUsername ? '@$username' : 'Set a username',
+                  hasUsername ? '@$username' : context.l10n.setUsername,
                   style: AppTextStyles.bodyStrong(color: c.ink)
                       .copyWith(decoration: hasUsername ? null : TextDecoration.underline, decorationColor: c.ink),
                 ),
@@ -105,15 +106,12 @@ class GuestAccountSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GridSectionHeader(title: 'Account'),
+        GridSectionHeader(title: context.l10n.account),
         const SizedBox(height: 12),
-        Text(
-          'You are using a guest account. Link Google to keep this profile and its boards.',
-          style: AppTextStyles.body(color: c.muted),
-        ),
+        Text(context.l10n.guestAccountBody, style: AppTextStyles.body(color: c.muted)),
         const SizedBox(height: 12),
         LineButton(
-          label: 'Link Google account',
+          label: context.l10n.linkGoogle,
           leading: const GoogleIcon(),
           expand: true,
           height: 48,
@@ -130,7 +128,7 @@ Future<Color?> showAvatarColorDialog(BuildContext context, Color current) {
   return showDialog<Color>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Choose avatar colour'),
+      title: Text(context.l10n.avatarColour),
       content: Wrap(
         spacing: 12,
         runSpacing: 12,
@@ -139,7 +137,7 @@ Future<Color?> showAvatarColorDialog(BuildContext context, Color current) {
             Semantics(
               button: true,
               selected: c.toARGB32() == current.toARGB32(),
-              label: colorName(c),
+              label: colorName(context.l10n, c),
               child: InkWell(
                 onTap: () => Navigator.of(context).pop(c),
                 borderRadius: BorderRadius.circular(999),
@@ -165,7 +163,7 @@ Future<Color?> showAvatarColorDialog(BuildContext context, Color current) {
             ),
         ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel'))],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel))],
     ),
   );
 }

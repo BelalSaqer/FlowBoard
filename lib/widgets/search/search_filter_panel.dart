@@ -5,6 +5,7 @@ import '../../domain/models/member.dart';
 import '../../domain/models/priority.dart';
 import '../../domain/models/saved_filter.dart';
 import '../../domain/rules/task_filter.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -29,7 +30,7 @@ class FilterToggle extends StatelessWidget {
     return Semantics(
       button: true,
       toggled: open,
-      label: count > 0 ? 'Filter, $count active' : 'Filter',
+      label: count > 0 ? context.l10n.filterSemantics(count) : context.l10n.filter,
       excludeSemantics: true,
       child: Material(
         color: open ? c.ink : Colors.transparent,
@@ -49,7 +50,7 @@ class FilterToggle extends StatelessWidget {
                 children: [
                   Icon(Icons.filter_list, size: 20, color: fg),
                   const SizedBox(width: 6),
-                  Text('Filter', style: AppTextStyles.button(color: fg)),
+                  Text(context.l10n.filter, style: AppTextStyles.button(color: fg)),
                   if (count > 0) ...[const SizedBox(width: 8), CountBadge(count: count, ring: open)],
                 ],
               ),
@@ -71,7 +72,7 @@ class SavedFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Tooltip(
-      message: 'Apply "${filter.name}" (long-press to delete)',
+      message: context.l10n.applyFilter(filter.name),
       child: InkWell(
         onTap: onTap,
         onLongPress: onDelete,
@@ -133,31 +134,41 @@ class SearchFilterPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          heading('Priority'),
+          heading(context.l10n.priority),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               for (final p in Priority.values)
                 _ToggleChip(
-                  label: '${p.code} ${p.label}',
+                  label: '${p.code} ${context.l10n.priorityName(p)}',
                   selected: filter.priorities.contains(p),
                   onTap: () => onTogglePriority(p),
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          heading('Due date'),
+          heading(context.l10n.dueDate),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              _ToggleChip(label: 'Overdue', icon: Icons.schedule, selected: filter.overdue, onTap: onToggleOverdue),
-              _ToggleChip(label: 'Due soon', icon: Icons.event, selected: filter.dueSoon, onTap: onToggleDueSoon),
+              _ToggleChip(
+                label: context.l10n.overdue,
+                icon: Icons.schedule,
+                selected: filter.overdue,
+                onTap: onToggleOverdue,
+              ),
+              _ToggleChip(
+                label: context.l10n.dueSoon,
+                icon: Icons.event,
+                selected: filter.dueSoon,
+                onTap: onToggleDueSoon,
+              ),
             ],
           ),
           const SizedBox(height: 16),
-          heading('Assignee'),
+          heading(context.l10n.assignee),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -179,12 +190,12 @@ class SearchFilterPanel extends StatelessWidget {
                   onPressed: onSave,
                   style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),
                   icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                  label: const Text('Save this filter'),
+                  label: Text(context.l10n.saveFilter),
                 ),
               const Spacer(),
-              LineButton(label: 'Clear', onPressed: onClear),
+              LineButton(label: context.l10n.clear, onPressed: onClear),
               const SizedBox(width: 8),
-              SignalButton(label: 'Apply', onPressed: onApply),
+              SignalButton(label: context.l10n.apply, onPressed: onApply),
             ],
           ),
         ],

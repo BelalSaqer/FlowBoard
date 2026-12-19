@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models/board.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/bulk_task_actions_provider.dart';
@@ -176,20 +177,20 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   Future<void> _bulkDelete() async {
     final ids = Set.of(_selectedIds);
-    final tasks = '${ids.length} task${ids.length == 1 ? '' : 's'}';
     final confirmed = await confirm(
       context,
-      title: 'Delete $tasks?',
-      body: 'You can undo it for a few seconds.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteTasksTitle(ids.length),
+      body: context.l10n.undoHint,
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
     // They may leave the board before the Undo offer runs out.
     final actions = ref.read(bulkTaskActionsProvider(widget.board.id));
     final failures = ref.read(failureProvider.notifier);
+    final deleted = context.l10n.tasksDeleted(ids.length);
     _toggleSelectionMode();
-    if (await offerUndo('$tasks deleted')) return;
+    if (await offerUndo(deleted)) return;
     await failures.attempt(() => actions.delete(ids));
   }
 
@@ -346,7 +347,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
           board: board,
           onSearchTap: _openSearch,
           floatingActionButton: !isDesktop && !isViewer && !isEmpty && !_selectionMode
-              ? SignalFab(label: 'New task', onPressed: () => _openNewTask(_columns[_activeColumn]))
+              ? SignalFab(label: context.l10n.newTask, onPressed: () => _openNewTask(_columns[_activeColumn]))
               : null,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

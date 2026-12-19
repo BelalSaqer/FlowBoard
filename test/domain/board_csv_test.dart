@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flowboard/domain/models/board.dart';
 import 'package:flowboard/domain/models/board_column.dart';
 import 'package:flowboard/domain/models/member.dart';
@@ -5,8 +7,10 @@ import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/rules/board_csv.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+final _english = lookupAppLocalizations(const Locale('en')).csvWording;
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
 
 Board _board() => Board(
@@ -36,7 +40,7 @@ void main() {
       BoardColumnId.done: const <TaskCard>[],
     };
 
-    final csv = buildBoardCsv(_board(), tasks);
+    final csv = buildBoardCsv(_board(), tasks, _english);
     final lines = csv.split('\r\n');
 
     expect(lines, hasLength(2));
@@ -51,7 +55,7 @@ void main() {
       BoardColumnId.todo: const [],
       BoardColumnId.inProgress: const [],
       BoardColumnId.done: const [],
-    });
+    }, _english);
     expect(csv.split('\r\n'), hasLength(1));
   });
 
@@ -71,9 +75,9 @@ void main() {
       BoardColumnId.inProgress: const <TaskCard>[],
       BoardColumnId.done: const <TaskCard>[],
     };
-    final csv = buildBoardCsv(_board(), tasks);
+    final csv = buildBoardCsv(_board(), tasks, _english);
 
-    final parsed = parseBoardCsv(csv);
+    final parsed = parseBoardCsv(csv, [_english]);
 
     expect(parsed, hasLength(1));
     expect(parsed.first.title, 'Fix, the bug');
@@ -96,18 +100,19 @@ void main() {
     final row = parseBoardCsv(
       buildBoardCsv(_board(), {
         BoardColumnId.done: [task],
-      }),
+      }, _english),
+      [_english],
     ).single;
     expect((row.title, row.description, row.dueDate), (task.title, task.description, task.dueDate));
   });
 
   test('a due date that is no date is left out', () {
-    expect(parseBoardCsv('Title,Due date\nA,next week\nB,').map((r) => r.dueDate), [null, null]);
+    expect(parseBoardCsv('Title,Due date\nA,next week\nB,', [_english]).map((r) => r.dueDate), [null, null]);
   });
 
   test('parseBoardCsv skips rows with no title and defaults missing columns', () {
     const csv = '"Title","Priority"\r\n"","High"\r\n"Just a title",""';
-    final parsed = parseBoardCsv(csv);
+    final parsed = parseBoardCsv(csv, [_english]);
     expect(parsed, hasLength(1));
     expect(parsed.first.title, 'Just a title');
     expect(parsed.first.priority, Priority.medium);
@@ -115,6 +120,6 @@ void main() {
   });
 
   test('parseBoardCsv throws a clear error when there is no Title column', () {
-    expect(() => parseBoardCsv('"Name","Notes"\r\n"a","b"'), throwsFormatException);
+    expect(() => parseBoardCsv('"Name","Notes"\r\n"a","b"', [_english]), throwsFormatException);
   });
 }

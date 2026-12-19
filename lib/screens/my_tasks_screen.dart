@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/rules/task_urgency.dart';
+import '../l10n/l10n.dart';
 import '../providers/my_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -39,11 +40,11 @@ class MyTasksScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          ShellPageHeader(title: 'My tasks', subtitle: '${refs.length} assigned to you · across every board'),
+          ShellPageHeader(title: context.l10n.myTasks, subtitle: context.l10n.assignedToYou(refs.length)),
           if (refs.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
-              child: Text('Nothing assigned to you right now.', style: AppTextStyles.body(color: c.muted)),
+              child: Text(context.l10n.nothingAssigned, style: AppTextStyles.body(color: c.muted)),
             )
           else
             Padding(
@@ -56,14 +57,14 @@ class MyTasksScreen extends ConsumerWidget {
                     children: [
                       if (overdue.isNotEmpty)
                         _Section(
-                          title: 'Overdue',
+                          title: context.l10n.overdue,
                           refs: overdue,
                           color: c.overdue,
                           leading: Icon(Icons.schedule, size: 20, color: c.overdue),
                         ),
-                      if (dueSoon.isNotEmpty) _Section(title: 'Due soon', refs: dueSoon),
-                      if (upcoming.isNotEmpty) _Section(title: 'Upcoming', refs: upcoming),
-                      if (noDueDate.isNotEmpty) _Section(title: 'No due date', refs: noDueDate),
+                      if (dueSoon.isNotEmpty) _Section(title: context.l10n.dueSoon, refs: dueSoon),
+                      if (upcoming.isNotEmpty) _Section(title: context.l10n.upcoming, refs: upcoming),
+                      if (noDueDate.isNotEmpty) _Section(title: context.l10n.noDueDate, refs: noDueDate),
                     ],
                   ),
                 ),
@@ -110,7 +111,9 @@ class _TaskRow extends StatelessWidget {
         : task.isOverdue
         ? OverdueLabel(date: task.dueDate!)
         : Text(
-            '${task.isDueSoon ? 'Due soon · ' : 'Due · '}${DateFormat('MMM d').format(task.dueDate!)}',
+            task.isDueSoon
+                ? context.l10n.dueSoonOn(DateFormat('MMM d').format(task.dueDate!))
+                : context.l10n.dueOn(DateFormat('MMM d').format(task.dueDate!)),
             style: AppTextStyles.smallStrong(color: c.ink),
           );
     return Material(
@@ -146,7 +149,7 @@ class _TaskRow extends StatelessWidget {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 220),
                         child: Text(
-                          '${ref.board.name} · ${task.column.label}',
+                          '${ref.board.name} · ${context.l10n.columnName(task.column)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.small(color: c.muted),

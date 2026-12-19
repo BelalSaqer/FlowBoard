@@ -16,14 +16,15 @@ The code is split by layer:
 | `domain/` | Value types and rules as pure functions | Dart, `flutter/foundation`, itself |
 | `data/` | Repositories and mappers | `domain/`, Firebase, http |
 | `providers/` | State and actions | `domain/`, repository **interfaces** |
-| `screens/`, `widgets/`, `theme/` | What you see | `domain/`, `providers/`, `platform/` |
+| `screens/`, `widgets/`, `theme/` | What you see | `domain/`, `providers/`, `platform/`, `l10n/` |
+| `l10n/` | The texts, in English and Arabic | `domain/` |
 | `platform/` | Browser and device helpers | `domain/`, plugins |
 
 - Each repository is an interface plus one implementation, named after what it
   uses (`BoardRepository`, `FirestoreBoardRepository`).
   `repository_providers.dart` is the only file that joins the two.
-- Repositories translate every exception into an `AppFailure` that already has
-  a message for the user.
+- Repositories translate every exception into an `AppFailure` with a message
+  code. The UI turns the code into text in the person's language.
 - `tool/check_layers.dart` checks the table above in CI. A rule that nobody
   checks lasts until the first deadline.
 

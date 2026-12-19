@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_web_plugins:
     sdk: flutter
 
@@ -43,4 +45,5 @@ dev_dependencies:
   mock_exceptions: ^0.8.2
 
 flutter:
+  generate: true
   uses-material-design: true

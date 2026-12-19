@@ -31,6 +31,18 @@ void main() {
     allowed('domain/models/board.dart', 'dart:ui');
   });
 
+  test('only the UI may use translated texts', () {
+    allowed('screens/profile_screen.dart', '../l10n/l10n.dart');
+    refused('domain/failures.dart', '../l10n/l10n.dart');
+    refused('data/firestore/guard.dart', '../../l10n/l10n.dart');
+    refused('providers/sign_in_provider.dart', '../l10n/l10n.dart');
+    refused('platform/photo_picker.dart', '../l10n/l10n.dart');
+    allowed('l10n/l10n.dart', '../domain/failures.dart');
+    allowed('l10n/l10n.dart', 'app_localizations.dart');
+    refused('l10n/l10n.dart', '../providers/boards_provider.dart');
+    refused('l10n/l10n.dart', '../theme/app_colors.dart');
+  });
+
   test('data knows nothing of providers or UI', () {
     refused('data/firestore/mappers.dart', '../../theme/app_colors.dart');
     allowed('data/firestore/mappers.dart', 'package:cloud_firestore/cloud_firestore.dart');

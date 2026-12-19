@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
+import '../../domain/app_message.dart';
 import '../../domain/failures.dart';
 import '../../domain/models/auth_user.dart';
 import 'auth_repository.dart';
@@ -95,32 +96,41 @@ class FirebaseAuthRepository implements AuthRepository {
       Error.throwWithStackTrace(authFailure(e), stack);
     } on UnimplementedError catch (e, stack) {
       // Firebase has sign-in popups on the web only.
-      const message = 'Google and Apple sign-in only work in the web app. Use your email here.';
-      Error.throwWithStackTrace(AuthFailure(message, cause: e), stack);
+      const notice = AppMessage(MessageCode.oauthWebOnly);
+      Error.throwWithStackTrace(AuthFailure(notice, cause: e), stack);
     }
   }
 }
 
 /// Turns a Firebase Auth error into a failure with a short, readable message.
+///
+/// An error without a message of its own is also logged: in Arabic the person
+/// sees only a general sentence, so the log is where the reason is.
 AppFailure authFailure(FirebaseAuthException e) {
-  AuthFailure failure(String message, [AuthProblem problem = AuthProblem.other]) =>
-      AuthFailure(message, problem: problem, cause: e);
+  AuthFailure failure(MessageCode code, [AuthProblem problem = AuthProblem.other]) =>
+      AuthFailure(AppMessage(code), problem: problem, cause: e);
 
   return switch (e.code) {
-    'invalid-email' => failure('That email address looks invalid.'),
-    'user-disabled' => failure('This account has been disabled.'),
-    'user-not-found' => failure('No account found for that email.', AuthProblem.badCredentials),
-    'wrong-password' || 'invalid-credential' => failure('Incorrect email or password.', AuthProblem.badCredentials),
-    'email-already-in-use' => failure('An account already exists for that email.', AuthProblem.emailInUse),
-    'credential-already-in-use' => failure(
-      'That Google account is already linked to a different FlowBoard account.',
-      AuthProblem.accountInUse,
-    ),
-    'weak-password' => failure('Choose a password with at least 6 characters.'),
+    'invalid-email' => failure(MessageCode.invalidEmail),
+    'user-disabled' => failure(MessageCode.accountDisabled),
+    'user-not-found' => failure(MessageCode.noAccountForEmail, AuthProblem.badCredentials),
+    'wrong-password' || 'invalid-credential' => failure(MessageCode.badCredentials, AuthProblem.badCredentials),
+    'email-already-in-use' => failure(MessageCode.emailInUse, AuthProblem.emailInUse),
+    'credential-already-in-use' => failure(MessageCode.googleAccountInUse, AuthProblem.accountInUse),
+    'weak-password' => failure(MessageCode.weakPassword),
     'network-request-failed' => NetworkFailure(e),
-    'too-many-requests' => failure('Too many attempts. Please wait a moment and try again.'),
-    'popup-closed-by-user' || 'cancelled-popup-request' => failure('Sign-in was cancelled.', AuthProblem.cancelled),
-    'operation-not-allowed' => failure("This sign-in method isn't enabled for this app yet."),
-    _ => failure(e.message ?? 'Something went wrong. Please try again.'),
+    'too-many-requests' => failure(MessageCode.tooManyAttempts),
+    'popup-closed-by-user' || 'cancelled-popup-request' => failure(MessageCode.signInCancelled, AuthProblem.cancelled),
+    'operation-not-allowed' => failure(MessageCode.signInMethodDisabled),
+    _ => _unknownAuthFailure(e),
   };
+}
+
+AuthFailure _unknownAuthFailure(FirebaseAuthException e) {
+  debugPrint('Firebase Auth error without a message here: ${e.code}: ${e.message}');
+  final text = e.message;
+  return AuthFailure(
+    text == null ? const AppMessage(MessageCode.unexpected) : AppMessage(MessageCode.fromProvider, value: text),
+    cause: e,
+  );
 }

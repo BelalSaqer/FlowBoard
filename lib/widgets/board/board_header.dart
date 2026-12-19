@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/models/board.dart';
 import '../../domain/models/board_column.dart';
 import '../../domain/models/member.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
@@ -48,16 +49,9 @@ class DesktopBoard extends StatelessWidget {
     final done = (tasksByColumn[BoardColumnId.done] ?? const []).length;
     final overdue = all.where((t) => t.isOverdue).length;
 
-    Widget stat(String n, String label) => Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: n,
-            style: AppTextStyles.body(color: c.ink).copyWith(fontWeight: FontWeight.w700),
-          ),
-          TextSpan(text: ' $label'),
-        ],
-      ),
+    final bold = AppTextStyles.body(color: c.ink).copyWith(fontWeight: FontWeight.w700);
+    Widget stat(String text) => Text.rich(
+      TextSpan(children: boldSpans(text, bold)),
       style: AppTextStyles.body(color: c.muted),
     );
 
@@ -78,7 +72,10 @@ class DesktopBoard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Boards', style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
+                          Text(
+                            context.l10n.boards,
+                            style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5),
+                          ),
                           Icon(Icons.chevron_right, size: 16, color: c.muted),
                         ],
                       ),
@@ -106,8 +103,8 @@ class DesktopBoard extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        stat('${all.length}', all.length == 1 ? 'task' : 'tasks'),
-                        stat('$done', 'done'),
+                        stat(context.l10n.statTasks(all.length)),
+                        stat(context.l10n.statDone(done)),
                         if (overdue > 0)
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -116,19 +113,19 @@ class DesktopBoard extends StatelessWidget {
                               const SizedBox(width: 4),
                               Text.rich(
                                 TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: '$overdue',
-                                      style: const TextStyle(fontWeight: FontWeight.w700),
-                                    ),
-                                    const TextSpan(text: ' overdue'),
-                                  ],
+                                  children: boldSpans(
+                                    context.l10n.statOverdue(overdue),
+                                    const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
                                 ),
                                 style: AppTextStyles.body(color: c.overdue),
                               ),
                             ],
                           ),
-                        Text('Updated ${updatedAgo(board.updatedAt)}', style: AppTextStyles.body(color: c.muted)),
+                        Text(
+                          context.l10n.updatedAt(updatedAgo(context.l10n, board.updatedAt)),
+                          style: AppTextStyles.body(color: c.muted),
+                        ),
                       ],
                     ),
                   ],
@@ -145,16 +142,16 @@ class DesktopBoard extends StatelessWidget {
                 ),
                 const SizedBox(width: 28),
               ],
-              LineButton(label: 'Filter', icon: Icons.filter_list, onPressed: onFilter),
+              LineButton(label: context.l10n.filter, icon: Icons.filter_list, onPressed: onFilter),
               if (!isViewer) ...[
                 const SizedBox(width: 8),
-                LineButton(label: 'Share', icon: Icons.person_add_alt, onPressed: onShare),
+                LineButton(label: context.l10n.share, icon: Icons.person_add_alt, onPressed: onShare),
               ],
               const SizedBox(width: 8),
               BoardMenu(isViewer: isViewer, selectionMode: selectionMode, onSelected: onMenu, outlined: true),
               if (!isViewer) ...[
                 const SizedBox(width: 8),
-                SignalButton(label: 'New task', icon: Icons.add, onPressed: onNewTask),
+                SignalButton(label: context.l10n.newTask, icon: Icons.add, onPressed: onNewTask),
               ],
             ],
           ),
@@ -197,7 +194,7 @@ class PhoneBoardHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: context.l10n.back,
             onPressed: onBack,
             icon: Icon(Icons.arrow_back, color: c.ink),
             style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
@@ -227,14 +224,14 @@ class PhoneBoardHeader extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Filter and search (/)',
+            tooltip: context.l10n.filterAndSearch,
             onPressed: onFilter,
             icon: Icon(Icons.filter_list, color: c.ink),
             style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
           ),
           if (!isViewer)
             IconButton(
-              tooltip: 'Share',
+              tooltip: context.l10n.share,
               onPressed: onShare,
               icon: Icon(Icons.person_add_alt, color: c.ink),
               style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
@@ -258,7 +255,7 @@ class _ViewOnlyTag extends StatelessWidget {
         border: Border.all(color: c.lineStrong),
         borderRadius: BorderRadius.circular(AppRadii.tag),
       ),
-      child: Text('View only', style: AppTextStyles.smallStrong(color: c.muted)),
+      child: Text(context.l10n.viewOnly, style: AppTextStyles.smallStrong(color: c.muted)),
     );
   }
 }
@@ -280,15 +277,19 @@ class BoardMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return PopupMenuButton<String>(
-      tooltip: 'Board menu',
+      tooltip: context.l10n.boardMenu,
       offset: const Offset(0, 46),
       onSelected: onSelected,
       itemBuilder: (context) => [
-        if (!isViewer) PopupMenuItem(value: 'select', child: Text(selectionMode ? 'Exit selection' : 'Select tasks')),
-        const PopupMenuItem(value: 'activity', child: Text('Activity')),
-        const PopupMenuItem(value: 'export', child: Text('Export CSV')),
-        if (!isViewer) const PopupMenuItem(value: 'import', child: Text('Import CSV')),
-        if (!isViewer) const PopupMenuItem(value: 'settings', child: Text('Board settings')),
+        if (!isViewer)
+          PopupMenuItem(
+            value: 'select',
+            child: Text(selectionMode ? context.l10n.exitSelection : context.l10n.selectTasks),
+          ),
+        PopupMenuItem(value: 'activity', child: Text(context.l10n.activity)),
+        PopupMenuItem(value: 'export', child: Text(context.l10n.exportCsv)),
+        if (!isViewer) PopupMenuItem(value: 'import', child: Text(context.l10n.importCsv)),
+        if (!isViewer) PopupMenuItem(value: 'settings', child: Text(context.l10n.boardSettings)),
       ],
       child: outlined
           ? Container(

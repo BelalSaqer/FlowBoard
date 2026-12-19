@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -48,7 +49,7 @@ class TaskImageWell extends StatelessWidget {
               children: [
                 Icon(Icons.image_outlined, size: 28, color: c.muted),
                 const SizedBox(height: 6),
-                Text('Add an image', style: AppTextStyles.small(color: c.muted)),
+                Text(context.l10n.addImage, style: AppTextStyles.small(color: c.muted)),
               ],
             ),
           ),
@@ -68,7 +69,7 @@ class TaskImageWell extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: Semantics(
                 button: true,
-                label: 'Open attachment',
+                label: context.l10n.openAttachment,
                 child: GestureDetector(
                   onTap: () => onView(a),
                   child: ClipRRect(
@@ -80,7 +81,7 @@ class TaskImageWell extends StatelessWidget {
             ),
           if (canEdit && canAddMore)
             Tooltip(
-              message: 'Add attachment',
+              message: context.l10n.addAttachment,
               child: InkWell(
                 onTap: onAdd,
                 borderRadius: BorderRadius.circular(4),

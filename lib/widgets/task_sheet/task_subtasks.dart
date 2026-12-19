@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/task_card.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -36,10 +37,10 @@ class TaskSubtasks extends StatelessWidget {
           children: [
             Icon(Icons.auto_awesome, size: 19, color: c.ink),
             const SizedBox(width: 8),
-            Text('Suggested subtasks', style: sheetSectionStyle(c)),
+            Text(context.l10n.suggestedSubtasks, style: sheetSectionStyle(c)),
             if (hasAny) ...[
               const SizedBox(width: 8),
-              Text('$done of ${task.subtasks.length}', style: AppTextStyles.body(color: c.muted)),
+              Text(context.l10n.progressOf(done, task.subtasks.length), style: AppTextStyles.body(color: c.muted)),
             ],
             const Spacer(),
             if (canEdit && !hasAny)
@@ -50,7 +51,7 @@ class TaskSubtasks extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   textStyle: AppTextStyles.bodyStrong(),
                 ),
-                child: Text(loading ? 'Thinking…' : 'Suggest subtasks'),
+                child: Text(loading ? context.l10n.thinking : context.l10n.suggestSubtasks),
               ),
           ],
         ),

@@ -45,6 +45,16 @@ final _rules = <String, _Rule>{
     why: 'platform helpers use domain only',
     allows: (i) => !_isBackend(i) && !_isUi(i) && !i.startsWith('providers/') && !i.startsWith('data/'),
   ),
+  'l10n/': (
+    why: 'texts may know the domain, nothing else of ours',
+    allows: (i) =>
+        i.startsWith('l10n/') ||
+        !_isBackend(i) &&
+            !_isUi(i) &&
+            !i.startsWith('providers/') &&
+            !i.startsWith('data/') &&
+            !i.startsWith('platform/'),
+  ),
   for (final ui in ['screens/', 'widgets/', 'theme/'])
     ui: (why: 'UI gets its data from providers', allows: (i) => !_isBackend(i) && !i.startsWith('data/')),
 };
@@ -59,8 +69,12 @@ bool _isBackend(String import) =>
     import.startsWith('package:http/') ||
     import.startsWith('package:shared_preferences/');
 
+/// Texts in the person's language are UI too: below it, messages are codes.
 bool _isUi(String import) =>
-    import.startsWith('screens/') || import.startsWith('widgets/') || import.startsWith('theme/');
+    import.startsWith('screens/') ||
+    import.startsWith('widgets/') ||
+    import.startsWith('theme/') ||
+    import.startsWith('l10n/');
 
 final _import = RegExp(r'''^(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
 

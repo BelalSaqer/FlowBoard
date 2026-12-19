@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/board_column.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -49,7 +50,7 @@ class PhoneColumnTabs extends StatelessWidget {
                   return Semantics(
                     button: true,
                     selected: selected,
-                    label: '${columns[i].label}, $count',
+                    label: context.l10n.columnTabSemantics(context.l10n.columnName(columns[i]), count),
                     excludeSemantics: true,
                     child: InkWell(
                       onTap: () => onTap(i),
@@ -98,7 +99,7 @@ class _TabLabel extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            column.label,
+            context.l10n.columnName(column),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.body(color: selected ? c.ink : c.muted)

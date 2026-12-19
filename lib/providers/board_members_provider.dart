@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/board_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/repositories/repository_providers.dart';
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 import '../domain/models/board.dart';
 import '../domain/models/member.dart';
@@ -22,7 +23,7 @@ class BoardMembers {
   /// no such person or they are on the board already.
   Future<Member> invite(Board board, String emailOrUsername) async {
     final input = emailOrUsername.trim();
-    if (input.isEmpty) throw const ValidationFailure('Enter an email or username.');
+    if (input.isEmpty) throw const ValidationFailure(AppMessage(MessageCode.enterEmailOrUsername));
 
     // Usernames can't contain an @, so one after the first character means
     // this is an email. One at the start is how usernames are written.
@@ -31,9 +32,9 @@ class BoardMembers {
         ? await _profiles.findByEmail(input)
         : await _profiles.findByUsername(input.startsWith('@') ? input.substring(1) : input);
     if (member == null) {
-      throw ValidationFailure(isEmail ? 'No account found for that email.' : 'No account found for that username.');
+      throw ValidationFailure(AppMessage(isEmail ? MessageCode.noAccountForEmail : MessageCode.noAccountForUsername));
     }
-    if (board.hasMember(member.id)) throw ValidationFailure('${member.name} is already a member.');
+    if (board.hasMember(member.id)) throw ValidationFailure(AppMessage(MessageCode.alreadyMember, value: member.name));
     await _boards.addMember(board.id, member);
     return member;
   }
@@ -45,7 +46,7 @@ class BoardMembers {
     if (me == null) throw const PermissionFailure();
     // The rules hide the board from a stranger when its link is off, and answer
     // the same when there is no such board. So there is one message for both.
-    const closed = ValidationFailure("This invite link doesn't work any more. Ask for a new one.");
+    const closed = ValidationFailure(AppMessage(MessageCode.inviteClosed));
     final Board? board;
     try {
       board = await _boards.fetchBoard(boardId);

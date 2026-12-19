@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../grid_controls.dart';
@@ -14,11 +15,11 @@ class GridBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    const items = [
-      (ShellTab.boards, 'Boards', Icons.view_kanban_outlined, Icons.view_kanban),
-      (ShellTab.myTasks, 'My tasks', Icons.task_alt_outlined, Icons.task_alt),
-      (ShellTab.inbox, 'Inbox', Icons.notifications_none, Icons.notifications),
-      (ShellTab.profile, 'Profile', Icons.person_outline, Icons.person),
+    final items = [
+      (ShellTab.boards, context.l10n.boards, Icons.view_kanban_outlined, Icons.view_kanban),
+      (ShellTab.myTasks, context.l10n.myTasks, Icons.task_alt_outlined, Icons.task_alt),
+      (ShellTab.inbox, context.l10n.inbox, Icons.notifications_none, Icons.notifications),
+      (ShellTab.profile, context.l10n.profile, Icons.person_outline, Icons.person),
     ];
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Container(
@@ -67,7 +68,7 @@ class _BottomNavItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: badge != null ? '$label, $badge unread' : label,
+      label: badge != null ? context.l10n.tabUnread(label, badge!) : label,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

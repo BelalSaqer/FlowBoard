@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models/board.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/member.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -18,12 +19,12 @@ const _flex = [22, 16, 16, 13, 10];
 const _gap = 24.0;
 
 /// "Ana, Milo, Jun +2" or "Rae and Belal": first names, as in the mockup.
-String firstNames(List<Member> members) {
+String firstNames(AppLocalizations l10n, List<Member> members) {
   final f = [for (final m in members) m.name.split(' ').first];
   if (f.isEmpty) return '';
   if (f.length == 1) return f.first;
-  if (f.length > 3) return '${f.take(3).join(', ')} +${f.length - 3}';
-  return '${f.sublist(0, f.length - 1).join(', ')} and ${f.last}';
+  if (f.length > 3) return l10n.namesMore(f.take(3).join(l10n.listSeparator), f.length - 3);
+  return l10n.namesAnd(f.sublist(0, f.length - 1).join(l10n.listSeparator), f.last);
 }
 
 class _Counts {
@@ -32,7 +33,7 @@ class _Counts {
   int get total => todo + doing + done;
   double get progress => total == 0 ? 0 : done / total;
   String get fraction => '$done/$total';
-  String get breakdown => total == 0 ? 'No tasks yet' : '$todo to do · $doing in progress · $done done';
+  String breakdown(AppLocalizations l10n) => total == 0 ? l10n.noTasksYet : l10n.taskBreakdown(todo, doing, done);
 
   factory _Counts.of(BoardTasksState tasks) => _Counts(
     tasks[BoardColumnId.todo]?.length ?? 0,
@@ -74,6 +75,7 @@ class BoardTableHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final l10n = context.l10n;
     final style = AppTextStyles.small(color: c.muted).copyWith(fontWeight: FontWeight.w600);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -81,7 +83,8 @@ class BoardTableHeader extends StatelessWidget {
         border: Border(bottom: BorderSide(color: c.ink, width: 2)),
       ),
       child: _Cells([
-        for (final h in ['Board', 'Progress', 'Members', 'Viewing now', 'Updated']) Text(h, style: style),
+        for (final h in [l10n.tableBoard, l10n.tableProgress, l10n.tableMembers, l10n.tableViewing, l10n.tableUpdated])
+          Text(h, style: style),
       ]),
     );
   }
@@ -130,7 +133,7 @@ class BoardTableRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        n.breakdown,
+                        n.breakdown(context.l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.small(color: c.muted),
@@ -156,20 +159,20 @@ class BoardTableRow extends StatelessWidget {
               ],
             ),
             Text(
-              firstNames(board.members),
+              firstNames(context.l10n, board.members),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.body(color: c.muted),
             ),
             viewers.isEmpty
-                ? Text('No one', style: AppTextStyles.body(color: c.muted))
+                ? Text(context.l10n.noOne, style: AppTextStyles.body(color: c.muted))
                 : Row(
                     children: [
                       Icon(Icons.visibility_outlined, size: 18, color: c.ink),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          viewers.map((m) => m.name).join(', '),
+                          viewers.map((m) => m.name).join(context.l10n.listSeparator),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodyStrong(color: c.ink),
@@ -177,7 +180,7 @@ class BoardTableRow extends StatelessWidget {
                       ),
                     ],
                   ),
-            Text(updatedAgo(board.updatedAt), style: AppTextStyles.body(color: c.muted)),
+            Text(updatedAgo(context.l10n, board.updatedAt), style: AppTextStyles.body(color: c.muted)),
           ]),
         ),
       ),
@@ -204,7 +207,6 @@ class BoardListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final n = _Counts.of(tasksByColumn);
-    final members = board.members.length;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -243,7 +245,7 @@ class BoardListRow extends StatelessWidget {
               GridProgressBar(value: n.progress),
               const SizedBox(height: 9),
               Text(
-                '$members ${members == 1 ? 'member' : 'members'} · updated ${updatedAgo(board.updatedAt)}',
+                context.l10n.membersUpdated(board.members.length, updatedAgo(context.l10n, board.updatedAt)),
                 style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5),
               ),
               if (viewers.isNotEmpty) ...[
@@ -254,7 +256,7 @@ class BoardListRow extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${firstNames(viewers)} viewing now',
+                        context.l10n.namesViewing(firstNames(context.l10n, viewers)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5),
@@ -300,11 +302,14 @@ class ArchivedBoardRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: phone ? 18 : 17, height: 1.3),
                 ),
-                Text('Archived · updated ${updatedAgo(board.updatedAt)}', style: AppTextStyles.small(color: c.muted)),
+                Text(
+                  context.l10n.archivedUpdated(updatedAgo(context.l10n, board.updatedAt)),
+                  style: AppTextStyles.small(color: c.muted),
+                ),
               ],
             ),
           ),
-          LineButton(label: 'Restore', icon: Icons.unarchive_outlined, onPressed: onRestore),
+          LineButton(label: context.l10n.restore, icon: Icons.unarchive_outlined, onPressed: onRestore),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -35,7 +36,7 @@ class ShellPageHeader extends StatelessWidget {
         children: [
           if (onBack != null) ...[
             IconButton(
-              tooltip: 'Back',
+              tooltip: context.l10n.back,
               onPressed: onBack,
               icon: Icon(Icons.arrow_back, color: c.ink),
             ),

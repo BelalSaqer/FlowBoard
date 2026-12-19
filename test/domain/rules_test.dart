@@ -1,3 +1,4 @@
+import 'package:flowboard/domain/app_message.dart';
 import 'package:flowboard/domain/models/activity_entry.dart';
 import 'package:flowboard/domain/models/board.dart';
 import 'package:flowboard/domain/models/board_column.dart';
@@ -111,7 +112,6 @@ void main() {
     test('someone else saved after the sheet opened', () {
       final conflict = detectConflict(openedAt: _now, current: saved(later, _bob), myId: 'alice');
       expect(conflict!.editedBy, _bob);
-      expect(conflict.message, contains('Bob also edited this card'));
     });
     test('not for my own save', () {
       expect(detectConflict(openedAt: _now, current: saved(later, _alice), myId: 'alice'), isNull);
@@ -176,7 +176,7 @@ void main() {
   });
 
   group('CSV assignee', () {
-    ({Member assignee, String? warning}) resolve(String name, [List<Member> members = const [_alice, _bob]]) =>
+    ({Member assignee, AppMessage? warning}) resolve(String name, [List<Member> members = const [_alice, _bob]]) =>
         resolveImportAssignee(name, members: members, importer: _alice);
 
     test('empty goes to the importer without a warning', () {
@@ -185,12 +185,12 @@ void main() {
     test('one match, ignoring case', () => expect(resolve('BOB'), (assignee: _bob, warning: null)));
     test('no match goes to the importer with a warning', () {
       expect(resolve('Zed').assignee, _alice);
-      expect(resolve('Zed').warning, contains('No board member named "Zed"'));
+      expect(resolve('Zed').warning!.english, contains('No board member named "Zed"'));
     });
     test('two matches go to the first with a warning', () {
       final other = _bob.copyWith(id: 'bob-2');
       expect(resolve('Bob', [_bob, other]).assignee, _bob);
-      expect(resolve('Bob', [_bob, other]).warning, contains('2 board members are named "Bob"'));
+      expect(resolve('Bob', [_bob, other]).warning!.english, contains('2 board members are named "Bob"'));
     });
   });
 
@@ -252,6 +252,31 @@ void main() {
         _task(title: 'new', activity: [moved(BoardColumnId.done, DateTime(2027))]),
       ]);
       expect(feed.map((r) => r.taskTitle), ['new', 'old']);
+    });
+
+    test('stored sentences are read back', () {
+      final at = DateTime(2026);
+      HistoryEvent? read(ActivityEntry entry) => readHistory(entry.text);
+      expect(read(taskCreated(_bob, id: 'a', at: at)), isA<HistoryCreated>().having((e) => e.name, 'name', 'Bob'));
+      expect(read(taskImported(_bob, id: 'a', at: at)), isA<HistoryImported>());
+      expect(read(taskCommented(_bob, id: 'a', at: at)), isA<HistoryCommented>());
+      for (final column in BoardColumnId.values) {
+        expect(
+          read(taskMoved(_bob, column, id: 'a', at: at)),
+          isA<HistoryMoved>().having((e) => e.name, 'name', 'Bob').having((e) => e.to, 'to', column),
+        );
+      }
+      expect(
+        readHistory('Jun changed priority from Medium to High'),
+        isA<HistoryPriority>().having((e) => e.from, 'from', Priority.medium).having((e) => e.to, 'to', Priority.high),
+      );
+    });
+
+    test('other sentences are not', () {
+      expect(readHistory('Ana attached the websocket RFC'), isNull);
+      expect(readHistory('Ana moved this card to Review'), isNull);
+      expect(readHistory('Ana changed priority from Low to Blocker'), isNull);
+      expect(readHistory(''), isNull);
     });
 
     test('completed per day counts moves to Done in the last seven days', () {

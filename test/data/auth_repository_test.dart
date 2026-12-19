@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/firebase_auth_repository.dart';
 import 'package:flowboard/domain/failures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Firebase Auth whose popup and password sign-in fail with the given error.
@@ -89,6 +90,16 @@ void main() {
             .having((f) => f.message, 'message', 'Incorrect email or password.'),
       ),
     );
+  });
+
+  test('an unknown code is logged with the words of Firebase', () {
+    final logged = <String?>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logged.add(message);
+    addTearDown(() => debugPrint = original);
+    authFailure(FirebaseAuthException(code: 'new-code', message: 'From Firebase'));
+    authFailure(FirebaseAuthException(code: 'weak-password'));
+    expect(logged, [allOf(contains('new-code'), contains('From Firebase'))]);
   });
 
   test('every known code has its own message, an unknown one keeps its own', () {

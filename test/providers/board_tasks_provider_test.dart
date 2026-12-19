@@ -288,7 +288,7 @@ void main() {
       expect(result.count, 1);
       expect(result.warnings, hasLength(1));
       expect(result.warnings.single.taskTitle, 'Typo assignee');
-      expect(result.warnings.single.message, contains('No board member named "Bobb"'));
+      expect(result.warnings.single.message.english, contains('No board member named "Bobb"'));
       final todo = app.column(BoardColumnId.todo);
       expect(todo.first.assignee.id, 'alice'); // silently reassigning would be the bug
     });
@@ -318,7 +318,7 @@ void main() {
       expect(result.count, 1);
       expect(result.warnings, hasLength(1));
       expect(result.warnings.single.taskTitle, 'Ambiguous assignee');
-      expect(result.warnings.single.message, contains('2 board members are named "Ahmed"'));
+      expect(result.warnings.single.message.english, contains('2 board members are named "Ahmed"'));
       final todo = app.column(BoardColumnId.todo);
       // Assigned to *a* match, not silently defaulted to the importer —
       // and the warning is what actually flags the ambiguity to a human.

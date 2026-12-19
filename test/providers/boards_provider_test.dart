@@ -2,9 +2,10 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/models/board_column.dart';
-import 'package:flowboard/domain/models/board_template.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/l10n/board_templates.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/providers/board_actions_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,8 @@ import '../support/app_harness.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: StoredColors.primary);
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: StoredColors.priorityHigh);
+
+final _english = lookupAppLocalizations(const Locale('en'));
 
 void main() {
   group('boards', () {
@@ -134,7 +137,7 @@ void main() {
       final app = AppUnderTest(db, _alice);
       await app.open();
 
-      final template = boardTemplates.firstWhere((t) => t.name == 'Bug tracker');
+      final template = boardTemplates(_english).firstWhere((t) => t.name == 'Bug tracker');
       await app.boardActions.create('Bugs', Colors.red, template: template.tasks);
       await settle();
       final boardId = (await db.collection('boards').where('name', isEqualTo: 'Bugs').get()).docs.single.id;
@@ -157,7 +160,7 @@ void main() {
       final app = AppUnderTest(db, _alice);
       await app.open();
 
-      await app.boardActions.create('Empty', Colors.grey, template: boardTemplates.first.tasks);
+      await app.boardActions.create('Empty', Colors.grey, template: boardTemplates(_english).first.tasks);
       await settle();
       final boardId = (await db.collection('boards').where('name', isEqualTo: 'Empty').get()).docs.single.id;
 

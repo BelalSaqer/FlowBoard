@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board.dart';
 import '../domain/rules/activity_log.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
@@ -26,7 +27,7 @@ class ActivityScreen extends ConsumerWidget {
 
     final groups = <String, List<BoardActivity>>{};
     for (final row in rows) {
-      final key = _dayLabel(row.entry.time);
+      final key = _dayLabel(context.l10n, row.entry.time);
       groups.putIfAbsent(key, () => []).add(row);
     }
 
@@ -39,8 +40,8 @@ class ActivityScreen extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           ShellPageHeader(
-            title: 'Activity',
-            subtitle: '${board.name} · all members',
+            title: context.l10n.activity,
+            subtitle: context.l10n.allMembers(board.name),
             onBack: () => Navigator.of(context).maybePop(),
           ),
           Padding(
@@ -55,13 +56,13 @@ class ActivityScreen extends ConsumerWidget {
                     if (rows.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Text('No activity yet', style: AppTextStyles.body(color: c.muted)),
+                        child: Text(context.l10n.noActivity, style: AppTextStyles.body(color: c.muted)),
                       )
                     else ...[
                       _VelocityChart(rows: rows),
                       const SizedBox(height: 28),
                       for (final key in groups.keys) ...[
-                        GridSectionHeader(title: key, count: '${groups[key]!.length} events'),
+                        GridSectionHeader(title: key, count: context.l10n.eventCount(groups[key]!.length)),
                         const SizedBox(height: 4),
                         for (final row in groups[key]!) _ActivityTile(row: row),
                         const SizedBox(height: 24),
@@ -77,13 +78,13 @@ class ActivityScreen extends ConsumerWidget {
     );
   }
 
-  String _dayLabel(DateTime time) {
+  String _dayLabel(AppLocalizations l10n, DateTime time) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final that = DateTime(time.year, time.month, time.day);
     final diff = today.difference(that).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
+    if (diff == 0) return l10n.today;
+    if (diff == 1) return l10n.yesterday;
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return '${months[time.month - 1]} ${time.day}';
   }
@@ -120,9 +121,9 @@ class _VelocityChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Velocity', style: AppTextStyles.column(color: c.ink)),
+              Text(context.l10n.velocity, style: AppTextStyles.column(color: c.ink)),
               const Spacer(),
-              Text('$total completed this week', style: AppTextStyles.small(color: c.muted)),
+              Text(context.l10n.completedThisWeek(total), style: AppTextStyles.small(color: c.muted)),
             ],
           ),
           const SizedBox(height: 12),
@@ -136,7 +137,7 @@ class _VelocityChart extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: Tooltip(
-                        message: '${d.count} completed on ${d.day.month}/${d.day.day}',
+                        message: context.l10n.completedOn(d.count, '${d.day.month}/${d.day.day}'),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           height: maxCount == 0 ? 4 : 4 + (_barHeight - 4) * (d.count / maxCount),
@@ -174,10 +175,8 @@ class _ActivityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    // Every activity string is written with the placeholder "this card";
-    // substitute the real title here so the sentence reads correctly in
-    // this cross-task aggregate view without rewriting stored text.
-    final text = row.entry.text.replaceFirst('this card', "'${row.taskTitle}'");
+    // The stored sentence says "this card"; here it has to name the task.
+    final text = context.l10n.historyTextFor(row.entry.text, taskTitle: row.taskTitle);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -194,7 +193,10 @@ class _ActivityTile extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _RichActivityText(text: text, color: c.ink),
+            child: Text.rich(
+              TextSpan(children: boldSpans(text, const TextStyle(fontWeight: FontWeight.w600))),
+              style: AppTextStyles.body(color: c.ink),
+            ),
           ),
           const SizedBox(width: 12),
           Text(_formatTime(row.entry.time), style: AppTextStyles.small(color: c.muted)),
@@ -204,32 +206,4 @@ class _ActivityTile extends StatelessWidget {
   }
 
   String _formatTime(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-}
-
-class _RichActivityText extends StatelessWidget {
-  final String text;
-  final Color color;
-  const _RichActivityText({required this.text, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    // Bold whatever's inside single quotes (the task title) for scannability.
-    final style = AppTextStyles.body(color: color);
-    final match = RegExp(r"^(.*?)'(.*)'(.*)$").firstMatch(text);
-    if (match == null) return Text(text, style: style);
-    return RichText(
-      textScaler: MediaQuery.textScalerOf(context),
-      text: TextSpan(
-        style: style,
-        children: [
-          TextSpan(text: match.group(1)),
-          TextSpan(
-            text: "'${match.group(2)}'",
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          TextSpan(text: match.group(3)),
-        ],
-      ),
-    );
-  }
 }

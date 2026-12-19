@@ -4,6 +4,7 @@ import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/models/subtask.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/task_card_widget.dart';
@@ -32,6 +33,7 @@ TaskCard _task({
 Future<void> _pump(WidgetTester tester, TaskCard task, {VoidCallback? onTap, ThemeData? theme}) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
       theme: theme ?? AppTheme.light,
       home: Scaffold(
         body: Center(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
+import 'l10n/l10n.dart';
 import 'platform/deep_link.dart';
 import 'platform/url_strategy.dart';
 import 'providers/failure_provider.dart';
@@ -27,7 +28,9 @@ class FlowBoardApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(failureProvider, (_, notice) {
       if (notice == null) return;
-      scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(notice.message)));
+      // This context is above MaterialApp, where there are no texts yet.
+      final messenger = scaffoldMessengerKey.currentState;
+      messenger?.showSnackBar(SnackBar(content: Text(messenger.context.l10n.messageText(notice.message))));
     });
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
@@ -35,6 +38,11 @@ class FlowBoardApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
+      // The Arabic texts are ready, but the layout, the font and the language
+      // switch are not, so the app stays English for now.
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,

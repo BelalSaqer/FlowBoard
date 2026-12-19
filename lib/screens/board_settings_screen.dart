@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board.dart';
 import '../domain/stored_colors.dart';
+import '../l10n/l10n.dart';
 import '../providers/board_actions_provider.dart';
 import '../providers/board_members_provider.dart';
 import '../providers/boards_provider.dart';
@@ -63,9 +64,9 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
   Future<void> _archive() async {
     final confirmed = await confirm(
       context,
-      title: 'Archive board?',
-      body: 'Hides "${widget.board.name}" from everyone. You can restore it later from Boards → Archived.',
-      confirmLabel: 'Archive',
+      title: context.l10n.archiveBoardTitle,
+      body: context.l10n.archiveBoardBody(widget.board.name),
+      confirmLabel: context.l10n.archive,
     );
     if (!confirmed || !mounted) return;
     final archived = await ref.attempt(() => ref.read(boardActionsProvider).archive(widget.board.id));
@@ -75,16 +76,17 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
   Future<void> _delete() async {
     final confirmed = await confirm(
       context,
-      title: 'Delete board?',
-      body: 'Permanently deletes "${widget.board.name}" and all its tasks. You can undo it for a few seconds.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteBoardTitle,
+      body: context.l10n.deleteBoardBody(widget.board.name),
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
     final actions = ref.read(boardActionsProvider);
     final failures = ref.read(failureProvider.notifier);
+    final deleted = context.l10n.itemDeleted(widget.board.name);
     Navigator.of(context).popUntil((r) => r.isFirst);
-    if (await offerUndo('"${widget.board.name}" deleted')) return;
+    if (await offerUndo(deleted)) return;
     await failures.attempt(() => actions.delete(widget.board.id));
   }
 
@@ -102,7 +104,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           ShellPageHeader(
-            title: 'Board settings',
+            title: context.l10n.boardSettings,
             subtitle: board.name,
             onBack: () => Navigator.of(context).maybePop(),
           ),
@@ -115,7 +117,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Board name', style: AppTextStyles.smallStrong(color: c.ink)),
+                    Text(context.l10n.boardName, style: AppTextStyles.smallStrong(color: c.ink)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: _nameController,
@@ -124,7 +126,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                       onTapOutside: (_) => _saveName(),
                     ),
                     const SizedBox(height: 22),
-                    Text('Board colour', style: AppTextStyles.smallStrong(color: c.ink)),
+                    Text(context.l10n.boardColour, style: AppTextStyles.smallStrong(color: c.ink)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -134,7 +136,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                           Semantics(
                             button: true,
                             selected: _color.toARGB32() == stored.toARGB32(),
-                            label: colorName(stored),
+                            label: colorName(context.l10n, stored),
                             child: InkWell(
                               onTap: () => _pickColor(stored),
                               borderRadius: BorderRadius.circular(AppRadii.tag),
@@ -156,11 +158,11 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                       ],
                     ),
                     const SizedBox(height: 32),
-                    GridSectionHeader(title: 'Members', count: '${board.members.length}'),
+                    GridSectionHeader(title: context.l10n.members, count: '${board.members.length}'),
                     if (isOwner)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text('Tap a role to change it.', style: AppTextStyles.small(color: c.muted)),
+                        child: Text(context.l10n.tapRole, style: AppTextStyles.small(color: c.muted)),
                       ),
                     const SizedBox(height: 4),
                     for (final m in board.members)
@@ -177,17 +179,17 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                       ),
                     if (isOwner) ...[
                       const SizedBox(height: 32),
-                      GridSectionHeader(title: 'Danger zone', color: c.overdue),
+                      GridSectionHeader(title: context.l10n.dangerZone, color: c.overdue),
                       const SizedBox(height: 4),
                       _DangerAction(
-                        title: 'Archive board',
-                        subtitle: 'Hide it from everyone. Restorable later from Boards → Archived.',
+                        title: context.l10n.archiveBoard,
+                        subtitle: context.l10n.archiveBoardHint,
                         icon: Icons.archive_outlined,
                         onTap: _archive,
                       ),
                       _DangerAction(
-                        title: 'Delete board',
-                        subtitle: 'Permanent. All tasks and their history go too.',
+                        title: context.l10n.deleteBoard,
+                        subtitle: context.l10n.deleteBoardHint,
                         icon: Icons.delete_outline,
                         onTap: _delete,
                       ),

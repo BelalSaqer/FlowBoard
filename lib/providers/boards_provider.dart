@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/board_repository.dart';
 import '../data/repositories/repository_providers.dart';
+import '../domain/app_message.dart';
 import '../domain/failures.dart';
 import '../domain/models/board.dart';
 import '../domain/rules/board_lists.dart';
@@ -28,15 +29,15 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
   BoardsNotifier(BoardRepository boards, this._failures, {required String? uid, required bool isGuest})
     : super(const []) {
     if (uid == null) return;
-    _listen(boards.watchMemberBoards(uid), 'boards', (list) => _mine = list);
+    _listen(boards.watchMemberBoards(uid), MessageCode.lostBoards, (list) => _mine = list);
     if (isGuest) {
-      _listen(boards.watchDemoBoards(), 'demo boards', (list) => _demo = list);
+      _listen(boards.watchDemoBoards(), MessageCode.lostDemoBoards, (list) => _demo = list);
     } else {
       _demo = const [];
     }
   }
 
-  void _listen(Stream<List<Board>> boards, String what, void Function(List<Board>) store) {
+  void _listen(Stream<List<Board>> boards, MessageCode onLost, void Function(List<Board>) store) {
     _subscriptions.add(
       boards.listen(
         (list) {
@@ -45,7 +46,7 @@ class BoardsNotifier extends StateNotifier<List<Board>> {
         },
         // Without this the list would quietly stop updating.
         onError: (Object e) {
-          _failures.report(e as AppFailure, message: 'Lost the live connection to your $what.');
+          _failures.report(e as AppFailure, message: AppMessage(onLost));
           _mine ??= const [];
           _demo ??= const [];
           _merge();

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/grid_controls.dart';
@@ -17,20 +18,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  static const _pages = [
-    _OnboardingPageData(
-      title: 'Organize visually',
-      body: 'Columns, cards and priorities that read at a glance. Drag work across the board as it moves.',
-    ),
-    _OnboardingPageData(
-      title: 'Work together, live',
-      body: 'See who is on the board, where their cursor is, and what changed the moment it happens.',
-    ),
-    _OnboardingPageData(
-      title: 'Let AI break it down',
-      body: 'Turn a vague card into a concrete checklist. Accept the subtasks you want, edit the rest.',
-    ),
-  ];
+  static const _pageCount = 3;
 
   @override
   void dispose() {
@@ -39,7 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _next() {
-    if (_page == _pages.length - 1) {
+    if (_page == _pageCount - 1) {
       widget.onDone();
     } else {
       _controller.nextPage(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
@@ -49,7 +37,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final isLast = _page == _pages.length - 1;
+    final l10n = context.l10n;
+    final pages = [
+      _OnboardingPage(
+        title: l10n.onboardingOrganizeTitle,
+        body: l10n.onboardingOrganizeBody,
+        illustration: const OrganizeIllustration(),
+      ),
+      _OnboardingPage(
+        title: l10n.onboardingLiveTitle,
+        body: l10n.onboardingLiveBody,
+        illustration: const CollabIllustration(),
+      ),
+      _OnboardingPage(title: l10n.onboardingAiTitle, body: l10n.onboardingAiBody, illustration: const AiIllustration()),
+    ];
+    final isLast = _page == _pageCount - 1;
     final size = MediaQuery.sizeOf(context);
     final sideways = size.width > size.height && size.height < 500;
 
@@ -69,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       TextButton(
                         onPressed: widget.onDone,
                         style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),
-                        child: const Text('Skip'),
+                        child: Text(context.l10n.skip),
                       ),
                     ],
                   ),
@@ -78,11 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: PageView(
                     controller: _controller,
                     onPageChanged: (i) => setState(() => _page = i),
-                    children: [
-                      _OnboardingPage(data: _pages[0], illustration: const OrganizeIllustration()),
-                      _OnboardingPage(data: _pages[1], illustration: const CollabIllustration()),
-                      _OnboardingPage(data: _pages[2], illustration: const AiIllustration()),
-                    ],
+                    children: pages,
                   ),
                 ),
                 Padding(
@@ -90,11 +88,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Row(
                     children: [
                       Semantics(
-                        label: 'Page ${_page + 1} of ${_pages.length}',
+                        label: l10n.pageOf(_page + 1, _pageCount),
                         excludeSemantics: true,
                         child: Row(
                           children: [
-                            for (var i = 0; i < _pages.length; i++)
+                            for (var i = 0; i < _pageCount; i++)
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 margin: const EdgeInsets.only(right: 6),
@@ -106,7 +104,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
                       const Spacer(),
-                      SignalButton(label: isLast ? 'Get started' : 'Next', height: 48, onPressed: _next),
+                      SignalButton(label: isLast ? l10n.getStarted : l10n.next, height: 48, onPressed: _next),
                     ],
                   ),
                 ),
@@ -119,25 +117,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _OnboardingPageData {
+class _OnboardingPage extends StatelessWidget {
   final String title;
   final String body;
-  const _OnboardingPageData({required this.title, required this.body});
-}
-
-class _OnboardingPage extends StatelessWidget {
-  final _OnboardingPageData data;
   final Widget illustration;
-  const _OnboardingPage({required this.data, required this.illustration});
+  const _OnboardingPage({required this.title, required this.body, required this.illustration});
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final title = Text(
-      data.title,
+      this.title,
       style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8),
     );
-    final body = Text(data.body, style: AppTextStyles.bodyLarge(color: c.muted));
+    final body = Text(this.body, style: AppTextStyles.bodyLarge(color: c.muted));
     return LayoutBuilder(
       builder: (context, box) {
         // A phone held sideways is too short to stack the illustration over

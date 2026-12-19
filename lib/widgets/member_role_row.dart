@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/member.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -19,7 +20,7 @@ class RoleBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final isOwner = role == 'owner';
-    final label = role[0].toUpperCase() + role.substring(1);
+    final label = context.l10n.roleName(role);
     final editable = !isOwner && onTap != null;
     return InkWell(
       onTap: isOwner ? null : onTap,
@@ -82,14 +83,14 @@ Future<String?> showRolePickerDialog(BuildContext context, String currentRole) {
   return showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(
-      title: const Text('Change role'),
+      title: Text(context.l10n.changeRole),
       children: [
         for (final r in const ['editor', 'viewer'])
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(r),
             child: Row(
               children: [
-                Expanded(child: Text(r[0].toUpperCase() + r.substring(1))),
+                Expanded(child: Text(context.l10n.roleName(r))),
                 if (r == currentRole) Icon(Icons.check, size: 18, color: AppColors.of(context).ink),
               ],
             ),

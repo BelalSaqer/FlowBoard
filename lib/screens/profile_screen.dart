@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/failures.dart';
+import '../domain/app_message.dart';
 import '../domain/models/user_profile.dart';
+import '../l10n/l10n.dart';
 import '../platform/photo_picker.dart';
 import '../providers/failure_provider.dart';
 import '../providers/profile_provider.dart';
@@ -44,7 +45,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _editName(String uid, String currentName) async {
-    final newName = await askForText(context, title: 'Edit name', initial: currentName);
+    final newName = await askForText(context, title: context.l10n.editName, initial: currentName);
     if (newName == null || !mounted) return;
     await ref.attempt(() => ref.read(profileActionsProvider(uid)).rename(newName));
   }
@@ -61,13 +62,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final choice = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Avatar options'),
+        title: Text(context.l10n.avatarOptions),
         children: [
-          SimpleDialogOption(onPressed: () => Navigator.of(context).pop('color'), child: const Text('Pick a colour')),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop('color'), child: Text(context.l10n.pickColour)),
           if (hasPhoto)
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop('remove'),
-              child: Text('Remove photo', style: TextStyle(color: AppColors.of(context).overdue)),
+              child: Text(context.l10n.removePhoto, style: TextStyle(color: AppColors.of(context).overdue)),
             ),
         ],
       ),
@@ -82,16 +83,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _uploadPhoto(String uid) => ref.attempt(() async {
-    final photo = await pickPhoto(noun: 'photo', maxBytes: _maxPhotoBytes, quality: 82);
+    final photo = await pickPhoto(tooLarge: MessageCode.photoTooLarge, maxBytes: _maxPhotoBytes, quality: 82);
     if (photo != null && mounted) await ref.read(profileActionsProvider(uid)).setPhoto(photo);
   });
 
   Future<void> _editUsername(String uid, String? currentUsername) async {
     final newUsername = await askForText(
       context,
-      title: 'Choose a username',
+      title: context.l10n.chooseUsername,
       initial: currentUsername ?? '',
-      hint: 'letters, numbers, underscore',
+      hint: context.l10n.usernameHint,
       prefix: '@',
     );
     if (newUsername == null || !mounted) return;
@@ -99,20 +100,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // Uniqueness is the rules' job. This only slows down rapid retries.
     final now = DateTime.now();
     if (_lastUsernameAttempt != null && now.difference(_lastUsernameAttempt!) < const Duration(seconds: 3)) {
-      _say('Slow down a moment before trying another username.');
+      _say(context.l10n.usernameSlowDown);
       return;
     }
     _lastUsernameAttempt = now;
 
     await ref.attempt(() async {
       final claimed = await ref.read(profileActionsProvider(uid)).claimUsername(newUsername, previous: currentUsername);
-      if (mounted) _say('Username set to @$claimed');
+      if (mounted) _say(context.l10n.usernameSet(claimed));
     });
   }
 
   Future<void> _linkGoogle(String uid) => ref.attempt(() async {
     await ref.read(profileActionsProvider(uid)).linkGoogle();
-    if (mounted) _say('Account linked — you can now sign in with Google.');
+    if (mounted) _say(context.l10n.accountLinked);
   });
 
   Future<void> _signOut() async {
@@ -142,11 +143,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             padding: const EdgeInsets.only(bottom: 32),
             children: [
               ShellPageHeader(
-                title: 'Profile',
+                title: context.l10n.profile,
                 actions: [
                   IconButton(
                     onPressed: () => _avatarOptionsMenu(me.id, me.color, profile.hasPhoto),
-                    tooltip: 'Avatar options',
+                    tooltip: context.l10n.avatarOptions,
                     icon: Icon(Icons.more_horiz, color: c.ink),
                   ),
                 ],
@@ -164,20 +165,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           avatar: MemberAvatar(member: me, size: 88),
                           name: me.name,
                           username: profile.username,
-                          email: user?.email ?? 'Guest account',
+                          email: user?.email ?? context.l10n.guestAccount,
                           onUploadPhoto: () => _uploadPhoto(me.id),
                           onEditName: () => _editName(me.id, me.name),
                           onEditUsername: () => _editUsername(me.id, profile.username),
                         ),
                         const SizedBox(height: 32),
-                        const GridSectionHeader(title: 'Bio'),
+                        GridSectionHeader(title: context.l10n.bio),
                         const SizedBox(height: 12),
                         TextField(
                           controller: _bioController,
                           maxLines: 3,
                           maxLength: _maxBioLength,
                           style: AppTextStyles.body(color: c.ink),
-                          decoration: const InputDecoration(hintText: 'A line about you', counterText: ''),
+                          decoration: InputDecoration(hintText: context.l10n.bioHint, counterText: ''),
                           onChanged: (_) => setState(() {}),
                           onSubmitted: (_) => _saveBio(me.id),
                           onTapOutside: (_) => _saveBio(me.id),
@@ -189,17 +190,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           style: AppTextStyles.small(color: c.muted),
                         ),
                         const SizedBox(height: 24),
-                        const GridSectionHeader(title: 'Theme'),
+                        GridSectionHeader(title: context.l10n.theme),
                         const SizedBox(height: 12),
                         GridSegmented<ThemeMode>(
                           expand: true,
                           height: 44,
                           selected: themeMode,
                           onChanged: (m) => ref.read(themeModeProvider.notifier).setThemeMode(m),
-                          segments: const [
-                            GridSegment(value: ThemeMode.light, label: 'Light'),
-                            GridSegment(value: ThemeMode.dark, label: 'Dark'),
-                            GridSegment(value: ThemeMode.system, label: 'System'),
+                          segments: [
+                            GridSegment(value: ThemeMode.light, label: context.l10n.themeLight),
+                            GridSegment(value: ThemeMode.dark, label: context.l10n.themeDark),
+                            GridSegment(value: ThemeMode.system, label: context.l10n.themeSystem),
                           ],
                         ),
                         if (user != null && user.isAnonymous) ...[
@@ -208,7 +209,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ],
                         const SizedBox(height: 32),
                         SignalButton(
-                          label: 'Edit profile',
+                          label: context.l10n.editProfile,
                           icon: Icons.edit_outlined,
                           expand: true,
                           height: 48,
@@ -221,7 +222,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             onPressed: _signOut,
                             style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
                             icon: const Icon(Icons.logout, size: 20),
-                            label: const Text('Sign out'),
+                            label: Text(context.l10n.signOut),
                           ),
                         ),
                       ],
@@ -234,7 +235,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         },
         loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
         error: (e, _) => Center(
-          child: Text(failureMessage(e), style: AppTextStyles.body(color: c.overdue)),
+          child: Text(context.l10n.failureText(e), style: AppTextStyles.body(color: c.overdue)),
         ),
       ),
     );

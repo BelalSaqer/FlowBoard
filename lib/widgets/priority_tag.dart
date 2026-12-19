@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/priority.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
@@ -36,7 +37,7 @@ class PriorityTag extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: '${priority.code} ${priority.label} priority',
+      label: context.l10n.prioritySemantics(priority.code, context.l10n.priorityName(priority)),
       excludeSemantics: true,
       child: showWord
           ? Row(
@@ -45,7 +46,7 @@ class PriorityTag extends StatelessWidget {
                 code,
                 const SizedBox(width: 8),
                 Text(
-                  priority.label,
+                  context.l10n.priorityName(priority),
                   style: emphasizeWord ? AppTextStyles.bodyStrong(color: c.ink) : AppTextStyles.small(color: c.muted),
                 ),
               ],

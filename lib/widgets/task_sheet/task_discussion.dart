@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/models/activity_entry.dart';
 import '../../domain/models/comment.dart';
 import '../../domain/models/member.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
@@ -29,7 +30,7 @@ class TaskComments extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: 'Comments', style: sheetSectionStyle(c)),
+              TextSpan(text: context.l10n.comments, style: sheetSectionStyle(c)),
               TextSpan(
                 text: '  ${comments.length}',
                 style: AppTextStyles.body(color: c.muted),
@@ -40,7 +41,7 @@ class TaskComments extends StatelessWidget {
         if (comments.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('No comments yet.', style: AppTextStyles.body(color: c.muted)),
+            child: Text(context.l10n.noComments, style: AppTextStyles.body(color: c.muted)),
           ),
         for (final comment in comments)
           Container(
@@ -87,7 +88,7 @@ class TaskActivity extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Activity', style: sheetSectionStyle(c)),
+        Text(context.l10n.activity, style: sheetSectionStyle(c)),
         const SizedBox(height: 10),
         for (var i = 0; i < entries.length; i++)
           IntrinsicHeight(
@@ -115,8 +116,8 @@ class TaskActivity extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(entries[i].text, style: AppTextStyles.body(color: c.ink)),
-                        Text(_activityTime(entries[i].time), style: AppTextStyles.small(color: c.muted)),
+                        Text(context.l10n.historyText(entries[i].text), style: AppTextStyles.body(color: c.ink)),
+                        Text(_activityTime(context.l10n, entries[i].time), style: AppTextStyles.small(color: c.muted)),
                       ],
                     ),
                   ),
@@ -129,10 +130,10 @@ class TaskActivity extends StatelessWidget {
   }
 }
 
-String _activityTime(DateTime t) {
+String _activityTime(AppLocalizations l10n, DateTime t) {
   final now = DateTime.now();
   final today = t.year == now.year && t.month == now.month && t.day == now.day;
-  return today ? 'Today, ${DateFormat('HH:mm').format(t)}' : DateFormat('MMM d, HH:mm').format(t);
+  return today ? l10n.todayAt(DateFormat('HH:mm').format(t)) : DateFormat('MMM d, HH:mm').format(t);
 }
 
 /// "Write a comment" on the lane colour, and Send, pinned to the bottom.
@@ -161,7 +162,7 @@ class TaskComposer extends StatelessWidget {
               style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5),
               textInputAction: TextInputAction.send,
               decoration: InputDecoration(
-                hintText: 'Write a comment',
+                hintText: context.l10n.writeComment,
                 isDense: true,
                 filled: true,
                 fillColor: c.lane,
@@ -190,7 +191,7 @@ class TaskComposer extends StatelessWidget {
               minimumSize: const Size(56, 48),
               textStyle: AppTextStyles.bodyStrong().copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
             ),
-            child: const Text('Send'),
+            child: Text(context.l10n.send),
           ),
         ],
       ),
@@ -200,10 +201,9 @@ class TaskComposer extends StatelessWidget {
 
 /// "Rae Kim also edited this card — showing the latest version · OK".
 class TaskConflictBanner extends StatelessWidget {
-  final String message;
   final Member editedBy;
   final VoidCallback onDismiss;
-  const TaskConflictBanner({super.key, required this.message, required this.editedBy, required this.onDismiss});
+  const TaskConflictBanner({super.key, required this.editedBy, required this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -220,12 +220,12 @@ class TaskConflictBanner extends StatelessWidget {
           MemberAvatar(member: editedBy, size: 22),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(message, style: AppTextStyles.smallStrong(color: c.ink)),
+            child: Text(context.l10n.alsoEdited(editedBy.name), style: AppTextStyles.smallStrong(color: c.ink)),
           ),
           TextButton(
             onPressed: onDismiss,
             style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: AppTextStyles.bodyStrong()),
-            child: const Text('OK'),
+            child: Text(context.l10n.ok),
           ),
         ],
       ),
