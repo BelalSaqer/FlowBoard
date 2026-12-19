@@ -366,9 +366,10 @@ flutter test --coverage && dart run tool/coverage.dart    # coverage per layer
 | `test/domain/` | The rules, as plain functions: ordering, due dates, conflicts, filters, mentions, CSV |
 | `test/data/` | Repositories on a fake Firestore and Auth, and the documents they write |
 | `test/providers/` | Providers on hand-written fake repositories, including failures |
+| `test/widgets/` | Single widgets and the screens before signing in |
 | `test/flows/` | The real app on a fake project, phone and desktop: sign in, move a card, edit, share, sign out |
 | `test/goldens/` | Images of the card, priority tag and column header, in both languages, light and dark, with the real fonts |
-| `test/tool/` | The layer check and the web build check |
+| `test/tool/` | The layer check, the web build check and the demo data |
 | `test/rules/` | `firestore.rules` on the Firestore emulator (Node) |
 | `test/e2e/` | Playwright tests of the deployed site, run by hand. The language ones create no account, so they can also run on a local build |
 
@@ -437,4 +438,4 @@ until the hour is over.
 
 Guests share four demo boards ([ADR 3](adr/0003-shared-demo-boards.md)), and
 their changes stay. [`tool/demo-reset/`](../tool/demo-reset/README.md) puts the
-boards back. By default it only prints what it would change.
+boards back, with due dates counted from that day. By default it only prints what it would change.
