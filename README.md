@@ -42,6 +42,12 @@ visitor.
     <td align="center"><b>Sharing</b>: invite links, @usernames, Owner/Editor/Viewer roles</td>
     <td align="center"><b>New board</b>: start blank or from a template</td>
   </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/board-arabic.png" alt="A board in Arabic, laid out from right to left: the first column is on the right, the name and menu are on the left"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Arabic</b>: the whole layout runs from right to left</td>
+  </tr>
 </table>
 
 <p align="center">
@@ -152,7 +158,7 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-322 Flutter tests cover 90% of the lines in `lib/`, and 31 more check the
+323 Flutter tests cover 90% of the lines in `lib/`, and 31 more check the
 security rules on the Firestore emulator. None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 
