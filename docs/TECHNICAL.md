@@ -10,6 +10,7 @@ choices are in [docs/adr/](adr/README.md).
 - [Data model](#data-model)
 - [Security rules](#security-rules)
 - [Real-time behaviour](#real-time-behaviour)
+- [Languages](#languages)
 - [Theme](#theme)
 - [Keys and secrets](#keys-and-secrets)
 - [Tests](#tests)
@@ -46,6 +47,7 @@ flowchart TB
 lib/
   main.dart      start-up, and the one place failures become snackbars
   domain/        models/ (immutable value types), rules/ (pure functions), failures.dart
+  l10n/          the texts in English and Arabic, and the code generated from them
   data/          repositories/ (interface + implementation each), firestore/ (mappers)
   providers/     state and actions (Riverpod)
   screens/       one file per page or sheet
@@ -70,12 +72,14 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 | `NotificationRepository` | The inbox and the unread count |
 | `ProfileRepository` | `users/{uid}`, photos, username claims |
 | `SubtaskSuggester` | Gemini |
-| `PreferencesRepository` | Theme, onboarding and saved filters, on the device |
+| `PreferencesRepository` | Theme, language, onboarding and saved filters, on the device |
 
 ### Start-up
 
 1. `main()` reads the address before anything else, so a `/join/{boardId}`
-   link survives Flutter's URL handling (`platform/deep_link.dart`).
+   link survives Flutter's URL handling (`platform/deep_link.dart`). Then it
+   settles the [language](#languages) from `?lang` and the saved choice, so the
+   first frame is already in it.
 2. `RootGate` shows onboarding once per device, then `AuthGate`.
 3. `AuthGate` shows `SignInScreen` when signed out. When signed in it makes
    sure the profile document exists, then opens the boards list.
@@ -90,7 +94,7 @@ On Android, use email or a guest session.
 One breakpoint: `AppBreakpoints.desktop`, 1024 logical pixels.
 
 - **Desktop:** top bar, boards as a table, three columns side by side, and the
-  task in a 600 px panel on the right.
+  task in a 600 px panel on the right (on the left in Arabic).
 - **Phone:** bottom navigation, boards as a list, one column at a time behind
   tabs, and the task in a full-height sheet. A phone held sideways uses this
   layout too, with onboarding in two halves.
@@ -112,7 +116,7 @@ widget that only starts an action doesn't rebuild when the list changes.
 | `myTasksProvider` | Your tasks across boards, combined from each board's tasks |
 | `inboxProvider`, `unreadCountProvider` | Notifications; the true unread count, beyond the loaded page |
 | `presenceProvider(boardId)` | Who is viewing |
-| `savedFiltersProvider(boardId)`, `themeModeProvider`, `onboardingProvider` | Settings kept on the device |
+| `savedFiltersProvider(boardId)`, `themeModeProvider`, `languageProvider`, `onboardingProvider` | Settings kept on the device |
 | `failureProvider` | The last failure to show |
 
 There are no optimistic patches in our code. A write goes to Firestore and the
@@ -235,6 +239,53 @@ What the rules still allow, on purpose or for want of a server:
 - **Deletes** wait until the snackbar with Undo closes. Until then nothing has
   been written, so Undo has nothing to restore.
 
+## Languages
+
+English and Arabic. The app opens in the first of these that names one of the
+two (`startLanguage` in `domain/rules/start_language.dart`):
+
+1. `?lang=ar` or `?lang=en` in the address;
+2. the language an address asked for earlier in this visit, kept in the
+   browser's session storage so that a reload doesn't lose it;
+3. the choice saved on the device;
+4. the first language of the device or browser: Arabic if it is Arabic, else
+   English.
+
+`?lang` is never saved as a choice. The language switch saves one, and also
+ends what the address asked for. It is in the profile, the account menu and the
+screens before signing in.
+
+**The page shown while the app loads** is plain HTML, so `web/index.html`
+repeats this rule in a short script. Change both together; the language tests
+in `test/e2e` check the page against the app.
+
+**Texts** are in `lib/l10n/app_en.arb` and `app_ar.arb`, and widgets read them
+with `context.l10n`. After a change run `flutter gen-l10n` and commit what it
+writes; CI fails if it is out of date. Arabic counts need all six plural forms.
+Names and titles inside a sentence are wrapped in `\u2068` and `\u2069`, so that
+an English name doesn't disturb an Arabic sentence.
+
+**What is stored doesn't depend on the language.** History sentences, preset
+labels and column names are written in English, and translated when shown
+(`lib/l10n/l10n.dart`), so people using different languages can share a board.
+A label or sentence the app doesn't know is shown as it is. Errors travel as
+codes (`domain/app_message.dart`) and get their words in the UI. CSV files are
+written in the language of the app and can be read in either.
+
+**Direction.** Layouts use start and end instead of left and right. Something a
+person typed is drawn with `ContentText`, which takes its direction from its
+first letter. One-letter shortcuts also work on an Arabic keyboard
+(`widgets/board/letter_shortcut.dart`).
+
+**Digits** are 0-9 in both languages, in dates too.
+
+**Suggested subtasks** are in the language of the task's title, not of the app.
+
+**The name** is FlowBoard, or فلوبورد in Arabic: in the app, the browser tab and
+under the icon on a phone (`res/values-ar/strings.xml` on Android,
+`ar.lproj/InfoPlist.strings` on iOS). The web manifest can't follow the
+language, so an installed web app is always called FlowBoard.
+
 ## Theme
 
 "Grid": flat surfaces, thin rules, IBM Plex Sans, IBM Plex Sans Condensed for
@@ -256,6 +307,10 @@ read them with `AppColors.of(context)`.
 
 `app_theme.dart` builds the Material theme from these. `app_text_styles.dart`
 holds the type scale, `app_metrics.dart` the radii and the breakpoint.
+
+IBM Plex Sans has no Arabic letters, so in Arabic every style uses IBM Plex Sans
+Arabic, without letter spacing, which would pull joined letters apart, and with
+more line height in titles.
 
 Priority never depends on colour: P1 High is filled, P2 Medium has an ink
 outline, P3 Low a grey one, and each shows its code and word.
@@ -312,10 +367,10 @@ flutter test --coverage && dart run tool/coverage.dart    # coverage per layer
 | `test/data/` | Repositories on a fake Firestore and Auth, and the documents they write |
 | `test/providers/` | Providers on hand-written fake repositories, including failures |
 | `test/flows/` | The real app on a fake project, phone and desktop: sign in, move a card, edit, share, sign out |
-| `test/goldens/` | Images of the card, priority tag and column header, light and dark, with the real fonts |
+| `test/goldens/` | Images of the card, priority tag and column header, in both languages, light and dark, with the real fonts |
 | `test/tool/` | The layer check and the web build check |
 | `test/rules/` | `firestore.rules` on the Firestore emulator (Node) |
-| `test/e2e/` | A Playwright test of the deployed site, run by hand |
+| `test/e2e/` | Playwright tests of the deployed site, run by hand. The language ones create no account, so they can also run on a local build |
 
 The number of tests and the current coverage are in the
 [README](../README.md#tests-and-ci).
@@ -349,8 +404,9 @@ Firebase is a major ahead, Dependabot proposes nothing for it.
 ## Deploy
 
 On Windows, `.\tool\release.ps1` does a whole release from a clean `main`: it
-pushes `main` and the release tags, builds, deploys the site and the rules, and
-checks the live cache headers. The tags are listed at the top of the script.
+pushes `main` and the release tag, builds, deploys the site, and checks the live
+cache headers. The tag is set at the top of the script. The security rules are
+only deployed with `-Rules`. The script doesn't wait for CI.
 By hand:
 
 ```bash
@@ -361,7 +417,8 @@ firebase deploy --only firestore:rules    # after a change to firestore.rules
 
 The app is served at `flowboard-app.web.app` (hosting target `app`). The first
 address, `flowboard-app-7539.web.app` (target `legacy`), answers every path with
-a 301 to the same path on the new one, so old invite links keep working.
+a 301 to the same path on the new one, `?lang` included, so old invite links
+keep working.
 `--only hosting` deploys both.
 
 Hosting sends every path to `index.html`, so `/join/{boardId}` opens the app.

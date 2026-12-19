@@ -3,7 +3,14 @@
 #
 #     .\tool\release.ps1
 #
+# The security rules are left alone, unless you ask for them after a change to
+# firestore.rules:
+#
+#     .\tool\release.ps1 -Rules
+#
 # It stops at the first error. Running it again after fixing the cause is safe.
+
+param([switch]$Rules)
 
 $ErrorActionPreference = 'Stop'
 
@@ -12,7 +19,7 @@ $project = 'flowboard-app-7539'
 # redirects here (see firebase.json).
 $site = 'https://flowboard-app.web.app/'
 $firebase = "$env:APPDATA\npm\firebase.cmd"
-$tags = 'v2.0.0', 'v2.0.1'
+$tags = @('v2.1.0')
 
 # PowerShell 5.1 carries on when a program fails, so every program runs through
 # this, which stops on a non-zero exit code.
@@ -39,7 +46,7 @@ if ($branch -ne 'main') { throw "On '$branch', not on main." }
 $changes = Invoke-Step 'Check the working tree' { git status --porcelain }
 if ($changes) { throw "The working tree isn't clean:`n$($changes -join "`n")" }
 
-# Both tags must exist before anything is pushed.
+# The tags must exist before anything is pushed.
 foreach ($tag in $tags) {
     Invoke-Step "Check the tag $tag" { git rev-parse --verify --quiet "refs/tags/$tag" }
 }
@@ -47,7 +54,7 @@ foreach ($tag in $tags) {
 # Push main first, so the tags point at commits GitHub already shows on it.
 Invoke-Step 'Push main' { git push origin main }
 
-# Push the two release tags and no others.
+# Push the release tags listed above and no others.
 foreach ($tag in $tags) {
     Invoke-Step "Push $tag" { git push origin "refs/tags/$tag" }
 }
@@ -55,10 +62,11 @@ foreach ($tag in $tags) {
 # Build the web app. This refuses a build with a Gemini key in it.
 Invoke-Step 'Build the web app' { dart run tool/build_web.dart }
 
-# Deploy the sites and the Firestore rules. 'hosting' covers both hosting
-# targets: the app and the redirect from the old address. The quotes matter:
-# without them PowerShell splits the list at the comma.
-Invoke-Step 'Deploy' { & $firebase deploy --only 'hosting,firestore:rules' --project $project }
+# Deploy the sites. 'hosting' covers both hosting targets: the app and the
+# redirect from the old address. The quotes matter: without them PowerShell
+# splits the list at the comma.
+$parts = if ($Rules) { 'hosting,firestore:rules' } else { 'hosting' }
+Invoke-Step "Deploy $parts" { & $firebase deploy --only $parts --project $project }
 
 # Show how browsers may cache the live index.
 $headers = Invoke-Step 'Read the live headers' { curl.exe -sS -I $site }

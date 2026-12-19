@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (December 2026)
 
-- Moved to flowboard-app.web.app; the old address redirects.
+- Moved to flowboard-app.web.app; the old address redirects, and keeps `?lang`.
 - The app is in Arabic too, from right to left. It starts in the language of
   the device; the profile, the account menu and the screens before signing in
   have a switch, and `?lang=ar` or `?lang=en` sets it for one visit.
+- In Arabic the app is called فلوبورد, also in the browser tab and under the icon
+  on a phone set to Arabic.
+- When selecting cards, the box no longer covers the assignee's name.
 - Cards preview a description without its markdown marks, and links as text.
 - Suggested subtasks are in the language of the task.
 - CSV export opens with the right letters in Excel, and file names keep letters

@@ -85,6 +85,13 @@ visitor.
 - Priority and overdue are always shown in words too, never by colour alone.
 - Can be installed as an app (PWA).
 
+**Languages**
+- English and Arabic, with the whole layout running from right to left in
+  Arabic. What people write keeps its own direction in either.
+- Starts in the language of the device, and can be switched at any time. A link
+  ending in [`?lang=ar`](https://flowboard-app.web.app/?lang=ar) or `?lang=en`
+  opens in that language for one visit.
+
 ## Architecture
 
 ```mermaid
@@ -145,7 +152,7 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-259 Flutter tests cover 89% of the lines in `lib/`, and 31 more check the
+322 Flutter tests cover 90% of the lines in `lib/`, and 31 more check the
 security rules on the Firestore emulator. None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 
@@ -174,6 +181,7 @@ firebase deploy --only firestore:rules   # after a change to firestore.rules
 ```
 lib/
   domain/      value types and rules
+  l10n/        the texts, in English and Arabic
   data/        repositories and Firestore mappers
   providers/   state and actions
   screens/     one file per page or sheet
@@ -203,7 +211,8 @@ docs/          technical notes, decision records, screenshots
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
 - **Suggested subtasks** on the web are the same fixed list for every task.
-- **Saved filters** stay on the device.
+- **Saved filters** and the language stay on the device.
+- **The demo boards** are in English only.
 - **CSV import** matches people by name. A name that is missing or ambiguous is
   given to whoever imports, and listed for review.
 - **Card order** is the midpoint between two neighbours. After roughly fifty
