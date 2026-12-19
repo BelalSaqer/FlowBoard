@@ -11,6 +11,7 @@ import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/theme/app_colors.dart';
+import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/board/column_header.dart';
 import 'package:flowboard/widgets/priority_tag.dart';
@@ -41,8 +42,23 @@ void main() {
     ],
   );
 
-  final widgets = <String, (Widget, Size)>{
-    'task_card': (const TaskCardWidget(task: card), const Size(332, 236)),
+  const arabicCard = TaskCard(
+    id: 't1',
+    title: 'مؤشرات الأعضاء تومض عند سحب شخصين معًا',
+    description: 'اسأل @jun، ثم راجع [التقرير](https://example.com) و**الحل** في Flutter.',
+    priority: Priority.high,
+    assignee: Member(id: 'me', name: 'بلال صقر', initials: 'بص', color: StoredColors.primary),
+    column: BoardColumnId.todo,
+    labels: ['Bug', 'Frontend'],
+    subtasks: [
+      SubTask(id: 's1', text: 'إعادة إنتاج الخلل', done: true),
+      SubTask(id: 's2', text: 'إصلاحه'),
+      SubTask(id: 's3', text: 'اختباره'),
+    ],
+  );
+
+  Map<String, (Widget, Size)> widgetsWith(TaskCard card) => {
+    'task_card': (TaskCardWidget(task: card), const Size(332, 236)),
     'priority_tags': (
       Column(
         mainAxisSize: MainAxisSize.min,
@@ -55,38 +71,45 @@ void main() {
     'column_header': (ColumnHeader(columnId: BoardColumnId.inProgress, count: 3, onAdd: () {}), const Size(332, 84)),
   };
 
-  for (final (mode, theme) in [('light', AppTheme.light), ('dark', AppTheme.dark)]) {
-    for (final MapEntry(key: name, value: (widget, size)) in widgets.entries) {
-      testWidgets('$name, $mode', (tester) async {
-        tester.view
-          ..physicalSize = size * 2
-          ..devicePixelRatio = 2;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [firestoreProvider.overrideWithValue(FakeFirebaseFirestore())],
-            child: MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              debugShowCheckedModeBanner: false,
-              theme: theme,
-              home: Builder(
-                builder: (context) => ColoredBox(
-                  color: AppColors.of(context).lane,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Center(child: widget),
+  // The English images have no language in their names: they came first.
+  for (final (language, suffix, card) in [('en', '', card), ('ar', '_ar', arabicCard)]) {
+    for (final mode in ['light', 'dark']) {
+      for (final MapEntry(key: name, value: (widget, size)) in widgetsWith(card).entries) {
+        testWidgets('$name$suffix, $mode', (tester) async {
+          AppTextStyles.arabic = language == 'ar';
+          addTearDown(() => AppTextStyles.arabic = false);
+          tester.view
+            ..physicalSize = size * 2
+            ..devicePixelRatio = 2;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [firestoreProvider.overrideWithValue(FakeFirebaseFirestore())],
+              child: MaterialApp(
+                locale: Locale(language),
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: appLocalizationsDelegates,
+                debugShowCheckedModeBanner: false,
+                theme: mode == 'light' ? AppTheme.light : AppTheme.dark,
+                home: Builder(
+                  builder: (context) => ColoredBox(
+                    color: AppColors.of(context).lane,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(child: widget),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await expectLater(find.byType(MaterialApp), matchesGoldenFile('images/${name}_$mode.png'));
-      });
+          );
+          await tester.pumpAndSettle();
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('images/$name${suffix}_$mode.png'));
+        });
+      }
     }
   }
 }

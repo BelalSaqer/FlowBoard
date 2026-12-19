@@ -2,7 +2,8 @@
 
 A small Playwright suite for what tests on fakes can't see: guest sign-in and
 the demo boards on the real project, an invite link that the real rules refuse,
-and the Google popup opening. It doesn't sign in with Google.
+and the Google popup opening. It doesn't sign in with Google. It also checks
+the language an address or a browser asks for.
 
 Not part of CI, because it needs a deployed site and creates guest accounts
 there. Run it by hand after a deploy.
@@ -22,6 +23,9 @@ preview channel) with:
 ```
 FLOWBOARD_URL=http://localhost:5000 npm test
 ```
+
+A local build still uses the live project, so most tests create guest accounts
+there. Those about the language don't: add `-- -g "visit"` to run only them.
 
 ## How it finds things
 
