@@ -4,12 +4,28 @@ import 'package:material_ui/material_ui.dart';
 /// FlowBoard type, direction "Grid".
 ///
 /// IBM Plex Sans Condensed 700 for titles and column names; IBM Plex Sans
-/// 400/600 for everything else. Sentence case everywhere: no uppercase
+/// 400/600 for everything else. In Arabic all of it is IBM Plex Sans Arabic,
+/// which has no condensed width. Sentence case everywhere: no uppercase
 /// micro-labels and no letter-spaced monospace.
 class AppTextStyles {
   AppTextStyles._();
 
-  static TextStyle _display({required double fontSize, double? height, double? letterSpacing, Color? color}) =>
+  /// Whether the interface is in Arabic. Set by `FlowBoardApp` before it builds
+  /// the theme. Everything that shows text also depends on the theme, so it is
+  /// rebuilt when this changes.
+  static bool arabic = false;
+
+  /// Plex Sans, or its Arabic sibling, over [base].
+  static TextStyle plex(TextStyle? base) =>
+      arabic ? GoogleFonts.ibmPlexSansArabic(textStyle: base) : GoogleFonts.ibmPlexSans(textStyle: base);
+
+  static TextStyle _display({required double fontSize, double? height, double? letterSpacing, Color? color}) => arabic
+      // Arabic letters are joined, so any letter spacing tears or squeezes
+      // them, and their marks need more room above and below.
+      ? GoogleFonts.ibmPlexSansArabic(fontSize: fontSize, fontWeight: FontWeight.w700, height: 1.35, color: color)
+      : _condensed(fontSize: fontSize, height: height, letterSpacing: letterSpacing, color: color);
+
+  static TextStyle _condensed({required double fontSize, double? height, double? letterSpacing, Color? color}) =>
       GoogleFonts.ibmPlexSansCondensed(
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
@@ -23,15 +39,24 @@ class AppTextStyles {
     FontWeight fontWeight = FontWeight.w400,
     double? height,
     Color? color,
-  }) => GoogleFonts.ibmPlexSans(fontSize: fontSize, fontWeight: fontWeight, height: height, color: color);
+  }) => arabic
+      ? GoogleFonts.ibmPlexSansArabic(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          height: height == null || height <= 1 ? height : height + 0.15,
+          color: color,
+        )
+      : GoogleFonts.ibmPlexSans(fontSize: fontSize, fontWeight: fontWeight, height: height, color: color);
 
   // ---- Condensed (titles) ------------------------------------------------
 
   /// Page title on desktop ("Mobile App v2", "Boards", "Sign in" hero).
-  static TextStyle display({Color? color}) => _display(fontSize: 42, height: 1.05, letterSpacing: -1, color: color);
+  static TextStyle display({Color? color, double fontSize = 42, double height = 1.05, double letterSpacing = -1}) =>
+      _display(fontSize: fontSize, height: height, letterSpacing: letterSpacing, color: color);
 
   /// Page title on phone ("Boards"), sheet title.
-  static TextStyle title({Color? color}) => _display(fontSize: 28, height: 1.15, letterSpacing: -0.4, color: color);
+  static TextStyle title({Color? color, double fontSize = 28, double height = 1.15, double letterSpacing = -0.4}) =>
+      _display(fontSize: fontSize, height: height, letterSpacing: letterSpacing, color: color);
 
   /// Title in a phone app bar ("Mobile App v2").
   static TextStyle appBarTitle({Color? color}) =>
@@ -43,8 +68,8 @@ class AppTextStyles {
   /// Column names and the wordmark-sized labels.
   static TextStyle column({Color? color}) => _display(fontSize: 17, height: 1.2, color: color);
 
-  /// The FlowBoard wordmark.
-  static TextStyle wordmark({Color? color}) => _display(fontSize: 21, height: 1, letterSpacing: -0.3, color: color);
+  /// The FlowBoard wordmark, the same in every language.
+  static TextStyle wordmark({Color? color}) => _condensed(fontSize: 21, height: 1, letterSpacing: -0.3, color: color);
 
   // ---- Plex Sans (interface) ---------------------------------------------
 

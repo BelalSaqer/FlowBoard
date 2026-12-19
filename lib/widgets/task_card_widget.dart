@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/priority_colors.dart';
+import 'content_text.dart';
 import 'grid_controls.dart';
 import 'overdue_label.dart';
 import 'priority_tag.dart';
@@ -62,7 +63,7 @@ class TaskCardWidget extends StatelessWidget {
                     Expanded(
                       child: Text(
                         task.assignee.name,
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.small(color: c.muted),
@@ -71,21 +72,15 @@ class TaskCardWidget extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(
+                ContentText(
                   task.title,
                   maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.cardTitle(color: isDone ? c.muted : c.ink)
                       .copyWith(decoration: isDone ? TextDecoration.lineThrough : null, decorationColor: c.muted),
                 ),
                 if (task.description.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(
-                    task.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.description(color: c.muted),
-                  ),
+                  ContentText(task.description, maxLines: 2, style: AppTextStyles.description(color: c.muted)),
                 ],
                 if (hasFooter) ...[
                   const SizedBox(height: 12),

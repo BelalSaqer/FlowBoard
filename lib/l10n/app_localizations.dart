@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, text_direction_code_point_in_literal, text_direction_code_point_in_comment
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

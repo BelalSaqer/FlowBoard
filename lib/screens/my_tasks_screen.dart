@@ -8,6 +8,7 @@ import '../providers/my_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
+import '../widgets/content_text.dart';
 import '../widgets/overdue_label.dart';
 import '../widgets/priority_tag.dart';
 import '../widgets/shell/app_shell.dart';
@@ -50,7 +51,7 @@ class MyTasksScreen extends ConsumerWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: pad),
               child: Align(
-                alignment: Alignment.topLeft,
+                alignment: AlignmentDirectional.topStart,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 960),
                   child: Column(
@@ -128,12 +129,7 @@ class _TaskRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                task.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.cardTitle(color: c.ink),
-              ),
+              ContentText(task.title, maxLines: 2, style: AppTextStyles.cardTitle(color: c.ink)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 14,

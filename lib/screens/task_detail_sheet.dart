@@ -22,6 +22,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/content_text.dart';
 import '../widgets/rich_text_content.dart';
 import '../widgets/task_sheet/task_discussion.dart';
 import '../widgets/task_sheet/task_image_well.dart';
@@ -31,10 +32,11 @@ import '../widgets/undo_snack_bar.dart';
 
 const _maxAttachmentBytes = 120 * 1024;
 
-/// Opens a task the Grid way: a 600px panel sliding in from the right on
-/// desktop, a full-height sheet (44px from the top) on phone.
+/// Opens a task the Grid way: a 600px panel sliding in from the end side
+/// (the right, or the left in Arabic) on desktop, a full-height sheet (44px from the top) on phone.
 Future<void> showTaskSheet(BuildContext context, {required String boardId, required String taskId}) {
   final c = AppColors.of(context);
+  final rtl = Directionality.of(context) == TextDirection.rtl;
   final sheet = TaskDetailSheet(boardId: boardId, taskId: taskId);
   if (AppBreakpoints.isDesktop(context)) {
     return showGeneralDialog<void>(
@@ -44,20 +46,20 @@ Future<void> showTaskSheet(BuildContext context, {required String boardId, requi
       barrierColor: c.scrim,
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, _, _) => Align(
-        alignment: Alignment.centerRight,
+        alignment: AlignmentDirectional.centerEnd,
         child: Container(
           width: 600,
           height: double.infinity,
           decoration: BoxDecoration(
             color: c.canvas,
-            boxShadow: [BoxShadow(color: c.lift, blurRadius: 40, offset: const Offset(-12, 0))],
+            boxShadow: [BoxShadow(color: c.lift, blurRadius: 40, offset: Offset(rtl ? 12 : -12, 0))],
           ),
           child: Material(type: MaterialType.transparency, child: sheet),
         ),
       ),
       transitionBuilder: (context, animation, _, child) => SlideTransition(
         position: Tween(
-          begin: const Offset(1, 0),
+          begin: Offset(rtl ? -1 : 1, 0),
           end: Offset.zero,
         ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
         child: child,
@@ -117,7 +119,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
         child: Stack(
-          alignment: Alignment.topRight,
+          alignment: AlignmentDirectional.topEnd,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(AppRadii.card),
@@ -250,9 +252,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                Text(
+                ContentText(
                   task.title,
-                  style: AppTextStyles.title(color: c.ink).copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.1),
+                  style: AppTextStyles.title(color: c.ink, fontSize: 30, letterSpacing: -0.6, height: 1.1),
                 ),
                 const SizedBox(height: 18),
                 TaskPropertyGrid(

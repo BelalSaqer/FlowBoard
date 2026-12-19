@@ -8,6 +8,7 @@ import '../providers/board_tasks_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
+import 'content_text.dart';
 import 'grid_controls.dart';
 import 'relative_time.dart';
 
@@ -125,10 +126,9 @@ class BoardTableRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      ContentText(
                         board.name,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 17, height: 1.3),
                       ),
                       const SizedBox(height: 2),
@@ -151,7 +151,7 @@ class BoardTableRow extends StatelessWidget {
                   width: 44,
                   child: Text(
                     n.fraction,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     style: AppTextStyles.bodyStrong(color: c.ink)
                         .copyWith(fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
@@ -224,10 +224,9 @@ class BoardListRow extends StatelessWidget {
                   _Swatch(board.color, size: 10),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: ContentText(
                       board.name,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 18, height: 1.3),
                     ),
                   ),
@@ -296,10 +295,9 @@ class ArchivedBoardRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                ContentText(
                   board.name,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: phone ? 18 : 17, height: 1.3),
                 ),
                 Text(

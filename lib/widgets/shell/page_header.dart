@@ -25,7 +25,7 @@ class ShellPageHeader extends StatelessWidget {
     final desktop = AppBreakpoints.isDesktop(context);
     final pad = shellPagePadding(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         onBack != null && !desktop ? 4 : pad,
         desktop ? 28 : 8,
         desktop ? pad : 8,

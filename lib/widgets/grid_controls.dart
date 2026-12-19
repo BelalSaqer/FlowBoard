@@ -153,7 +153,7 @@ class SignalFab extends StatelessWidget {
           child: SizedBox(
             height: 56,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 20, 0),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -216,7 +216,7 @@ class GridSegmented<T> extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active ? c.ink : Colors.transparent,
-              border: i == 0 ? null : Border(left: BorderSide(color: c.lineStrong)),
+              border: i == 0 ? null : BorderDirectional(start: BorderSide(color: c.lineStrong)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

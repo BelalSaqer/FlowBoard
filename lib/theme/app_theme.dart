@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
@@ -229,20 +228,20 @@ class AppTheme {
   /// for this, but it takes Flutter's built-in `TextTheme`, which is a
   /// different type from the one in `material_ui`.
   static TextTheme _plexTextTheme(TextTheme base) => TextTheme(
-    displayLarge: GoogleFonts.ibmPlexSans(textStyle: base.displayLarge),
-    displayMedium: GoogleFonts.ibmPlexSans(textStyle: base.displayMedium),
-    displaySmall: GoogleFonts.ibmPlexSans(textStyle: base.displaySmall),
-    headlineLarge: GoogleFonts.ibmPlexSans(textStyle: base.headlineLarge),
-    headlineMedium: GoogleFonts.ibmPlexSans(textStyle: base.headlineMedium),
-    headlineSmall: GoogleFonts.ibmPlexSans(textStyle: base.headlineSmall),
-    titleLarge: GoogleFonts.ibmPlexSans(textStyle: base.titleLarge),
-    titleMedium: GoogleFonts.ibmPlexSans(textStyle: base.titleMedium),
-    titleSmall: GoogleFonts.ibmPlexSans(textStyle: base.titleSmall),
-    bodyLarge: GoogleFonts.ibmPlexSans(textStyle: base.bodyLarge),
-    bodyMedium: GoogleFonts.ibmPlexSans(textStyle: base.bodyMedium),
-    bodySmall: GoogleFonts.ibmPlexSans(textStyle: base.bodySmall),
-    labelLarge: GoogleFonts.ibmPlexSans(textStyle: base.labelLarge),
-    labelMedium: GoogleFonts.ibmPlexSans(textStyle: base.labelMedium),
-    labelSmall: GoogleFonts.ibmPlexSans(textStyle: base.labelSmall),
+    displayLarge: AppTextStyles.plex(base.displayLarge),
+    displayMedium: AppTextStyles.plex(base.displayMedium),
+    displaySmall: AppTextStyles.plex(base.displaySmall),
+    headlineLarge: AppTextStyles.plex(base.headlineLarge),
+    headlineMedium: AppTextStyles.plex(base.headlineMedium),
+    headlineSmall: AppTextStyles.plex(base.headlineSmall),
+    titleLarge: AppTextStyles.plex(base.titleLarge),
+    titleMedium: AppTextStyles.plex(base.titleMedium),
+    titleSmall: AppTextStyles.plex(base.titleSmall),
+    bodyLarge: AppTextStyles.plex(base.bodyLarge),
+    bodyMedium: AppTextStyles.plex(base.bodyMedium),
+    bodySmall: AppTextStyles.plex(base.bodySmall),
+    labelLarge: AppTextStyles.plex(base.labelLarge),
+    labelMedium: AppTextStyles.plex(base.labelMedium),
+    labelSmall: AppTextStyles.plex(base.labelSmall),
   );
 }

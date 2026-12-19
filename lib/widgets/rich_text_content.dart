@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/rules/rich_text_tokens.dart';
 import '../theme/app_colors.dart';
+import 'content_text.dart';
 
 /// Renders plain text with a minimal, intentionally non-extensible set of
 /// inline markers (see [parseRichText] for the exact grammar): `@mention`
@@ -23,6 +24,7 @@ class RichTextContent extends StatefulWidget {
 
 class _RichTextContentState extends State<RichTextContent> {
   late List<RichToken> _tokens;
+  TextDirection? _direction;
 
   /// One per link, by its place in [_tokens].
   final _linkTaps = <int, TapGestureRecognizer>{};
@@ -48,6 +50,7 @@ class _RichTextContentState extends State<RichTextContent> {
   void _parse() {
     _dropTaps();
     _tokens = parseRichText(widget.text);
+    _direction = contentDirection(widget.text);
     for (final (i, token) in _tokens.indexed) {
       if (token.type == RichTokenType.link) _linkTaps[i] = TapGestureRecognizer()..onTap = () => _open(token.url);
     }
@@ -69,10 +72,17 @@ class _RichTextContentState extends State<RichTextContent> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return RichText(
+      textDirection: _direction,
+      textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
       textScaler: MediaQuery.textScalerOf(context),
       text: TextSpan(style: widget.style, children: [for (final (i, token) in _tokens.indexed) _spanFor(i, token, c)]),
     );
   }
+
+  /// In a right-to-left sentence the "@" of a mention would move to the other
+  /// end of the name, and the signs around a link too, unless they are isolated.
+  String _isolated(String text, {required bool ltr}) =>
+      _direction == TextDirection.rtl ? '${ltr ? '\u2066' : '\u2068'}$text\u2069' : text;
 
   InlineSpan _spanFor(int i, RichToken token, AppColors c) {
     final style = widget.style;
@@ -81,7 +91,7 @@ class _RichTextContentState extends State<RichTextContent> {
         return TextSpan(text: token.text);
       case RichTokenType.mention:
         return TextSpan(
-          text: token.text,
+          text: _isolated(token.text, ltr: true),
           style: style.copyWith(color: c.ink, fontWeight: FontWeight.w600, backgroundColor: c.lane),
         );
       case RichTokenType.bold:
@@ -96,12 +106,12 @@ class _RichTextContentState extends State<RichTextContent> {
         );
       case RichTokenType.code:
         return TextSpan(
-          text: token.text,
+          text: _isolated(token.text, ltr: false),
           style: style.copyWith(backgroundColor: c.lane, color: c.ink),
         );
       case RichTokenType.link:
         return TextSpan(
-          text: token.text,
+          text: _isolated(token.text, ltr: false),
           style: style.copyWith(color: c.ink, decoration: TextDecoration.underline, decorationColor: c.ink),
           recognizer: _linkTaps[i],
         );

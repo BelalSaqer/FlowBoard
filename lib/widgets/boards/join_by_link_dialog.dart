@@ -65,9 +65,10 @@ class _JoinByLinkDialogState extends ConsumerState<JoinByLinkDialog> {
             const SizedBox(height: 6),
             TextField(
               controller: _controller,
+              textDirection: TextDirection.ltr,
               autofocus: true,
               style: AppTextStyles.bodyLarge(color: c.ink),
-              decoration: InputDecoration(hintText: inviteLink('...')),
+              decoration: InputDecoration(hintText: inviteLink('...'), hintTextDirection: TextDirection.ltr),
               onSubmitted: (_) => _join(),
             ),
             if (_error != null) ...[

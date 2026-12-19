@@ -120,10 +120,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink).copyWith(fontSize: 22)),
               const SizedBox(height: 28),
             ],
-            Text(
-              context.l10n.signIn,
-              style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8),
-            ),
+            Text(context.l10n.signIn, style: AppTextStyles.display(color: c.ink, fontSize: 36, letterSpacing: -0.8)),
             const SizedBox(height: 6),
             Text(context.l10n.signInTagline, style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
             const SizedBox(height: 24),
@@ -175,11 +172,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             const SizedBox(height: 6),
             TextField(
               controller: _emailController,
+              textDirection: TextDirection.ltr,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
               style: AppTextStyles.bodyLarge(color: c.ink),
-              decoration: const InputDecoration(hintText: 'you@company.com'),
+              decoration: const InputDecoration(hintText: 'you@company.com', hintTextDirection: TextDirection.ltr),
             ),
             const SizedBox(height: 14),
             Row(
@@ -197,6 +195,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             const SizedBox(height: 6),
             TextField(
               controller: _passwordController,
+              textDirection: TextDirection.ltr,
               obscureText: !_showPassword,
               autofillHints: const [AutofillHints.password],
               style: AppTextStyles.bodyLarge(color: c.ink),
@@ -256,7 +255,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             padding: const EdgeInsets.fromLTRB(56, 48, 56, 48),
             decoration: BoxDecoration(
               color: c.lane,
-              border: Border(right: BorderSide(color: c.line)),
+              border: BorderDirectional(end: BorderSide(color: c.line)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +264,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 const Spacer(),
                 Text(
                   context.l10n.signInHeadline,
-                  style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 56, letterSpacing: -1.6, height: 1.02),
+                  style: AppTextStyles.display(color: c.ink, fontSize: 56, letterSpacing: -1.6, height: 1.02),
                 ),
                 const SizedBox(height: 32),
                 for (final (icon, text) in [

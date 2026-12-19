@@ -52,7 +52,7 @@ class NotificationsScreen extends ConsumerWidget {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: pad),
                     child: Align(
-                      alignment: Alignment.topLeft,
+                      alignment: AlignmentDirectional.topStart,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 960),
                         child: Column(
@@ -153,7 +153,7 @@ class _NotificationTile extends ConsumerWidget {
                 Semantics(
                   label: context.l10n.unread,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 8, top: 6),
+                    padding: const EdgeInsetsDirectional.only(start: 8, top: 6),
                     child: Container(
                       width: 8,
                       height: 8,

@@ -22,6 +22,8 @@ class MemberAvatar extends ConsumerWidget {
 
   const MemberAvatar({super.key, required this.member, this.size = 26});
 
+  static final _arabic = RegExp('[\u0600-\u06FF]');
+
   /// Null for a photo that can't be read: the initials are a fine avatar.
   static Uint8List? _decode(String photo) {
     try {
@@ -37,6 +39,7 @@ class MemberAvatar extends ConsumerWidget {
     final photoB64 = ref.watch(memberPhotoProvider(member.id)).valueOrNull;
     final bytes = photoB64 == null || photoB64.isEmpty ? null : _decode(photoB64);
 
+    final arabic = _arabic.hasMatch(member.initials);
     return Container(
       width: size,
       height: size,
@@ -55,9 +58,11 @@ class MemberAvatar extends ConsumerWidget {
       child: bytes != null
           ? Image.memory(bytes, width: size, height: size, fit: BoxFit.cover)
           : Text(
-              member.initials,
+              // Arabic letters would join up into what looks like a word, so a
+              // hair space keeps them apart.
+              arabic ? member.initials.split('').join('\u200A') : member.initials,
               style: AppTextStyles.caption(color: Colors.white)
-                  .copyWith(fontSize: size * 0.38, fontWeight: FontWeight.w600),
+                  .copyWith(fontSize: size * (arabic ? 0.34 : 0.38), fontWeight: FontWeight.w600),
             ),
     );
   }

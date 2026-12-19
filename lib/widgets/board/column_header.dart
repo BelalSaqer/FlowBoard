@@ -18,7 +18,7 @@ class ColumnHeader extends StatelessWidget {
     final name = context.l10n.columnName(columnId);
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 0, 4),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.ink, width: 2)),
       ),

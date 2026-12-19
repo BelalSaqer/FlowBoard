@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
+import '../content_text.dart';
 import 'task_properties.dart';
 
 /// "✦ Suggested subtasks 1 of 4", then the checklist. The button that asks for
@@ -63,7 +64,7 @@ class TaskSubtasks extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: c.line)),
               ),
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Container(height: 12, width: 160.0 + 40 * i, color: c.lane),
             ),
         if (hasAny)
@@ -91,7 +92,7 @@ class TaskSubtasks extends StatelessWidget {
                             _Check(on: s.done),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: ContentText(
                                 s.text,
                                 style: AppTextStyles.body(color: s.done ? c.muted : c.ink)
                                     .copyWith(fontSize: 14.5, decoration: s.done ? TextDecoration.lineThrough : null),

@@ -27,6 +27,9 @@ Map<String, Object?> _arb(String language) =>
 
 Iterable<String> _keys(Map<String, Object?> arb) => arb.keys.where((k) => !k.startsWith('@'));
 
+/// [text] without the marks that keep a name's own direction in a sentence.
+String _unmarked(String text) => text.replaceAll(RegExp('[\u2068\u2069]'), '');
+
 void main() {
   group('the two language files', () {
     final en = _arb('en');
@@ -127,7 +130,7 @@ void main() {
     });
 
     test('reads in Arabic, except for a sentence the app does not know', () {
-      expect(stored.map(_ar.historyText), [
+      expect(stored.map((s) => _unmarked(_ar.historyText(s))), [
         'إنشاء البطاقة بواسطة Ana',
         'استيراد البطاقة بواسطة Ana',
         'نقل البطاقة إلى «قيد التنفيذ» بواسطة Ana',
@@ -152,7 +155,10 @@ void main() {
         ],
       );
       expect(plain(_en.historyTextFor('Ana archived this card', taskTitle: 'Copy')), "Ana archived 'Copy'");
-      expect(plain(_ar.historyTextFor(stored[2], taskTitle: 'Copy')), 'نقل «Copy» إلى «قيد التنفيذ» بواسطة Ana');
+      expect(
+        _unmarked(plain(_ar.historyTextFor(stored[2], taskTitle: 'Copy'))),
+        'نقل «Copy» إلى «قيد التنفيذ» بواسطة Ana',
+      );
     });
 
     test('a title that looks like markup stays text, and only the title is bold', () {

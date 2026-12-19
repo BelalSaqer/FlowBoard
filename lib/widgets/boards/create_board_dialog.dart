@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
+import '../content_text.dart';
 import '../grid_controls.dart';
 
 /// Name, colour and starting point of a new board.
@@ -69,12 +70,16 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
             children: [
               Text(context.l10n.name, style: AppTextStyles.smallStrong(color: c.ink)),
               const SizedBox(height: 6),
-              TextField(
+              ContentDirection(
                 controller: _controller,
-                autofocus: true,
-                style: AppTextStyles.bodyLarge(color: c.ink),
-                decoration: InputDecoration(hintText: context.l10n.boardName),
-                onSubmitted: (_) => _submit(),
+                builder: (direction) => TextField(
+                  controller: _controller,
+                  textDirection: direction,
+                  autofocus: true,
+                  style: AppTextStyles.bodyLarge(color: c.ink),
+                  decoration: InputDecoration(hintText: context.l10n.boardName),
+                  onSubmitted: (_) => _submit(),
+                ),
               ),
               const SizedBox(height: 18),
               Text(context.l10n.colour, style: AppTextStyles.smallStrong(color: c.ink)),
@@ -83,7 +88,7 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
                 children: [
                   for (final stored in _palette)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: Semantics(
                         button: true,
                         selected: _color == stored,

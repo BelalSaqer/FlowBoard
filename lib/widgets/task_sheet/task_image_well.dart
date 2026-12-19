@@ -66,7 +66,7 @@ class TaskImageWell extends StatelessWidget {
         children: [
           for (final a in attachments)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: Semantics(
                 button: true,
                 label: context.l10n.openAttachment,

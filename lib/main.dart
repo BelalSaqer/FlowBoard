@@ -9,6 +9,7 @@ import 'platform/url_strategy.dart';
 import 'providers/failure_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/root_gate.dart';
+import 'theme/app_text_styles.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_keys.dart';
 
@@ -22,7 +23,9 @@ void main() async {
 }
 
 class FlowBoardApp extends ConsumerWidget {
-  const FlowBoardApp({super.key});
+  /// English until people can switch the language themselves.
+  final Locale locale;
+  const FlowBoardApp({super.key, this.locale = const Locale('en')});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,15 +35,14 @@ class FlowBoardApp extends ConsumerWidget {
       final messenger = scaffoldMessengerKey.currentState;
       messenger?.showSnackBar(SnackBar(content: Text(messenger.context.l10n.messageText(notice.message))));
     });
+    AppTextStyles.arabic = locale.languageCode == 'ar';
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
       title: 'FlowBoard',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      // The Arabic texts are ready, but the layout, the font and the language
-      // switch are not, so the app stays English for now.
-      locale: const Locale('en'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       theme: AppTheme.light,

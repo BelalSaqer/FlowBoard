@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, text_direction_code_point_in_literal, text_direction_code_point_in_comment
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
@@ -103,7 +103,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String itemDeleted(String name) {
-    return 'حُذف «$name»';
+    return 'حُذف «⁨$name⁩»';
   }
 
   @override
@@ -216,17 +216,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String messageAccountExists(String email) {
-    return 'يوجد حساب بكلمة مرور للبريد $email.';
+    return 'يوجد حساب بكلمة مرور للبريد ⁨$email⁩.';
   }
 
   @override
   String messageAccountExistsGoogle(String email) {
-    return 'يوجد حساب بكلمة مرور للبريد $email. سجّل الدخول أدناه، وسيُربط حسابك على Google للمرة القادمة.';
+    return 'يوجد حساب بكلمة مرور للبريد ⁨$email⁩. سجّل الدخول أدناه، وسيُربط حسابك على Google للمرة القادمة.';
   }
 
   @override
   String messageAccountExistsApple(String email) {
-    return 'يوجد حساب بكلمة مرور للبريد $email. سجّل الدخول أدناه، وسيُربط حسابك على Apple للمرة القادمة.';
+    return 'يوجد حساب بكلمة مرور للبريد ⁨$email⁩. سجّل الدخول أدناه، وسيُربط حسابك على Apple للمرة القادمة.';
   }
 
   @override
@@ -326,7 +326,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String messageAlreadyMember(String name) {
-    return '$name من أعضاء اللوحة بالفعل.';
+    return '⁨$name⁩ من أعضاء اللوحة بالفعل.';
   }
 
   @override
@@ -340,7 +340,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String messageImportNoMember(String name) {
-    return 'لا يوجد عضو في اللوحة باسم «$name»، لذا أُسندت المهمة إليك.';
+    return 'لا يوجد عضو في اللوحة باسم «⁨$name⁩»، لذا أُسندت المهمة إليك.';
   }
 
   @override
@@ -348,12 +348,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'يوجد $count عضو باسم «$name»',
-      many: 'يوجد $count عضوًا باسم «$name»',
-      few: 'يوجد $count أعضاء باسم «$name»',
-      two: 'يوجد عضوان باسم «$name»',
-      one: 'يوجد عضو واحد باسم «$name»',
-      zero: 'لا يوجد عضو باسم «$name»',
+      other: 'يوجد $count عضو باسم «⁨$name⁩»',
+      many: 'يوجد $count عضوًا باسم «⁨$name⁩»',
+      few: 'يوجد $count أعضاء باسم «⁨$name⁩»',
+      two: 'يوجد عضوان باسم «⁨$name⁩»',
+      one: 'يوجد عضو واحد باسم «⁨$name⁩»',
+      zero: 'لا يوجد عضو باسم «⁨$name⁩»',
     );
     return '$_temp0، وأُسندت المهمة إلى أولهم. تأكد من أنه الشخص المقصود.';
   }
@@ -423,7 +423,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String signInFailedBody(String email) {
-    return 'إما أن كلمة المرور غير صحيحة، أو لا يوجد حساب بعد للبريد $email، أو أنه مسجّل عبر Google أو Apple (دون كلمة مرور هنا).';
+    return 'إما أن كلمة المرور غير صحيحة، أو لا يوجد حساب بعد للبريد ⁨$email⁩، أو أنه مسجّل عبر Google أو Apple (دون كلمة مرور هنا).';
   }
 
   @override
@@ -437,7 +437,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String passwordResetSent(String email) {
-    return 'أُرسلت رسالة إعادة تعيين كلمة المرور إلى $email';
+    return 'أُرسلت رسالة إعادة تعيين كلمة المرور إلى ⁨$email⁩';
   }
 
   @override
@@ -502,7 +502,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String restoredBoard(String name) {
-    return 'استُعيدت اللوحة «$name»';
+    return 'استُعيدت اللوحة «⁨$name⁩»';
   }
 
   @override
@@ -522,7 +522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String noBoardsMatch(String query) {
-    return 'لا توجد لوحات تطابق «$query».';
+    return 'لا توجد لوحات تطابق «⁨$query⁩».';
   }
 
   @override
@@ -869,7 +869,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String assignedToSemantics(String name) {
-    return 'المسؤول: $name';
+    return 'المسؤول: ⁨$name⁩';
   }
 
   @override
@@ -914,7 +914,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String csvDownloaded(String file) {
-    return 'تم تنزيل الملف $file';
+    return 'تم تنزيل الملف ⁨$file⁩';
   }
 
   @override
@@ -976,7 +976,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String archiveBoardBody(String name) {
-    return 'ستختفي «$name» لدى الجميع. يمكنك استعادتها لاحقًا من اللوحات ← المؤرشفة.';
+    return 'ستختفي «⁨$name⁩» لدى الجميع. يمكنك استعادتها لاحقًا من اللوحات ← المؤرشفة.';
   }
 
   @override
@@ -993,7 +993,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String deleteBoardBody(String name) {
-    return 'ستُحذف «$name» وكل مهامها نهائيًا. يمكنك التراجع خلال بضع ثوانٍ.';
+    return 'ستُحذف «⁨$name⁩» وكل مهامها نهائيًا. يمكنك التراجع خلال بضع ثوانٍ.';
   }
 
   @override
@@ -1022,7 +1022,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String shareSubtitle(String board) {
-    return '$board · يمكن لأي شخص لديه الرابط التعديل';
+    return '⁨$board⁩ · يمكن لأي شخص لديه الرابط التعديل';
   }
 
   @override
@@ -1041,14 +1041,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addMember => 'إضافة عضو';
 
   @override
-  String get addMemberHint => 'بالبريد الإلكتروني، أو بـ @username لمن لديه اسم مستخدم.';
+  String get addMemberHint => 'بالبريد الإلكتروني، أو بـ ⁨@username⁩ لمن لديه اسم مستخدم.';
 
   @override
-  String get addMemberField => 'البريد الإلكتروني أو @username';
+  String get addMemberField => 'البريد الإلكتروني أو ⁨@username⁩';
 
   @override
   String memberAdded(String name) {
-    return 'أُضيف $name إلى اللوحة.';
+    return 'أُضيف ⁨$name⁩ إلى اللوحة.';
   }
 
   @override
@@ -1097,7 +1097,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String alsoEdited(String name) {
-    return 'يوجد تعديل متزامن من $name على هذه البطاقة، والمعروض هو أحدث نسخة';
+    return 'يوجد تعديل متزامن من ⁨$name⁩ على هذه البطاقة، والمعروض هو أحدث نسخة';
   }
 
   @override
@@ -1138,52 +1138,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String historyCreated(String name) {
-    return 'إنشاء البطاقة بواسطة $name';
+    return 'إنشاء البطاقة بواسطة ⁨$name⁩';
   }
 
   @override
   String historyImported(String name) {
-    return 'استيراد البطاقة بواسطة $name';
+    return 'استيراد البطاقة بواسطة ⁨$name⁩';
   }
 
   @override
   String historyMoved(String name, String column) {
-    return 'نقل البطاقة إلى «$column» بواسطة $name';
+    return 'نقل البطاقة إلى «$column» بواسطة ⁨$name⁩';
   }
 
   @override
   String historyCommented(String name) {
-    return 'تعليق على البطاقة من $name';
+    return 'تعليق على البطاقة من ⁨$name⁩';
   }
 
   @override
   String historyPriority(String name, String from, String to) {
-    return 'تغيير الأولوية من «$from» إلى «$to» بواسطة $name';
+    return 'تغيير الأولوية من «$from» إلى «$to» بواسطة ⁨$name⁩';
   }
 
   @override
   String historyCreatedTask(String name, String title) {
-    return 'إنشاء <b>«$title»</b> بواسطة $name';
+    return 'إنشاء <b>«⁨$title⁩»</b> بواسطة ⁨$name⁩';
   }
 
   @override
   String historyImportedTask(String name, String title) {
-    return 'استيراد <b>«$title»</b> بواسطة $name';
+    return 'استيراد <b>«⁨$title⁩»</b> بواسطة ⁨$name⁩';
   }
 
   @override
   String historyMovedTask(String name, String title, String column) {
-    return 'نقل <b>«$title»</b> إلى «$column» بواسطة $name';
+    return 'نقل <b>«⁨$title⁩»</b> إلى «$column» بواسطة ⁨$name⁩';
   }
 
   @override
   String historyCommentedTask(String name, String title) {
-    return 'تعليق على <b>«$title»</b> من $name';
+    return 'تعليق على <b>«⁨$title⁩»</b> من ⁨$name⁩';
   }
 
   @override
   String allMembers(String board) {
-    return '$board · كل الأعضاء';
+    return '⁨$board⁩ · كل الأعضاء';
   }
 
   @override
@@ -1279,17 +1279,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notificationComment(String name, String title) {
-    return 'تعليق من <b>$name</b> على مهمة مسندة إليك: <b>«$title»</b>';
+    return 'تعليق من <b>⁨$name⁩</b> على مهمة مسندة إليك: <b>«⁨$title⁩»</b>';
   }
 
   @override
   String notificationAssigned(String name, String title) {
-    return 'إسناد مهمة إليك من <b>$name</b>: <b>«$title»</b>';
+    return 'إسناد مهمة إليك من <b>⁨$name⁩</b>: <b>«⁨$title⁩»</b>';
   }
 
   @override
   String notificationMention(String name, String title) {
-    return 'إشارة إليك من <b>$name</b> في تعليق على <b>«$title»</b>';
+    return 'إشارة إليك من <b>⁨$name⁩</b> في تعليق على <b>«⁨$title⁩»</b>';
   }
 
   @override
@@ -1403,7 +1403,7 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'نتيجة واحدة',
       zero: 'لا نتائج',
     );
-    return '$board · $_temp0';
+    return '⁨$board⁩ · $_temp0';
   }
 
   @override
@@ -1428,7 +1428,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String applyFilter(String name) {
-    return 'تطبيق «$name» (اضغط مطولًا للحذف)';
+    return 'تطبيق «⁨$name⁩» (اضغط مطولًا للحذف)';
   }
 
   @override
@@ -1487,7 +1487,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String usernameSet(String username) {
-    return 'أصبح اسم المستخدم @$username';
+    return 'أصبح اسم المستخدم ⁨@$username⁩';
   }
 
   @override

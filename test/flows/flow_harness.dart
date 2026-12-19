@@ -4,6 +4,7 @@ import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
+import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,11 +23,13 @@ Future<FakeFirebaseFirestore> pumpApp(
   required Size size,
   FakeFirebaseFirestore? firestore,
   MockUser? signedInAs,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  addTearDown(() => AppTextStyles.arabic = false);
   SharedPreferences.setMockInitialValues({'hasSeenOnboarding': true});
   final db = firestore ?? FakeFirebaseFirestore();
   await tester.pumpWidget(
@@ -40,7 +43,7 @@ Future<FakeFirebaseFirestore> pumpApp(
           ),
         ),
       ],
-      child: const FlowBoardApp(),
+      child: FlowBoardApp(locale: locale),
     ),
   );
   await tester.pumpAndSettle();

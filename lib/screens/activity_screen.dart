@@ -47,7 +47,7 @@ class ActivityScreen extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: pad),
             child: Align(
-              alignment: Alignment.topLeft,
+              alignment: AlignmentDirectional.topStart,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 960),
                 child: Column(

@@ -6,6 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
+import '../content_text.dart';
 import '../grid_controls.dart';
 import '../oauth_icons.dart';
 import '../shell/page_header.dart';
@@ -44,8 +45,8 @@ class ProfileIdentity extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             avatar,
-            Positioned(
-              right: -4,
+            PositionedDirectional(
+              end: -4,
               bottom: -4,
               child: Tooltip(
                 message: context.l10n.uploadPhoto,
@@ -73,7 +74,7 @@ class ProfileIdentity extends StatelessWidget {
               InkWell(
                 onTap: onEditName,
                 borderRadius: BorderRadius.circular(AppRadii.tag),
-                child: Text(name, style: AppTextStyles.title(color: c.ink)),
+                child: ContentText(name, style: AppTextStyles.title(color: c.ink)),
               ),
               const SizedBox(height: 2),
               InkWell(
@@ -81,6 +82,7 @@ class ProfileIdentity extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadii.tag),
                 child: Text(
                   hasUsername ? '@$username' : context.l10n.setUsername,
+                  textDirection: hasUsername ? TextDirection.ltr : null,
                   style: AppTextStyles.bodyStrong(color: c.ink)
                       .copyWith(decoration: hasUsername ? null : TextDecoration.underline, decorationColor: c.ink),
                 ),

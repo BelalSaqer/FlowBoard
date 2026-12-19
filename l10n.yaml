@@ -7,4 +7,6 @@ nullable-getter: false
 format: true
 # The generated list of Flutter's delegates, which this app doesn't use (see
 # appLocalizationsDelegates), names classes that moved to material_ui.
-header: "// ignore_for_file: deprecated_member_use"
+# The Arabic texts mark names and titles (\u2068…\u2069) so that they keep their
+# own direction inside a sentence; the analyzer warns about those characters.
+header: "// ignore_for_file: deprecated_member_use, text_direction_code_point_in_literal, text_direction_code_point_in_comment"

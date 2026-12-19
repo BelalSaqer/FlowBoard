@@ -83,7 +83,8 @@ class _BottomNavItem extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Icon(icon, size: 24, color: color),
-                  if (badge != null) Positioned(left: 14, top: -4, child: CountBadge(count: badge!, ring: true)),
+                  if (badge != null)
+                    PositionedDirectional(start: 14, top: -4, child: CountBadge(count: badge!, ring: true)),
                 ],
               ),
               const SizedBox(height: 4),

@@ -12,6 +12,7 @@ import '../providers/theme_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/ask_for_text_dialog.dart';
+import '../widgets/content_text.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/member_avatar.dart';
 import '../widgets/profile/profile_sections.dart';
@@ -155,7 +156,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: pad),
                 child: Align(
-                  alignment: Alignment.topLeft,
+                  alignment: AlignmentDirectional.topStart,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 640),
                     child: Column(
@@ -173,20 +174,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         const SizedBox(height: 32),
                         GridSectionHeader(title: context.l10n.bio),
                         const SizedBox(height: 12),
-                        TextField(
+                        ContentDirection(
                           controller: _bioController,
-                          maxLines: 3,
-                          maxLength: _maxBioLength,
-                          style: AppTextStyles.body(color: c.ink),
-                          decoration: InputDecoration(hintText: context.l10n.bioHint, counterText: ''),
-                          onChanged: (_) => setState(() {}),
-                          onSubmitted: (_) => _saveBio(me.id),
-                          onTapOutside: (_) => _saveBio(me.id),
+                          builder: (direction) => TextField(
+                            controller: _bioController,
+                            textDirection: direction,
+                            maxLines: 3,
+                            maxLength: _maxBioLength,
+                            style: AppTextStyles.body(color: c.ink),
+                            decoration: InputDecoration(hintText: context.l10n.bioHint, counterText: ''),
+                            onChanged: (_) => setState(() {}),
+                            onSubmitted: (_) => _saveBio(me.id),
+                            onTapOutside: (_) => _saveBio(me.id),
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           '${_bioController.text.length} / $_maxBioLength',
-                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.ltr,
+                          textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.left : TextAlign.right,
                           style: AppTextStyles.small(color: c.muted),
                         ),
                         const SizedBox(height: 24),
@@ -221,7 +227,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: TextButton.icon(
                             onPressed: _signOut,
                             style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
-                            icon: const Icon(Icons.logout, size: 20),
+                            // Flutter mirrors its arrows, but not this one.
+                            icon: Transform.flip(
+                              flipX: Directionality.of(context) == TextDirection.rtl,
+                              child: const Icon(Icons.logout, size: 20),
+                            ),
                             label: Text(context.l10n.signOut),
                           ),
                         ),

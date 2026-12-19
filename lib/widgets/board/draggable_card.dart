@@ -52,9 +52,9 @@ class DraggableCard extends StatelessWidget {
       return Stack(
         children: [
           TaskCardWidget(task: task, onTap: () => onOpenTask(task)),
-          Positioned(
+          PositionedDirectional(
             top: 12,
-            right: 12,
+            end: 12,
             child: IgnorePointer(
               child: Container(
                 width: 22,

@@ -63,7 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 12, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 12, 0),
                   child: Row(
                     children: [
                       Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink)),
@@ -95,7 +95,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             for (var i = 0; i < _pageCount; i++)
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
-                                margin: const EdgeInsets.only(right: 6),
+                                margin: const EdgeInsetsDirectional.only(end: 6),
                                 width: i == _page ? 24 : 8,
                                 height: 4,
                                 color: i == _page ? c.ink : c.line,
@@ -126,10 +126,7 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final title = Text(
-      this.title,
-      style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 36, letterSpacing: -0.8),
-    );
+    final title = Text(this.title, style: AppTextStyles.display(color: c.ink, fontSize: 36, letterSpacing: -0.8));
     final body = Text(this.body, style: AppTextStyles.bodyLarge(color: c.muted));
     return LayoutBuilder(
       builder: (context, box) {

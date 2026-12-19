@@ -18,6 +18,7 @@ import '../widgets/board/board_column_view.dart';
 import '../widgets/board/board_header.dart';
 import '../widgets/board/bulk_action_bar.dart';
 import '../widgets/board/csv_transfer.dart';
+import '../widgets/board/letter_shortcut.dart';
 import '../widgets/board/phone_column_tabs.dart';
 import '../widgets/board/task_drag_data.dart';
 import '../widgets/confirm_dialog.dart';
@@ -334,8 +335,8 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyN): _newTaskShortcut,
-        const SingleActivator(LogicalKeyboardKey.slash): _searchShortcut,
+        const LetterShortcut(LogicalKeyboardKey.keyN, PhysicalKeyboardKey.keyN): _newTaskShortcut,
+        const LetterShortcut(LogicalKeyboardKey.slash, PhysicalKeyboardKey.slash): _searchShortcut,
       },
       // Keys go to whatever has focus. Without this nothing here does until the
       // first Tab or text field, and N and / do nothing.

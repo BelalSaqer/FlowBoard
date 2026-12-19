@@ -12,6 +12,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/priority_colors.dart';
+import 'content_text.dart';
 import 'grid_controls.dart';
 import 'member_avatar.dart';
 
@@ -112,7 +113,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                     decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(2)),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 8, 4),
+                    padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 4),
                     child: Row(
                       children: [
                         Expanded(
@@ -142,11 +143,15 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _FieldLabel(context.l10n.taskTitle),
-                          TextField(
+                          ContentDirection(
                             controller: _titleController,
-                            autofocus: true,
-                            style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontWeight: FontWeight.w600),
-                            decoration: InputDecoration(hintText: context.l10n.taskTitleHint),
+                            builder: (direction) => TextField(
+                              controller: _titleController,
+                              textDirection: direction,
+                              autofocus: true,
+                              style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontWeight: FontWeight.w600),
+                              decoration: InputDecoration(hintText: context.l10n.taskTitleHint),
+                            ),
                           ),
                           const SizedBox(height: 18),
                           Row(
@@ -158,11 +163,15 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                               ),
                             ],
                           ),
-                          TextField(
+                          ContentDirection(
                             controller: _descriptionController,
-                            minLines: 2,
-                            maxLines: 4,
-                            style: AppTextStyles.body(color: c.ink),
+                            builder: (direction) => TextField(
+                              controller: _descriptionController,
+                              textDirection: direction,
+                              minLines: 2,
+                              maxLines: 4,
+                              style: AppTextStyles.body(color: c.ink),
+                            ),
                           ),
                           const SizedBox(height: 18),
                           _FieldLabel(context.l10n.priority),
@@ -290,7 +299,7 @@ class _AssigneeOption extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadii.button),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+            padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 12, 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

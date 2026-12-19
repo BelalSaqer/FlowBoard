@@ -5,6 +5,7 @@ import '../../domain/models/task_card.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../content_text.dart';
 import '../overdue_label.dart';
 import '../priority_tag.dart';
 
@@ -28,12 +29,7 @@ class SearchHitRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                task.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.cardTitle(color: c.ink),
-              ),
+              ContentText(task.title, maxLines: 2, style: AppTextStyles.cardTitle(color: c.ink)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 14,

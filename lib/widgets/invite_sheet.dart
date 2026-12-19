@@ -139,7 +139,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                         child: Container(
                           height: 48,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           decoration: BoxDecoration(
                             color: c.lane,
                             border: Border.all(color: c.line),
@@ -147,6 +147,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                           ),
                           child: Text(
                             inviteLink(board.id),
+                            textDirection: TextDirection.ltr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.body(color: c.ink),
@@ -181,6 +182,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                         Expanded(
                           child: TextField(
                             controller: _emailController,
+                            textDirection: TextDirection.ltr,
                             keyboardType: TextInputType.text,
                             style: AppTextStyles.body(color: c.ink),
                             decoration: InputDecoration(hintText: context.l10n.addMemberField),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
+import 'content_text.dart';
 
 /// Asks for one line of text. Null if they cancelled or left it empty.
 Future<String?> askForText(
@@ -43,11 +44,23 @@ class _AskForTextDialogState extends State<_AskForTextDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.title),
-    content: TextField(
-      controller: _controller,
-      autofocus: true,
-      decoration: InputDecoration(prefixText: widget.prefix, hintText: widget.hint),
-      onSubmitted: (_) => _save(),
+    // A prefix ("@") belongs on the left of a name in Latin letters.
+    content: Directionality(
+      textDirection: widget.prefix == null ? Directionality.of(context) : TextDirection.ltr,
+      child: ContentDirection(
+        controller: _controller,
+        builder: (direction) => TextField(
+          controller: _controller,
+          autofocus: true,
+          textDirection: direction,
+          decoration: InputDecoration(
+            prefixText: widget.prefix,
+            hintText: widget.hint,
+            hintTextDirection: Directionality.of(context),
+          ),
+          onSubmitted: (_) => _save(),
+        ),
+      ),
     ),
     actions: [
       TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),

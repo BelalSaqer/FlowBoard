@@ -18,6 +18,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await GoogleFonts.pendingFonts([
     for (final weight in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700])
       GoogleFonts.ibmPlexSans(fontWeight: weight),
+    for (final weight in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700])
+      GoogleFonts.ibmPlexSansArabic(fontWeight: weight),
     GoogleFonts.ibmPlexSansCondensed(fontWeight: FontWeight.w700),
   ]);
 

@@ -29,7 +29,7 @@ class TaskSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 8, 6),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.line)),
       ),
@@ -155,7 +155,7 @@ class _PropertyRow extends StatelessWidget {
             child: Text(label, style: AppTextStyles.body(color: c.muted)),
           ),
           Expanded(
-            child: Align(alignment: Alignment.centerLeft, child: child),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: child),
           ),
         ],
       ),
@@ -189,7 +189,7 @@ class _StatusPicker extends StatelessWidget {
       ],
       child: Container(
         height: 34,
-        padding: const EdgeInsets.only(left: 12, right: 8),
+        padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
         decoration: BoxDecoration(
           border: Border.all(color: c.lineStrong),
           borderRadius: BorderRadius.circular(AppRadii.button),

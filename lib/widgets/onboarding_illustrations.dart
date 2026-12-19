@@ -33,7 +33,7 @@ class _MiniCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             title,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.smallStrong(color: c.ink),
           ),
@@ -101,9 +101,9 @@ class CollabIllustration extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            left: 0,
-            right: 30,
+          PositionedDirectional(
+            start: 0,
+            end: 30,
             top: 34,
             child: Container(
               padding: const EdgeInsets.all(14),
@@ -123,18 +123,18 @@ class CollabIllustration extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
-            right: 0,
+          const PositionedDirectional(
+            end: 0,
             top: 6,
             child: _CursorTag(name: 'Milo', stored: StoredColors.priorityHigh),
           ),
-          const Positioned(
-            left: 16,
+          const PositionedDirectional(
+            start: 16,
             top: 118,
             child: _CursorTag(name: 'Jun', stored: StoredColors.priorityLow),
           ),
-          Positioned(
-            left: 0,
+          PositionedDirectional(
+            start: 0,
             bottom: 0,
             child: Row(
               children: [

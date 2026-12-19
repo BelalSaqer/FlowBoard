@@ -9,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
+import '../content_text.dart';
 import '../member_avatar.dart';
 import '../rich_text_content.dart';
 import 'task_properties.dart';
@@ -157,30 +158,34 @@ class TaskComposer extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            child: ContentDirection(
               controller: controller,
-              style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5),
-              textInputAction: TextInputAction.send,
-              decoration: InputDecoration(
-                hintText: context.l10n.writeComment,
-                isDense: true,
-                filled: true,
-                fillColor: c.lane,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.button),
-                  borderSide: BorderSide.none,
+              builder: (direction) => TextField(
+                controller: controller,
+                textDirection: direction,
+                style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5),
+                textInputAction: TextInputAction.send,
+                decoration: InputDecoration(
+                  hintText: context.l10n.writeComment,
+                  isDense: true,
+                  filled: true,
+                  fillColor: c.lane,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.button),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.button),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.button),
+                    borderSide: BorderSide(color: c.ink, width: 2),
+                  ),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.button),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.button),
-                  borderSide: BorderSide(color: c.ink, width: 2),
-                ),
+                onSubmitted: (_) => onSend(),
               ),
-              onSubmitted: (_) => onSend(),
             ),
           ),
           const SizedBox(width: 8),
@@ -209,7 +214,7 @@ class TaskConflictBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
       decoration: BoxDecoration(
         color: c.lane,
         border: Border.all(color: c.lineStrong),

@@ -8,6 +8,7 @@ import '../../providers/board_tasks_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
+import '../content_text.dart';
 import '../grid_controls.dart';
 import '../presence_bar.dart';
 import '../relative_time.dart';
@@ -86,12 +87,7 @@ class DesktopBoard extends StatelessWidget {
                         Flexible(
                           child: Semantics(
                             header: true,
-                            child: Text(
-                              board.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.display(color: c.ink),
-                            ),
+                            child: ContentText(board.name, maxLines: 1, style: AppTextStyles.display(color: c.ink)),
                           ),
                         ),
                         if (isViewer) ...[const SizedBox(width: 12), const _ViewOnlyTag()],
@@ -208,12 +204,7 @@ class PhoneBoardHeader extends StatelessWidget {
                     Flexible(
                       child: Semantics(
                         header: true,
-                        child: Text(
-                          board.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.appBarTitle(color: c.ink),
-                        ),
+                        child: ContentText(board.name, maxLines: 1, style: AppTextStyles.appBarTitle(color: c.ink)),
                       ),
                     ),
                     if (isViewer) ...[const SizedBox(width: 8), const _ViewOnlyTag()],

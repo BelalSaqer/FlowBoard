@@ -231,7 +231,7 @@ class _ToggleChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.button),
           child: Container(
             height: 36,
-            padding: EdgeInsets.only(left: avatar != null ? 4 : 12, right: 12),
+            padding: EdgeInsetsDirectional.only(start: avatar != null ? 4 : 12, end: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

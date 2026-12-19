@@ -27,7 +27,7 @@ class RoleBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadii.button),
       child: Container(
         height: 34,
-        padding: EdgeInsets.only(left: 12, right: editable ? 8 : 12),
+        padding: EdgeInsetsDirectional.only(start: 12, end: editable ? 8 : 12),
         decoration: BoxDecoration(
           color: isOwner ? c.ink : Colors.transparent,
           border: Border.all(color: isOwner ? c.ink : (editable ? c.lineStrong : c.line)),

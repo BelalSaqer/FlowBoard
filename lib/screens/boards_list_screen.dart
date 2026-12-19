@@ -179,7 +179,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
         padding: const EdgeInsets.only(bottom: 96),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 4, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 4, 0),
             child: Row(
               children: [
                 Expanded(

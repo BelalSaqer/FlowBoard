@@ -14,6 +14,7 @@ import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/identity_colors.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/content_text.dart';
 import '../widgets/member_role_row.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/page_header.dart';
@@ -111,7 +112,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: pad),
             child: Align(
-              alignment: Alignment.topLeft,
+              alignment: AlignmentDirectional.topStart,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
                 child: Column(
@@ -119,11 +120,15 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                   children: [
                     Text(context.l10n.boardName, style: AppTextStyles.smallStrong(color: c.ink)),
                     const SizedBox(height: 6),
-                    TextField(
+                    ContentDirection(
                       controller: _nameController,
-                      style: AppTextStyles.bodyLarge(color: c.ink),
-                      onSubmitted: (_) => _saveName(),
-                      onTapOutside: (_) => _saveName(),
+                      builder: (direction) => TextField(
+                        controller: _nameController,
+                        textDirection: direction,
+                        style: AppTextStyles.bodyLarge(color: c.ink),
+                        onSubmitted: (_) => _saveName(),
+                        onTapOutside: (_) => _saveName(),
+                      ),
                     ),
                     const SizedBox(height: 22),
                     Text(context.l10n.boardColour, style: AppTextStyles.smallStrong(color: c.ink)),
