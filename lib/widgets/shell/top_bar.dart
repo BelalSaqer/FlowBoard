@@ -14,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../grid_controls.dart';
+import '../wordmark.dart';
 import 'shell_tabs.dart';
 
 /// The desktop top bar: wordmark, destinations, search and the account menu.
@@ -53,10 +54,7 @@ class GridTopBar extends ConsumerWidget {
         children: [
           Semantics(
             header: true,
-            child: InkWell(
-              onTap: () => openShellTab(context, ShellTab.boards),
-              child: Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink)),
-            ),
+            child: InkWell(onTap: () => openShellTab(context, ShellTab.boards), child: const Wordmark()),
           ),
           const SizedBox(width: 20),
           Container(width: 1, height: 24, color: c.line),

@@ -3,6 +3,7 @@
   "@_1": {
     "description": "Shared"
   },
+  "appName": "FlowBoard",
   "cancel": "Cancel",
   "save": "Save",
   "close": "Close",

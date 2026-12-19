@@ -10,6 +10,7 @@ import '../theme/app_text_styles.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
 import '../widgets/oauth_icons.dart';
+import '../widgets/wordmark.dart';
 
 enum _SignInFailureChoice { createAccount, useGoogle, useApple }
 
@@ -118,13 +119,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!desktop) ...[
-              Row(
-                children: [
-                  Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink).copyWith(fontSize: 22)),
-                  const Spacer(),
-                  const LanguageSwitch(),
-                ],
-              ),
+              const Row(children: [Wordmark(fontSize: 22), Spacer(), LanguageSwitch()]),
               const SizedBox(height: 28),
             ],
             Text(context.l10n.signIn, style: AppTextStyles.display(color: c.ink, fontSize: 36, letterSpacing: -0.8)),
@@ -267,13 +262,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink).copyWith(fontSize: 24)),
-                    const Spacer(),
-                    const LanguageSwitch(),
-                  ],
-                ),
+                const Row(children: [Wordmark(fontSize: 24), Spacer(), LanguageSwitch()]),
                 const Spacer(),
                 Text(
                   context.l10n.signInHeadline,

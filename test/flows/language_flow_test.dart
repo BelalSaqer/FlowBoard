@@ -37,6 +37,15 @@ void main() {
     });
   }
 
+  testWidgets('the name of the app and of the browser tab follow the language', (tester) async {
+    await pumpApp(tester, size: phone);
+    String tab() => tester.widget<Title>(find.byType(Title)).title;
+    expect((tab(), find.text('FlowBoard').evaluate().length), ('FlowBoard', 1));
+    await tester.tapText('ع');
+    expect((tab(), find.text('فلوبورد').evaluate().length), ('فلوبورد', 1));
+    expect(find.textContaining('FlowBoard'), findsNothing);
+  });
+
   testWidgets('during onboarding', (tester) async {
     await pumpApp(tester, size: phone);
     navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => OnboardingScreen(onDone: () {})));

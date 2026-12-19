@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get appName => 'فلوبورد';
+
+  @override
   String get cancel => 'إلغاء';
 
   @override
@@ -260,7 +263,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا البريد الإلكتروني مسجّل بالفعل، على الأرجح عبر Google أو Apple. جرّب أحدهما أعلاه.';
 
   @override
-  String get messageGoogleAccountInUse => 'حساب Google هذا مرتبط بالفعل بحساب آخر على FlowBoard.';
+  String get messageGoogleAccountInUse => 'حساب Google هذا مرتبط بالفعل بحساب آخر على فلوبورد.';
 
   @override
   String get messageWeakPassword => 'اختر كلمة مرور من 6 أحرف على الأقل.';
@@ -395,7 +398,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get justLooking => 'تريد إلقاء نظرة فقط؟';
 
   @override
-  String get guestPitch => 'جرّب FlowBoard دون حساب، مع لوحات تجريبية تستكشفها. يمكنك تسجيل الدخول في أي وقت.';
+  String get guestPitch => 'جرّب فلوبورد دون حساب، مع لوحات تجريبية تستكشفها. يمكنك تسجيل الدخول في أي وقت.';
 
   @override
   String get continueAsGuest => 'المتابعة كضيف';

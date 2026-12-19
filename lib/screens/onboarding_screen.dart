@@ -6,6 +6,7 @@ import '../theme/app_text_styles.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
 import '../widgets/onboarding_illustrations.dart';
+import '../widgets/wordmark.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onDone;
@@ -67,7 +68,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 12, 0),
                   child: Row(
                     children: [
-                      Text('FlowBoard', style: AppTextStyles.wordmark(color: c.ink)),
+                      const Wordmark(),
                       const Spacer(),
                       const LanguageSwitch(),
                       TextButton(

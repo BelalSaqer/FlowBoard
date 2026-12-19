@@ -22,7 +22,10 @@ class TaskCardWidget extends StatelessWidget {
   final TaskCard task;
   final VoidCallback? onTap;
 
-  const TaskCardWidget({super.key, required this.task, this.onTap});
+  /// Drawn after the assignee's name, which gives it the room it needs.
+  final Widget? trailing;
+
+  const TaskCardWidget({super.key, required this.task, this.onTap, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +74,7 @@ class TaskCardWidget extends StatelessWidget {
                         style: AppTextStyles.small(color: c.muted),
                       ),
                     ),
+                    if (trailing != null) ...[const SizedBox(width: 8), trailing!],
                   ],
                 ),
                 const SizedBox(height: 10),

@@ -49,26 +49,20 @@ class DraggableCard extends StatelessWidget {
     final data = TaskDragData(taskId: task.id, fromColumn: task.column);
 
     if (selectionMode) {
-      return Stack(
-        children: [
-          TaskCardWidget(task: task, onTap: () => onOpenTask(task)),
-          PositionedDirectional(
-            top: 12,
-            end: 12,
-            child: IgnorePointer(
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: selected ? c.ink : c.card,
-                  borderRadius: BorderRadius.circular(AppRadii.tag),
-                  border: Border.all(color: selected ? c.ink : c.lineStrong, width: 1.5),
-                ),
-                child: selected ? Icon(Icons.check, size: 16, color: c.canvas) : null,
-              ),
-            ),
+      return TaskCardWidget(
+        task: task,
+        onTap: () => onOpenTask(task),
+        trailing: Container(
+          key: const ValueKey('selection-box'),
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+            color: selected ? c.ink : c.card,
+            borderRadius: BorderRadius.circular(AppRadii.tag),
+            border: Border.all(color: selected ? c.ink : c.lineStrong, width: 1.5),
           ),
-        ],
+          child: selected ? Icon(Icons.check, size: 16, color: c.canvas) : null,
+        ),
       );
     }
 

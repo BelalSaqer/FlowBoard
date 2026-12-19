@@ -68,8 +68,9 @@ class AppTextStyles {
   /// Column names and the wordmark-sized labels.
   static TextStyle column({Color? color}) => _display(fontSize: 17, height: 1.2, color: color);
 
-  /// The FlowBoard wordmark, the same in every language.
-  static TextStyle wordmark({Color? color}) => _condensed(fontSize: 21, height: 1, letterSpacing: -0.3, color: color);
+  /// The name of the app, see `Wordmark`.
+  static TextStyle wordmark({Color? color, double fontSize = 21}) =>
+      _display(fontSize: fontSize, height: 1, letterSpacing: -0.3, color: color);
 
   // ---- Plex Sans (interface) ---------------------------------------------
 

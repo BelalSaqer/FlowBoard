@@ -73,7 +73,8 @@ class FlowBoardApp extends ConsumerWidget {
     DateFormat.useNativeDigitsByDefaultFor('ar', false);
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
-      title: 'FlowBoard',
+      // The title of the browser tab.
+      onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,

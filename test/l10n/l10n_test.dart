@@ -51,6 +51,25 @@ void main() {
       }
     });
 
+    test('the app is called فلوبورد in every Arabic text', () {
+      expect(File('lib/l10n/app_ar.arb').readAsStringSync(), isNot(contains('FlowBoard')));
+    });
+
+    test('Arabic plurals choose their form by the number', () {
+      expect(
+        [
+          for (final n in [0, 1, 2, 3, 11, 100]) _unmarked(_ar.hoursAgo(n)),
+        ],
+        ['الآن', 'قبل ساعة', 'قبل ساعتين', 'قبل 3 ساعات', 'قبل 11 ساعة', 'قبل 100 ساعة'],
+      );
+      expect(
+        [
+          for (final n in [0, 1, 2, 3, 11, 100]) _ar.eventCount(n),
+        ],
+        ['لا أحداث', 'حدث واحد', 'حدثان', '3 أحداث', '11 حدثًا', '100 حدث'],
+      );
+    });
+
     test('Arabic plurals have all six forms', () {
       for (final key in _keys(ar)) {
         final text = ar[key]! as String;

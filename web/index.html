@@ -62,6 +62,11 @@
       letter-spacing: -0.3px;
       color: #111111;
     }
+    /* Letter spacing tears Arabic letters apart. */
+    :lang(ar) #splash .wordmark {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Roboto, sans-serif;
+      letter-spacing: 0;
+    }
     #splash .spinner {
       width: 24px;
       height: 24px;
@@ -81,11 +86,30 @@
     }
   </style>
   <div id="splash">
-    <img src="icons/Icon-192.png" alt="FlowBoard">
+    <img src="icons/Icon-192.png" alt="">
     <div class="wordmark">FlowBoard</div>
     <div class="spinner"></div>
   </div>
   <script>
+    // The name in the language the app is about to open in, by the rule of
+    // startLanguage in lib/domain/rules/start_language.dart. Storage can be
+    // blocked; the app then opens without it too.
+    (function () {
+      function read(get) {
+        try { return get(); } catch (e) { return null; }
+      }
+      var asked = [
+        read(function () { return new URLSearchParams(location.search).get('lang'); }),
+        read(function () { return sessionStorage.getItem('lang'); }),
+        // shared_preferences stores values as JSON.
+        read(function () { return JSON.parse(localStorage.getItem('flutter.language')); }),
+      ].filter(function (code) { return code === 'ar' || code === 'en'; })[0];
+      var device = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if ((asked || (/^ar([-_]|$)/i.test(device) ? 'ar' : 'en')) !== 'ar') return;
+      document.documentElement.lang = 'ar';
+      document.title = 'فلوبورد';
+      document.querySelector('#splash .wordmark').textContent = 'فلوبورد';
+    })();
     window.addEventListener('flutter-first-frame', function () {
       var el = document.getElementById('splash');
       if (el) el.remove();

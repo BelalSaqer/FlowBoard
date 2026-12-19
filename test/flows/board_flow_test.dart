@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
+import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/providers/subtask_suggestions_provider.dart';
 import 'package:flowboard/widgets/board/draggable_card.dart';
 import 'package:flowboard/widgets/search/search_filter_panel.dart';
@@ -166,6 +168,27 @@ void main() {
     expect(find.byTooltip('Change status'), findsNothing);
     expect(find.text('Send'), findsNothing);
   });
+
+  for (final language in AppLanguage.values) {
+    testWidgets('the box of a card to select is beside the name, in ${language.ownName}', (tester) async {
+      final l10n = lookupAppLocalizations(Locale(language.code));
+      final db = await launchBoard();
+      const long = {'name': 'Alexandria Montgomery-Featherstonehaugh the Third'};
+      await db.doc('boards/launch/tasks/t1').update({
+        'assignee': {...aliceMap, ...long},
+      });
+      await pumpApp(tester, size: phone, signedInAs: alice, firestore: db, language: language);
+      await tester.tapText('Launch');
+      await tester.tapOn(find.byTooltip(l10n.boardMenu));
+      await tester.tapText(l10n.selectTasks);
+      final box = tester.getRect(find.byKey(const ValueKey('selection-box')));
+      final name = tester.getRect(find.text(long['name']!));
+      expect(box.overlaps(name), isFalse);
+      await tester.tapAt(box.center);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.check), findsOneWidget);
+    });
+  }
 
   testWidgets('select cards and move them together', (tester) async {
     final db = await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());

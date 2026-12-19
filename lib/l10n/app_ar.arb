@@ -3,6 +3,7 @@
   "@_1": {
     "description": "Shared"
   },
+  "appName": "فلوبورد",
   "cancel": "إلغاء",
   "save": "حفظ",
   "close": "إغلاق",
@@ -89,7 +90,7 @@
   "messageEmailInUse": "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
   "messageEmailTakenSignIn": "هذا البريد الإلكتروني مسجّل بالفعل. سجّل الدخول به، أو استخدم Google أو Apple أعلاه.",
   "messageEmailTakenTryProvider": "هذا البريد الإلكتروني مسجّل بالفعل، على الأرجح عبر Google أو Apple. جرّب أحدهما أعلاه.",
-  "messageGoogleAccountInUse": "حساب Google هذا مرتبط بالفعل بحساب آخر على FlowBoard.",
+  "messageGoogleAccountInUse": "حساب Google هذا مرتبط بالفعل بحساب آخر على فلوبورد.",
   "messageWeakPassword": "اختر كلمة مرور من 6 أحرف على الأقل.",
   "messageTooManyAttempts": "محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مجددًا.",
   "messageSignInCancelled": "أُلغي تسجيل الدخول.",
@@ -130,7 +131,7 @@
   "hidePassword": "إخفاء كلمة المرور",
   "showPassword": "إظهار كلمة المرور",
   "justLooking": "تريد إلقاء نظرة فقط؟",
-  "guestPitch": "جرّب FlowBoard دون حساب، مع لوحات تجريبية تستكشفها. يمكنك تسجيل الدخول في أي وقت.",
+  "guestPitch": "جرّب فلوبورد دون حساب، مع لوحات تجريبية تستكشفها. يمكنك تسجيل الدخول في أي وقت.",
   "continueAsGuest": "المتابعة كضيف",
   "noAccount": "ليس لديك حساب؟ ",
   "createOne": "إنشاء حساب",
