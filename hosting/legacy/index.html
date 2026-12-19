@@ -1,4 +1,8 @@
 <!DOCTYPE html>
-<!-- Never served: firebase.json redirects every path on this site to the app. A deploy needs a folder. -->
-<meta http-equiv="refresh" content="0; url=https://flowboard-app.web.app/">
+<!-- A spare: firebase.json redirects every path on this site to the app, and a deploy needs a folder. -->
+<meta charset="utf-8">
+<title>FlowBoard</title>
+<!-- With the query, which can ask for a language (?lang=ar). -->
+<script>location.replace('https://flowboard-app.web.app/' + location.search);</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://flowboard-app.web.app/"></noscript>
 <a href="https://flowboard-app.web.app/">FlowBoard has moved to flowboard-app.web.app</a>

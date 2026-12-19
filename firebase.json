@@ -34,6 +34,11 @@
       "public": "hosting/legacy",
       "redirects": [
         {
+          "regex": "^/$",
+          "destination": "https://flowboard-app.web.app/",
+          "type": 301
+        },
+        {
           "source": "/:path*",
           "destination": "https://flowboard-app.web.app/:path",
           "type": 301
