@@ -12,10 +12,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
   GoogleFonts.config.allowRuntimeFetching = false;
   await GoogleFonts.pendingFonts([
-    for (final weight in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700])
+    for (final weight in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700]) ...[
       GoogleFonts.ibmPlexSans(fontWeight: weight),
-    for (final weight in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700])
       GoogleFonts.ibmPlexSansArabic(fontWeight: weight),
+    ],
   ]);
 
   // The condensed font and the icons, which Flutter loads by itself in the app.

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// FlowBoard type, direction "Grid".
 ///
 /// IBM Plex Sans Condensed 700 for titles and column names; IBM Plex Sans
-/// 400/600 for everything else. In Arabic all of it is IBM Plex Sans Arabic,
+/// 400 to 700 for everything else. In Arabic all of it is IBM Plex Sans Arabic,
 /// which has no condensed width. Sentence case everywhere: no uppercase
 /// micro-labels and no letter-spaced monospace.
 class AppTextStyles {
@@ -18,6 +18,10 @@ class AppTextStyles {
   /// Plex Sans, or its Arabic sibling, over [base].
   static TextStyle plex(TextStyle? base) =>
       arabic ? GoogleFonts.ibmPlexSansArabic(textStyle: base) : GoogleFonts.ibmPlexSans(textStyle: base);
+
+  /// [base] with every role in [plex].
+  static TextTheme plexTheme(TextTheme base) =>
+      arabic ? GoogleFonts.ibmPlexSansArabicTextTheme(base) : GoogleFonts.ibmPlexSansTextTheme(base);
 
   static TextStyle _display({required double fontSize, double? height, double? letterSpacing, Color? color}) => arabic
       // Arabic letters are joined, so any letter spacing tears or squeezes
