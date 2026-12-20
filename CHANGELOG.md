@@ -1,17 +1,27 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (December 2026)
 
-- The app's fonts come with it instead of being downloaded from Google, and the
-  web version waits for them, so it asks Google for none when it starts.
-- Updated to Riverpod 3, google_fonts 9 and the newest Firebase packages. On iOS
-  that needs version 15.
-- Signing out in one browser tab now leads to the sign-in screen in the others,
-  whatever screen is open there.
-- When signing out fails, your boards come back instead of loading forever.
+Mostly an update of what is underneath. The app looks the same.
+
+### Changed
 - Links to the app show a title, a text and a picture.
 - The icon on Android and iOS is the app's black mark.
+- The fonts come with the app. The web version no longer asks Google for any
+  when it starts.
+
+### Fixed
+- Signing out in one browser tab leads to the sign-in screen in the others,
+  whatever screen is open there.
+- When signing out fails, your boards come back instead of loading forever.
+
+### Structure
+- Riverpod 3, google_fonts 9 and the newest Firebase packages. On iOS that needs
+  version 15.
+
+### Tooling
 - Demo boards: due dates count from the day of the reset.
+- The demo boards are reset every Friday by a GitHub workflow.
 
 ## 2.1.0 (December 2026)
 
