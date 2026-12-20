@@ -5,6 +5,7 @@
 - Links to the app show a title, a text and a picture.
 - The icon on Android and iOS is the app's black mark.
 - Demo boards: due dates count from the day of the reset.
+- The app's fonts come with it instead of being downloaded from Google.
 
 ## 2.1.0 (December 2026)
 

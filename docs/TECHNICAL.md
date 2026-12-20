@@ -312,6 +312,12 @@ IBM Plex Sans has no Arabic letters, so in Arabic every style uses IBM Plex Sans
 Arabic, without letter spacing, which would pull joined letters apart, and with
 more line height in titles.
 
+The fonts are in `assets/fonts`, and `google_fonts` may not download any. It picks
+the file for a weight by its name, so a weight the app doesn't use yet needs its
+file there first. The condensed one is a font family in `pubspec.yaml`, because
+`google_fonts` 7 dropped it. On the web, Flutter itself still gets its fallback
+fonts (Roboto, Noto) from Google, for letters no loaded font has.
+
 Priority never depends on colour: P1 High is filled, P2 Medium has an ink
 outline, P3 Low a grey one, and each shows its code and word.
 

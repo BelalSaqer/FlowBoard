@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,8 @@ void main() async {
   final asked = captureVisitLanguage();
   WidgetsFlutterBinding.ensureInitialized();
   configureUrlStrategy();
+  // Every font is in assets/fonts.
+  GoogleFonts.config.allowRuntimeFetching = false;
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final language = await languageToStartIn(DevicePreferencesRepository(), asked);
   setPageLanguage(language.code);

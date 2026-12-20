@@ -26,7 +26,8 @@ class AppTextStyles {
       : _condensed(fontSize: fontSize, height: height, letterSpacing: letterSpacing, color: color);
 
   static TextStyle _condensed({required double fontSize, double? height, double? letterSpacing, Color? color}) =>
-      GoogleFonts.ibmPlexSansCondensed(
+      TextStyle(
+        fontFamily: 'IBM Plex Sans Condensed',
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
         height: height,

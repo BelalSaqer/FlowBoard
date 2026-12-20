@@ -47,3 +47,12 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  # google_fonts finds its fonts here by file name. It no longer has the
+  # condensed one, so that is a font family of its own.
+  assets:
+    - assets/fonts/
+  fonts:
+    - family: IBM Plex Sans Condensed
+      fonts:
+        - asset: assets/fonts/IBMPlexSansCondensed-Bold.ttf
+          weight: 700
