@@ -37,3 +37,18 @@ others are due over the next month. Run it again when they have passed.
 
 The demo data itself is in `seed.json`. The tests open the app with it, so they
 notice when it stops fitting.
+
+## Runs automatically
+
+The workflow [Demo reset](../../.github/workflows/demo-reset.yml) resets the
+boards every Friday at 00:00 UTC (03:00 in Riyadh). GitHub may start it late.
+
+To run it by hand: **Actions** tab → **Demo reset** → **Run workflow**. Leave
+**apply** off for a dry run; turn it on to make the changes.
+
+It signs in with the repository secret `DEMO_RESET_KEY`: the whole JSON key of a
+service account that has only the role **Cloud Datastore User**. The log of a
+run is public, and names the boards' tasks and members.
+
+GitHub pauses scheduled workflows after 60 days without commits. The Actions tab
+then has a button to turn this one on again.

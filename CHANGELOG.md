@@ -5,6 +5,7 @@
 - Links to the app show a title, a text and a picture.
 - The icon on Android and iOS is the app's black mark.
 - Demo boards: due dates count from the day of the reset.
+- The demo boards are reset every Friday by a GitHub workflow.
 
 ## 2.1.0 (December 2026)
 

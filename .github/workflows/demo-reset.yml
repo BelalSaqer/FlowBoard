@@ -1,0 +1,64 @@
+name: Demo reset
+
+# Puts the shared demo boards back to the demo data. See tool/demo-reset/README.md.
+on:
+  schedule:
+    - cron: '0 0 * * 5' # Friday 00:00 UTC, 03:00 in Riyadh
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Make the changes. Off is a dry run, which only prints them.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Two resets never overlap: a second one waits for the first.
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    name: Reset the demo boards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tool/demo-reset
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tool/demo-reset/package-lock.json
+      - run: npm ci
+      - name: Write the key to a file
+        env:
+          DEMO_RESET_KEY: ${{ secrets.DEMO_RESET_KEY }}
+        run: |
+          if [ -z "$DEMO_RESET_KEY" ]; then
+            echo '::error::The secret DEMO_RESET_KEY is not set'
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$DEMO_RESET_KEY" > "$RUNNER_TEMP/key.json"
+      - name: Reset
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/key.json
+          # The script also takes other projects. This workflow never does.
+          FLOWBOARD_PROJECT: flowboard-app-7539
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          if [ "$APPLY" = true ]; then
+            node reset-demo.js --apply
+          else
+            node reset-demo.js
+          fi
+      - name: Delete the key
+        if: always()
+        # Not in tool/demo-reset: that folder is missing if the checkout failed.
+        working-directory: ${{ runner.temp }}
+        run: rm -f key.json
