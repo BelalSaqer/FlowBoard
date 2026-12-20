@@ -25,7 +25,7 @@ class BoardTaskRef {
 /// the cost of one live listener per board while this is being watched —
 /// a fine trade for the handful of boards a typical member is on.
 final myTasksProvider = Provider.autoDispose<List<BoardTaskRef>>((ref) {
-  final boards = ref.watch(boardsProvider);
+  final boards = ref.watch(boardsProvider).boards;
   final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
   if (myId == null) return const [];
 

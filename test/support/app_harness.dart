@@ -45,7 +45,7 @@ class AppUnderTest {
     await settle();
   }
 
-  List<Board> get boards => container.read(boardsProvider);
+  List<Board> get boards => container.read(boardsProvider).boards;
   BoardActions get boardActions => container.read(boardActionsProvider);
   BoardMembers get members => container.read(boardMembersProvider);
 

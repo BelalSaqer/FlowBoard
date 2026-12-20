@@ -109,7 +109,7 @@ widget that only starts an action doesn't rebuild when the list changes.
 | `authStateProvider` | The signed-in account, or null |
 | `currentMemberProvider` | Their profile as a `Member`; null once signing out starts, which stops every listener |
 | `sessionProvider`, `signInProvider` | Signing out and account changes; the sign-in form |
-| `boardsProvider`, `boardProvider(id)` | The live boards list; one board of it |
+| `boardsProvider`, `boardProvider(id)` | The live boards list, and whether all of it has arrived; one board of it |
 | `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join |
 | `boardTasksProvider(boardId)` | The live tasks of a board, by column |
 | `taskActionsProvider(boardId)`, `bulkTaskActionsProvider(boardId)` | Changes to one task; to a selection, and CSV import |

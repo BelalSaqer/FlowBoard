@@ -53,8 +53,8 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final desktop = AppBreakpoints.isDesktop(context);
-    final boards = ref.watch(boardsProvider);
-    final loading = boards.isEmpty && !ref.watch(boardsProvider.notifier).isLoaded;
+    final (:boards, :loaded) = ref.watch(boardsProvider);
+    final loading = boards.isEmpty && !loaded;
     final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final shared = sharedBoards(boards, myId: myId);
     final visible = (_filter == _BoardsFilter.shared ? shared : boards).where(_matches).toList();

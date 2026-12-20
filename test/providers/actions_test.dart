@@ -116,14 +116,14 @@ void main() {
         boards.mine.add([_board('mine')]);
         boards.demo.add([_board('demo')]);
         await settle();
-        expect({for (final b in container.read(boardsProvider)) b.id}, isGuest ? {'mine', 'demo'} : {'mine'});
+        expect({for (final b in container.read(boardsProvider).boards) b.id}, isGuest ? {'mine', 'demo'} : {'mine'});
       });
     }
 
     test('an empty list means no boards only once everything has arrived', () async {
       auth.user = const AuthUser(uid: 'ada', isAnonymous: true);
       final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
-      bool loaded() => container.read(boardsProvider.notifier).isLoaded;
+      bool loaded() => container.read(boardsProvider).loaded;
       await settle();
       container.read(boardsProvider);
       expect(loaded(), isFalse);
@@ -145,7 +145,7 @@ void main() {
       boards.mine.add([_board('mine')]);
       tasks.tasks.add([_task('x', 1)]);
       await settle();
-      expect(container.read(boardsProvider), hasLength(1));
+      expect(container.read(boardsProvider).boards, hasLength(1));
       expect(lastOrder(), isNotNull);
 
       member.forget();
@@ -155,8 +155,8 @@ void main() {
 
       member.state = const AsyncData(_bob);
       await settle();
-      expect(container.read(boardsProvider), isEmpty);
-      expect(container.read(boardsProvider.notifier).isLoaded, isFalse);
+      expect(container.read(boardsProvider).boards, isEmpty);
+      expect(container.read(boardsProvider).loaded, isFalse);
       expect(lastOrder(), isNull);
       expect(boards.mine.hasListener, isTrue);
     });
