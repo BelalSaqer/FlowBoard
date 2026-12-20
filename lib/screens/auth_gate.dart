@@ -50,9 +50,7 @@ class _ProfileGate extends ConsumerWidget {
       data: (m) {
         final joinBoardId = takeInitialJoinBoardId();
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (ref.read(currentMemberStateProvider) != m) {
-            ref.read(currentMemberStateProvider.notifier).remember(m);
-          }
+          ref.read(currentMemberStateProvider.notifier).remember(m);
           if (joinBoardId != null) {
             await _handleJoinLink(ref, joinBoardId);
           }
