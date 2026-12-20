@@ -32,6 +32,8 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final language = await languageToStartIn(DevicePreferencesRepository(), asked);
   setPageLanguage(language.code);
+  AppTextStyles.arabic = language == AppLanguage.arabic;
+  await AppTextStyles.loadFonts();
   runApp(
     ProviderScope(
       retry: neverRetry,

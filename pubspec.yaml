@@ -56,3 +56,8 @@ flutter:
       fonts:
         - asset: assets/fonts/IBMPlexSansCondensed-Bold.ttf
           weight: 700
+    # Flutter web downloads Roboto from Google unless the app has a font of that
+    # name. Nothing is set in it: this is only a fallback.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/IBMPlexSans-Regular.ttf

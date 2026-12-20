@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flowboard/theme/app_theme.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +32,14 @@ void main() {
       }
     });
   }
+
+  test('Roboto is one of our own fonts, or Flutter web downloads it', () async {
+    final families = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List<Object?>;
+    final roboto = families.cast<Map<String, Object?>>().singleWhere((f) => f['family'] == 'Roboto');
+    expect(roboto['fonts'], [
+      {'asset': 'assets/fonts/IBMPlexSans-Regular.ttf'},
+    ]);
+  });
 
   test('English titles use the condensed font, a family of its own', () async {
     expect(AppTextStyles.display().fontFamily, 'IBM Plex Sans Condensed');

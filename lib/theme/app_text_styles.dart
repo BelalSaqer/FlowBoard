@@ -10,10 +10,24 @@ import 'package:material_ui/material_ui.dart';
 class AppTextStyles {
   AppTextStyles._();
 
-  /// Whether the interface is in Arabic. Set by `FlowBoardApp` before it builds
-  /// the theme. Everything that shows text also depends on the theme, so it is
-  /// rebuilt when this changes.
+  /// Whether the interface is in Arabic. Set at the start, and by `FlowBoardApp`
+  /// before it builds the theme. Everything that shows text also depends on the
+  /// theme, so it is rebuilt when this changes.
   static bool arabic = false;
+
+  /// Loads the fonts of the first screen. On the web, Flutter downloads a
+  /// fallback font from Google for letters drawn before theirs is there. A font
+  /// that can't be loaded doesn't stop the app; `google_fonts` logs it.
+  static Future<void> loadFonts() async {
+    try {
+      await GoogleFonts.pendingFonts([body(), cardTitle(), badge(), arabicLetter()]);
+    } on Object {
+      return;
+    }
+  }
+
+  /// The "ع" that switches to Arabic, in the English interface too.
+  static TextStyle arabicLetter() => GoogleFonts.ibmPlexSansArabic(textStyle: bodyStrong(), fontSize: 18);
 
   /// Plex Sans, or its Arabic sibling, over [base].
   static TextStyle plex(TextStyle? base) =>

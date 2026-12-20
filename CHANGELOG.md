@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The app's fonts come with it instead of being downloaded from Google.
+- The app's fonts come with it instead of being downloaded from Google, and the
+  web version waits for them, so it asks Google for none when it starts.
 - Updated to Riverpod 3, google_fonts 9 and the newest Firebase packages. On iOS
   that needs version 15.
 - Signing out in one browser tab now leads to the sign-in screen in the others,

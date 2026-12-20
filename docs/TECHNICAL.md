@@ -316,8 +316,18 @@ more line height in titles.
 The fonts are in `assets/fonts`, and `google_fonts` may not download any. It picks
 the file for a weight by its name, so a weight the app doesn't use yet needs its
 file there first. The condensed one is a font family in `pubspec.yaml`, because
-`google_fonts` 7 dropped it. On the web, Flutter itself still gets its fallback
-fonts (Roboto, Noto) from Google, for letters no loaded font has.
+`google_fonts` 7 dropped it.
+
+On the web, Flutter itself downloads fallback fonts from Google. Two things keep
+it from doing so at the start:
+
+- The family `Roboto` in `pubspec.yaml` is our own Plex Sans. Without a family of
+  that name, Flutter downloads the real one.
+- `main` waits for the fonts of the start language (`AppTextStyles.loadFonts`).
+  Letters drawn before their font is loaded make Flutter download a Noto font.
+
+Noto fonts still come from Google for emoji and for scripts Plex doesn't have,
+and may come once for Arabic after a switch of language.
 
 Priority never depends on colour: P1 High is filled, P2 Medium has an ink
 outline, P3 Low a grey one, and each shows its code and word.
