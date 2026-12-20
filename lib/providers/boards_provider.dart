@@ -27,7 +27,7 @@ class BoardsNotifier extends Notifier<List<Board>> {
     _mine = null;
     _demo = null;
     final boards = ref.watch(boardRepositoryProvider);
-    final uid = ref.watch(currentMemberStateProvider.select((me) => me?.id));
+    final uid = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isGuest = ref.watch(authStateProvider.select((user) => user.value?.isAnonymous ?? false));
     if (uid == null) return const [];
     _listen(boards.watchMemberBoards(uid), MessageCode.lostBoards, (list) => _mine = list);

@@ -89,7 +89,7 @@ void main() {
         presenceRepositoryProvider.overrideWithValue(presence),
         profileRepositoryProvider.overrideWithValue(profiles),
         subtaskSuggesterProvider.overrideWithValue(suggester),
-        currentMemberStateProvider.overrideWithBuild((_, _) => me),
+        currentMemberProvider.overrideWithBuild((_, _) => me),
       ],
     );
     addTearDown(container.dispose);
@@ -139,7 +139,7 @@ void main() {
       final container = signedInAs(_ada)
         ..listen(boardsProvider, (_, _) {})
         ..listen(boardTasksProvider('b'), (_, _) {});
-      final member = container.read(currentMemberStateProvider.notifier);
+      final member = container.read(currentMemberProvider.notifier);
       double? lastOrder() => container.read(boardTasksProvider('b').notifier).lastOrder(BoardColumnId.todo);
       await settle();
       boards.mine.add([_board('mine')]);
@@ -153,7 +153,7 @@ void main() {
       expect(boards.mine.hasListener, isFalse);
       expect(tasks.tasks.hasListener, isFalse);
 
-      member.remember(_bob);
+      member.state = const AsyncData(_bob);
       await settle();
       expect(container.read(boardsProvider), isEmpty);
       expect(container.read(boardsProvider.notifier).isLoaded, isFalse);

@@ -30,7 +30,7 @@ void main() {
   });
 
   /// Listens as `AuthGate` does: a provider nobody listens to is paused.
-  Future<Member> signedIn() {
+  Future<Member?> signedIn() {
     container.listen(currentMemberProvider, (_, _) {});
     return container.read(currentMemberProvider.future);
   }
@@ -44,7 +44,7 @@ void main() {
 
   test('a new account keeps its name', () async {
     auth.user = const AuthUser(uid: 'u1', email: 'ada@example.com', displayName: 'Ada Lovelace');
-    final ada = await signedIn();
+    final ada = (await signedIn())!;
     expect((ada.name, ada.initials), ('Ada Lovelace', 'AL'));
     expect(StoredColors.avatarPalette, contains(ada.color));
     expect(profiles.calls, ['create Ada Lovelace (ada@example.com)']);
@@ -52,7 +52,7 @@ void main() {
 
   test('a new account without a name is called Member', () async {
     auth.user = const AuthUser(uid: 'u2', email: 'x@example.com', displayName: ' ');
-    expect((await signedIn()).name, 'Member');
+    expect((await signedIn())!.name, 'Member');
   });
 
   test('someone who has been here before keeps their profile', () async {
@@ -72,14 +72,19 @@ void main() {
     expect(profiles.fetches, 1);
   });
 
-  test('signing out stops the listeners first', () async {
-    container
-        .read(currentMemberStateProvider.notifier)
-        .remember(const Member(id: 'u1', name: 'Ada', initials: 'AD', color: StoredColors.success));
+  test('signing out forgets the person first, and remembers who is leaving', () async {
+    auth.user = const AuthUser(uid: 'u1', displayName: 'Ada');
+    final ada = await signedIn();
     final signedOut = container.read(sessionProvider).signOut();
-    expect(container.read(currentMemberStateProvider), isNull);
+    expect(container.read(currentMemberProvider), const AsyncData<Member?>(null));
+    expect(container.read(currentMemberProvider.notifier).leaving, ada);
     await signedOut;
     expect(auth.calls, ['sign out']);
+
+    auth.users.add(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(await container.read(currentMemberProvider.future), isNull);
+    expect(container.read(currentMemberProvider.notifier).leaving, isNull);
   });
 
   test('profile actions: initials follow the name, and the stored username is returned', () async {

@@ -104,7 +104,7 @@ void main() {
         overrides: [
           firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'joiner'))),
           firestoreProvider.overrideWithValue(db),
-          currentMemberStateProvider.overrideWithBuild((_, _) => joiner),
+          currentMemberProvider.overrideWithBuild((_, _) => joiner),
         ],
         child: const MaterialApp(localizationsDelegates: appLocalizationsDelegates, home: BoardsListScreen()),
       ),

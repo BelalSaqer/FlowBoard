@@ -27,7 +27,7 @@ rebuild when the list changes.
 - A notifier is kept when its provider runs again, for example for another
   account. `build` has to reset every field, or data of the last account stays.
 - What a covered screen watches is paused until it is visible again. Something
-  that must go on is in a `ref.listen`, as in `AuthGate`, or has its own timer
-  or subscription, as presence does.
+  that must go on is in a `ref.listen`, as the end of a session is in
+  `AuthGate`, or has its own timer or subscription, as presence does.
 - `autoDispose` can end a provider while an action is still running. Code that
   continues after an `await` reads what it needs before it.

@@ -96,7 +96,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
     final c = AppColors.of(context);
     final pad = shellPagePadding(context);
     final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
-    final myId = ref.watch(currentMemberStateProvider)?.id;
+    final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isOwner = myId != null && myId == board.ownerId;
     return AppShell(
       active: ShellTab.boards,

@@ -51,7 +51,7 @@ final presenceProvider = NotifierProvider.autoDispose.family<PresenceNotifier, L
 /// Says "still here" on a board for as long as something watches this, and
 /// removes the entry after. The board screen watches it.
 final presenceHeartbeatProvider = Provider.autoDispose.family<void, String>((ref, boardId) {
-  final me = ref.watch(currentMemberStateProvider);
+  final me = ref.watch(currentMemberProvider.select((me) => me.value));
   if (me == null) return;
   final presence = ref.watch(presenceRepositoryProvider);
 

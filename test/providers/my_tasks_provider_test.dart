@@ -25,7 +25,7 @@ void main() {
       overrides: [
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice'))),
-        currentMemberStateProvider.overrideWithBuild((_, _) => _alice),
+        currentMemberProvider.overrideWithBuild((_, _) => _alice),
       ],
     );
     addTearDown(container.dispose);
@@ -63,7 +63,7 @@ void main() {
       overrides: [
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice'))),
-        currentMemberStateProvider.overrideWithBuild((_, _) => _alice),
+        currentMemberProvider.overrideWithBuild((_, _) => _alice),
       ],
     );
     addTearDown(container.dispose);

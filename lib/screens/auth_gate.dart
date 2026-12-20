@@ -24,6 +24,13 @@ class AuthGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
+    // The session can also end elsewhere, for example in another tab. Screens
+    // above this one would hide the sign-in screen.
+    ref.listen(authStateProvider, (before, now) {
+      if (before?.value != null && now is AsyncData && now.value == null) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
+    });
 
     return authState.when(
       data: (user) => user == null ? const SignInScreen() : const _ProfileGate(),
@@ -39,22 +46,14 @@ class _ProfileGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final member = ref.watch(currentMemberProvider);
-    // A new name or colour, chosen on the profile screen. That screen covers
-    // this one, and Riverpod pauses the `watch` of a covered screen, but not
-    // its `listen`.
-    ref.listen(currentMemberProvider, (_, next) {
-      if (next case AsyncData(:final value)) ref.read(currentMemberStateProvider.notifier).remember(value);
-    });
 
     return member.when(
-      data: (m) {
-        final joinBoardId = takeInitialJoinBoardId();
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          ref.read(currentMemberStateProvider.notifier).remember(m);
-          if (joinBoardId != null) {
-            await _handleJoinLink(ref, joinBoardId);
-          }
-        });
+      data: (me) {
+        // Null while they are signing out. The boards screen stays until then.
+        final joinBoardId = me == null ? null : takeInitialJoinBoardId();
+        if (joinBoardId != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _handleJoinLink(ref, joinBoardId));
+        }
         return const BoardsListScreen();
       },
       loading: () => const SplashScreen(),

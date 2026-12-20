@@ -196,7 +196,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
   }
 
   void _openNewTask(BoardColumnId column) {
-    final me = ref.read(currentMemberStateProvider);
+    final me = ref.read(currentMemberProvider).value;
     if (me == null) return;
     final board = _board;
     if (board.roleOf(me.id) == 'viewer') return;
@@ -259,7 +259,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final presence = ref.watch(presenceProvider(widget.board.id));
     final total = tasksByColumn.values.fold<int>(0, (a, l) => a + l.length);
     final isEmpty = total == 0;
-    final myId = ref.watch(currentMemberStateProvider)?.id;
+    final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isViewer = myId != null && board.roleOf(myId) == 'viewer';
     final isDesktop = AppBreakpoints.isDesktop(context);
 

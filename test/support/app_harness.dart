@@ -32,7 +32,7 @@ class AppUnderTest {
         overrides: [
           firestoreProvider.overrideWithValue(db),
           firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: me.id))),
-          currentMemberStateProvider.overrideWithBuild((_, _) => me),
+          currentMemberProvider.overrideWithBuild((_, _) => me),
         ],
       ) {
     addTearDown(container.dispose);

@@ -27,7 +27,7 @@ class BoardTasksNotifier extends Notifier<BoardTasksState> {
   BoardTasksState build() {
     // The notifier outlives a change of account. What it holds must not.
     _docs = const [];
-    final signedIn = ref.watch(currentMemberStateProvider.select((me) => me?.id)) != null;
+    final signedIn = ref.watch(currentMemberProvider.select((me) => me.value?.id)) != null;
     if (signedIn) {
       final failures = ref.watch(failureProvider.notifier);
       final subscription = ref.watch(taskRepositoryProvider).watchTasks(boardId).listen(

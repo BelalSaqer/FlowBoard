@@ -212,7 +212,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
 
     final task = taskDoc.task;
     final board = ref.watch(boardProvider(widget.boardId));
-    final myId = ref.watch(currentMemberStateProvider)?.id;
+    final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final canEdit = board == null || myId == null || board.roleOf(myId) != 'viewer';
 
     if (!_baselineCaptured) {

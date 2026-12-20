@@ -71,7 +71,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
     // Watch the live board so a newly added member shows up immediately
     // without needing to reopen the sheet.
     final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
-    final myId = ref.watch(currentMemberStateProvider)?.id;
+    final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isOwner = myId == board.ownerId;
     // Adding someone gives them a role, and the rules leave roles to the owner.
     // Everyone else shares the link. Guests on a demo board, who aren't members

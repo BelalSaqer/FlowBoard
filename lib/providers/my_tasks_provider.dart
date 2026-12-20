@@ -26,7 +26,7 @@ class BoardTaskRef {
 /// a fine trade for the handful of boards a typical member is on.
 final myTasksProvider = Provider.autoDispose<List<BoardTaskRef>>((ref) {
   final boards = ref.watch(boardsProvider);
-  final myId = ref.watch(currentMemberStateProvider)?.id;
+  final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
   if (myId == null) return const [];
 
   final refs = <BoardTaskRef>[];

@@ -166,6 +166,6 @@ final taskActionsProvider = Provider.autoDispose.family<TaskActions, String>(
     comments: ref.watch(commentRepositoryProvider),
     notifications: ref.watch(notificationRepositoryProvider),
     profiles: ref.watch(profileRepositoryProvider),
-    me: ref.watch(currentMemberStateProvider),
+    me: ref.watch(currentMemberProvider.select((me) => me.value)),
   ),
 );

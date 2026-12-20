@@ -164,7 +164,7 @@ class _UserMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = AppColors.of(context);
-    final me = ref.watch(currentMemberStateProvider);
+    final me = ref.watch(currentMemberProvider.select((me) => me.value));
     final mode = ref.watch(themeModeProvider);
     final language = ref.watch(languageProvider);
     PopupMenuItem<String> choice(String value, String label, {required bool chosen}) => PopupMenuItem(

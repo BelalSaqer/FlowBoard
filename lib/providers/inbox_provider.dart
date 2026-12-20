@@ -19,7 +19,7 @@ class InboxLimitNotifier extends Notifier<int> {
 }
 
 final _myIdProvider = Provider.autoDispose<String?>(
-  (ref) => ref.watch(currentMemberStateProvider.select((me) => me?.id)),
+  (ref) => ref.watch(currentMemberProvider.select((me) => me.value?.id)),
 );
 
 /// The newest notifications, up to [inboxLimitProvider].

@@ -12,19 +12,37 @@ import '../domain/stored_colors.dart';
 /// sign-in screen and the app.
 final authStateProvider = StreamProvider<AuthUser?>((ref) => ref.watch(authRepositoryProvider).watchUser());
 
-/// The signed-in person as a [Member]. Creates their profile the first time.
-final currentMemberProvider = FutureProvider<Member>((ref) async {
-  final profiles = ref.watch(profileRepositoryProvider);
-  final user = await ref.watch(authStateProvider.future);
-  if (user == null) throw StateError('currentMemberProvider read while signed out');
+/// The signed-in person as a [Member], or null: signed out, or signing out.
+/// Creates their profile the first time. Everything live depends on this, so
+/// clearing it stops every listener.
+final currentMemberProvider = AsyncNotifierProvider<CurrentMemberNotifier, Member?>(CurrentMemberNotifier.new);
 
-  final existing = await profiles.fetchMember(user.uid, email: user.email);
-  if (existing != null) return existing;
+class CurrentMemberNotifier extends AsyncNotifier<Member?> {
+  Member? _leaving;
 
-  final member = user.isAnonymous ? _guest(user) : _accountHolder(user);
-  await profiles.createProfile(member, email: user.email);
-  return member;
-});
+  /// Who is signing out. The profile screen shows them until they have.
+  Member? get leaving => _leaving;
+
+  @override
+  Future<Member?> build() async {
+    _leaving = null;
+    final profiles = ref.watch(profileRepositoryProvider);
+    final user = await ref.watch(authStateProvider.future);
+    if (user == null) return null;
+
+    final existing = await profiles.fetchMember(user.uid, email: user.email);
+    if (existing != null) return existing;
+
+    final member = user.isAnonymous ? _guest(user) : _accountHolder(user);
+    await profiles.createProfile(member, email: user.email);
+    return member;
+  }
+
+  void forget() {
+    _leaving = state.value ?? _leaving;
+    state = const AsyncData(null);
+  }
+}
 
 /// Every guest is the same demo person.
 Member _guest(AuthUser user) =>
@@ -39,20 +57,6 @@ Member _accountHolder(AuthUser user) {
     initials: initialsFor(name),
     color: StoredColors.avatarPalette[user.uid.hashCode.abs() % StoredColors.avatarPalette.length],
   );
-}
-
-/// [currentMemberProvider] once it is known, for everything that needs the
-/// person without waiting. `AuthGate` sets it; signing out clears it, which
-/// stops every listener that depends on who is signed in.
-final currentMemberStateProvider = NotifierProvider<CurrentMemberNotifier, Member?>(CurrentMemberNotifier.new);
-
-class CurrentMemberNotifier extends Notifier<Member?> {
-  @override
-  Member? build() => null;
-
-  void remember(Member me) => state = me;
-
-  void forget() => state = null;
 }
 
 /// Ends the session.
@@ -70,5 +74,5 @@ class Session {
 }
 
 final sessionProvider = Provider<Session>(
-  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberStateProvider.notifier).forget),
+  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberProvider.notifier).forget),
 );

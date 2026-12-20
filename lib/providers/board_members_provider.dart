@@ -77,6 +77,6 @@ final boardMembersProvider = Provider.autoDispose<BoardMembers>(
   (ref) => BoardMembers(
     ref.watch(boardRepositoryProvider),
     ref.watch(profileRepositoryProvider),
-    ref.watch(currentMemberStateProvider),
+    ref.watch(currentMemberProvider.select((me) => me.value)),
   ),
 );

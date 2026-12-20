@@ -45,10 +45,7 @@ void main() {
 
     final container = ProviderContainer(
       retry: neverRetry,
-      overrides: [
-        firestoreProvider.overrideWithValue(db),
-        currentMemberStateProvider.overrideWithBuild((_, _) => _alice),
-      ],
+      overrides: [firestoreProvider.overrideWithValue(db), currentMemberProvider.overrideWithBuild((_, _) => _alice)],
     );
     addTearDown(container.dispose);
     container.listen(unreadCountProvider, (_, _) {});
