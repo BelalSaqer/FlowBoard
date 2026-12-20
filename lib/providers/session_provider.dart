@@ -42,6 +42,14 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
     _leaving = state.value ?? _leaving;
     state = const AsyncData(null);
   }
+
+  /// Undoes [forget] when signing out failed. Doesn't read the profile again:
+  /// without a connection that would fail too.
+  void restore() {
+    if (_leaving == null) return; // The session has ended after all.
+    state = AsyncData(_leaving);
+    _leaving = null;
+  }
 }
 
 /// Every guest is the same demo person.
@@ -62,17 +70,23 @@ Member _accountHolder(AuthUser user) {
 /// Ends the session.
 class Session {
   final AuthRepository _auth;
-  final void Function() _forgetMember;
+  final CurrentMemberNotifier _member;
 
-  Session(this._auth, this._forgetMember);
+  Session(this._auth, this._member);
 
-  /// Stops the live listeners first: once signed out, they would all fail.
+  /// Stops the live listeners first: once signed out, they would all fail. If
+  /// signing out fails, they start again.
   Future<void> signOut() async {
-    _forgetMember();
-    await _auth.signOut();
+    _member.forget();
+    try {
+      await _auth.signOut();
+    } on Object {
+      _member.restore();
+      rethrow;
+    }
   }
 }
 
 final sessionProvider = Provider<Session>(
-  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberProvider.notifier).forget),
+  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberProvider.notifier)),
 );

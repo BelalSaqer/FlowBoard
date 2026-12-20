@@ -111,39 +111,33 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  // The boards screen goes on loading after this, so nothing here can settle.
-  testWidgets('a sign-out that fails says so, and can be tried again', (tester) async {
-    Future<void> tap(String text) async {
-      await tester.ensureVisible(find.text(text).last);
-      await tester.tap(find.text(text).last);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-    }
-
-    Future<void> waitOutMessage() async {
-      await tester.pump(const Duration(seconds: 10));
-      await tester.pump(const Duration(seconds: 1));
-    }
-
-    await pumpAda(tester, size: phone);
-    await tap('Profile');
+  testWidgets('a sign-out that fails says so, and the person and their boards are back', (tester) async {
+    await pumpAda(tester);
     auth.failure = const NetworkFailure();
-    await tap('Sign out');
+    await tester.tapOn(find.byTooltip('Account menu'));
+    await tester.tapText('Sign out');
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(listening(), isNot(contains("ada's boards")));
-    await waitOutMessage();
-    await tap('Sign out');
-    expect(find.byType(SnackBar), findsOneWidget);
-    await waitOutMessage();
-    expect(find.text('Edit profile'), findsOneWidget);
+    expect(events, contains("stop ada's boards"));
+    expect(_count(events, 'read ada'), 1, reason: 'without a connection another read would fail too');
+    expect(listening(), containsAll(["ada's boards", "ada's inbox"]));
+    expect(accountMenu('Ada'), findsOneWidget);
+    expect(find.text("ada's board"), findsOneWidget);
+  });
 
-    // On a phone this screen is the only way out, also when it opens again.
-    await tap('Boards');
-    await tap('Profile');
+  testWidgets('a sign-out that failed in the profile can be tried again', (tester) async {
+    await pumpAda(tester, size: phone);
+    await tester.tapText('Profile');
+    auth.failure = const NetworkFailure();
+    await tester.tapText('Sign out');
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Ada'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10)); // The message goes.
+    await tester.pumpAndSettle();
+
     auth.failure = null;
-    await tap('Sign out');
+    await tester.tapText('Sign out');
     expect(find.text('Just looking around?'), findsOneWidget);
+    expect(listening(), isEmpty);
   });
 
   testWidgets('a session that ends elsewhere, on the boards screen', (tester) async {

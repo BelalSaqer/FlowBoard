@@ -8,6 +8,7 @@
   that needs version 15.
 - Signing out in one browser tab now leads to the sign-in screen in the others,
   whatever screen is open there.
+- When signing out fails, your boards come back instead of loading forever.
 - Links to the app show a title, a text and a picture.
 - The icon on Android and iOS is the app's black mark.
 - Demo boards: due dates count from the day of the reset.
