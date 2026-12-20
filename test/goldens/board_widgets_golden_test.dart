@@ -10,6 +10,7 @@ import 'package:flowboard/domain/models/subtask.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/l10n/l10n.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/theme/app_colors.dart';
 import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flowboard/theme/app_theme.dart';
@@ -84,6 +85,7 @@ void main() {
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
             ProviderScope(
+              retry: neverRetry,
               overrides: [firestoreProvider.overrideWithValue(FakeFirebaseFirestore())],
               child: MaterialApp(
                 locale: Locale(language),

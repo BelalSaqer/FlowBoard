@@ -3,6 +3,7 @@ import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/inbox_provider.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +44,11 @@ void main() {
     }
 
     final container = ProviderContainer(
-      overrides: [firestoreProvider.overrideWithValue(db), currentMemberStateProvider.overrideWith((ref) => _alice)],
+      retry: neverRetry,
+      overrides: [
+        firestoreProvider.overrideWithValue(db),
+        currentMemberStateProvider.overrideWithBuild((_, _) => _alice),
+      ],
     );
     addTearDown(container.dispose);
     container.listen(unreadCountProvider, (_, _) {});

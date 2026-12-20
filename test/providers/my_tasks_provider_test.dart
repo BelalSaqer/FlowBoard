@@ -6,6 +6,7 @@ import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/board_actions_provider.dart';
 import 'package:flowboard/providers/my_tasks_provider.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/providers/task_actions_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,10 +21,11 @@ void main() {
   test('myTasksProvider combines tasks assigned to the current user across every board they belong to', () async {
     final db = FakeFirebaseFirestore();
     final container = ProviderContainer(
+      retry: neverRetry,
       overrides: [
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice'))),
-        currentMemberStateProvider.overrideWith((ref) => _alice),
+        currentMemberStateProvider.overrideWithBuild((_, _) => _alice),
       ],
     );
     addTearDown(container.dispose);
@@ -57,10 +59,11 @@ void main() {
   test('myTasksProvider sorts overdue before due-soon before everything else', () async {
     final db = FakeFirebaseFirestore();
     final container = ProviderContainer(
+      retry: neverRetry,
       overrides: [
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'alice'))),
-        currentMemberStateProvider.overrideWith((ref) => _alice),
+        currentMemberStateProvider.overrideWithBuild((_, _) => _alice),
       ],
     );
     addTearDown(container.dispose);

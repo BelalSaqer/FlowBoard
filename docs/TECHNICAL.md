@@ -49,7 +49,7 @@ lib/
   domain/        models/ (immutable value types), rules/ (pure functions), failures.dart
   l10n/          the texts in English and Arabic, and the code generated from them
   data/          repositories/ (interface + implementation each), firestore/ (mappers)
-  providers/     state and actions (Riverpod)
+  providers/     state and actions (Riverpod 3)
   screens/       one file per page or sheet
   widgets/       board/, boards/, task_sheet/, search/, profile/, shell/, and shared pieces
   theme/         Grid tokens, type, metrics, identity colour mapping

@@ -14,6 +14,7 @@ import 'platform/url_strategy.dart';
 import 'platform/visit_language.dart';
 import 'providers/failure_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/retry.dart';
 import 'providers/theme_provider.dart';
 import 'screens/root_gate.dart';
 import 'theme/app_text_styles.dart';
@@ -33,6 +34,7 @@ void main() async {
   setPageLanguage(language.code);
   runApp(
     ProviderScope(
+      retry: neverRetry,
       overrides: [languageStartProvider.overrideWithValue((language: language, endVisit: endVisitLanguage))],
       child: const FlowBoardApp(),
     ),

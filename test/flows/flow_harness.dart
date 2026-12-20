@@ -6,6 +6,7 @@ import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
 import 'package:flowboard/providers/language_provider.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +38,7 @@ Future<FakeFirebaseFirestore> pumpApp(
   final db = firestore ?? FakeFirebaseFirestore();
   await tester.pumpWidget(
     ProviderScope(
+      retry: neverRetry,
       overrides: [
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
         firestoreProvider.overrideWithValue(db),

@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/repository_providers.dart';
-import '../data/repositories/task_repository.dart';
 import '../domain/app_message.dart';
 import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
@@ -20,23 +17,31 @@ typedef BoardTasksState = Map<BoardColumnId, List<TaskCard>>;
 /// Nothing is changed here. A change is written to Firestore
 /// (`taskActionsProvider`) and comes back through the same listener that every
 /// other person on the board has; that round trip is the real-time sync.
-class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
-  StreamSubscription<List<TaskDoc>>? _subscription;
+class BoardTasksNotifier extends Notifier<BoardTasksState> {
+  final String boardId;
+  BoardTasksNotifier(this.boardId);
+
   List<TaskDoc> _docs = const [];
 
-  BoardTasksNotifier(TaskRepository tasks, FailureReporter failures, String boardId) : super(_byColumn(const [])) {
-    _subscription = tasks.watchTasks(boardId).listen(
-      (docs) {
-        _docs = docs;
-        state = _byColumn(docs);
-      },
-      // Without this the board would quietly stop updating.
-      onError: (Object e) => failures.report(e as AppFailure, message: const AppMessage(MessageCode.lostTasks)),
-    );
+  @override
+  BoardTasksState build() {
+    // The notifier outlives a change of account. What it holds must not.
+    _docs = const [];
+    final signedIn = ref.watch(currentMemberStateProvider.select((me) => me?.id)) != null;
+    if (signedIn) {
+      final failures = ref.watch(failureProvider.notifier);
+      final subscription = ref.watch(taskRepositoryProvider).watchTasks(boardId).listen(
+        (docs) {
+          _docs = docs;
+          state = _byColumn(docs);
+        },
+        // Without this the board would quietly stop updating.
+        onError: (Object e) => failures.report(e as AppFailure, message: const AppMessage(MessageCode.lostTasks)),
+      );
+      ref.onDispose(subscription.cancel);
+    }
+    return _byColumn(const []);
   }
-
-  /// A board with no one signed in, so nothing to listen to.
-  BoardTasksNotifier.signedOut() : super(_byColumn(const []));
 
   static BoardTasksState _byColumn(List<TaskDoc> docs) => {
     for (final column in BoardColumnId.values)
@@ -60,19 +65,8 @@ class BoardTasksNotifier extends StateNotifier<BoardTasksState> {
   double? lastOrder(BoardColumnId column) => _in(column).lastOrNull?.order;
 
   Iterable<TaskDoc> _in(BoardColumnId column) => _docs.where((d) => d.task.column == column);
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    super.dispose();
-  }
 }
 
-final boardTasksProvider = StateNotifierProvider.autoDispose.family<BoardTasksNotifier, BoardTasksState, String>((
-  ref,
-  boardId,
-) {
-  final signedIn = ref.watch(currentMemberStateProvider.select((me) => me?.id)) != null;
-  if (!signedIn) return BoardTasksNotifier.signedOut();
-  return BoardTasksNotifier(ref.watch(taskRepositoryProvider), ref.watch(failureProvider.notifier), boardId);
-});
+final boardTasksProvider = NotifierProvider.autoDispose.family<BoardTasksNotifier, BoardTasksState, String>(
+  BoardTasksNotifier.new,
+);

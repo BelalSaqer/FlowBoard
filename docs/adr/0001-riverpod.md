@@ -9,7 +9,8 @@ is looking at its data and stop when nobody is.
 
 ## Decision
 
-Riverpod 2 with `StateNotifier`.
+Riverpod 3 with `Notifier`. (Until December 2026: Riverpod 2 with
+`StateNotifier`.)
 
 - `autoDispose` stops a listener when its last reader goes away, and `family`
   gives each board its own.
@@ -23,8 +24,10 @@ rebuild when the list changes.
 
 ## Cost
 
-- Riverpod 3 replaces `StateNotifier` with `Notifier`. Moving would touch every
-  stateful provider and change nothing for users, so it waits until there is
-  another reason to.
+- A notifier is kept when its provider runs again, for example for another
+  account. `build` has to reset every field, or data of the last account stays.
+- What a covered screen watches is paused until it is visible again. Something
+  that must go on is in a `ref.listen`, as in `AuthGate`, or has its own timer
+  or subscription, as presence does.
 - `autoDispose` can end a provider while an action is still running. Code that
   continues after an `await` reads what it needs before it.

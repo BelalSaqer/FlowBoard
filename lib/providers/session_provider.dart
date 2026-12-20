@@ -14,10 +14,10 @@ final authStateProvider = StreamProvider<AuthUser?>((ref) => ref.watch(authRepos
 
 /// The signed-in person as a [Member]. Creates their profile the first time.
 final currentMemberProvider = FutureProvider<Member>((ref) async {
+  final profiles = ref.watch(profileRepositoryProvider);
   final user = await ref.watch(authStateProvider.future);
   if (user == null) throw StateError('currentMemberProvider read while signed out');
 
-  final profiles = ref.watch(profileRepositoryProvider);
   final existing = await profiles.fetchMember(user.uid, email: user.email);
   if (existing != null) return existing;
 
@@ -44,7 +44,16 @@ Member _accountHolder(AuthUser user) {
 /// [currentMemberProvider] once it is known, for everything that needs the
 /// person without waiting. `AuthGate` sets it; signing out clears it, which
 /// stops every listener that depends on who is signed in.
-final currentMemberStateProvider = StateProvider<Member?>((ref) => null);
+final currentMemberStateProvider = NotifierProvider<CurrentMemberNotifier, Member?>(CurrentMemberNotifier.new);
+
+class CurrentMemberNotifier extends Notifier<Member?> {
+  @override
+  Member? build() => null;
+
+  void remember(Member me) => state = me;
+
+  void forget() => state = null;
+}
 
 /// Ends the session.
 class Session {
@@ -61,5 +70,5 @@ class Session {
 }
 
 final sessionProvider = Provider<Session>(
-  (ref) => Session(ref.watch(authRepositoryProvider), () => ref.read(currentMemberStateProvider.notifier).state = null),
+  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberStateProvider.notifier).forget),
 );

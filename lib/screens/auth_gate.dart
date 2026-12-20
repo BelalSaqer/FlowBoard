@@ -39,13 +39,19 @@ class _ProfileGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final member = ref.watch(currentMemberProvider);
+    // A new name or colour, chosen on the profile screen. That screen covers
+    // this one, and Riverpod pauses the `watch` of a covered screen, but not
+    // its `listen`.
+    ref.listen(currentMemberProvider, (_, next) {
+      if (next case AsyncData(:final value)) ref.read(currentMemberStateProvider.notifier).remember(value);
+    });
 
     return member.when(
       data: (m) {
         final joinBoardId = takeInitialJoinBoardId();
         WidgetsBinding.instance.addPostFrameCallback((_) async {
           if (ref.read(currentMemberStateProvider) != m) {
-            ref.read(currentMemberStateProvider.notifier).state = m;
+            ref.read(currentMemberStateProvider.notifier).remember(m);
           }
           if (joinBoardId != null) {
             await _handleJoinLink(ref, joinBoardId);

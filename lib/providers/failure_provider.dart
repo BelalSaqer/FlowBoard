@@ -18,8 +18,9 @@ class FailureNotice {
 /// The pattern throughout: repositories throw an [AppFailure], providers let
 /// it through, and the widget that started the action either catches it and
 /// shows it in place (forms, dialogs) or runs the action through [attempt].
-class FailureReporter extends StateNotifier<FailureNotice?> {
-  FailureReporter() : super(null);
+class FailureReporter extends Notifier<FailureNotice?> {
+  @override
+  FailureNotice? build() => null;
 
   /// Shows [message], or the failure's own.
   void report(AppFailure failure, {AppMessage? message}) {
@@ -39,7 +40,7 @@ class FailureReporter extends StateNotifier<FailureNotice?> {
   }
 }
 
-final failureProvider = StateNotifierProvider<FailureReporter, FailureNotice?>((ref) => FailureReporter());
+final failureProvider = NotifierProvider<FailureReporter, FailureNotice?>(FailureReporter.new);
 
 extension AttemptRef on WidgetRef {
   /// [FailureReporter.attempt], for callbacks. After an `await` the widget may

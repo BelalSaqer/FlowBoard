@@ -13,10 +13,11 @@ class SignInState {
 
 /// The sign-in screen's logic. Signing in successfully needs no answer:
 /// `AuthGate` sees the new user and replaces the screen.
-class SignInController extends StateNotifier<SignInState> {
-  final AuthRepository _auth;
+class SignInController extends Notifier<SignInState> {
+  AuthRepository get _auth => ref.read(authRepositoryProvider);
 
-  SignInController(this._auth) : super(const SignInState());
+  @override
+  SignInState build() => const SignInState();
 
   Future<void> asGuest() => _run(_auth.signInAsGuest);
 
@@ -89,7 +90,7 @@ class SignInController extends StateNotifier<SignInState> {
       await _auth.sendPasswordReset(email);
       return true;
     } on AppFailure catch (failure) {
-      if (mounted) state = SignInState(error: failure.notice);
+      if (ref.mounted) state = SignInState(error: failure.notice);
       return false;
     }
   }
@@ -104,11 +105,9 @@ class SignInController extends StateNotifier<SignInState> {
     } on AppFailure catch (failure) {
       error = describe == null ? failure.notice : describe(failure);
     } finally {
-      if (mounted) state = SignInState(error: error);
+      if (ref.mounted) state = SignInState(error: error);
     }
   }
 }
 
-final signInProvider = StateNotifierProvider.autoDispose<SignInController, SignInState>(
-  (ref) => SignInController(ref.watch(authRepositoryProvider)),
-);
+final signInProvider = NotifierProvider.autoDispose<SignInController, SignInState>(SignInController.new);

@@ -11,6 +11,7 @@ import 'package:flowboard/providers/board_members_provider.dart';
 import 'package:flowboard/providers/board_tasks_provider.dart';
 import 'package:flowboard/providers/boards_provider.dart';
 import 'package:flowboard/providers/bulk_task_actions_provider.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/providers/subtask_suggestions_provider.dart';
 import 'package:flowboard/providers/task_actions_provider.dart';
@@ -27,10 +28,11 @@ class AppUnderTest {
 
   AppUnderTest(this.db, this.me)
     : container = ProviderContainer(
+        retry: neverRetry,
         overrides: [
           firestoreProvider.overrideWithValue(db),
           firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: me.id))),
-          currentMemberStateProvider.overrideWith((ref) => me),
+          currentMemberStateProvider.overrideWithBuild((_, _) => me),
         ],
       ) {
     addTearDown(container.dispose);

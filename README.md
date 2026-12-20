@@ -122,7 +122,7 @@ More in [docs/TECHNICAL.md](docs/TECHNICAL.md), and the reasons behind it in
 
 ## Tech stack
 
-Flutter 3.50 (web and Android) · Riverpod · Firebase (Firestore, Auth,
+Flutter 3.50 (web and Android) · Riverpod 3 · Firebase (Firestore, Auth,
 Hosting) · Gemini API
 
 It runs on Firebase's free plan. There are no Cloud Functions and no Firebase
@@ -158,7 +158,7 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-323 Flutter tests cover 90% of the lines in `lib/`, and 31 more check the
+331 Flutter tests cover 90% of the lines in `lib/`, and 31 more check the
 security rules on the Firestore emulator. None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 

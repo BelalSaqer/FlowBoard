@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/preferences_repository.dart';
@@ -5,17 +7,21 @@ import '../data/repositories/repository_providers.dart';
 import '../domain/models/saved_filter.dart';
 
 /// The search filters saved for one board, on this device.
-class SavedFiltersNotifier extends StateNotifier<List<SavedFilter>> {
-  final PreferencesRepository _preferences;
+class SavedFiltersNotifier extends Notifier<List<SavedFilter>> {
   final String boardId;
+  SavedFiltersNotifier(this.boardId);
 
-  SavedFiltersNotifier(this._preferences, this.boardId) : super(const []) {
-    _load();
+  PreferencesRepository get _preferences => ref.read(preferencesRepositoryProvider);
+
+  @override
+  List<SavedFilter> build() {
+    unawaited(_load());
+    return const [];
   }
 
   Future<void> _load() async {
     final filters = await _preferences.loadFilters(boardId);
-    if (mounted) state = filters;
+    if (ref.mounted) state = filters;
   }
 
   /// Adds [filter], replacing one with the same name.
@@ -29,6 +35,6 @@ class SavedFiltersNotifier extends StateNotifier<List<SavedFilter>> {
   }
 }
 
-final savedFiltersProvider = StateNotifierProvider.autoDispose.family<SavedFiltersNotifier, List<SavedFilter>, String>(
-  (ref, boardId) => SavedFiltersNotifier(ref.watch(preferencesRepositoryProvider), boardId),
+final savedFiltersProvider = NotifierProvider.autoDispose.family<SavedFiltersNotifier, List<SavedFilter>, String>(
+  SavedFiltersNotifier.new,
 );

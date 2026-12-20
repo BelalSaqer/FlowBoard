@@ -129,14 +129,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final c = AppColors.of(context);
     final member = ref.watch(currentMemberProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final user = ref.watch(authStateProvider).valueOrNull;
+    final user = ref.watch(authStateProvider).value;
     final pad = shellPagePadding(context);
 
     return AppShell(
       active: ShellTab.profile,
       body: member.when(
         data: (me) {
-          final loaded = ref.watch(userProfileProvider(me.id)).valueOrNull;
+          final loaded = ref.watch(userProfileProvider(me.id)).value;
           if (!_bioLoaded && loaded != null) {
             _bioController.text = loaded.bio;
             _bioLoaded = true;

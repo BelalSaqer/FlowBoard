@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/repositories/presence_repository.dart';
 import '../data/repositories/repository_providers.dart';
 import '../domain/failures.dart';
 import '../domain/models/member.dart';
@@ -18,34 +17,35 @@ import 'session_provider.dart';
 ///
 /// Failures here are logged and not shown. Seeing who else is around is a
 /// nicety, and not worth interrupting anyone for.
-class PresenceNotifier extends StateNotifier<List<Member>> {
-  late final StreamSubscription<List<PresenceEntry>> _subscription;
-  late final Timer _sweep;
+class PresenceNotifier extends Notifier<List<Member>> {
+  final String boardId;
+  PresenceNotifier(this.boardId);
+
   List<PresenceEntry> _entries = const [];
 
-  PresenceNotifier(PresenceRepository presence, String boardId) : super(const []) {
-    _subscription = presence.watch(boardId).listen((entries) {
+  @override
+  List<Member> build() {
+    _entries = const [];
+    final subscription = ref.watch(presenceRepositoryProvider).watch(boardId).listen((entries) {
       _entries = entries;
       _update();
     }, onError: (Object e) => debugPrint('Presence on board $boardId: $e'));
-    _sweep = Timer.periodic(presenceSweep, (_) => _update());
+    final sweep = Timer.periodic(presenceSweep, (_) => _update());
+    ref.onDispose(() {
+      subscription.cancel();
+      sweep.cancel();
+    });
+    return const [];
   }
 
   void _update() => state = activeMembers(_entries, now: DateTime.now());
 
   @override
-  bool updateShouldNotify(List<Member> old, List<Member> current) => !listEquals(old, current);
-
-  @override
-  void dispose() {
-    _subscription.cancel();
-    _sweep.cancel();
-    super.dispose();
-  }
+  bool updateShouldNotify(List<Member> previous, List<Member> next) => !listEquals(previous, next);
 }
 
-final presenceProvider = StateNotifierProvider.autoDispose.family<PresenceNotifier, List<Member>, String>(
-  (ref, boardId) => PresenceNotifier(ref.watch(presenceRepositoryProvider), boardId),
+final presenceProvider = NotifierProvider.autoDispose.family<PresenceNotifier, List<Member>, String>(
+  PresenceNotifier.new,
 );
 
 /// Says "still here" on a board for as long as something watches this, and

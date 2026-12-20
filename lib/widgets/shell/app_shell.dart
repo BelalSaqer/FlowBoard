@@ -48,7 +48,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = AppColors.of(context);
-    final unread = ref.watch(unreadCountProvider).valueOrNull ?? 0;
+    final unread = ref.watch(unreadCountProvider).value ?? 0;
     if (AppBreakpoints.isDesktop(context)) {
       return Scaffold(
         backgroundColor: c.canvas,
