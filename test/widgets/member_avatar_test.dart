@@ -4,6 +4,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/theme/identity_colors.dart';
 import 'package:flowboard/widgets/member_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        retry: neverRetry,
         overrides: [firestoreProvider.overrideWithValue(db)],
         child: const MaterialApp(
           home: Scaffold(body: MemberAvatar(member: _member, size: 40)),
@@ -39,6 +41,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        retry: neverRetry,
         overrides: [firestoreProvider.overrideWithValue(db)],
         child: const MaterialApp(
           home: Scaffold(body: MemberAvatar(member: _member, size: 40)),
@@ -62,6 +65,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        retry: neverRetry,
         overrides: [firestoreProvider.overrideWithValue(db)],
         child: const MaterialApp(
           home: Scaffold(body: MemberAvatar(member: _member, size: 40)),

@@ -159,8 +159,16 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
   final usernames = <String, Member>{};
   final emails = <String, Member>{};
 
+  /// How often the profile was read. Not in [calls], which lists the changes.
+  int fetches = 0;
+
   @override
-  Future<Member?> fetchMember(String uid, {String? email}) async => members[uid];
+  Future<Member?> fetchMember(String uid, {String? email}) async {
+    fetches++;
+    if (failure case final failure?) throw failure;
+    return members[uid];
+  }
+
   @override
   Future<void> createProfile(Member member, {String? email}) {
     members[member.id] = member;

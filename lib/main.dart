@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import 'platform/url_strategy.dart';
 import 'platform/visit_language.dart';
 import 'providers/failure_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/retry.dart';
 import 'providers/theme_provider.dart';
 import 'screens/root_gate.dart';
 import 'theme/app_text_styles.dart';
@@ -25,11 +27,16 @@ void main() async {
   final asked = captureVisitLanguage();
   WidgetsFlutterBinding.ensureInitialized();
   configureUrlStrategy();
+  // Every font is in assets/fonts.
+  GoogleFonts.config.allowRuntimeFetching = false;
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final language = await languageToStartIn(DevicePreferencesRepository(), asked);
   setPageLanguage(language.code);
+  AppTextStyles.arabic = language == AppLanguage.arabic;
+  await AppTextStyles.loadFonts();
   runApp(
     ProviderScope(
+      retry: neverRetry,
       overrides: [languageStartProvider.overrideWithValue((language: language, endVisit: endVisitLanguage))],
       child: const FlowBoardApp(),
     ),

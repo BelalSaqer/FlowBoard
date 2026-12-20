@@ -39,7 +39,7 @@ class AppTheme {
       surfaceTint: Colors.transparent,
     );
 
-    final baseText = _plexTextTheme(isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme)
+    final baseText = AppTextStyles.plexTheme(isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme)
         .apply(bodyColor: c.ink, displayColor: c.ink);
 
     final radius = BorderRadius.circular(AppRadii.button);
@@ -225,25 +225,4 @@ class AppTheme {
       ),
     );
   }
-
-  /// [base] with every role set in IBM Plex Sans. `google_fonts` has a helper
-  /// for this, but it takes Flutter's built-in `TextTheme`, which is a
-  /// different type from the one in `material_ui`.
-  static TextTheme _plexTextTheme(TextTheme base) => TextTheme(
-    displayLarge: AppTextStyles.plex(base.displayLarge),
-    displayMedium: AppTextStyles.plex(base.displayMedium),
-    displaySmall: AppTextStyles.plex(base.displaySmall),
-    headlineLarge: AppTextStyles.plex(base.headlineLarge),
-    headlineMedium: AppTextStyles.plex(base.headlineMedium),
-    headlineSmall: AppTextStyles.plex(base.headlineSmall),
-    titleLarge: AppTextStyles.plex(base.titleLarge),
-    titleMedium: AppTextStyles.plex(base.titleMedium),
-    titleSmall: AppTextStyles.plex(base.titleSmall),
-    bodyLarge: AppTextStyles.plex(base.bodyLarge),
-    bodyMedium: AppTextStyles.plex(base.bodyMedium),
-    bodySmall: AppTextStyles.plex(base.bodySmall),
-    labelLarge: AppTextStyles.plex(base.labelLarge),
-    labelMedium: AppTextStyles.plex(base.labelMedium),
-    labelSmall: AppTextStyles.plex(base.labelSmall),
-  );
 }

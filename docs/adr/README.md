@@ -8,3 +8,4 @@ costs.
 3. [Shared demo boards for guests](0003-shared-demo-boards.md)
 4. [Map stored colours when drawing, don't migrate them](0004-identity-colour-mapping.md)
 5. [One set of Grid tokens](0005-grid-tokens.md)
+6. [No automatic retry](0006-no-automatic-retry.md)

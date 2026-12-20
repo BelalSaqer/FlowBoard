@@ -73,7 +73,7 @@ class NotificationsScreen extends ConsumerWidget {
                                 child: Center(
                                   child: LineButton(
                                     label: context.l10n.loadMore,
-                                    onPressed: () => ref.read(inboxLimitProvider.notifier).state += inboxPageSize,
+                                    onPressed: () => ref.read(inboxLimitProvider.notifier).loadMore(),
                                   ),
                                 ),
                               ),

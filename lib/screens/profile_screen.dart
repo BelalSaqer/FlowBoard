@@ -129,14 +129,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final c = AppColors.of(context);
     final member = ref.watch(currentMemberProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final user = ref.watch(authStateProvider).valueOrNull;
+    final user = ref.watch(authStateProvider).value;
     final pad = shellPagePadding(context);
 
     return AppShell(
       active: ShellTab.profile,
       body: member.when(
-        data: (me) {
-          final loaded = ref.watch(userProfileProvider(me.id)).valueOrNull;
+        data: (member) {
+          final me = member ?? ref.read(currentMemberProvider.notifier).leaving;
+          if (me == null) return _Failed(context.l10n.messageUnexpected);
+          final loaded = ref.watch(userProfileProvider(me.id)).value;
           if (!_bioLoaded && loaded != null) {
             _bioController.text = loaded.bio;
             _bioLoaded = true;
@@ -256,10 +258,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
         },
         loading: () => Center(child: CircularProgressIndicator(color: c.ink)),
-        error: (e, _) => Center(
-          child: Text(context.l10n.failureText(e), style: AppTextStyles.body(color: c.overdue)),
-        ),
+        error: (e, _) => _Failed(context.l10n.failureText(e)),
       ),
     );
   }
+}
+
+class _Failed extends StatelessWidget {
+  final String text;
+  const _Failed(this.text);
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Text(text, style: AppTextStyles.body(color: AppColors.of(context).overdue)),
+  );
 }

@@ -1,6 +1,7 @@
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/app_message.dart';
 import 'package:flowboard/domain/failures.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/sign_in_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,7 @@ void main() {
 
   setUp(() {
     auth = FakeAuthRepository();
-    container = ProviderContainer(overrides: [authRepositoryProvider.overrideWithValue(auth)]);
+    container = ProviderContainer(retry: neverRetry, overrides: [authRepositoryProvider.overrideWithValue(auth)]);
     busy = [];
     container.listen(signInProvider, (_, state) => busy.add(state.busy));
     addTearDown(container.dispose);

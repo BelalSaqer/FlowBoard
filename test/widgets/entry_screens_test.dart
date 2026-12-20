@@ -5,6 +5,7 @@ import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/l10n/l10n.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
@@ -36,6 +37,7 @@ void main() {
     var done = false;
     await tester.pumpWidget(
       ProviderScope(
+        retry: neverRetry,
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           home: OnboardingScreen(onDone: () => done = true),
@@ -61,6 +63,7 @@ void main() {
   testWidgets('SignInScreen offers Google, Apple, email, and guest', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
+        retry: neverRetry,
         overrides: [firebaseAuthProvider.overrideWithValue(MockFirebaseAuth())],
         child: const MaterialApp(localizationsDelegates: appLocalizationsDelegates, home: SignInScreen()),
       ),
@@ -97,10 +100,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        retry: neverRetry,
         overrides: [
           firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'joiner'))),
           firestoreProvider.overrideWithValue(db),
-          currentMemberStateProvider.overrideWith((ref) => joiner),
+          currentMemberProvider.overrideWithBuild((_, _) => joiner),
         ],
         child: const MaterialApp(localizationsDelegates: appLocalizationsDelegates, home: BoardsListScreen()),
       ),

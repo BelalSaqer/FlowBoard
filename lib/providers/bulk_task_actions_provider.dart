@@ -75,6 +75,6 @@ final bulkTaskActionsProvider = Provider.autoDispose.family<BulkTaskActions, Str
     boardId: boardId,
     board: ref.watch(boardTasksProvider(boardId).notifier),
     tasks: ref.watch(taskRepositoryProvider),
-    me: ref.watch(currentMemberStateProvider),
+    me: ref.watch(currentMemberProvider.select((me) => me.value)),
   ),
 );

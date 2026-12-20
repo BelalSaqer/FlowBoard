@@ -9,10 +9,17 @@ const inboxPageSize = 20;
 
 /// How many notifications to load. "Load more" raises it, so an old account
 /// doesn't read its whole history every time the app opens.
-final inboxLimitProvider = StateProvider.autoDispose<int>((ref) => inboxPageSize);
+final inboxLimitProvider = NotifierProvider.autoDispose<InboxLimitNotifier, int>(InboxLimitNotifier.new);
+
+class InboxLimitNotifier extends Notifier<int> {
+  @override
+  int build() => inboxPageSize;
+
+  void loadMore() => state += inboxPageSize;
+}
 
 final _myIdProvider = Provider.autoDispose<String?>(
-  (ref) => ref.watch(currentMemberStateProvider.select((me) => me?.id)),
+  (ref) => ref.watch(currentMemberProvider.select((me) => me.value?.id)),
 );
 
 /// The newest notifications, up to [inboxLimitProvider].

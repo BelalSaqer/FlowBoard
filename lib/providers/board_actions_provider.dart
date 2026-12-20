@@ -64,12 +64,12 @@ class BoardActions {
 }
 
 final boardActionsProvider = Provider.autoDispose<BoardActions>(
-  (ref) => BoardActions(ref.watch(boardRepositoryProvider), ref.watch(currentMemberStateProvider)),
+  (ref) => BoardActions(ref.watch(boardRepositoryProvider), ref.watch(currentMemberProvider.select((me) => me.value))),
 );
 
 /// This person's archived boards. Read once each time the list is opened: it
 /// is a place to recover from, not something to watch.
 final archivedBoardsProvider = FutureProvider.autoDispose<List<Board>>((ref) async {
-  final myId = ref.watch(currentMemberStateProvider.select((me) => me?.id));
+  final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
   return myId == null ? const [] : ref.watch(boardRepositoryProvider).fetchArchivedBoards(myId);
 });

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flowboard/domain/rules/presence.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -175,5 +176,48 @@ void main() {
     await tester.tapText('Pick a colour');
     await tester.tapOn(find.bySemanticsLabel('Plum'));
     expect((await profile())['color'], isNot(aliceMap['color']));
+  });
+
+  // The profile and the activity cover the screens below them, and Riverpod
+  // pauses what a covered screen watches.
+  testWidgets('a new name reaches the account menu at once', (tester) async {
+    await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapOn(find.byTooltip('Account menu'));
+    await tester.tapText('Profile');
+    await tester.tapText('Edit profile');
+    await tester.enterText(find.widgetWithText(TextField, 'Alice Ray'), 'Alice Moon');
+    await tester.tapText('Save');
+    expect(find.descendant(of: find.byTooltip('Account menu'), matching: find.text('Alice Moon')), findsOneWidget);
+  });
+
+  testWidgets('sign out from a screen that covers the board: nothing fails, and the presence is gone', (tester) async {
+    final db = await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
+    final presence = db.doc('boards/launch/presence/alice');
+    await tester.tapText('Launch');
+    await tester.tapText('Activity');
+    expect((await presence.get()).exists, isTrue);
+    await tester.tapOn(find.byTooltip('Account menu'));
+    await tester.tapText('Sign out');
+    expect(find.text('Just looking around?'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    expect((await presence.get()).exists, isFalse);
+  });
+
+  testWidgets('presence goes on while another screen covers the board', (tester) async {
+    final db = await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
+    final presence = db.collection('boards/launch/presence');
+    await tester.tapText('Launch');
+    expect(find.text('Bob Lee'), findsNothing);
+    await tester.tapText('Activity');
+
+    await presence.doc('alice').delete();
+    await tester.pump(presenceBeat);
+    await tester.pumpAndSettle();
+    expect((await presence.doc('alice').get()).exists, isTrue, reason: 'the heartbeat goes on');
+
+    await presence.doc('bob').set({...bobMap, 'lastActiveAt': Timestamp.now()});
+    await tester.pumpAndSettle();
+    await tester.tapOn(find.byTooltip('Back'));
+    expect(find.textContaining('Bob Lee', findRichText: true), findsOneWidget);
   });
 }

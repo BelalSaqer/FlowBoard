@@ -12,19 +12,45 @@ import '../domain/stored_colors.dart';
 /// sign-in screen and the app.
 final authStateProvider = StreamProvider<AuthUser?>((ref) => ref.watch(authRepositoryProvider).watchUser());
 
-/// The signed-in person as a [Member]. Creates their profile the first time.
-final currentMemberProvider = FutureProvider<Member>((ref) async {
-  final user = await ref.watch(authStateProvider.future);
-  if (user == null) throw StateError('currentMemberProvider read while signed out');
+/// The signed-in person as a [Member], or null: signed out, or signing out.
+/// Creates their profile the first time. Everything live depends on this, so
+/// clearing it stops every listener.
+final currentMemberProvider = AsyncNotifierProvider<CurrentMemberNotifier, Member?>(CurrentMemberNotifier.new);
 
-  final profiles = ref.watch(profileRepositoryProvider);
-  final existing = await profiles.fetchMember(user.uid, email: user.email);
-  if (existing != null) return existing;
+class CurrentMemberNotifier extends AsyncNotifier<Member?> {
+  Member? _leaving;
 
-  final member = user.isAnonymous ? _guest(user) : _accountHolder(user);
-  await profiles.createProfile(member, email: user.email);
-  return member;
-});
+  /// Who is signing out. The profile screen shows them until they have.
+  Member? get leaving => _leaving;
+
+  @override
+  Future<Member?> build() async {
+    _leaving = null;
+    final profiles = ref.watch(profileRepositoryProvider);
+    final user = await ref.watch(authStateProvider.future);
+    if (user == null) return null;
+
+    final existing = await profiles.fetchMember(user.uid, email: user.email);
+    if (existing != null) return existing;
+
+    final member = user.isAnonymous ? _guest(user) : _accountHolder(user);
+    await profiles.createProfile(member, email: user.email);
+    return member;
+  }
+
+  void forget() {
+    _leaving = state.value ?? _leaving;
+    state = const AsyncData(null);
+  }
+
+  /// Undoes [forget] when signing out failed. Doesn't read the profile again:
+  /// without a connection that would fail too.
+  void restore() {
+    if (_leaving == null) return; // The session has ended after all.
+    state = AsyncData(_leaving);
+    _leaving = null;
+  }
+}
 
 /// Every guest is the same demo person.
 Member _guest(AuthUser user) =>
@@ -41,25 +67,26 @@ Member _accountHolder(AuthUser user) {
   );
 }
 
-/// [currentMemberProvider] once it is known, for everything that needs the
-/// person without waiting. `AuthGate` sets it; signing out clears it, which
-/// stops every listener that depends on who is signed in.
-final currentMemberStateProvider = StateProvider<Member?>((ref) => null);
-
 /// Ends the session.
 class Session {
   final AuthRepository _auth;
-  final void Function() _forgetMember;
+  final CurrentMemberNotifier _member;
 
-  Session(this._auth, this._forgetMember);
+  Session(this._auth, this._member);
 
-  /// Stops the live listeners first: once signed out, they would all fail.
+  /// Stops the live listeners first: once signed out, they would all fail. If
+  /// signing out fails, they start again.
   Future<void> signOut() async {
-    _forgetMember();
-    await _auth.signOut();
+    _member.forget();
+    try {
+      await _auth.signOut();
+    } on Object {
+      _member.restore();
+      rethrow;
+    }
   }
 }
 
 final sessionProvider = Provider<Session>(
-  (ref) => Session(ref.watch(authRepositoryProvider), () => ref.read(currentMemberStateProvider.notifier).state = null),
+  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberProvider.notifier)),
 );

@@ -49,7 +49,7 @@ lib/
   domain/        models/ (immutable value types), rules/ (pure functions), failures.dart
   l10n/          the texts in English and Arabic, and the code generated from them
   data/          repositories/ (interface + implementation each), firestore/ (mappers)
-  providers/     state and actions (Riverpod)
+  providers/     state and actions (Riverpod 3)
   screens/       one file per page or sheet
   widgets/       board/, boards/, task_sheet/, search/, profile/, shell/, and shared pieces
   theme/         Grid tokens, type, metrics, identity colour mapping
@@ -106,9 +106,10 @@ widget that only starts an action doesn't rebuild when the list changes.
 
 | Provider | Holds |
 |---|---|
-| `authStateProvider`, `currentMemberProvider` | Who is signed in, and their profile as a `Member` |
+| `authStateProvider` | The signed-in account, or null |
+| `currentMemberProvider` | Their profile as a `Member`; null once signing out starts, which stops every listener |
 | `sessionProvider`, `signInProvider` | Signing out and account changes; the sign-in form |
-| `boardsProvider`, `boardProvider(id)` | The live boards list; one board of it |
+| `boardsProvider`, `boardProvider(id)` | The live boards list, and whether all of it has arrived; one board of it |
 | `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join |
 | `boardTasksProvider(boardId)` | The live tasks of a board, by column |
 | `taskActionsProvider(boardId)`, `bulkTaskActionsProvider(boardId)` | Changes to one task; to a selection, and CSV import |
@@ -311,6 +312,22 @@ holds the type scale, `app_metrics.dart` the radii and the breakpoint.
 IBM Plex Sans has no Arabic letters, so in Arabic every style uses IBM Plex Sans
 Arabic, without letter spacing, which would pull joined letters apart, and with
 more line height in titles.
+
+The fonts are in `assets/fonts`, and `google_fonts` may not download any. It picks
+the file for a weight by its name, so a weight the app doesn't use yet needs its
+file there first. The condensed one is a font family in `pubspec.yaml`, because
+`google_fonts` 7 dropped it.
+
+On the web, Flutter itself downloads fallback fonts from Google. Two things keep
+it from doing so at the start:
+
+- The family `Roboto` in `pubspec.yaml` is our own Plex Sans. Without a family of
+  that name, Flutter downloads the real one.
+- `main` waits for the fonts of the start language (`AppTextStyles.loadFonts`).
+  Letters drawn before their font is loaded make Flutter download a Noto font.
+
+Noto fonts still come from Google for emoji and for scripts Plex doesn't have,
+and may come once for Arabic after a switch of language.
 
 Priority never depends on colour: P1 High is filled, P2 Medium has an ink
 outline, P3 Low a grey one, and each shows its code and word.

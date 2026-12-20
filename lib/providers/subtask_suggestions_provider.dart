@@ -81,7 +81,7 @@ final subtaskSuggestionsProvider = Provider.autoDispose.family<SubtaskSuggestion
     ref.watch(subtaskSuggesterProvider),
     ref.watch(taskRepositoryProvider),
     boardId,
-    ref.watch(currentMemberStateProvider),
+    ref.watch(currentMemberProvider.select((me) => me.value)),
     ref.watch(languageProvider),
   ),
 );

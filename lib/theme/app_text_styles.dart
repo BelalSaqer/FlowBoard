@@ -4,20 +4,38 @@ import 'package:material_ui/material_ui.dart';
 /// FlowBoard type, direction "Grid".
 ///
 /// IBM Plex Sans Condensed 700 for titles and column names; IBM Plex Sans
-/// 400/600 for everything else. In Arabic all of it is IBM Plex Sans Arabic,
+/// 400 to 700 for everything else. In Arabic all of it is IBM Plex Sans Arabic,
 /// which has no condensed width. Sentence case everywhere: no uppercase
 /// micro-labels and no letter-spaced monospace.
 class AppTextStyles {
   AppTextStyles._();
 
-  /// Whether the interface is in Arabic. Set by `FlowBoardApp` before it builds
-  /// the theme. Everything that shows text also depends on the theme, so it is
-  /// rebuilt when this changes.
+  /// Whether the interface is in Arabic. Set at the start, and by `FlowBoardApp`
+  /// before it builds the theme. Everything that shows text also depends on the
+  /// theme, so it is rebuilt when this changes.
   static bool arabic = false;
+
+  /// Loads the fonts of the first screen. On the web, Flutter downloads a
+  /// fallback font from Google for letters drawn before theirs is there. A font
+  /// that can't be loaded doesn't stop the app; `google_fonts` logs it.
+  static Future<void> loadFonts() async {
+    try {
+      await GoogleFonts.pendingFonts([body(), cardTitle(), badge(), arabicLetter()]);
+    } on Object {
+      return;
+    }
+  }
+
+  /// The "ع" that switches to Arabic, in the English interface too.
+  static TextStyle arabicLetter() => GoogleFonts.ibmPlexSansArabic(textStyle: bodyStrong(), fontSize: 18);
 
   /// Plex Sans, or its Arabic sibling, over [base].
   static TextStyle plex(TextStyle? base) =>
       arabic ? GoogleFonts.ibmPlexSansArabic(textStyle: base) : GoogleFonts.ibmPlexSans(textStyle: base);
+
+  /// [base] with every role in [plex].
+  static TextTheme plexTheme(TextTheme base) =>
+      arabic ? GoogleFonts.ibmPlexSansArabicTextTheme(base) : GoogleFonts.ibmPlexSansTextTheme(base);
 
   static TextStyle _display({required double fontSize, double? height, double? letterSpacing, Color? color}) => arabic
       // Arabic letters are joined, so any letter spacing tears or squeezes
@@ -26,7 +44,8 @@ class AppTextStyles {
       : _condensed(fontSize: fontSize, height: height, letterSpacing: letterSpacing, color: color);
 
   static TextStyle _condensed({required double fontSize, double? height, double? letterSpacing, Color? color}) =>
-      GoogleFonts.ibmPlexSansCondensed(
+      TextStyle(
+        fontFamily: 'IBM Plex Sans Condensed',
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
         height: height,

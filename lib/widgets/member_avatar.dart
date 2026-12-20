@@ -35,7 +35,7 @@ class MemberAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final photoB64 = ref.watch(memberPhotoProvider(member.id)).valueOrNull;
+    final photoB64 = ref.watch(memberPhotoProvider(member.id)).value;
     final bytes = photoB64 == null || photoB64.isEmpty ? null : _decode(photoB64);
 
     final arabic = hasArabicLetters(member.initials);

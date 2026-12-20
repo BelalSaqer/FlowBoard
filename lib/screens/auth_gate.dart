@@ -24,6 +24,13 @@ class AuthGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
+    // The session can also end elsewhere, for example in another tab. Screens
+    // above this one would hide the sign-in screen.
+    ref.listen(authStateProvider, (before, now) {
+      if (before?.value != null && now is AsyncData && now.value == null) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
+    });
 
     return authState.when(
       data: (user) => user == null ? const SignInScreen() : const _ProfileGate(),
@@ -41,16 +48,12 @@ class _ProfileGate extends ConsumerWidget {
     final member = ref.watch(currentMemberProvider);
 
     return member.when(
-      data: (m) {
-        final joinBoardId = takeInitialJoinBoardId();
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (ref.read(currentMemberStateProvider) != m) {
-            ref.read(currentMemberStateProvider.notifier).state = m;
-          }
-          if (joinBoardId != null) {
-            await _handleJoinLink(ref, joinBoardId);
-          }
-        });
+      data: (me) {
+        // Null while they are signing out. The boards screen stays until then.
+        final joinBoardId = me == null ? null : takeInitialJoinBoardId();
+        if (joinBoardId != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _handleJoinLink(ref, joinBoardId));
+        }
         return const BoardsListScreen();
       },
       loading: () => const SplashScreen(),

@@ -20,6 +20,7 @@ import 'package:flowboard/providers/failure_provider.dart';
 import 'package:flowboard/providers/inbox_provider.dart';
 import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/providers/presence_provider.dart';
+import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/providers/subtask_suggestions_provider.dart';
 import 'package:flowboard/providers/task_actions_provider.dart';
@@ -78,6 +79,7 @@ void main() {
 
   ProviderContainer signedInAs(Member? me) {
     final container = ProviderContainer(
+      retry: neverRetry,
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         boardRepositoryProvider.overrideWithValue(boards),
@@ -87,7 +89,7 @@ void main() {
         presenceRepositoryProvider.overrideWithValue(presence),
         profileRepositoryProvider.overrideWithValue(profiles),
         subtaskSuggesterProvider.overrideWithValue(suggester),
-        currentMemberStateProvider.overrideWith((ref) => me),
+        currentMemberProvider.overrideWithBuild((_, _) => me),
       ],
     );
     addTearDown(container.dispose);
@@ -114,14 +116,14 @@ void main() {
         boards.mine.add([_board('mine')]);
         boards.demo.add([_board('demo')]);
         await settle();
-        expect({for (final b in container.read(boardsProvider)) b.id}, isGuest ? {'mine', 'demo'} : {'mine'});
+        expect({for (final b in container.read(boardsProvider).boards) b.id}, isGuest ? {'mine', 'demo'} : {'mine'});
       });
     }
 
     test('an empty list means no boards only once everything has arrived', () async {
       auth.user = const AuthUser(uid: 'ada', isAnonymous: true);
       final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
-      bool loaded() => container.read(boardsProvider.notifier).isLoaded;
+      bool loaded() => container.read(boardsProvider).loaded;
       await settle();
       container.read(boardsProvider);
       expect(loaded(), isFalse);
@@ -131,6 +133,32 @@ void main() {
       boards.demo.add([]);
       await settle();
       expect(loaded(), isTrue);
+    });
+
+    test('the next account starts without the boards and tasks of the last one', () async {
+      final container = signedInAs(_ada)
+        ..listen(boardsProvider, (_, _) {})
+        ..listen(boardTasksProvider('b'), (_, _) {});
+      final member = container.read(currentMemberProvider.notifier);
+      double? lastOrder() => container.read(boardTasksProvider('b').notifier).lastOrder(BoardColumnId.todo);
+      await settle();
+      boards.mine.add([_board('mine')]);
+      tasks.tasks.add([_task('x', 1)]);
+      await settle();
+      expect(container.read(boardsProvider).boards, hasLength(1));
+      expect(lastOrder(), isNotNull);
+
+      member.forget();
+      await settle();
+      expect(boards.mine.hasListener, isFalse);
+      expect(tasks.tasks.hasListener, isFalse);
+
+      member.state = const AsyncData(_bob);
+      await settle();
+      expect(container.read(boardsProvider).boards, isEmpty);
+      expect(container.read(boardsProvider).loaded, isFalse);
+      expect(lastOrder(), isNull);
+      expect(boards.mine.hasListener, isTrue);
     });
 
     test('a lost connection is reported and the boards stay on screen', () async {
@@ -334,7 +362,7 @@ void main() {
 
   test('loading more of the inbox raises the limit', () async {
     final container = signedInAs(_ada)..listen(inboxProvider, (_, _) {});
-    container.read(inboxLimitProvider.notifier).state += inboxPageSize;
+    container.read(inboxLimitProvider.notifier).loadMore();
     container.read(inboxProvider);
     expect(inbox.limits, [20, 40]);
   });
