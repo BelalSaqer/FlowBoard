@@ -17,6 +17,7 @@ import '../theme/app_metrics.dart';
 import '../widgets/board/board_column_view.dart';
 import '../widgets/board/board_header.dart';
 import '../widgets/board/bulk_action_bar.dart';
+import '../widgets/board/column_edges.dart';
 import '../widgets/board/csv_transfer.dart';
 import '../widgets/board/letter_shortcut.dart';
 import '../widgets/board/phone_column_tabs.dart';
@@ -317,16 +318,29 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
                   },
                 ),
                 Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    // Swiping between columns is off while a card is held, so
-                    // the drag gesture is never stolen by the page.
-                    physics: _isDragging ? const NeverScrollableScrollPhysics() : null,
-                    onPageChanged: (i) => setState(() => _activeColumn = i),
-                    children: [
-                      for (final columnId in _columns)
-                        _column(columnId, tasksByColumn, isViewer: isViewer, phone: true),
-                    ],
+                  child: ColumnEdges(
+                    column: _columns[_activeColumn],
+                    dragging: _isDragging,
+                    onTurn: (column) => _goToColumn(_columns.indexOf(column)),
+                    onHover: _onHover,
+                    onDrop: (data, column, index) {
+                      _onDrop(data, column, index);
+                      _goToColumn(_columns.indexOf(column));
+                    },
+                    child: PageView(
+                      controller: _pageController,
+                      // Swiping between columns is off while a card is held, so
+                      // the drag gesture is never stolen by the page.
+                      physics: _isDragging ? const NeverScrollableScrollPhysics() : null,
+                      onPageChanged: (i) => setState(() => _activeColumn = i),
+                      children: [
+                        for (final columnId in _columns)
+                          _KeptPage(
+                            keep: _isDragging,
+                            child: _column(columnId, tasksByColumn, isViewer: isViewer, phone: true),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -347,7 +361,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
           active: ShellTab.boards,
           board: board,
           onSearchTap: _openSearch,
-          floatingActionButton: !isDesktop && !isViewer && !isEmpty && !_selectionMode
+          floatingActionButton: !isDesktop && !isViewer && !isEmpty && !_selectionMode && !_isDragging
               ? SignalFab(label: context.l10n.newTask, onPressed: () => _openNewTask(_columns[_activeColumn]))
               : null,
           body: Column(
@@ -366,5 +380,33 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
         ),
       ),
     );
+  }
+}
+
+/// A column of the phone's pages. While a card is held, its page has to stay
+/// alive when another one comes: the drag ends through the card it began on.
+class _KeptPage extends StatefulWidget {
+  final bool keep;
+  final Widget child;
+  const _KeptPage({required this.keep, required this.child});
+
+  @override
+  State<_KeptPage> createState() => _KeptPageState();
+}
+
+class _KeptPageState extends State<_KeptPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => widget.keep;
+
+  @override
+  void didUpdateWidget(_KeptPage old) {
+    super.didUpdateWidget(old);
+    updateKeepAlive();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
