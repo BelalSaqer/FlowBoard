@@ -14,7 +14,6 @@ import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/models/activity_entry.dart';
 import 'package:flowboard/domain/models/auth_user.dart';
 import 'package:flowboard/domain/models/board.dart';
-import 'package:flowboard/domain/models/board_column.dart';
 import 'package:flowboard/domain/models/comment.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/models/new_task.dart';
@@ -23,6 +22,7 @@ import 'package:flowboard/domain/models/presence_entry.dart';
 import 'package:flowboard/domain/models/subtask.dart';
 import 'package:flowboard/domain/models/task_changes.dart';
 import 'package:flowboard/domain/models/task_doc.dart';
+import 'package:flowboard/domain/models/task_move.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,14 +116,9 @@ class FakeTaskRepository extends FakeRepository implements TaskRepository {
   @override
   Future<String> addTask(String boardId, NewTask task) => record('add ${task.title} at ${task.order}', 'new-id');
   @override
-  Future<void> moveTask(
-    String boardId,
-    String taskId, {
-    required BoardColumnId column,
-    required double order,
-    required Member by,
-    ActivityEntry? activity,
-  }) => record('move $taskId to ${column.name} at $order: ${activity?.text}');
+  Future<void> moveTasks(String boardId, List<TaskMove> moves, {required Member by}) => record(
+    [for (final m in moves) 'move ${m.taskId} to ${m.to.column.name} at ${m.to.order}: ${m.activity?.text}'].join(),
+  );
   @override
   Future<void> editTask(
     String boardId,

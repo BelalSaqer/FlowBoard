@@ -1,12 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/models/activity_entry.dart';
-import '../../domain/models/board_column.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/new_task.dart';
 import '../../domain/models/subtask.dart';
 import '../../domain/models/task_changes.dart';
 import '../../domain/models/task_doc.dart';
+import '../../domain/models/task_move.dart';
 import '../firestore/guard.dart';
 import '../firestore/listen_again.dart';
 import '../firestore/mappers.dart';
@@ -39,30 +39,28 @@ class FirestoreTaskRepository implements TaskRepository {
   });
 
   @override
-  Future<void> moveTask(
-    String boardId,
-    String taskId, {
-    required BoardColumnId column,
-    required double order,
-    required Member by,
-    ActivityEntry? activity,
-  }) => _update(boardId, taskId, by, {
-    'column': column.name,
-    'order': order,
-    if (activity != null) 'activity': FieldValue.arrayUnion([activityToMap(activity)]),
-  });
+  Future<void> moveTasks(String boardId, List<TaskMove> moves, {required Member by}) =>
+      _place(boardId, by, [for (final m in moves) (m, m.to)], history: FieldValue.arrayUnion);
 
   @override
-  Future<void> moveTasks(
+  Future<void> undoMoves(String boardId, List<TaskMove> moves, {required Member by}) =>
+      _place(boardId, by, [for (final m in moves) (m, m.from)], history: FieldValue.arrayRemove);
+
+  Future<void> _place(
     String boardId,
-    Map<String, double> orders, {
-    required BoardColumnId column,
-    required Member by,
+    Member by,
+    List<(TaskMove, TaskPlace)> places, {
+    required FieldValue Function(List<Object?>) history,
   }) => guard(() async {
     final batch = _db.batch();
-    orders.forEach((taskId, order) {
-      batch.update(_tasks(boardId).doc(taskId), {'column': column.name, 'order': order, ...changedBy(by)});
-    });
+    for (final (move, place) in places) {
+      batch.update(_tasks(boardId).doc(move.taskId), {
+        'column': place.column.name,
+        'order': place.order,
+        if (move.activity case final activity?) 'activity': history([activityToMap(activity)]),
+        ...changedBy(by),
+      });
+    }
     await batch.commit();
   });
 

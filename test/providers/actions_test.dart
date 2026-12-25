@@ -27,7 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/app_harness.dart' show settle;
+import '../support/app_harness.dart' show Moves, settle;
 import '../support/fake_repositories.dart';
 
 const _ada = Member(id: 'ada', name: 'Ada', initials: 'AD', color: StoredColors.primary);
@@ -237,8 +237,8 @@ void main() {
     test('a move lands between its neighbours, and only a new column is logged', () async {
       final container = await onBoard([_task('x', 1000), _task('y', 2000), _task('z', 3000)]);
       final actions = container.read(taskActionsProvider('b'));
-      await actions.move('z', BoardColumnId.todo, 1);
-      await actions.move('z', BoardColumnId.done, 0);
+      await actions.moveTo('z', BoardColumnId.todo, 1);
+      await actions.moveTo('z', BoardColumnId.done, 0);
       expect(tasks.calls, ['move z to todo at 1500.0: null', 'move z to done at 1000.0: Ada moved this card to Done']);
     });
 

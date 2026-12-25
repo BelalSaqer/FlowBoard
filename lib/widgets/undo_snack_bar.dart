@@ -10,8 +10,11 @@ import 'app_keys.dart';
 /// not deleting: nothing has to be written back, and edits other people make
 /// in those five seconds are safe. It uses the app-level messenger, so the
 /// offer survives leaving the screen it was made on.
+///
+/// A new offer replaces the one on screen, which then counts as declined.
+/// Waiting its turn, it would come up long after what it is about.
 Future<bool> offerUndo(String message) async {
-  final messenger = scaffoldMessengerKey.currentState;
+  final messenger = scaffoldMessengerKey.currentState?..removeCurrentSnackBar();
   final controller = messenger?.showSnackBar(
     SnackBar(
       content: Text(message),

@@ -770,6 +770,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get taskMoved => 'Card moved';
+
+  @override
+  String taskMovedTo(String column) {
+    return 'Moved to $column';
+  }
+
+  @override
+  String tasksMoved(int count, String column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks moved to $column',
+      one: '1 task moved to $column',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tasksDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1058,9 +1077,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get status => 'Status';
-
-  @override
-  String get changeStatus => 'Change status';
 
   @override
   String get due => 'Due';

@@ -26,6 +26,7 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/invite_sheet.dart';
+import '../widgets/move_tasks.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/shell_tabs.dart';
 import '../widgets/task_form_sheet.dart';
@@ -144,7 +145,8 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final tasks = ref.read(boardTasksProvider(widget.board.id))[column] ?? const [];
     final old = tasks.indexWhere((t) => t.id == data.taskId);
     final index = old != -1 && old < shown ? shown - 1 : shown;
-    ref.attempt(() => ref.read(taskActionsProvider(widget.board.id)).move(data.taskId, column, index));
+    final moves = ref.read(taskActionsProvider(widget.board.id)).planMove(data.taskId, column, index);
+    moveTasks(context, ref, widget.board.id, moves);
     _onDragEnd();
   }
 
@@ -171,10 +173,10 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     });
   }
 
-  Future<void> _bulkMove(BoardColumnId toColumn) async {
-    final ids = Set.of(_selectedIds);
+  void _bulkMove(BoardColumnId toColumn) {
+    final moves = ref.read(bulkTaskActionsProvider(widget.board.id)).planMove(_selectedIds, toColumn);
     _toggleSelectionMode();
-    await ref.attempt(() => ref.read(bulkTaskActionsProvider(widget.board.id)).move(ids, toColumn));
+    moveTasks(context, ref, widget.board.id, moves);
   }
 
   Future<void> _bulkDelete() async {

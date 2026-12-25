@@ -6,6 +6,7 @@ import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
 import '../domain/models/task_doc.dart';
+import '../domain/models/task_move.dart';
 import '../domain/rules/task_order.dart';
 import 'failure_provider.dart';
 import 'session_provider.dart';
@@ -54,12 +55,23 @@ class BoardTasksNotifier extends Notifier<BoardTasksState> {
   /// The task with its sync details, or null if it isn't on the board.
   TaskDoc? taskDoc(String taskId) => _docs.where((d) => d.task.id == taskId).firstOrNull;
 
-  /// The order for a task dropped at [index] in [column], not counting the
-  /// task itself.
-  double orderAt(BoardColumnId column, int index, {required String movingId}) => orderForIndex([
-    for (final d in _in(column))
-      if (d.task.id != movingId) d.order,
-  ], index);
+  /// Where a task is now, or null if it isn't on the board.
+  TaskPlace? placeOf(String taskId) => switch (taskDoc(taskId)) {
+    null => null,
+    final doc => (column: doc.task.column, order: doc.order),
+  };
+
+  /// The place at [index] in [column] for a task, not counting the task
+  /// itself. Null if it is there already.
+  TaskPlace? placeAt(BoardColumnId column, int index, {required String movingId}) {
+    final others = [
+      for (final d in _in(column))
+        if (d.task.id != movingId) d.order,
+    ];
+    final now = _in(column).toList().indexWhere((d) => d.task.id == movingId);
+    if (now != -1 && now == index.clamp(0, others.length)) return null;
+    return (column: column, order: orderForIndex(others, index));
+  }
 
   /// The order of the last task in [column], or null if it is empty.
   double? lastOrder(BoardColumnId column) => _in(column).lastOrNull?.order;

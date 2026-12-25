@@ -148,7 +148,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             color: c.canvas,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
           ),
-          child: Center(
+          child: _WithMessages(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: Column(
@@ -313,6 +313,20 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       ),
     );
   }
+}
+
+/// Gives the form a Scaffold of its own for snackbars: those of the page behind
+/// it can't be seen. The keyboard is already accounted for.
+class _WithMessages extends StatelessWidget {
+  final Widget child;
+  const _WithMessages({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    resizeToAvoidBottomInset: false,
+    body: Center(child: child),
+  );
 }
 
 class _FieldLabel extends StatelessWidget {

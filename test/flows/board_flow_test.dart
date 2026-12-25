@@ -55,9 +55,16 @@ void main() {
         expect(find.text('Looks good', findRichText: true), findsOneWidget);
         expect((await stored())['comments'], hasLength(1));
 
-        await tester.tapOn(find.byTooltip('Change status'));
-        await tester.tapText('Done');
+        // Undo is on the card itself: what is behind it can't be seen.
+        await tester.tapOn(find.byTooltip('Move to'));
+        await tester.tapText('Move to Done');
         expect((await stored())['column'], 'done');
+        await tester.tapOn(find.text('Undo').hitTestable());
+        final undone = await stored();
+        expect((undone['column'], undone['order']), ('todo', 0));
+        expect(find.textContaining('moved this card'), findsNothing);
+        await tester.tapOn(find.byTooltip('Move to'));
+        await tester.tapText('Move to Done');
 
         await tester.tapOn(find.byTooltip('More actions'));
         await tester.tapText('Delete task');
@@ -82,7 +89,10 @@ void main() {
         }
         await gesture.up();
         await tester.pumpAndSettle();
-        expect((await db.doc('boards/launch/tasks/t1').get()).data()!['column'], 'inProgress');
+        Future<Map<String, dynamic>> stored() async => (await db.doc('boards/launch/tasks/t1').get()).data()!;
+        expect((await stored())['column'], 'inProgress');
+        await tester.tapText('Undo');
+        expect((await stored())['column'], 'todo');
       });
     });
   }
@@ -124,7 +134,7 @@ void main() {
     whenCalling(Invocation.method(#update, null)).on(db.doc('boards/launch/tasks/t1')).thenThrow(offline);
     await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Looks good');
     await tester.tapText('Send');
-    expect(find.textContaining('No network connection'), findsOneWidget);
+    expect(find.textContaining('No network connection').hitTestable(), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Looks good'), findsOneWidget);
   });
 
@@ -171,7 +181,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Write copy'), 'My title');
     whenCalling(Invocation.method(#update, null)).on(db.doc('boards/launch/tasks/t1')).thenThrow(offline);
     await tester.tapText('Save');
-    expect(find.textContaining('No network connection'), findsOneWidget);
+    expect(find.textContaining('No network connection').hitTestable(), findsOneWidget);
     expect(find.widgetWithText(TextField, 'My title'), findsOneWidget);
   });
 
@@ -210,7 +220,7 @@ void main() {
     expect(find.text('View only'), findsOneWidget);
     expect(find.text('New task'), findsNothing);
     await tester.tapText('Write copy');
-    expect(find.byTooltip('Change status'), findsNothing);
+    expect(find.byTooltip('Move to'), findsNothing);
     expect(find.byTooltip('Edit task'), findsNothing);
     expect(find.text('Send'), findsNothing);
   });
@@ -248,6 +258,9 @@ void main() {
     for (final id in ['t1', 't2']) {
       expect((await db.doc('boards/launch/tasks/$id').get()).data()!['column'], 'done');
     }
+    await tester.tapText('Undo');
+    expect((await db.doc('boards/launch/tasks/t1').get()).data()!['column'], 'todo');
+    expect((await db.doc('boards/launch/tasks/t2').get()).data()!['column'], 'inProgress');
   });
 
   testWidgets('activity lists what happened, newest first, and the cards finished this week', (tester) async {
@@ -259,8 +272,8 @@ void main() {
     await tester.tapOn(find.byTooltip('Back'));
 
     await tester.tapText('Write copy');
-    await tester.tapOn(find.byTooltip('Change status'));
-    await tester.tapText('Done');
+    await tester.tapOn(find.byTooltip('Move to'));
+    await tester.tapText('Move to Done');
     await tester.tapOn(find.byTooltip('Close'));
     await tester.tapOn(find.byTooltip('Board menu'));
     await tester.tapText('Activity');

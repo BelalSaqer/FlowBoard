@@ -5,10 +5,10 @@ import '../../domain/models/task_card.dart';
 import '../../domain/preset_labels.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../dates.dart';
 import '../grid_controls.dart';
+import '../move_tasks.dart';
 import '../overdue_label.dart';
 import '../priority_tag.dart';
 
@@ -87,18 +87,18 @@ class TaskSheetHeader extends StatelessWidget {
   }
 }
 
-/// Status (editable), Priority, Assignee, Due and Labels, as a two-column
+/// Status with "Move to", Priority, Assignee, Due and Labels, as a two-column
 /// grid with 104px labels.
 class TaskPropertyGrid extends StatelessWidget {
   final TaskCard task;
   final bool canEdit;
-  final ValueChanged<BoardColumnId> onStatus;
+  final ValueChanged<BoardColumnId> onMove;
   final ValueChanged<String> onToggleLabel;
   const TaskPropertyGrid({
     super.key,
     required this.task,
     required this.canEdit,
-    required this.onStatus,
+    required this.onMove,
     required this.onToggleLabel,
   });
 
@@ -110,7 +110,14 @@ class TaskPropertyGrid extends StatelessWidget {
       children: [
         _PropertyRow(
           label: context.l10n.status,
-          child: _StatusPicker(column: task.column, enabled: canEdit, onChanged: onStatus),
+          child: Wrap(
+            spacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(context.l10n.columnName(task.column), style: value),
+              if (canEdit) MoveToButton(current: task.column, height: 34, onMove: onMove),
+            ],
+          ),
         ),
         _PropertyRow(
           label: context.l10n.priority,
@@ -173,50 +180,6 @@ class _PropertyRow extends StatelessWidget {
             child: Align(alignment: AlignmentDirectional.centerStart, child: child),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatusPicker extends StatelessWidget {
-  final BoardColumnId column;
-  final bool enabled;
-  final ValueChanged<BoardColumnId> onChanged;
-  const _StatusPicker({required this.column, required this.enabled, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final text = Text(context.l10n.columnName(column), style: AppTextStyles.bodyStrong(color: c.ink));
-    if (!enabled) return text;
-    return PopupMenuButton<BoardColumnId>(
-      tooltip: context.l10n.changeStatus,
-      initialValue: column,
-      onSelected: (v) {
-        if (v != column) onChanged(v);
-      },
-      itemBuilder: (_) => [
-        for (final col in BoardColumnId.values)
-          PopupMenuItem(
-            value: col,
-            child: Text(context.l10n.columnName(col), style: AppTextStyles.body(color: c.ink)),
-          ),
-      ],
-      child: Container(
-        height: 34,
-        padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-        decoration: BoxDecoration(
-          border: Border.all(color: c.lineStrong),
-          borderRadius: BorderRadius.circular(AppRadii.button),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            text,
-            const SizedBox(width: 6),
-            Icon(Icons.expand_more, size: 18, color: c.muted),
-          ],
-        ),
       ),
     );
   }

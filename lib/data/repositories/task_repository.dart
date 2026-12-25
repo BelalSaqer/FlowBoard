@@ -1,11 +1,11 @@
 import '../../domain/failures.dart';
 import '../../domain/models/activity_entry.dart';
-import '../../domain/models/board_column.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/new_task.dart';
 import '../../domain/models/subtask.dart';
 import '../../domain/models/task_changes.dart';
 import '../../domain/models/task_doc.dart';
+import '../../domain/models/task_move.dart';
 
 /// The tasks on a board. Every method throws an [AppFailure] when it fails,
 /// and the stream sends one.
@@ -23,23 +23,12 @@ abstract interface class TaskRepository {
   /// Adds all of [tasks], or none of them.
   Future<void> addTasks(String boardId, List<NewTask> tasks);
 
-  /// Puts a task at [order] in [column], adding [activity] to its history.
-  Future<void> moveTask(
-    String boardId,
-    String taskId, {
-    required BoardColumnId column,
-    required double order,
-    required Member by,
-    ActivityEntry? activity,
-  });
+  /// Makes all of [moves], or none of them.
+  Future<void> moveTasks(String boardId, List<TaskMove> moves, {required Member by});
 
-  /// Moves several tasks to [column]. [orders] is each one's order, by id.
-  Future<void> moveTasks(
-    String boardId,
-    Map<String, double> orders, {
-    required BoardColumnId column,
-    required Member by,
-  });
+  /// Puts the tasks back where [moves] took them from, and takes the moves out
+  /// of their history. All of them, or none.
+  Future<void> undoMoves(String boardId, List<TaskMove> moves, {required Member by});
 
   /// Writes [changes] and nothing else, adding [activity] to the history.
   Future<void> editTask(

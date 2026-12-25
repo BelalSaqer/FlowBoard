@@ -521,6 +521,26 @@
       }
     }
   },
+  "taskMoved": "Card moved",
+  "taskMovedTo": "Moved to {column}",
+  "@taskMovedTo": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksMoved": "{count, plural, one{1 task moved to {column}} other{{count} tasks moved to {column}}}",
+  "@tasksMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
   "tasksDeleted": "{count, plural, one{1 task deleted} other{{count} tasks deleted}}",
   "@tasksDeleted": {
     "placeholders": {
@@ -754,7 +774,6 @@
   },
   "moreActions": "More actions",
   "status": "Status",
-  "changeStatus": "Change status",
   "due": "Due",
   "none": "None",
   "editLabels": "Edit labels",

@@ -23,6 +23,7 @@ import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/content_text.dart';
+import '../widgets/move_tasks.dart';
 import '../widgets/rich_text_content.dart';
 import '../widgets/task_form_sheet.dart';
 import '../widgets/task_sheet/task_discussion.dart';
@@ -190,9 +191,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     );
   }
 
-  void _setStatus(BoardColumnId column) {
+  void _moveTo(BoardColumnId column) {
     final end = ref.read(boardTasksProvider(widget.boardId))[column]?.length ?? 0;
-    ref.attempt(() => _actions.move(widget.taskId, column, end));
+    moveTasks(context, ref, widget.boardId, _actions.planMove(widget.taskId, column, end));
   }
 
   void _toggleLabel(TaskCard task, String label) {
@@ -235,7 +236,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final conflict = detectConflict(openedAt: _baselineUpdatedAt, current: taskDoc, myId: myId);
     final breadcrumb = [if (board != null) board.name, context.l10n.columnName(task.column)].join(' / ');
 
-    return Column(
+    final sheet = Column(
       children: [
         if (!desktop)
           Padding(
@@ -274,7 +275,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 TaskPropertyGrid(
                   task: task,
                   canEdit: canEdit,
-                  onStatus: _setStatus,
+                  onMove: _moveTo,
                   onToggleLabel: (label) => _toggleLabel(task, label),
                 ),
                 const SizedBox(height: 20),
@@ -322,5 +323,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           ),
       ],
     );
+    // A Scaffold of its own, because the snackbars of the page behind it can't
+    // be seen: an error, or the offer to undo a move.
+    return Scaffold(backgroundColor: Colors.transparent, body: sheet);
   }
 }

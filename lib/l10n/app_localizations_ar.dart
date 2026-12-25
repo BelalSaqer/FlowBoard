@@ -814,6 +814,29 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get taskMoved => 'نُقلت البطاقة';
+
+  @override
+  String taskMovedTo(String column) {
+    return 'نُقلت إلى «$column»';
+  }
+
+  @override
+  String tasksMoved(int count, String column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نُقلت $count مهمة إلى «$column»',
+      many: 'نُقلت $count مهمة إلى «$column»',
+      few: 'نُقلت $count مهام إلى «$column»',
+      two: 'نُقلت مهمتان إلى «$column»',
+      one: 'نُقلت مهمة واحدة إلى «$column»',
+      zero: 'لم تُنقل أي مهمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tasksDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1117,9 +1140,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get status => 'الحالة';
-
-  @override
-  String get changeStatus => 'تغيير الحالة';
 
   @override
   String get due => 'الموعد النهائي';

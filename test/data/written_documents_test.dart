@@ -191,7 +191,7 @@ void main() {
 
     test('move to another column adds an activity entry', () async {
       final id = await add();
-      await app.tasks.move(id, BoardColumnId.done, 0);
+      await app.tasks.moveTo(id, BoardColumnId.done, 0);
       expect(
         await onlyDoc(db.collection(tasksPath)),
         task(
@@ -202,10 +202,31 @@ void main() {
       );
     });
 
+    test('undoing a move leaves the task as it was, unless it was moved since', () async {
+      final id = await add();
+      final moves = app.tasks.planMove(id, BoardColumnId.done, 0);
+      await app.tasks.move(moves);
+      await settle();
+      await app.tasks.undoMove(moves);
+      expect(await onlyDoc(db.collection(tasksPath)), task());
+
+      await app.tasks.move(moves);
+      await db.doc('$tasksPath/$id').update({'column': 'inProgress'});
+      await settle();
+      await app.tasks.undoMove(moves);
+      expect((await db.doc('$tasksPath/$id').get()).data()!['column'], 'inProgress');
+    });
+
+    test('a task dropped where it is stays untouched', () async {
+      final id = await add();
+      expect(app.tasks.planMove(id, BoardColumnId.todo, 0), isEmpty);
+      expect(app.tasks.planMove('gone', BoardColumnId.todo, 0), isEmpty);
+    });
+
     test('reorder within a column changes only the order', () async {
       final first = await add();
       await add();
-      await app.tasks.move(first, BoardColumnId.todo, 1);
+      await app.tasks.moveTo(first, BoardColumnId.todo, 1);
       final doc = await db.doc('$tasksPath/$first').get();
       expect(stable(doc.data()), task(order: 2000));
     });
@@ -279,7 +300,7 @@ void main() {
 
     test('bulk move', () async {
       final id = await add();
-      await app.bulk.move({id}, BoardColumnId.done);
+      await app.tasks.move(app.bulk.planMove({id}, BoardColumnId.done));
       expect(await onlyDoc(db.collection(tasksPath)), task(column: 'done', order: 1000));
     });
 

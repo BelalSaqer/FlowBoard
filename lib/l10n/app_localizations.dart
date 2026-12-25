@@ -1434,6 +1434,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Delete 1 task?} other{Delete {count} tasks?}}'**
   String deleteTasksTitle(int count);
 
+  /// No description provided for @taskMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Card moved'**
+  String get taskMoved;
+
+  /// No description provided for @taskMovedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {column}'**
+  String taskMovedTo(String column);
+
+  /// No description provided for @tasksMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task moved to {column}} other{{count} tasks moved to {column}}}'**
+  String tasksMoved(int count, String column);
+
   /// No description provided for @tasksDeleted.
   ///
   /// In en, this message translates to:
@@ -1883,12 +1901,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get status;
-
-  /// No description provided for @changeStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Change status'**
-  String get changeStatus;
 
   /// No description provided for @due.
   ///

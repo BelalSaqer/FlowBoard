@@ -7,6 +7,7 @@ import '../domain/failures.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/member.dart';
 import '../domain/models/new_task.dart';
+import '../domain/models/task_move.dart';
 import '../domain/rules/activity_log.dart';
 import '../domain/rules/board_csv.dart';
 import '../domain/rules/ids.dart';
@@ -33,10 +34,15 @@ class BulkTaskActions {
 
   Member get _me => _signedIn ?? (throw const PermissionFailure());
 
-  /// Moves [taskIds] to the end of [column].
-  Future<void> move(Set<String> taskIds, BoardColumnId column) {
+  /// The moves that take [taskIds] to the end of [column], for
+  /// `TaskActions.move`.
+  List<TaskMove> planMove(Set<String> taskIds, BoardColumnId column) {
     var order = _board.lastOrder(column) ?? 0;
-    return _tasks.moveTasks(boardId, {for (final id in taskIds) id: order += orderStep}, column: column, by: _me);
+    return [
+      for (final id in taskIds)
+        if (_board.placeOf(id) case final from?)
+          TaskMove(taskId: id, from: from, to: (column: column, order: order += orderStep)),
+    ];
   }
 
   Future<void> delete(Set<String> taskIds) => _tasks.deleteTasks(boardId, taskIds);

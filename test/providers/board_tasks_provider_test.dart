@@ -41,7 +41,7 @@ void main() {
 
       final ids = app.column(BoardColumnId.todo).map((t) => t.id).toList();
       // Move C (last) to index 0 — should land before A, with a lower order.
-      await app.tasks.move(ids[2], BoardColumnId.todo, 0);
+      await app.tasks.moveTo(ids[2], BoardColumnId.todo, 0);
       await settle();
 
       final reordered = app.column(BoardColumnId.todo);
@@ -61,7 +61,7 @@ void main() {
 
       final asBob = AppUnderTest(db, _bob);
       await asBob.open();
-      await asBob.tasks.move(id, BoardColumnId.inProgress, 0);
+      await asBob.tasks.moveTo(id, BoardColumnId.inProgress, 0);
       await settle();
 
       final doc = await db.collection('boards').doc('board-1').collection('tasks').doc(id).get();
@@ -156,7 +156,7 @@ void main() {
       await settle();
       final ids = app.column(BoardColumnId.todo).map((t) => t.id).toSet();
 
-      await app.bulk.move(ids, BoardColumnId.done);
+      await app.tasks.move(app.bulk.planMove(ids, BoardColumnId.done));
       await settle();
 
       expect(app.column(BoardColumnId.todo), isEmpty);

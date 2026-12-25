@@ -56,5 +56,10 @@ class AppUnderTest {
   SubtaskSuggestions get suggestions => container.read(subtaskSuggestionsProvider(boardId));
 }
 
+/// A move as the screens make it: planned, then written.
+extension Moves on TaskActions {
+  Future<void> moveTo(String taskId, BoardColumnId column, int index) => move(planMove(taskId, column, index));
+}
+
 /// Lets pending snapshot events reach their listeners.
 Future<void> settle() => Future<void>.delayed(Duration.zero);

@@ -16,6 +16,7 @@ import '../domain/models/notification_entry.dart';
 import '../domain/models/priority.dart';
 import '../domain/models/task_card.dart';
 import '../domain/models/task_changes.dart';
+import '../domain/models/task_move.dart';
 import '../domain/rules/activity_log.dart';
 import '../domain/rules/ids.dart';
 import '../domain/rules/mentions.dart';
@@ -121,18 +122,27 @@ class TaskActions {
     }
   }
 
-  /// Puts a task at [index] in [column]. Only a change of column goes into
-  /// the task's history.
-  Future<void> move(String taskId, BoardColumnId column, int index) {
-    final from = _board.taskDoc(taskId)?.task.column;
-    return _tasks.moveTask(
-      boardId,
-      taskId,
-      column: column,
-      order: _board.orderAt(column, index, movingId: taskId),
-      by: _me,
-      activity: from == null || from == column ? null : taskMoved(_me, column, id: newId('a'), at: DateTime.now()),
-    );
+  /// The move that takes a task to [index] in [column], for [move]. Empty if
+  /// the task is there already, or gone. Only a change of column goes into the
+  /// task's history.
+  List<TaskMove> planMove(String taskId, BoardColumnId column, int index) {
+    final from = _board.placeOf(taskId);
+    final to = _board.placeAt(column, index, movingId: taskId);
+    if (from == null || to == null) return const [];
+    final activity = from.column == column ? null : taskMoved(_me, column, id: newId('a'), at: DateTime.now());
+    return [TaskMove(taskId: taskId, from: from, to: to, activity: activity)];
+  }
+
+  Future<void> move(List<TaskMove> moves) => _tasks.moveTasks(boardId, moves, by: _me);
+
+  /// Puts tasks back exactly where they were. One that has been moved again
+  /// since, or deleted, stays as it is.
+  Future<void> undoMove(List<TaskMove> moves) async {
+    final still = [
+      for (final move in moves)
+        if (_board.placeOf(move.taskId) == move.to) move,
+    ];
+    if (still.isNotEmpty) await _tasks.undoMoves(boardId, still, by: _me);
   }
 
   Future<void> toggleSubtask(String taskId, String subtaskId) =>
