@@ -20,6 +20,7 @@ import '../widgets/ask_for_text_dialog.dart';
 import '../widgets/content_text.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/member_avatar.dart';
+import '../widgets/privacy_link.dart';
 import '../widgets/profile/profile_sections.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/page_header.dart';
@@ -252,11 +253,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Center(
-                          child: UnderlinedLink(
-                            label: context.l10n.deleteAccount,
-                            onTap: () => showDeleteAccount(context),
-                          ),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 24,
+                          children: [
+                            const PrivacyLink(),
+                            UnderlinedLink(label: context.l10n.deleteAccount, onTap: () => showDeleteAccount(context)),
+                          ],
                         ),
                       ],
                     ),

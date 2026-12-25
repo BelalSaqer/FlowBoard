@@ -1200,6 +1200,7 @@
   "themeMatchSystem": "Match system",
   "language": "Language",
   "signOut": "Sign out",
+  "privacy": "Privacy",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
   "deleteOwnBoards": "{count, plural, one{Your board is deleted with all its cards, for everyone on it.} other{Your {count} boards are deleted with all their cards, for everyone on them.}}",

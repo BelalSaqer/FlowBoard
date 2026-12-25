@@ -1631,6 +1631,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
+  String get privacy => 'الخصوصية';
+
+  @override
   String get deleteAccount => 'حذف الحساب';
 
   @override

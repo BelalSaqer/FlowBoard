@@ -1,4 +1,4 @@
-/// The app's public address, as shown in invite links.
+/// The app's public address, for invite links and the privacy page.
 ///
 /// Links made before the move use the old address, flowboard-app-7539.web.app.
 /// They still work: that site redirects here, and [boardIdFromInvite] ignores

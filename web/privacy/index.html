@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What FlowBoard keeps about you, who can see it, and how to delete it.">
+  <title>Privacy – FlowBoard</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="alternate" hreflang="ar" href="/privacy/ar/">
+  <!-- Plain HTML, so that it opens at once and can be read without the app.
+       The other language says the same: change both. -->
+  <style>
+    :root { color-scheme: light dark; --canvas: #FFFFFF; --ink: #111111; --muted: #5F5F5B; --line: #E3E3DF; }
+    @media (prefers-color-scheme: dark) {
+      :root { --canvas: #0F0F0E; --ink: #F2F2EE; --muted: #A3A39C; --line: #2E2E2B; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 16px/1.6 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-wrap: break-word;
+    }
+    :lang(ar) body, body:lang(ar) { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; line-height: 1.8; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 24px 64px; }
+    nav { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    nav a:first-child { font-weight: 700; text-decoration: none; }
+    a { color: inherit; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 32px 0 8px; }
+    h2 { font-size: 20px; line-height: 1.3; margin: 32px 0 8px; }
+    p, ul { margin: 0 0 12px; }
+    ul { padding-inline-start: 22px; }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="/">FlowBoard</a><a href="/privacy/ar/" lang="ar" hreflang="ar">العربية</a></nav>
+    <h1>Privacy</h1>
+    <p class="muted">Last changed on 25 December 2026</p>
+    <p>FlowBoard is a personal project by Belal Saqer. This page says what it keeps about you and why. There are no ads, no tracking and no statistics about visitors, and nothing is sold.</p>
+
+    <h2>What is kept</h2>
+    <ul>
+      <li><b>Your account:</b> your email address, and with Google also your name and the address of your Google picture. As a guest you give none of this.</li>
+      <li><b>Your profile:</b> your name and colour, and, if you add them, a username, a photo and a few words about you.</li>
+      <li><b>What you make:</b> boards, cards, comments, images, and the history of who changed what.</li>
+      <li><b>Notifications</b> about cards and comments.</li>
+      <li><b>That you have a board open,</b> so that the others on it can see it. This is removed when you close the board.</li>
+    </ul>
+
+    <h2>Who can see it</h2>
+    <ul>
+      <li>Everyone on a board sees everything on it, and the names of its members.</li>
+      <li>While a board's invite link is on, anyone who has the link can open the board and join it.</li>
+      <li>Anyone who uses FlowBoard can see your profile if they know your username or share a board with you. Your email address is not in it. Someone who already knows your address can find out that it has an account here, because that is how invitations work.</li>
+      <li>Belal Saqer runs FlowBoard and can technically open what is stored. That happens only to fix a problem or to answer you.</li>
+    </ul>
+
+    <h2>Where it is kept</h2>
+    <p>With Google, whose service Firebase runs the sign-in, the database and this website. Google also handles technical data such as your IP address for this. The servers can be in another country than yours. See <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a>.</p>
+    <p>Your device keeps your sign-in and your settings, such as the language and the theme.</p>
+
+    <h2>How long</h2>
+    <ul>
+      <li>Your data stays until you delete it. Deleting a board or a card is final.</li>
+      <li>A guest's demo boards, profile and notifications are deleted after about 30 days without a visit. Boards a guest makes stay until they delete them.</li>
+      <li>After a deletion, Google removes the last copies from its systems on its own schedule.</li>
+    </ul>
+
+    <h2>What you can do</h2>
+    <ul>
+      <li><b>Delete everything:</b> Profile → Delete account. Your boards, profile, username and notifications go at once. Your cards and comments on other people's boards stay there, with your name.</li>
+      <li><b>Take your cards with you:</b> the menu of a board → Export CSV.</li>
+      <li><b>Ask, correct or have something deleted:</b> write to <a href="mailto:belal7saqer@outlook.com">belal7saqer@outlook.com</a>.</li>
+    </ul>
+  </main>
+</body>
+</html>

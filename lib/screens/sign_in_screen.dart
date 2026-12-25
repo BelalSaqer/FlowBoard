@@ -12,6 +12,7 @@ import '../widgets/error_line.dart';
 import '../widgets/google_icon.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
+import '../widgets/privacy_link.dart';
 import '../widgets/underlined_link.dart';
 import '../widgets/wordmark.dart';
 
@@ -182,6 +183,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
             ],
           ),
+          const SizedBox(height: 8),
+          const Center(child: PrivacyLink()),
           const SizedBox(height: 24),
         ],
       ),

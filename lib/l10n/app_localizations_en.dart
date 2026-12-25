@@ -1484,6 +1484,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get privacy => 'Privacy';
+
+  @override
   String get deleteAccount => 'Delete account';
 
   @override

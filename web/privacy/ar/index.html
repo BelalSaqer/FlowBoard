@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ما الذي يحتفظ به فلوبورد عنك، ومن يستطيع رؤيته، وكيف تحذفه.">
+  <title>الخصوصية – فلوبورد</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="alternate" hreflang="en" href="/privacy/">
+  <!-- Plain HTML, so that it opens at once and can be read without the app.
+       The other language says the same: change both. -->
+  <style>
+    :root { color-scheme: light dark; --canvas: #FFFFFF; --ink: #111111; --muted: #5F5F5B; --line: #E3E3DF; }
+    @media (prefers-color-scheme: dark) {
+      :root { --canvas: #0F0F0E; --ink: #F2F2EE; --muted: #A3A39C; --line: #2E2E2B; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 16px/1.6 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-wrap: break-word;
+    }
+    :lang(ar) body, body:lang(ar) { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; line-height: 1.8; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 24px 64px; }
+    nav { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    nav a:first-child { font-weight: 700; text-decoration: none; }
+    a { color: inherit; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 32px 0 8px; }
+    h2 { font-size: 20px; line-height: 1.3; margin: 32px 0 8px; }
+    p, ul { margin: 0 0 12px; }
+    ul { padding-inline-start: 22px; }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="/">فلوبورد</a><a href="/privacy/" lang="en" hreflang="en">English</a></nav>
+    <h1>الخصوصية</h1>
+    <p class="muted">آخر تعديل: 25 ديسمبر 2026</p>
+    <p>فلوبورد مشروع شخصي من Belal Saqer. توضح هذه الصفحة ما يحتفظ به التطبيق عنك ولماذا. لا إعلانات، ولا تتبّع، ولا إحصاءات عن الزوار، ولا يُباع أي شيء.</p>
+
+    <h2>ما الذي يُحفظ</h2>
+    <ul>
+      <li><b>حسابك:</b> بريدك الإلكتروني، ومع Google أيضًا اسمك وعنوان صورتك في Google. الضيف لا يقدّم شيئًا من ذلك.</li>
+      <li><b>ملفك الشخصي:</b> اسمك ولونك، وإن أضفتها: اسم المستخدم وصورة وبضع كلمات عنك.</li>
+      <li><b>ما تنشئه:</b> اللوحات والبطاقات والتعليقات والصور، وسجل التغييرات ومن أجراها.</li>
+      <li><b>الإشعارات</b> عن البطاقات والتعليقات.</li>
+      <li><b>أن لديك لوحة مفتوحة الآن،</b> ليراك بقية أعضائها. يُزال ذلك عند إغلاق اللوحة.</li>
+    </ul>
+
+    <h2>من يستطيع رؤيته</h2>
+    <ul>
+      <li>كل أعضاء اللوحة يرون كل ما فيها وأسماء أعضائها.</li>
+      <li>ما دام رابط الدعوة مفعّلًا، يستطيع كل من لديه الرابط فتح اللوحة والانضمام إليها.</li>
+      <li>يستطيع أي مستخدم لفلوبورد رؤية ملفك الشخصي إن عرف اسم المستخدم أو شاركك لوحة. بريدك الإلكتروني ليس فيه. ومن يعرف بريدك مسبقًا يستطيع معرفة أن له حسابًا هنا، لأن الدعوات تعمل بهذه الطريقة.</li>
+      <li>يدير Belal Saqer فلوبورد ويمكنه تقنيًا فتح ما هو محفوظ. لا يحدث ذلك إلا لإصلاح مشكلة أو للرد عليك.</li>
+    </ul>
+
+    <h2>أين يُحفظ</h2>
+    <p>لدى Google، التي تشغّل خدمتها Firebase تسجيل الدخول وقاعدة البيانات وهذا الموقع. تعالج Google لهذا الغرض أيضًا بيانات تقنية مثل عنوان IP. قد تكون الخوادم في بلد غير بلدك. انظر <a href="https://firebase.google.com/support/privacy">الخصوصية والأمان في Firebase</a> (بالإنجليزية).</p>
+    <p>يحتفظ جهازك بتسجيل دخولك وبإعداداتك، مثل اللغة والمظهر.</p>
+
+    <h2>إلى متى</h2>
+    <ul>
+      <li>تبقى بياناتك إلى أن تحذفها. حذف لوحة أو بطاقة نهائي.</li>
+      <li>تُحذف لوحات الضيف التجريبية وملفه الشخصي وإشعاراته بعد نحو 30 يومًا بلا زيارة. اللوحات التي ينشئها الضيف تبقى إلى أن يحذفها.</li>
+      <li>بعد الحذف تزيل Google النسخ الأخيرة من أنظمتها وفق جدولها.</li>
+    </ul>
+
+    <h2>ما الذي يمكنك فعله</h2>
+    <ul>
+      <li><b>حذف كل شيء:</b> الملف الشخصي ← حذف الحساب. تُحذف لوحاتك وملفك واسم المستخدم وإشعاراتك فورًا. وتبقى بطاقاتك وتعليقاتك في لوحات الآخرين وعليها اسمك.</li>
+      <li><b>أخذ بطاقاتك معك:</b> قائمة اللوحة ← تصدير CSV.</li>
+      <li><b>السؤال أو التصحيح أو طلب الحذف:</b> راسل <a href="mailto:belal7saqer@outlook.com" dir="ltr">belal7saqer@outlook.com</a>.</li>
+    </ul>
+  </main>
+</body>
+</html>
