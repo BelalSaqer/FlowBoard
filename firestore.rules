@@ -35,12 +35,43 @@ service cloud.firestore {
       allow create, update: if isSignedIn() && isSelf(uid) && emailIsMine();
       allow delete: if isSignedIn() && isSelf(uid);
 
-      // Narrow exception: another signed-in user can drop a notification
-      // into your subtree (e.g. "commented on your task"), but can't
-      // read, edit, or delete anything here — only you can.
+      // Narrow exception: someone you share a board with can drop a
+      // notification into your subtree (e.g. "commented on your task"), in
+      // their own name. Only you can read it, mark it as read or delete it.
       match /notifications/{notifId} {
-        allow read, update, delete: if isSignedIn() && isSelf(uid);
-        allow create: if isSignedIn();
+        function isText(value, longest) {
+          return value is string && value.size() <= longest;
+        }
+        function isFromMe(actor) {
+          let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+          return actor.keys().hasOnly(['id', 'name', 'initials', 'color'])
+            && actor.id == request.auth.uid
+            && actor.name == me.name && isText(actor.name, 200)
+            && actor.initials == me.initials && isText(actor.initials, 10)
+            && actor.color is int;
+        }
+        function weShare(boardId) {
+          return get(/databases/$(database)/documents/boards/$(boardId)).data
+            .memberIds.hasAll([request.auth.uid, uid]);
+        }
+        function isNotification(data) {
+          return data.keys().hasOnly(['type', 'actor', 'boardId', 'taskId', 'taskTitle', 'read', 'createdAt'])
+            && data.type in ['assigned', 'comment', 'mention']
+            && isText(data.boardId, 128)
+            && isText(data.taskId, 128)
+            && isText(data.taskTitle, 200)
+            && data.read == false
+            && data.createdAt == request.time;
+        }
+
+        allow read, delete: if isSignedIn() && isSelf(uid);
+        allow update: if isSignedIn() && isSelf(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read is bool;
+        allow create: if isSignedIn() && !isSelf(uid)
+          && isNotification(request.resource.data)
+          && weShare(request.resource.data.boardId)
+          && isFromMe(request.resource.data.actor);
       }
     }
 

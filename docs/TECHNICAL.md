@@ -208,6 +208,9 @@ action writes, field by field.
 - **Users:** profiles are readable by anyone signed in and writable by their
   owner. An email address in a profile must be the one its owner signed in
   with, in lower case. Guests have none.
+- **Notifications** go only between two members of the board they name, in the
+  sender's own profile name, with exactly the fields above and at most 200
+  characters of title. The receiver can mark them as read or delete them.
 - **Usernames:** a claim is a create of `usernames/{name}`, so the second of
   two simultaneous claims fails. Claims can't be updated.
 
@@ -221,8 +224,6 @@ What the rules still allow, on purpose or for want of a server:
   address that isn't theirs, and an invitation by email would then reach them.
   The app sends no verification mail. Once it does, the rule can also ask for
   `email_verified`.
-- Anyone signed in can create a notification in anyone's inbox. They can't
-  read, change or remove it.
 - Profiles, including the email address in them, can be read by anyone signed
   in, guests included. Inviting by email depends on that lookup.
 - A guest can change the name, colour and tasks of a demo board, or archive it.
@@ -236,10 +237,10 @@ What the rules still allow, on purpose or for want of a server:
   every board in it, and it stays underneath an open board. That is simple and
   always current, but reads grow with boards times viewers: keeping counts on
   the board document would be the first thing to change for real traffic.
-- **Presence:** an open board writes a heartbeat every 12 seconds and deletes
 - **New boards** are on the screen before they are on the server, which until
   then refuses what is inside them. So the listeners for tasks and presence get
   a few more attempts (`data/firestore/listen_again.dart`).
+- **Presence:** an open board writes a heartbeat every 12 seconds and deletes
   it on closing. Firestore can't detect a closed tab, so readers ignore
   heartbeats older than 25 seconds and check every 8
   (`domain/rules/presence.dart`). This compares with the device's clock, so one

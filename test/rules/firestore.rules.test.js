@@ -14,6 +14,7 @@ import {
   getDoc,
   getDocs,
   query,
+  serverTimestamp,
   setDoc,
   setLogLevel,
   updateDoc,
@@ -268,13 +269,77 @@ describe('people', () => {
     await assertFails(setDoc(doc(db, 'usernames/fine'), { uid: 'editor', extra: 1 }));
   });
 
-  test('anyone signed in can leave a notification, only you can read or clear yours', async () => {
+});
+
+describe('notifications', () => {
+  // What the app writes.
+  const about = (uid, extra = {}) => ({
+    type: 'assigned',
+    actor: person(uid),
+    boardId: 'launch',
+    taskId: 't',
+    taskTitle: 'Task',
+    read: false,
+    createdAt: serverTimestamp(),
+    ...extra,
+  });
+  const send = (db, to, data) => setDoc(doc(collection(db, `users/${to}/notifications`)), data);
+
+  beforeEach(() => env.withSecurityRulesDisabled(async (context) => {
+    for (const uid of ['editor', 'viewer', 'stranger']) {
+      await setDoc(doc(context.firestore(), `users/${uid}`), person(uid));
+    }
+  }));
+
+  test('go between two members of the board they are about', async () => {
+    for (const type of ['assigned', 'comment', 'mention']) {
+      await assertSucceeds(send(account('editor'), 'owner', about('editor', { type })));
+    }
+    await assertSucceeds(send(account('owner'), 'viewer', about('owner', { taskTitle: 'x'.repeat(200) })));
+  });
+
+  test('do not reach or come from anyone else', async () => {
+    await assertFails(send(account('stranger'), 'owner', about('stranger')));
+    await assertFails(send(account('stranger'), 'owner', about('stranger', { boardId: 'open' })));
+    await assertFails(send(account('owner'), 'stranger', about('owner')));
+    await assertFails(send(account('editor'), 'owner', about('editor', { boardId: 'nope' })));
+    await assertFails(send(signedOut(), 'owner', about('editor')));
+  });
+
+  test("carry the sender's own name", async () => {
+    const editor = account('editor');
+    await assertFails(send(editor, 'owner', about('viewer')));
+    for (const change of [{ name: 'FlowBoard' }, { initials: 'FB' }, { photo: 'x' }]) {
+      await assertFails(send(editor, 'owner', about('editor', { actor: { ...person('editor'), ...change } })));
+    }
+  });
+
+  test('hold what the app writes and nothing else', async () => {
+    const editor = account('editor');
+    for (const change of [
+      { taskTitle: 'x'.repeat(201) },
+      { taskTitle: 7 },
+      { taskId: 'x'.repeat(129) },
+      { type: 'prize' },
+      { link: 'https://example.com' },
+      { read: true },
+      { createdAt: new Date(2100, 0, 1) },
+    ]) {
+      await assertFails(send(editor, 'owner', about('editor', change)));
+    }
+  });
+
+  test('are read, marked as read and deleted only by whoever got them', async () => {
+    const mine = (db) => doc(db, 'users/owner/notifications/n');
     const other = account('editor');
-    await assertSucceeds(setDoc(doc(other, 'users/owner/notifications/new'), { read: false }));
-    await assertFails(getDoc(doc(other, 'users/owner/notifications/n')));
-    await assertFails(updateDoc(doc(other, 'users/owner/notifications/n'), { read: true }));
-    await assertSucceeds(updateDoc(doc(account('owner'), 'users/owner/notifications/n'), { read: true }));
-    await assertFails(setDoc(doc(signedOut(), 'users/owner/notifications/new2'), { read: false }));
+    await assertFails(getDoc(mine(other)));
+    await assertFails(updateDoc(mine(other), { read: true }));
+    await assertFails(deleteDoc(mine(other)));
+    const owner = account('owner');
+    await assertSucceeds(updateDoc(mine(owner), { read: true }));
+    await assertFails(updateDoc(mine(owner), { taskTitle: 'Other' }));
+    await assertSucceeds(getDocs(collection(owner, 'users/owner/notifications')));
+    await assertSucceeds(deleteDoc(mine(owner)));
   });
 });
 

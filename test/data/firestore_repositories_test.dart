@@ -149,6 +149,19 @@ void main() {
     await inbox.markRead('bob', const []);
   });
 
+  test('a notification about a task with a very long title carries the start of it', () async {
+    final inbox = FirestoreNotificationRepository(db);
+    await inbox.notify(
+      recipient: _bob,
+      actor: _alice,
+      type: NotificationType.comment,
+      boardId: 'b',
+      taskId: 't',
+      taskTitle: '\u{1F680}' * 300,
+    );
+    expect((await inbox.watchLatest('bob', limit: 1).first).single.taskTitle, '\u{1F680}' * 200);
+  });
+
   test('presence: an entry per viewer, until they leave', () async {
     final presence = FirestorePresenceRepository(db);
     await presence.beat('b', _alice);

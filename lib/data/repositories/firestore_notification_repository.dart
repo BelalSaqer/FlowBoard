@@ -46,7 +46,8 @@ class FirestoreNotificationRepository implements NotificationRepository {
         'actor': memberToMap(actor),
         'boardId': boardId,
         'taskId': taskId,
-        'taskTitle': taskTitle,
+        // The longest the rules let through.
+        'taskTitle': String.fromCharCodes(taskTitle.runes.take(200)),
         'read': false,
         'createdAt': FieldValue.serverTimestamp(),
       }),
