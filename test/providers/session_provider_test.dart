@@ -161,10 +161,10 @@ void main() {
   test('profile actions: initials follow the name, and the stored username is returned', () async {
     final actions = container.read(profileActionsProvider('u1'));
     await actions.rename('Ada Lovelace');
-    expect(await actions.claimUsername('AdaL', previous: 'ada'), 'adal');
+    expect(await actions.claimUsername('AdaL'), 'adal');
     await actions.setPhoto(null);
     await actions.linkGoogle();
-    expect(profiles.calls, ['name Ada Lovelace, AL', 'claim AdaL, was ada', 'photo null']);
+    expect(profiles.calls, ['name Ada Lovelace, AL', 'claim AdaL', 'photo null']);
     expect(auth.calls, ['link google']);
   });
 }

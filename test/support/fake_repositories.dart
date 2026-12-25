@@ -202,8 +202,7 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
   @override
   Future<void> setPhoto(String uid, String? photo) => record('photo $photo');
   @override
-  Future<void> claimUsername(String uid, String username, {String? previous}) =>
-      record('claim $username, was $previous');
+  Future<void> claimUsername(String uid, String username) => record('claim $username');
 }
 
 class FakeSubtaskSuggester extends FakeRepository implements SubtaskSuggester {

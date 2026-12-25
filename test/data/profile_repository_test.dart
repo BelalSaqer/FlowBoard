@@ -1,7 +1,7 @@
 import 'dart:ui' show Color;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flowboard/data/repositories/firestore_profile_repository.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/models/member.dart';
@@ -13,6 +13,23 @@ import '../support/documents.dart';
 
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: Color(0xFF111111));
 const _aliceMap = {'id': 'alice', 'name': 'Alice', 'initials': 'AL', 'color': 0xFF111111};
+
+/// A Firestore that can refuse a batch as a whole, as the rules do.
+class _RacyFirestore extends FakeFirebaseFirestore {
+  bool refuse = false;
+
+  @override
+  WriteBatch batch() => refuse ? _RefusedBatch() : super.batch();
+}
+
+class _RefusedBatch extends Fake implements WriteBatch {
+  @override
+  void set<T>(DocumentReference<T> document, T data, [SetOptions? options]) {}
+  @override
+  void delete(DocumentReference<Object?> document) {}
+  @override
+  Future<void> commit() async => throw FirebaseException(plugin: 'firestore', code: 'permission-denied');
+}
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -114,12 +131,14 @@ void main() {
       expect((await db.doc('usernames/taken').get()).data(), {'uid': 'bob'});
     });
 
-    test('is refused when someone claims it in between', () async {
-      final doc = db.doc('usernames/racy');
-      whenCalling(Invocation.method(#set, null))
-          .on(doc)
-          .thenThrow(FirebaseException(plugin: 'firestore', code: 'permission-denied'));
+    test('is refused when someone claims it in between, and nothing has changed', () async {
+      final db = _RacyFirestore();
+      final repository = FirestoreProfileRepository(db);
+      await repository.claimUsername('alice', 'first');
+      db.refuse = true;
       await expectLater(repository.claimUsername('alice', 'racy'), failsWith('already taken'));
+      expect((await db.doc('usernames/first').get()).exists, isTrue);
+      expect((await db.doc('users/alice').get()).data(), {'username': 'first'});
     });
 
     test('is refused when it is not allowed', () async {
@@ -128,18 +147,29 @@ void main() {
       }
     });
 
-    test('gives up the previous one', () async {
+    test('gives up the previous one, and any left over from before', () async {
+      await db.doc('usernames/leftover').set({'uid': 'alice'});
       await repository.claimUsername('alice', 'oldname');
-      await repository.claimUsername('alice', 'newname', previous: 'oldname');
-      expect((await db.doc('usernames/oldname').get()).exists, isFalse);
-      expect((await db.doc('usernames/newname').get()).exists, isTrue);
+      await repository.claimUsername('alice', 'newname');
+      final names = await db.collection('usernames').get();
+      expect({for (final d in names.docs) d.id: d.data()['uid']}, {'newname': 'alice'});
       expect(await stored(), {'username': 'newname'});
     });
 
-    test('finishes an attempt that was cut short', () async {
-      await db.doc('usernames/newname').set({'uid': 'alice'});
-      await repository.claimUsername('alice', 'newname', previous: 'oldname');
-      expect(await stored(), {'username': 'newname'});
+    test('works for a name that is reserved for them already', () async {
+      await db.doc('usernames/mine').set({'uid': 'alice'});
+      await repository.claimUsername('alice', 'mine');
+      expect(await stored(), {'username': 'mine'});
     });
+  });
+
+  test('a reserved username that is missing from the profile comes back at the start', () async {
+    await db.doc('users/alice').set(_aliceMap);
+    await db.doc('usernames/ada').set({'uid': 'alice'});
+    await db.doc('usernames/other').set({'uid': 'bob'});
+    await repository.fetchMember('alice');
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+    expect((await repository.watchProfile('alice').first).username, 'ada');
+    expect((await repository.findByUsername('ada'))!.id, 'alice');
   });
 }

@@ -49,8 +49,8 @@ class ProfileActions {
   Future<void> setPhoto(String? photo) => _profiles.setPhoto(uid, photo);
 
   /// Returns the username as it was stored.
-  Future<String> claimUsername(String username, {String? previous}) async {
-    await _profiles.claimUsername(uid, username, previous: previous);
+  Future<String> claimUsername(String username) async {
+    await _profiles.claimUsername(uid, username);
     return normalizeUsername(username);
   }
 

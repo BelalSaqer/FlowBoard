@@ -260,6 +260,30 @@ describe('people', () => {
     await assertSucceeds(deleteDoc(doc(account('owner'), 'usernames/taken')));
   });
 
+  test('anyone looks up a username, and lists only their own', async () => {
+    const mine = (uid) => query(collection(account(uid), 'usernames'), where('uid', '==', uid));
+    await assertSucceeds(getDoc(doc(guest(), 'usernames/taken')));
+    await assertSucceeds(getDocs(mine('owner')));
+    await assertSucceeds(getDocs(mine('editor')));
+    await assertFails(getDocs(collection(account('editor'), 'usernames')));
+    await assertFails(getDocs(query(collection(account('editor'), 'usernames'), where('uid', '==', 'owner'))));
+  });
+
+  test('a username, the profile and the old name change in one write', async () => {
+    const db = account('owner');
+    const change = (name) => {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'users/owner'), { username: name }, { merge: true });
+      batch.set(doc(db, `usernames/${name}`), { uid: 'owner' });
+      batch.delete(doc(db, 'usernames/taken'));
+      return batch.commit();
+    };
+    await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'usernames/theirs'), { uid: 'editor' }));
+    await assertFails(change('theirs'));
+    await assertSucceeds(getDoc(doc(db, 'usernames/taken')));
+    await assertSucceeds(change('mine'));
+  });
+
   test('a username must be well formed, and claimed for yourself', async () => {
     const db = account('editor');
     for (const name of ['ab', 'Upper', 'has-dash', 'x'.repeat(21)]) {

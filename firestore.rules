@@ -94,9 +94,11 @@ service cloud.firestore {
     // both win — Firestore serializes the writes and the loser's
     // request is evaluated as an `update` (no rule allows it), not a
     // `create`. Anyone signed in can read it (needed to look someone up
-    // by username, and to check availability before claiming).
+    // by username, and to check availability before claiming), but only its
+    // owner finds it in a list.
     match /usernames/{name} {
-      allow read: if isSignedIn();
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
       // The format check (not just the client's pre-validation) is what
       // actually stops someone from scripting past the app to reserve
       // junk/oversized doc ids directly against the API.

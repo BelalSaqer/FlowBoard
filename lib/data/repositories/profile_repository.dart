@@ -9,7 +9,7 @@ import '../../domain/models/user_profile.dart';
 abstract interface class ProfileRepository {
   /// The signed-in person as a member, or null if they have no profile yet.
   /// Removes the email address that older versions kept in it, where others
-  /// could read it.
+  /// could read it, and puts a username back that is reserved for them.
   Future<Member?> fetchMember(String uid);
 
   Future<void> createProfile(Member member);
@@ -36,7 +36,7 @@ abstract interface class ProfileRepository {
   /// The member with this username, or null. Guests can have one too.
   Future<Member?> findByUsername(String username);
 
-  /// Reserves [username] for [uid] and gives up [previous]. Throws a
+  /// Reserves [username] for [uid] and gives up the one they had. Throws a
   /// [ValidationFailure] if it isn't allowed or someone else has it.
-  Future<void> claimUsername(String uid, String username, {String? previous});
+  Future<void> claimUsername(String uid, String username);
 }

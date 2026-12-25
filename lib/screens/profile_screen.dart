@@ -111,7 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _lastUsernameAttempt = now;
 
     await ref.attempt(() async {
-      final claimed = await ref.read(profileActionsProvider(uid)).claimUsername(newUsername, previous: currentUsername);
+      final claimed = await ref.read(profileActionsProvider(uid)).claimUsername(newUsername);
       if (mounted) _say(context.l10n.usernameSet(claimed));
     });
   }

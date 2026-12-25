@@ -155,7 +155,7 @@ instead of going quiet. A document in a list that can't be read is skipped and
 logged, so one broken task can't hide the others.
 
 Some failures are only logged, because what the person asked for did work:
-presence, a notification after a saved change, releasing an old username, and
+presence, a notification after a saved change, restoring a username, and
 Gemini (the general steps take over).
 
 ## Data model
@@ -219,7 +219,10 @@ action writes, field by field.
   sender's own profile name, with exactly the fields above and at most 200
   characters of title. The receiver can mark them as read or delete them.
 - **Usernames:** a claim is a create of `usernames/{name}`, so the second of
-  two simultaneous claims fails. Claims can't be updated.
+  two simultaneous claims fails. Claims can't be updated. The claim, the
+  profile and the name given up are one write. Anyone signed in can look a name
+  up; a list has only your own. The app uses that at the start to put a name
+  back that is missing from the profile.
 
 `test/rules` has a test for each of these, and for the ways around them.
 

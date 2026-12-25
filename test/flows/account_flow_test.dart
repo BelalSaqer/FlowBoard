@@ -174,6 +174,14 @@ void main() {
     expect((await profile())['color'], isNot(aliceMap['color']));
   });
 
+  testWidgets('the username is in the account menu', (tester) async {
+    final db = await launchBoard();
+    await db.doc('usernames/moon').set({'uid': 'alice'}); // Not in the profile: it comes back.
+    await pumpApp(tester, size: desktop, signedInAs: alice, firestore: db);
+    await tester.tapOn(find.byTooltip('Account menu'));
+    expect(find.text('@moon'), findsOneWidget);
+  });
+
   // The profile and the activity cover the screens below them, and Riverpod
   // pauses what a covered screen watches.
   testWidgets('a new name reaches the account menu at once', (tester) async {

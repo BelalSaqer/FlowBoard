@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show Color;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -39,6 +40,8 @@ class FirestoreProfileRepository implements ProfileRepository {
         debugPrint('Could not remove the address from the profile: $e'); // The next start tries again.
       }
     }
+    // Nobody has to wait for this: whatever shows the username listens to it.
+    if (data['username'] == null) unawaited(_restoreUsername(uid));
     return _member(uid, data);
   });
 
@@ -99,39 +102,50 @@ class FirestoreProfileRepository implements ProfileRepository {
   // The document's own id can't.
   static Member _member(String uid, JsonMap data) => memberFromMap({...data, 'id': uid});
 
+  /// Every username that is reserved for [uid]. There should be one at most.
+  Future<List<DocumentReference<JsonMap>>> _reservedFor(String uid) async => [
+    for (final doc in (await _db.collection('usernames').where('uid', isEqualTo: uid).get()).docs) doc.reference,
+  ];
+
   // `usernames/{name}` may be created but never updated, so when two people
   // ask for the same name at once the rules let only one through. Reading it
-  // first is just for a quicker answer in the ordinary case.
+  // first is for a quicker answer, and because a name that is already theirs
+  // can't be created again.
+  //
+  // One batch: the name, the profile and the names given up change together or
+  // not at all.
   @override
-  Future<void> claimUsername(String uid, String username, {String? previous}) async {
+  Future<void> claimUsername(String uid, String username) async {
     const taken = ValidationFailure(AppMessage(MessageCode.usernameTaken));
     final name = normalizeUsername(username);
     if (!isValidUsername(name)) {
       throw const ValidationFailure(AppMessage(MessageCode.usernameInvalid));
     }
-    if (name == previous) return;
 
-    final existing = await guard(() => _username(name).get());
-    if (!existing.exists) {
-      try {
-        await guard(() => _username(name).set({'uid': uid}));
-      } on PermissionFailure {
-        throw taken; // Someone claimed it in between.
-      }
-    } else if (existing.data()?['uid'] != uid) {
-      throw taken;
+    final holder = await guard(() async => (await _username(name).get()).data()?['uid']);
+    if (holder != null && holder != uid) throw taken;
+    final before = await guard(() => _reservedFor(uid));
+    final batch = _db.batch()..set(_user(uid), {'username': name}, SetOptions(merge: true));
+    if (holder == null) batch.set(_username(name), {'uid': uid});
+    for (final old in before) {
+      if (old.id != name) batch.delete(old);
     }
-    // Already reserved by this same person means an earlier attempt was cut
-    // short, so carry on and finish it.
+    try {
+      await guard(batch.commit);
+    } on PermissionFailure {
+      throw taken; // Someone claimed it in between.
+    }
+  }
 
-    if (previous != null && previous.isNotEmpty) {
-      try {
-        await _username(previous).delete();
-      } on FirebaseException catch (e) {
-        // The new name is theirs either way; the old one just stays reserved.
-        debugPrint('Could not release the username "$previous": $e');
-      }
+  /// Puts a username that is reserved for [uid] back on a profile without one.
+  /// Older versions reserved it first and wrote the profile last, so it could
+  /// be missing here and still be taken.
+  Future<void> _restoreUsername(String uid) async {
+    try {
+      final reserved = await _reservedFor(uid);
+      if (reserved.isNotEmpty) await _user(uid).update({'username': reserved.first.id});
+    } on FirebaseException catch (e) {
+      debugPrint('Could not look for a reserved username: $e'); // The next start tries again.
     }
-    await _merge(uid, {'username': name});
   }
 }
