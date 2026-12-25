@@ -22,7 +22,7 @@ $project = 'flowboard-app-7539'
 # redirects here (see firebase.json).
 $site = 'https://flowboard-app.web.app/'
 $firebase = "$env:APPDATA\npm\firebase.cmd"
-$tags = @('v2.4.0')
+$tags = @('v2.4.1')
 
 # PowerShell 5.1 carries on when a program fails, so every program runs through
 # this, which stops on a non-zero exit code.

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.1 (December 2026)
+
+Two things a visitor stumbled over.
+
+Only the app has to be deployed. The rules and the Worker are the same as in
+2.4.0.
+
+### Changed
+- All four demo boards have tasks. Three of them were empty. Guests who already
+  have their copy keep it as it is.
+- The form of a task says "Supports Markdown" instead of showing the characters
+  to type.
+
 ## 2.4.0 (December 2026)
 
 What was missing from the basics, real AI for subtasks, and every screen size.

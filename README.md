@@ -167,7 +167,7 @@ general list.
 
 ## Tests and CI
 
-535 Flutter tests cover 93% of the lines in `lib/`. 49 more check the security
+538 Flutter tests cover 93% of the lines in `lib/`. 49 more check the security
 rules and 11 the weekly clean-up of demo boards, both on the Firebase emulators,
 and 11 the Worker. None of them need a network. The only code no test loads is
 the browser side of files and web addresses.
