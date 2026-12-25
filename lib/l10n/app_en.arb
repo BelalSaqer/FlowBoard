@@ -727,6 +727,15 @@
   "taskTitleHint": "What needs doing?",
   "formatHint": "**bold**  *italic*  `code`  [link](url)",
   "createTask": "Create task",
+  "editTask": "Edit task",
+  "editedMeanwhile": "{name} changed this card while you were editing. Saving keeps what you changed.",
+  "@editedMeanwhile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "closeTask": "Close task",
   "removeAttachment": "Remove attachment",
   "openAttachment": "Open attachment",
@@ -769,6 +778,14 @@
   },
   "historyImported": "{name} imported this card",
   "@historyImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyEdited": "{name} edited this card",
+  "@historyEdited": {
     "placeholders": {
       "name": {
         "type": "String"
@@ -821,6 +838,17 @@
   },
   "historyImportedTask": "{name} imported <b>'{title}'</b>",
   "@historyImportedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "historyEditedTask": "{name} edited <b>'{title}'</b>",
+  "@historyEditedTask": {
     "placeholders": {
       "name": {
         "type": "String"

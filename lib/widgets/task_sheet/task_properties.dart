@@ -18,12 +18,21 @@ import '../priority_tag.dart';
 /// Section titles in the sheet ("Description", "Comments").
 TextStyle sheetSectionStyle(AppColors c) => AppTextStyles.column(color: c.ink);
 
-/// Top row of the sheet: "Board / Column", ⋯ and ×.
+/// Top row of the sheet: "Board / Column", the pencil, ⋯ and ×.
 class TaskSheetHeader extends StatelessWidget {
   final String breadcrumb;
+
+  /// Null for someone who may only look.
+  final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final VoidCallback onClose;
-  const TaskSheetHeader({super.key, required this.breadcrumb, required this.onDelete, required this.onClose});
+  const TaskSheetHeader({
+    super.key,
+    required this.breadcrumb,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onClose,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +52,12 @@ class TaskSheetHeader extends StatelessWidget {
               style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5),
             ),
           ),
+          if (onEdit != null)
+            IconButton(
+              tooltip: context.l10n.editTask,
+              onPressed: onEdit,
+              icon: Icon(Icons.edit_outlined, size: 20, color: c.ink),
+            ),
           if (onDelete != null)
             PopupMenuButton<String>(
               tooltip: context.l10n.moreActions,

@@ -17,6 +17,22 @@ ActivityEntry taskImported(Member by, {required String id, required DateTime at}
 ActivityEntry taskMoved(Member by, BoardColumnId to, {required String id, required DateTime at}) =>
     ActivityEntry(id: id, text: '${by.name} moved this card to ${to.label}', time: at, dotColor: StoredColors.primary);
 
+ActivityEntry taskEdited(Member by, {required String id, required DateTime at}) =>
+    ActivityEntry(id: id, text: '${by.name} edited this card', time: at, dotColor: StoredColors.primary);
+
+ActivityEntry taskPriorityChanged(
+  Member by, {
+  required Priority from,
+  required Priority to,
+  required String id,
+  required DateTime at,
+}) => ActivityEntry(
+  id: id,
+  text: '${by.name} changed priority from ${from.label} to ${to.label}',
+  time: at,
+  dotColor: StoredColors.primary,
+);
+
 ActivityEntry taskCommented(Member by, {required String id, required DateTime at}) =>
     ActivityEntry(id: id, text: '${by.name} commented on this card', time: at, dotColor: StoredColors.priorityLow);
 
@@ -34,6 +50,10 @@ final class HistoryImported extends HistoryEvent {
   const HistoryImported(super.name);
 }
 
+final class HistoryEdited extends HistoryEvent {
+  const HistoryEdited(super.name);
+}
+
 final class HistoryCommented extends HistoryEvent {
   const HistoryCommented(super.name);
 }
@@ -43,14 +63,13 @@ final class HistoryMoved extends HistoryEvent {
   const HistoryMoved(super.name, this.to);
 }
 
-/// Only on demo boards: the app itself can't change a priority.
 final class HistoryPriority extends HistoryEvent {
   final Priority from;
   final Priority to;
   const HistoryPriority(super.name, this.from, this.to);
 }
 
-final _simpleSentence = RegExp(r'^(.+) (created|imported|commented on) this card$');
+final _simpleSentence = RegExp(r'^(.+) (created|imported|edited|commented on) this card$');
 final _movedSentence = RegExp(r'^(.+) moved this card to (.+)$');
 final _prioritySentence = RegExp(r'^(.+) changed priority from (\w+) to (\w+)$');
 
@@ -61,6 +80,7 @@ HistoryEvent? readHistory(String text) {
     return switch (match[2]) {
       'created' => HistoryCreated(name),
       'imported' => HistoryImported(name),
+      'edited' => HistoryEdited(name),
       _ => HistoryCommented(name),
     };
   }

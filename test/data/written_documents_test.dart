@@ -4,6 +4,7 @@ import 'package:flowboard/domain/models/board_column.dart';
 import 'package:flowboard/domain/models/board_template.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/models/priority.dart';
+import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/rules/board_csv.dart';
 import 'package:flowboard/providers/presence_provider.dart';
 import 'package:flutter/painting.dart';
@@ -117,6 +118,75 @@ void main() {
       await add();
       expect(await onlyDoc(db.collection(tasksPath)), task());
       expect(await stableDocs(db.collection('users/alice/notifications')), isEmpty);
+    });
+
+    group('edit', () {
+      Future<void> edit(
+        TaskCard from, {
+        String? title,
+        String? description,
+        Priority? priority,
+        Member? assignee,
+        DateTime? dueDate,
+        List<String>? labels,
+      }) => app.tasks.edit(
+        from,
+        title: title ?? from.title,
+        description: description ?? from.description,
+        priority: priority ?? from.priority,
+        assignee: assignee ?? from.assignee,
+        dueDate: dueDate ?? from.dueDate,
+        labels: labels ?? from.labels,
+      );
+
+      test('writes every field that changed, and tells the new assignee', () async {
+        final id = await add();
+        await edit(
+          app.column(BoardColumnId.todo).single,
+          title: ' Write more tests ',
+          description: 'All of them',
+          priority: Priority.high,
+          assignee: _bob,
+          dueDate: DateTime(2030, 5),
+          labels: ['Design'],
+        );
+        expect(
+          await onlyDoc(db.collection(tasksPath)),
+          task(
+            title: 'Write more tests',
+            description: 'All of them',
+            priority: 'high',
+            assignee: _bobMap,
+            dueDate: '<time>',
+            labels: ['Design'],
+            activity: [
+              _activity('Alice created this card'),
+              _activity('Alice changed priority from Medium to High'),
+              _activity('Alice edited this card'),
+            ],
+          ),
+        );
+        final told = (await db.collection('users/bob/notifications').get()).docs.single.data();
+        expect((told['type'], told['taskId'], told['taskTitle']), ('assigned', id, 'Write more tests'));
+      });
+
+      test('leaves alone what someone else changed meanwhile', () async {
+        final id = await add();
+        final asOpened = app.column(BoardColumnId.todo).single;
+        await db.doc('$tasksPath/$id').update({'description': 'From Bob', 'priority': 'low'});
+        await edit(asOpened, title: 'Mine');
+        final stored = (await db.doc('$tasksPath/$id').get()).data()!;
+        expect((stored['title'], stored['description'], stored['priority']), ('Mine', 'From Bob', 'low'));
+        expect(await stableDocs(db.collection('users/bob/notifications')), isEmpty);
+      });
+
+      test('nothing changed, or no title: nothing is written', () async {
+        await add();
+        final from = app.column(BoardColumnId.todo).single;
+        await edit(from);
+        await edit(from, title: '  ');
+        expect(await onlyDoc(db.collection(tasksPath)), task());
+      });
     });
 
     test('move to another column adds an activity entry', () async {

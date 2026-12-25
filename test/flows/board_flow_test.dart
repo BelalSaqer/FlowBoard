@@ -36,6 +36,20 @@ void main() {
         await tester.tapText(SubtaskSuggestions.general[1]);
         expect(((await stored())['subtasks'] as List).cast<Map<String, dynamic>>()[1]['done'], isTrue);
 
+        await tester.tapOn(find.byTooltip('Edit task'));
+        await tester.enterText(find.widgetWithText(TextField, 'Write copy'), 'Write the copy');
+        await tester.tapText('P3 Low');
+        await tester.tapText('Bob');
+        await tester.tapText('Save');
+        expect(find.text('Edit task'), findsNothing);
+        final edited = await stored();
+        expect(
+          (edited['title'], edited['priority'], edited['description']),
+          ('Write the copy', 'low', 'All about **Write copy**'),
+        );
+        expect((edited['assignee'] as Map)['id'], 'bob');
+        expect(find.text('Alice Ray edited this card'), findsOneWidget);
+
         await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Looks good');
         await tester.tapText('Send');
         expect(find.text('Looks good', findRichText: true), findsOneWidget);
@@ -129,6 +143,38 @@ void main() {
     expect(find.text('Write better copy'), findsWidgets);
   });
 
+  testWidgets('someone else edits the task while I do', (tester) async {
+    final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    final task = db.doc('boards/launch/tasks/t1');
+    await tester.tapText('Launch');
+    await tester.tapText('Write copy');
+    await tester.tapOn(find.byTooltip('Edit task'));
+    await tester.enterText(find.widgetWithText(TextField, 'Write copy'), 'My title');
+    await task.update({
+      'description': 'By Bob',
+      'updatedBy': bobMap,
+      'updatedAt': Timestamp.fromDate(DateTime.now().add(const Duration(minutes: 1))),
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bob Lee changed this card while you were editing'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'My title'), findsOneWidget);
+    await tester.tapText('Save');
+    final stored = (await task.get()).data()!;
+    expect((stored['title'], stored['description']), ('My title', 'By Bob'));
+  });
+
+  testWidgets('an edit that fails says so and keeps what was typed', (tester) async {
+    final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapText('Write copy');
+    await tester.tapOn(find.byTooltip('Edit task'));
+    await tester.enterText(find.widgetWithText(TextField, 'Write copy'), 'My title');
+    whenCalling(Invocation.method(#update, null)).on(db.doc('boards/launch/tasks/t1')).thenThrow(offline);
+    await tester.tapText('Save');
+    expect(find.textContaining('No network connection'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'My title'), findsOneWidget);
+  });
+
   testWidgets('keyboard: n for a new task, / for search', (tester) async {
     final db = await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
     await tester.tapText('Launch');
@@ -165,6 +211,7 @@ void main() {
     expect(find.text('New task'), findsNothing);
     await tester.tapText('Write copy');
     expect(find.byTooltip('Change status'), findsNothing);
+    expect(find.byTooltip('Edit task'), findsNothing);
     expect(find.text('Send'), findsNothing);
   });
 

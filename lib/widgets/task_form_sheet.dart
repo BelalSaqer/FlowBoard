@@ -2,10 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models/board_column.dart';
+import '../domain/models/conflict_info.dart';
 import '../domain/models/member.dart';
 import '../domain/models/priority.dart';
+import '../domain/models/task_card.dart';
 import '../domain/preset_labels.dart';
+import '../domain/rules/edit_conflict.dart';
 import '../l10n/l10n.dart';
+import '../providers/board_tasks_provider.dart';
 import '../providers/failure_provider.dart';
 import '../providers/task_actions_provider.dart';
 import '../theme/app_colors.dart';
@@ -16,36 +20,51 @@ import 'content_text.dart';
 import 'dates.dart';
 import 'grid_controls.dart';
 import 'member_avatar.dart';
+import 'task_sheet/task_discussion.dart';
 
-/// Bottom sheet for creating a task with full details, matching the
-/// "New task" design (title, description, priority, assignee, due date).
-class NewTaskSheet extends ConsumerStatefulWidget {
+/// The form for a task: title, description, priority, assignee, due date and
+/// labels. For a new one in [column], or filled in to edit [task].
+class TaskFormSheet extends ConsumerStatefulWidget {
   final String boardId;
-  final BoardColumnId initialColumn;
+  final BoardColumnId column;
+
+  /// The task to edit, as it was when the form opened.
+  final TaskCard? task;
   final List<Member> members;
   final Member currentMember;
 
-  const NewTaskSheet({
+  const TaskFormSheet({
     super.key,
     required this.boardId,
-    required this.initialColumn,
+    required this.column,
     required this.members,
     required this.currentMember,
-  });
+  }) : task = null;
+
+  TaskFormSheet.edit({
+    super.key,
+    required this.boardId,
+    required TaskCard this.task,
+    required this.members,
+    required this.currentMember,
+  }) : column = task.column;
 
   @override
-  ConsumerState<NewTaskSheet> createState() => _NewTaskSheetState();
+  ConsumerState<TaskFormSheet> createState() => _TaskFormSheetState();
 }
 
-class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
-  final _titleController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  late final BoardColumnId _column = widget.initialColumn;
-  Priority _priority = Priority.medium;
-  late Member _assignee = widget.members.isNotEmpty ? widget.members.first : widget.currentMember;
-  DateTime _dueDate = DateTime.now().add(const Duration(days: 7));
-  final Set<String> _labels = {};
+class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
+  late final TaskCard? _task = widget.task;
+  late final _titleController = TextEditingController(text: _task?.title);
+  late final _descriptionController = TextEditingController(text: _task?.description);
+  late Priority _priority = _task?.priority ?? Priority.medium;
+  late Member _assignee = _task?.assignee ?? widget.members.firstOrNull ?? widget.currentMember;
+  late DateTime? _dueDate = _task == null ? DateTime.now().add(const Duration(days: 7)) : _task.dueDate;
+  late final Set<String> _labels = {...?_task?.labels};
   bool _submitting = false;
+
+  /// Saves by others after this moment are worth a warning.
+  DateTime? _openedAt;
 
   @override
   void dispose() {
@@ -55,11 +74,15 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   }
 
   Future<void> _pickDueDate() async {
+    final now = DateTime.now();
+    final date = _dueDate ?? now;
+    final (first, last) = (now.subtract(const Duration(days: 365)), now.add(const Duration(days: 365 * 2)));
     final picked = await showDatePicker(
       context: context,
-      initialDate: _dueDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      initialDate: date,
+      // The picker refuses a date outside its range, and an old task has one.
+      firstDate: date.isBefore(first) ? date : first,
+      lastDate: date.isAfter(last) ? date : last,
       cancelText: context.l10n.cancel,
     );
     if (picked != null) setState(() => _dueDate = picked);
@@ -68,21 +91,30 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   Future<void> _submit() async {
     if (_titleController.text.trim().isEmpty || _submitting) return;
     setState(() => _submitting = true);
-    final added = await ref.attempt(
-      () => ref
-          .read(taskActionsProvider(widget.boardId))
-          .add(
-            _column,
-            _titleController.text,
-            description: _descriptionController.text,
-            priority: _priority,
-            assignee: _assignee,
-            dueDate: _dueDate,
-            labels: _labels.toList(),
-          ),
+    final actions = ref.read(taskActionsProvider(widget.boardId));
+    final saved = await ref.attempt(
+      () => _task == null
+          ? actions.add(
+              widget.column,
+              _titleController.text,
+              description: _descriptionController.text,
+              priority: _priority,
+              assignee: _assignee,
+              dueDate: _dueDate,
+              labels: _labels.toList(),
+            )
+          : actions.edit(
+              _task,
+              title: _titleController.text,
+              description: _descriptionController.text,
+              priority: _priority,
+              assignee: _assignee,
+              dueDate: _dueDate,
+              labels: _labels.toList(),
+            ),
     );
     if (!mounted) return;
-    if (added) {
+    if (saved) {
       Navigator.of(context).pop();
     } else {
       setState(() => _submitting = false);
@@ -92,7 +124,20 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final assignees = widget.members.isNotEmpty ? widget.members : [widget.currentMember];
+    final task = _task;
+    final members = widget.members.isNotEmpty ? widget.members : [widget.currentMember];
+    // A task can belong to someone who has left the board, and have labels
+    // from a CSV file. Editing something else must not lose them.
+    final assignees = [...members, if (task != null && !members.any((m) => m.id == task.assignee.id)) task.assignee];
+    final labels = {...presetLabels, ...?task?.labels};
+
+    ConflictInfo? conflict;
+    if (task != null) {
+      ref.watch(boardTasksProvider(widget.boardId));
+      final current = ref.read(boardTasksProvider(widget.boardId).notifier).taskDoc(task.id);
+      _openedAt ??= current?.updatedAt;
+      conflict = detectConflict(openedAt: _openedAt, current: current, myId: widget.currentMember.id);
+    }
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -122,9 +167,12 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(context.l10n.newTask, style: AppTextStyles.title(color: c.ink)),
                               Text(
-                                context.l10n.inColumn(context.l10n.columnName(_column)),
+                                task == null ? context.l10n.newTask : context.l10n.editTask,
+                                style: AppTextStyles.title(color: c.ink),
+                              ),
+                              Text(
+                                context.l10n.inColumn(context.l10n.columnName(widget.column)),
                                 style: AppTextStyles.body(color: c.muted),
                               ),
                             ],
@@ -144,13 +192,21 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (conflict != null) ...[
+                            TaskConflictBanner(
+                              editedBy: conflict.editedBy,
+                              text: context.l10n.editedMeanwhile(conflict.editedBy.name),
+                              onDismiss: () => setState(() => _openedAt = conflict!.at),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           _FieldLabel(context.l10n.taskTitle),
                           ContentDirection(
                             controller: _titleController,
                             builder: (direction) => TextField(
                               controller: _titleController,
                               textDirection: direction,
-                              autofocus: true,
+                              autofocus: task == null,
                               style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontWeight: FontWeight.w600),
                               decoration: InputDecoration(hintText: context.l10n.taskTitleHint),
                             ),
@@ -204,7 +260,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                           const SizedBox(height: 18),
                           _FieldLabel(context.l10n.dueDate),
                           LineButton(
-                            label: context.l10n.weekdayDate(_dueDate),
+                            label: _dueDate == null ? context.l10n.noDueDate : context.l10n.weekdayDate(_dueDate!),
                             icon: Icons.event,
                             trailingIcon: Icons.expand_more,
                             expand: true,
@@ -217,7 +273,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              for (final label in presetLabels)
+                              for (final label in labels)
                                 LabelChip(
                                   label: context.l10n.labelName(label),
                                   selected: _labels.contains(label),
@@ -241,8 +297,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                       border: Border(top: BorderSide(color: c.line)),
                     ),
                     child: SignalButton(
-                      label: context.l10n.createTask,
-                      icon: Icons.add,
+                      label: task == null ? context.l10n.createTask : context.l10n.save,
+                      icon: task == null ? Icons.add : Icons.check,
                       expand: true,
                       height: 48,
                       busy: _submitting,

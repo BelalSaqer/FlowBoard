@@ -4,6 +4,7 @@ import '../../domain/models/board_column.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/new_task.dart';
 import '../../domain/models/subtask.dart';
+import '../../domain/models/task_changes.dart';
 import '../../domain/models/task_doc.dart';
 
 /// The tasks on a board. Every method throws an [AppFailure] when it fails,
@@ -38,6 +39,15 @@ abstract interface class TaskRepository {
     Map<String, double> orders, {
     required BoardColumnId column,
     required Member by,
+  });
+
+  /// Writes [changes] and nothing else, adding [activity] to the history.
+  Future<void> editTask(
+    String boardId,
+    String taskId,
+    TaskChanges changes, {
+    required Member by,
+    required List<ActivityEntry> activity,
   });
 
   Future<void> setLabels(String boardId, String taskId, List<String> labels, {required Member by});

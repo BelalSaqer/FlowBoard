@@ -1017,6 +1017,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createTask => 'Create task';
 
   @override
+  String get editTask => 'Edit task';
+
+  @override
+  String editedMeanwhile(String name) {
+    return '$name changed this card while you were editing. Saving keeps what you changed.';
+  }
+
+  @override
   String get closeTask => 'Close task';
 
   @override
@@ -1095,6 +1103,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String historyEdited(String name) {
+    return '$name edited this card';
+  }
+
+  @override
   String historyMoved(String name, String column) {
     return '$name moved this card to $column';
   }
@@ -1117,6 +1130,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String historyImportedTask(String name, String title) {
     return '$name imported <b>\'$title\'</b>';
+  }
+
+  @override
+  String historyEditedTask(String name, String title) {
+    return '$name edited <b>\'$title\'</b>';
   }
 
   @override

@@ -257,6 +257,7 @@ void main() {
       HistoryEvent? read(ActivityEntry entry) => readHistory(entry.text);
       expect(read(taskCreated(_bob, id: 'a', at: at)), isA<HistoryCreated>().having((e) => e.name, 'name', 'Bob'));
       expect(read(taskImported(_bob, id: 'a', at: at)), isA<HistoryImported>());
+      expect(read(taskEdited(_bob, id: 'a', at: at)), isA<HistoryEdited>());
       expect(read(taskCommented(_bob, id: 'a', at: at)), isA<HistoryCommented>());
       for (final column in BoardColumnId.values) {
         expect(
@@ -265,7 +266,7 @@ void main() {
         );
       }
       expect(
-        readHistory('Jun changed priority from Medium to High'),
+        read(taskPriorityChanged(_bob, from: Priority.medium, to: Priority.high, id: 'a', at: at)),
         isA<HistoryPriority>().having((e) => e.from, 'from', Priority.medium).having((e) => e.to, 'to', Priority.high),
       );
     });

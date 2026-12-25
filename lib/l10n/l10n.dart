@@ -113,6 +113,7 @@ extension DisplayText on AppLocalizations {
     null => stored,
     HistoryCreated(:final name) => historyCreated(name),
     HistoryImported(:final name) => historyImported(name),
+    HistoryEdited(:final name) => historyEdited(name),
     HistoryMoved(:final name, :final to) => historyMoved(name, columnName(to)),
     HistoryCommented(:final name) => historyCommented(name),
     HistoryPriority(:final name, :final from, :final to) => historyPriority(name, priorityName(from), priorityName(to)),
@@ -125,6 +126,7 @@ extension DisplayText on AppLocalizations {
     return switch (readHistory(stored)) {
       HistoryCreated(:final name) => historyCreatedTask(escapeBold(name), title),
       HistoryImported(:final name) => historyImportedTask(escapeBold(name), title),
+      HistoryEdited(:final name) => historyEditedTask(escapeBold(name), title),
       HistoryMoved(:final name, :final to) => historyMovedTask(escapeBold(name), title, columnName(to)),
       HistoryCommented(:final name) => historyCommentedTask(escapeBold(name), title),
       HistoryPriority() => escapeBold(historyText(stored)),

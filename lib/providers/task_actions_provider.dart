@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/comment_repository.dart';
@@ -14,6 +14,8 @@ import '../domain/models/member.dart';
 import '../domain/models/new_task.dart';
 import '../domain/models/notification_entry.dart';
 import '../domain/models/priority.dart';
+import '../domain/models/task_card.dart';
+import '../domain/models/task_changes.dart';
 import '../domain/rules/activity_log.dart';
 import '../domain/rules/ids.dart';
 import '../domain/rules/mentions.dart';
@@ -75,6 +77,48 @@ class TaskActions {
     );
     final taskId = await _tasks.addTask(boardId, task);
     await _notify(task.assignee, NotificationType.assigned, taskId: taskId, taskTitle: trimmed);
+  }
+
+  /// Saves what is different from [task], the task as it was when the editing
+  /// began. What someone else changed meanwhile stays, unless it is the same
+  /// thing.
+  Future<void> edit(
+    TaskCard task, {
+    required String title,
+    required String description,
+    required Priority priority,
+    required Member assignee,
+    required DateTime? dueDate,
+    required List<String> labels,
+  }) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    final newDescription = description.trim();
+    final newAssignee = assignee.id == task.assignee.id ? null : assignee;
+    final changes = TaskChanges(
+      title: trimmed == task.title ? null : trimmed,
+      description: newDescription == task.description ? null : newDescription,
+      priority: priority == task.priority ? null : priority,
+      assignee: newAssignee,
+      dueDate: dueDate == task.dueDate ? null : dueDate,
+      labels: setEquals(task.labels.toSet(), labels.toSet()) ? null : labels,
+    );
+    if (changes.isEmpty) return;
+    final now = DateTime.now();
+    await _tasks.editTask(
+      boardId,
+      task.id,
+      changes,
+      by: _me,
+      activity: [
+        if (changes.priority case final to?)
+          taskPriorityChanged(_me, from: task.priority, to: to, id: newId('a'), at: now),
+        if (changes.changesMoreThanPriority) taskEdited(_me, id: newId('a', 1), at: now),
+      ],
+    );
+    if (newAssignee != null) {
+      await _notify(newAssignee, NotificationType.assigned, taskId: task.id, taskTitle: trimmed);
+    }
   }
 
   /// Puts a task at [index] in [column]. Only a change of column goes into

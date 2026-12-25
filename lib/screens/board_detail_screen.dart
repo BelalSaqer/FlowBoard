@@ -25,9 +25,9 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/invite_sheet.dart';
-import '../widgets/new_task_sheet.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/shell_tabs.dart';
+import '../widgets/task_form_sheet.dart';
 import '../widgets/undo_snack_bar.dart';
 import 'activity_screen.dart';
 import 'board_settings_screen.dart';
@@ -201,7 +201,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final board = _board;
     if (board.roleOf(me.id) == 'viewer') return;
     _showSheet<void>(
-      (_) => NewTaskSheet(boardId: widget.board.id, initialColumn: column, members: board.members, currentMember: me),
+      (_) => TaskFormSheet(boardId: widget.board.id, column: column, members: board.members, currentMember: me),
     );
   }
 

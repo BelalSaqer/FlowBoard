@@ -21,6 +21,7 @@ import 'package:flowboard/domain/models/new_task.dart';
 import 'package:flowboard/domain/models/notification_entry.dart';
 import 'package:flowboard/domain/models/presence_entry.dart';
 import 'package:flowboard/domain/models/subtask.dart';
+import 'package:flowboard/domain/models/task_changes.dart';
 import 'package:flowboard/domain/models/task_doc.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +124,14 @@ class FakeTaskRepository extends FakeRepository implements TaskRepository {
     required Member by,
     ActivityEntry? activity,
   }) => record('move $taskId to ${column.name} at $order: ${activity?.text}');
+  @override
+  Future<void> editTask(
+    String boardId,
+    String taskId,
+    TaskChanges changes, {
+    required Member by,
+    required List<ActivityEntry> activity,
+  }) => record('edit $taskId: ${[for (final a in activity) a.text]}');
   @override
   Future<void> addFirstSubtasks(String boardId, String taskId, List<SubTask> subtasks, {required Member by}) =>
       record('subtasks ${[for (final s in subtasks) '${s.done ? '+' : '-'}${s.text}']}');

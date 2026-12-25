@@ -207,8 +207,9 @@ class TaskComposer extends StatelessWidget {
 /// "Rae Kim also edited this card — showing the latest version · OK".
 class TaskConflictBanner extends StatelessWidget {
   final Member editedBy;
+  final String text;
   final VoidCallback onDismiss;
-  const TaskConflictBanner({super.key, required this.editedBy, required this.onDismiss});
+  const TaskConflictBanner({super.key, required this.editedBy, required this.text, required this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -225,7 +226,7 @@ class TaskConflictBanner extends StatelessWidget {
           MemberAvatar(member: editedBy, size: 22),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(context.l10n.alsoEdited(editedBy.name), style: AppTextStyles.smallStrong(color: c.ink)),
+            child: Text(text, style: AppTextStyles.smallStrong(color: c.ink)),
           ),
           TextButton(
             onPressed: onDismiss,

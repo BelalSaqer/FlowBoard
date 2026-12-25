@@ -5,6 +5,7 @@ import '../../domain/models/board_column.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/new_task.dart';
 import '../../domain/models/subtask.dart';
+import '../../domain/models/task_changes.dart';
 import '../../domain/models/task_doc.dart';
 import '../firestore/guard.dart';
 import '../firestore/listen_again.dart';
@@ -63,6 +64,18 @@ class FirestoreTaskRepository implements TaskRepository {
       batch.update(_tasks(boardId).doc(taskId), {'column': column.name, 'order': order, ...changedBy(by)});
     });
     await batch.commit();
+  });
+
+  @override
+  Future<void> editTask(
+    String boardId,
+    String taskId,
+    TaskChanges changes, {
+    required Member by,
+    required List<ActivityEntry> activity,
+  }) => _update(boardId, taskId, by, {
+    ...taskChangesToMap(changes),
+    'activity': FieldValue.arrayUnion([for (final a in activity) activityToMap(a)]),
   });
 
   @override

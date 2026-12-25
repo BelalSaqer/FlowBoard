@@ -1076,6 +1076,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createTask => 'إنشاء المهمة';
 
   @override
+  String get editTask => 'تعديل المهمة';
+
+  @override
+  String editedMeanwhile(String name) {
+    return 'تغيّرت البطاقة أثناء تعديلك لها، بواسطة ⁨$name⁩. الحفظ يُبقي ما غيّرته أنت.';
+  }
+
+  @override
   String get closeTask => 'إغلاق المهمة';
 
   @override
@@ -1154,6 +1162,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String historyEdited(String name) {
+    return 'تعديل البطاقة بواسطة ⁨$name⁩';
+  }
+
+  @override
   String historyMoved(String name, String column) {
     return 'نقل البطاقة إلى «$column» بواسطة ⁨$name⁩';
   }
@@ -1176,6 +1189,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String historyImportedTask(String name, String title) {
     return 'استيراد <b>«⁨$title⁩»</b> بواسطة ⁨$name⁩';
+  }
+
+  @override
+  String historyEditedTask(String name, String title) {
+    return 'تعديل <b>«⁨$title⁩»</b> بواسطة ⁨$name⁩';
   }
 
   @override

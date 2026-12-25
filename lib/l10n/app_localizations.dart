@@ -1806,6 +1806,18 @@ abstract class AppLocalizations {
   /// **'Create task'**
   String get createTask;
 
+  /// No description provided for @editTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get editTask;
+
+  /// No description provided for @editedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed this card while you were editing. Saving keeps what you changed.'**
+  String editedMeanwhile(String name);
+
   /// No description provided for @closeTask.
   ///
   /// In en, this message translates to:
@@ -1950,6 +1962,12 @@ abstract class AppLocalizations {
   /// **'{name} imported this card'**
   String historyImported(String name);
 
+  /// No description provided for @historyEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} edited this card'**
+  String historyEdited(String name);
+
   /// No description provided for @historyMoved.
   ///
   /// In en, this message translates to:
@@ -1979,6 +1997,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} imported <b>\'{title}\'</b>'**
   String historyImportedTask(String name, String title);
+
+  /// No description provided for @historyEditedTask.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} edited <b>\'{title}\'</b>'**
+  String historyEditedTask(String name, String title);
 
   /// No description provided for @historyMovedTask.
   ///

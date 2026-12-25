@@ -14,6 +14,7 @@ import '../../domain/models/presence_entry.dart';
 import '../../domain/models/priority.dart';
 import '../../domain/models/subtask.dart';
 import '../../domain/models/task_card.dart';
+import '../../domain/models/task_changes.dart';
 import '../../domain/models/task_doc.dart';
 import '../../domain/models/user_profile.dart';
 
@@ -178,6 +179,15 @@ JsonMap newTaskToMap(NewTask t) => {
   'activity': [activityToMap(t.activity)],
   'labels': t.labels,
   ...changedBy(t.createdBy),
+};
+
+JsonMap taskChangesToMap(TaskChanges changes) => {
+  'title': ?changes.title,
+  'description': ?changes.description,
+  'priority': ?changes.priority?.name,
+  if (changes.assignee case final assignee?) 'assignee': memberToMap(assignee),
+  if (changes.dueDate case final date?) 'dueDate': Timestamp.fromDate(date),
+  'labels': ?changes.labels,
 };
 
 NotificationEntry notificationFromDoc(DocumentSnapshot<JsonMap> doc) {

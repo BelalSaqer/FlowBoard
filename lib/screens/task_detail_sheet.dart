@@ -24,6 +24,7 @@ import '../theme/app_text_styles.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/content_text.dart';
 import '../widgets/rich_text_content.dart';
+import '../widgets/task_form_sheet.dart';
 import '../widgets/task_sheet/task_discussion.dart';
 import '../widgets/task_sheet/task_image_well.dart';
 import '../widgets/task_sheet/task_properties.dart';
@@ -178,6 +179,17 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     await failures.attempt(() => actions.delete(task.id));
   }
 
+  Future<void> _edit(TaskCard task, List<Member> members) async {
+    final me = ref.read(currentMemberProvider).value;
+    if (me == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => TaskFormSheet.edit(boardId: widget.boardId, task: task, members: members, currentMember: me),
+    );
+  }
+
   void _setStatus(BoardColumnId column) {
     final end = ref.read(boardTasksProvider(widget.boardId))[column]?.length ?? 0;
     ref.attempt(() => _actions.move(widget.taskId, column, end));
@@ -236,6 +248,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           ),
         TaskSheetHeader(
           breadcrumb: breadcrumb,
+          onEdit: canEdit ? () => _edit(task, board?.members ?? const []) : null,
           onDelete: canEdit ? () => _delete(task) : null,
           onClose: () => Navigator.of(context).maybePop(),
         ),
@@ -248,6 +261,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 if (conflict != null) ...[
                   TaskConflictBanner(
                     editedBy: conflict.editedBy,
+                    text: context.l10n.alsoEdited(conflict.editedBy.name),
                     onDismiss: () => setState(() => _baselineUpdatedAt = conflict.at),
                   ),
                   const SizedBox(height: 16),
