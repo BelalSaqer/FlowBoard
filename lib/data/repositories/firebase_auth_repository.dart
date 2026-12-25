@@ -12,8 +12,8 @@ class FirebaseAuthRepository implements AuthRepository {
 
   FirebaseAuthRepository(this._auth);
 
-  /// A Google or Apple credential waiting for the password sign-in that
-  /// proves both accounts are the same person's.
+  /// A Google credential waiting for the password sign-in that proves both
+  /// accounts are the same person's.
   AuthCredential? _pendingCredential;
 
   @override
@@ -33,20 +33,9 @@ class FirebaseAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<void> signInWithGoogle() => _signInWithPopup(GoogleAuthProvider());
-
-  // Apple sends the name and email only the first time someone ever signs in
-  // to this app, so a later profile may have neither.
-  @override
-  Future<void> signInWithApple() => _signInWithPopup(
-    OAuthProvider('apple.com')
-      ..addScope('email')
-      ..addScope('name'),
-  );
-
-  Future<void> _signInWithPopup(AuthProvider provider) => _guard(() async {
+  Future<void> signInWithGoogle() => _guard(() async {
     try {
-      await _auth.signInWithPopup(provider);
+      await _auth.signInWithPopup(GoogleAuthProvider());
       _pendingCredential = null;
     } on FirebaseAuthException catch (e, stack) {
       // With email-enumeration protection on, Firebase may report this case
@@ -96,7 +85,7 @@ class FirebaseAuthRepository implements AuthRepository {
       Error.throwWithStackTrace(authFailure(e), stack);
     } on UnimplementedError catch (e, stack) {
       // Firebase has sign-in popups on the web only.
-      const notice = AppMessage(MessageCode.oauthWebOnly);
+      const notice = AppMessage(MessageCode.googleWebOnly);
       Error.throwWithStackTrace(AuthFailure(notice, cause: e), stack);
     }
   }

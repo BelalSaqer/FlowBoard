@@ -60,7 +60,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('SignInScreen offers Google, Apple, email, and guest', (WidgetTester tester) async {
+  testWidgets('SignInScreen offers Google, email and guest, and not Apple', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         retry: neverRetry,
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('Continue with Apple'), findsOneWidget);
+    expect(find.textContaining('Apple'), findsNothing);
     expect(find.text('Continue as guest'), findsOneWidget);
 
     // Email and password sit inline, no expander.

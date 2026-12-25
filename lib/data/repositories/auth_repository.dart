@@ -10,16 +10,13 @@ abstract interface class AuthRepository {
 
   Future<void> signInAsGuest();
 
-  /// Opens the provider's popup, which only exists on the web.
+  /// Opens Google's popup, which only exists on the web.
   ///
   /// Throws [AccountExistsFailure] when the email already has a password
-  /// account. The provider is remembered, and linked the next time
+  /// account. The Google account is remembered, and linked the next time
   /// [signInWithEmail] succeeds, so one person doesn't end up with two
   /// accounts.
   Future<void> signInWithGoogle();
-
-  /// Like [signInWithGoogle].
-  Future<void> signInWithApple();
 
   Future<void> signInWithEmail(String email, String password);
 

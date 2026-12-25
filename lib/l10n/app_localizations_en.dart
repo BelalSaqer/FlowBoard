@@ -218,22 +218,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageUnexpected => 'Something went wrong. Please try again.';
 
   @override
-  String messageAccountExists(String email) {
-    return 'An account already exists for $email with a password.';
-  }
-
-  @override
   String messageAccountExistsGoogle(String email) {
     return 'An account already exists for $email with a password. Sign in below, and your Google account will be linked for next time.';
   }
 
   @override
-  String messageAccountExistsApple(String email) {
-    return 'An account already exists for $email with a password. Sign in below, and your Apple account will be linked for next time.';
-  }
-
-  @override
-  String get messageOauthWebOnly => 'Google and Apple sign-in only work in the web app. Use your email here.';
+  String get messageGoogleWebOnly => 'Google sign-in only works in the web app. Use your email here.';
 
   @override
   String get messageInvalidEmail => 'That email address looks invalid.';
@@ -254,12 +244,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageEmailInUse => 'An account already exists for that email.';
 
   @override
-  String get messageEmailTakenSignIn =>
-      'This email is already registered. Sign in instead, or use Google or Apple above.';
+  String get messageEmailTakenSignIn => 'This email is already registered. Sign in instead, or use Google above.';
 
   @override
-  String get messageEmailTakenTryProvider =>
-      'This email is already registered — most likely with Google or Apple. Try one of those above instead.';
+  String get messageEmailTakenTryGoogle =>
+      'This email is already registered, most likely with Google. Try Google above instead.';
 
   @override
   String get messageGoogleAccountInUse => 'That Google account is already linked to a different FlowBoard account.';
@@ -362,9 +351,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithGoogle => 'Continue with Google';
 
   @override
-  String get continueWithApple => 'Continue with Apple';
-
-  @override
   String get orWithEmail => 'or with email';
 
   @override
@@ -414,7 +400,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String signInFailedBody(String email) {
-    return 'Either the password is wrong, there\'s no account yet for $email, or this email is already registered through Google or Apple (which don\'t use a password here).';
+    return 'Either the password is wrong, there\'s no account yet for $email, or this email is already registered through Google (which doesn\'t use a password here).';
   }
 
   @override
@@ -422,9 +408,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryGoogle => 'Try Google instead';
-
-  @override
-  String get tryApple => 'Try Apple instead';
 
   @override
   String passwordResetSent(String email) {

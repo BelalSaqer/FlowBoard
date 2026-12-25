@@ -67,7 +67,7 @@ void main() {
   test('closing the popup is reported as cancelled', () {
     final auth = _FailingAuth()..popupError = FirebaseAuthException(code: 'popup-closed-by-user');
     expect(
-      FirebaseAuthRepository(auth).signInWithApple(),
+      FirebaseAuthRepository(auth).signInWithGoogle(),
       throwsA(isA<AuthFailure>().having((f) => f.problem, 'problem', AuthProblem.cancelled)),
     );
   });

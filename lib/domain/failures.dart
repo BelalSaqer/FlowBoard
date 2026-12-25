@@ -61,14 +61,14 @@ final class AuthFailure extends AppFailure {
   const AuthFailure(this.notice, {this.problem = AuthProblem.other, Object? cause}) : super(cause);
 }
 
-/// Google or Apple sign-in hit an email that already has a password account.
-/// The provider is linked the next time that person signs in by password.
+/// Google sign-in hit an email that already has a password account. Google is
+/// linked the next time that person signs in by password.
 final class AccountExistsFailure extends AppFailure {
   final String email;
   const AccountExistsFailure(this.email, [super.cause]);
 
   @override
-  AppMessage get notice => AppMessage(MessageCode.accountExists, value: email);
+  AppMessage get notice => AppMessage(MessageCode.accountExistsGoogle, value: email);
 }
 
 /// Anything else.

@@ -53,8 +53,6 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
   @override
   Future<void> signInWithGoogle() => record('google');
   @override
-  Future<void> signInWithApple() => record('apple');
-  @override
   Future<void> signInWithEmail(String email, String password) => record('email $email');
   @override
   Future<void> createAccount(String email, String password) => record('create $email');

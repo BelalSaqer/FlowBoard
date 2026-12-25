@@ -115,14 +115,6 @@
   "messagePermission": "You don't have permission to do that.",
   "messageNotFound": "That isn't there any more. Someone may have deleted it.",
   "messageUnexpected": "Something went wrong. Please try again.",
-  "messageAccountExists": "An account already exists for {email} with a password.",
-  "@messageAccountExists": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
   "messageAccountExistsGoogle": "An account already exists for {email} with a password. Sign in below, and your Google account will be linked for next time.",
   "@messageAccountExistsGoogle": {
     "placeholders": {
@@ -131,23 +123,15 @@
       }
     }
   },
-  "messageAccountExistsApple": "An account already exists for {email} with a password. Sign in below, and your Apple account will be linked for next time.",
-  "@messageAccountExistsApple": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "messageOauthWebOnly": "Google and Apple sign-in only work in the web app. Use your email here.",
+  "messageGoogleWebOnly": "Google sign-in only works in the web app. Use your email here.",
   "messageInvalidEmail": "That email address looks invalid.",
   "messageAccountDisabled": "This account has been disabled.",
   "messageNoAccountForEmail": "No account found for that email.",
   "messageNoAccountForUsername": "No account found for that username.",
   "messageBadCredentials": "Incorrect email or password.",
   "messageEmailInUse": "An account already exists for that email.",
-  "messageEmailTakenSignIn": "This email is already registered. Sign in instead, or use Google or Apple above.",
-  "messageEmailTakenTryProvider": "This email is already registered — most likely with Google or Apple. Try one of those above instead.",
+  "messageEmailTakenSignIn": "This email is already registered. Sign in instead, or use Google above.",
+  "messageEmailTakenTryGoogle": "This email is already registered, most likely with Google. Try Google above instead.",
   "messageGoogleAccountInUse": "That Google account is already linked to a different FlowBoard account.",
   "messageWeakPassword": "Choose a password with at least 6 characters.",
   "messageTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
@@ -219,7 +203,6 @@
   "signIn": "Sign in",
   "signInTagline": "Real-time boards your team can edit together.",
   "continueWithGoogle": "Continue with Google",
-  "continueWithApple": "Continue with Apple",
   "orWithEmail": "or with email",
   "email": "Email",
   "password": "Password",
@@ -236,7 +219,7 @@
   "signInDrag": "Drag cards and everyone sees it move",
   "signInAi": "Break big tasks into subtasks with AI",
   "signInFailedTitle": "Couldn't sign in",
-  "signInFailedBody": "Either the password is wrong, there's no account yet for {email}, or this email is already registered through Google or Apple (which don't use a password here).",
+  "signInFailedBody": "Either the password is wrong, there's no account yet for {email}, or this email is already registered through Google (which doesn't use a password here).",
   "@signInFailedBody": {
     "placeholders": {
       "email": {
@@ -246,7 +229,6 @@
   },
   "createAccount": "Create account",
   "tryGoogle": "Try Google instead",
-  "tryApple": "Try Apple instead",
   "passwordResetSent": "Password reset email sent to {email}",
   "@passwordResetSent": {
     "placeholders": {

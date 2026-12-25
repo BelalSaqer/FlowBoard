@@ -25,25 +25,18 @@ enum MessageCode {
   unexpected('Something went wrong. Please try again.'),
 
   // Signing in
-  accountExists('An account already exists for {value} with a password.'),
   accountExistsGoogle(
     'An account already exists for {value} with a password. Sign in below, and your Google account '
     'will be linked for next time.',
   ),
-  accountExistsApple(
-    'An account already exists for {value} with a password. Sign in below, and your Apple account '
-    'will be linked for next time.',
-  ),
-  oauthWebOnly('Google and Apple sign-in only work in the web app. Use your email here.'),
+  googleWebOnly('Google sign-in only works in the web app. Use your email here.'),
   invalidEmail('That email address looks invalid.'),
   accountDisabled('This account has been disabled.'),
   noAccountForEmail('No account found for that email.'),
   badCredentials('Incorrect email or password.'),
   emailInUse('An account already exists for that email.'),
-  emailTakenSignIn('This email is already registered. Sign in instead, or use Google or Apple above.'),
-  emailTakenTryProvider(
-    'This email is already registered — most likely with Google or Apple. Try one of those above instead.',
-  ),
+  emailTakenSignIn('This email is already registered. Sign in instead, or use Google above.'),
+  emailTakenTryGoogle('This email is already registered, most likely with Google. Try Google above instead.'),
   googleAccountInUse('That Google account is already linked to a different FlowBoard account.'),
   weakPassword('Choose a password with at least 6 characters.'),
   tooManyAttempts('Too many attempts. Please wait a moment and try again.'),

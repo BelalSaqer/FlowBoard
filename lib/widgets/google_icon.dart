@@ -28,15 +28,3 @@ class GoogleIcon extends StatelessWidget {
     );
   }
 }
-
-/// The Apple mark, via Flutter's built-in Material icon glyph.
-class AppleIcon extends StatelessWidget {
-  final double size;
-  final Color? color;
-  const AppleIcon({super.key, this.size = 20, this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(Icons.apple, size: size, color: color ?? AppColors.of(context).ink);
-  }
-}

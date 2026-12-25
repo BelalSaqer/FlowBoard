@@ -64,7 +64,7 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 
 | Interface | Owns |
 |---|---|
-| `AuthRepository` | Sign-in (Google, Apple, email, guest), linking, sign-out |
+| `AuthRepository` | Sign-in (Google, email, guest), linking, sign-out |
 | `BoardRepository` | Board documents, membership, roles, joining by link |
 | `TaskRepository` | Task documents: add, change, move, bulk changes, import |
 | `CommentRepository` | Comments on a task |
@@ -86,8 +86,8 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 4. A pending invite link is handled after sign-in: the person joins through
    the self-join rule and the board opens.
 
-Google and Apple sign-in open a popup, which Firebase supports on the web only.
-On Android, use email or a guest session.
+Google sign-in opens a popup, which Firebase supports on the web only. On
+Android, use email or a guest session.
 
 A web build with `--dart-define=FLOWBOARD_EMULATOR=true` uses the Auth and
 Firestore emulators and the offline project `demo-flowboard`
@@ -403,8 +403,8 @@ differently. After an intended visual change:
 `flutter test --tags golden --update-goldens`, and look at the images before
 committing them.
 
-What the tests don't cover: real Google and Apple sign-in, which need real
-accounts, and the browser's file and photo pickers.
+What the tests don't cover: real Google sign-in, which needs a real account, and
+the browser's file and photo pickers.
 
 ## CI
 

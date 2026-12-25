@@ -218,23 +218,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageUnexpected => 'حدث خطأ ما. حاول مجددًا.';
 
   @override
-  String messageAccountExists(String email) {
-    return 'يوجد حساب بكلمة مرور للبريد ⁨$email⁩.';
-  }
-
-  @override
   String messageAccountExistsGoogle(String email) {
     return 'يوجد حساب بكلمة مرور للبريد ⁨$email⁩. سجّل الدخول أدناه، وسيُربط حسابك على Google للمرة القادمة.';
   }
 
   @override
-  String messageAccountExistsApple(String email) {
-    return 'يوجد حساب بكلمة مرور للبريد ⁨$email⁩. سجّل الدخول أدناه، وسيُربط حسابك على Apple للمرة القادمة.';
-  }
-
-  @override
-  String get messageOauthWebOnly =>
-      'تسجيل الدخول عبر Google وApple متاح في تطبيق الويب فقط. استخدم بريدك الإلكتروني هنا.';
+  String get messageGoogleWebOnly => 'تسجيل الدخول عبر Google متاح في تطبيق الويب فقط. استخدم بريدك الإلكتروني هنا.';
 
   @override
   String get messageInvalidEmail => 'يبدو أن عنوان البريد الإلكتروني غير صحيح.';
@@ -255,12 +244,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageEmailInUse => 'يوجد حساب بهذا البريد الإلكتروني بالفعل.';
 
   @override
-  String get messageEmailTakenSignIn =>
-      'هذا البريد الإلكتروني مسجّل بالفعل. سجّل الدخول به، أو استخدم Google أو Apple أعلاه.';
+  String get messageEmailTakenSignIn => 'هذا البريد الإلكتروني مسجّل بالفعل. سجّل الدخول به، أو استخدم Google أعلاه.';
 
   @override
-  String get messageEmailTakenTryProvider =>
-      'هذا البريد الإلكتروني مسجّل بالفعل، على الأرجح عبر Google أو Apple. جرّب أحدهما أعلاه.';
+  String get messageEmailTakenTryGoogle =>
+      'هذا البريد الإلكتروني مسجّل بالفعل، على الأرجح عبر Google. جرّب Google أعلاه.';
 
   @override
   String get messageGoogleAccountInUse => 'حساب Google هذا مرتبط بالفعل بحساب آخر على فلوبورد.';
@@ -374,9 +362,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWithGoogle => 'المتابعة عبر Google';
 
   @override
-  String get continueWithApple => 'المتابعة عبر Apple';
-
-  @override
   String get orWithEmail => 'أو بالبريد الإلكتروني';
 
   @override
@@ -426,7 +411,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String signInFailedBody(String email) {
-    return 'إما أن كلمة المرور غير صحيحة، أو لا يوجد حساب بعد للبريد ⁨$email⁩، أو أنه مسجّل عبر Google أو Apple (دون كلمة مرور هنا).';
+    return 'إما أن كلمة المرور غير صحيحة، أو لا يوجد حساب بعد للبريد ⁨$email⁩، أو أنه مسجّل عبر Google (دون كلمة مرور هنا).';
   }
 
   @override
@@ -434,9 +419,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryGoogle => 'الدخول عبر Google بدلًا من ذلك';
-
-  @override
-  String get tryApple => 'الدخول عبر Apple بدلًا من ذلك';
 
   @override
   String passwordResetSent(String email) {

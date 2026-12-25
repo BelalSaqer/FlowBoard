@@ -486,29 +486,17 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get messageUnexpected;
 
-  /// No description provided for @messageAccountExists.
-  ///
-  /// In en, this message translates to:
-  /// **'An account already exists for {email} with a password.'**
-  String messageAccountExists(String email);
-
   /// No description provided for @messageAccountExistsGoogle.
   ///
   /// In en, this message translates to:
   /// **'An account already exists for {email} with a password. Sign in below, and your Google account will be linked for next time.'**
   String messageAccountExistsGoogle(String email);
 
-  /// No description provided for @messageAccountExistsApple.
+  /// No description provided for @messageGoogleWebOnly.
   ///
   /// In en, this message translates to:
-  /// **'An account already exists for {email} with a password. Sign in below, and your Apple account will be linked for next time.'**
-  String messageAccountExistsApple(String email);
-
-  /// No description provided for @messageOauthWebOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Google and Apple sign-in only work in the web app. Use your email here.'**
-  String get messageOauthWebOnly;
+  /// **'Google sign-in only works in the web app. Use your email here.'**
+  String get messageGoogleWebOnly;
 
   /// No description provided for @messageInvalidEmail.
   ///
@@ -549,14 +537,14 @@ abstract class AppLocalizations {
   /// No description provided for @messageEmailTakenSignIn.
   ///
   /// In en, this message translates to:
-  /// **'This email is already registered. Sign in instead, or use Google or Apple above.'**
+  /// **'This email is already registered. Sign in instead, or use Google above.'**
   String get messageEmailTakenSignIn;
 
-  /// No description provided for @messageEmailTakenTryProvider.
+  /// No description provided for @messageEmailTakenTryGoogle.
   ///
   /// In en, this message translates to:
-  /// **'This email is already registered — most likely with Google or Apple. Try one of those above instead.'**
-  String get messageEmailTakenTryProvider;
+  /// **'This email is already registered, most likely with Google. Try Google above instead.'**
+  String get messageEmailTakenTryGoogle;
 
   /// No description provided for @messageGoogleAccountInUse.
   ///
@@ -738,12 +726,6 @@ abstract class AppLocalizations {
   /// **'Continue with Google'**
   String get continueWithGoogle;
 
-  /// No description provided for @continueWithApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Apple'**
-  String get continueWithApple;
-
   /// No description provided for @orWithEmail.
   ///
   /// In en, this message translates to:
@@ -843,7 +825,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInFailedBody.
   ///
   /// In en, this message translates to:
-  /// **'Either the password is wrong, there\'s no account yet for {email}, or this email is already registered through Google or Apple (which don\'t use a password here).'**
+  /// **'Either the password is wrong, there\'s no account yet for {email}, or this email is already registered through Google (which doesn\'t use a password here).'**
   String signInFailedBody(String email);
 
   /// No description provided for @createAccount.
@@ -857,12 +839,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try Google instead'**
   String get tryGoogle;
-
-  /// No description provided for @tryApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Try Apple instead'**
-  String get tryApple;
 
   /// No description provided for @passwordResetSent.
   ///

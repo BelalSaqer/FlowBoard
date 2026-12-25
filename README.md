@@ -78,8 +78,8 @@ visitor.
 - `N` for a new task, `/` for search, `Esc` to close.
 
 **People**
-- Google, Apple, email or guest sign-in. A guest who links Google keeps their
-  profile and their own boards.
+- Google, email or guest sign-in. A guest who links Google keeps their profile
+  and their own boards.
 - The owner invites by email or `@username`; any editor can share a link.
 - Owner, editor and viewer roles, enforced by the security rules and not only
   hidden in the UI.
@@ -148,8 +148,8 @@ To use your own Firebase project, with the
 [FlutterFire CLI](https://firebase.google.com/docs/flutter/setup):
 
 1. `flutterfire configure`
-2. In the Firebase Console, turn on the Google, Apple, email and anonymous
-   sign-in methods.
+2. In the Firebase Console, turn on the Google, email and anonymous sign-in
+   methods.
 3. `firebase deploy --only firestore:rules`
 4. Add the demo boards with [tool/demo-reset](tool/demo-reset/README.md).
 
@@ -214,8 +214,8 @@ docs/          technical notes, decision records, screenshots
 - **Working offline.** Changes are kept and sent later, but a form waits for the
   server before it closes.
 - **Opening invite links in the Android app.** They open in the browser.
-- **Google and Apple sign-in on Android.** They use a popup, which only works
-  on the web. Email and guest sign-in work everywhere.
+- **Google sign-in on Android.** It uses a popup, which only works on the web.
+  Email and guest sign-in work everywhere.
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
 - **Suggested subtasks** on the web are the same fixed list for every task.

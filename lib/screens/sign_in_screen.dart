@@ -7,12 +7,12 @@ import '../providers/sign_in_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/google_icon.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
-import '../widgets/oauth_icons.dart';
 import '../widgets/wordmark.dart';
 
-enum _SignInFailureChoice { createAccount, useGoogle, useApple }
+enum _SignInFailureChoice { createAccount, useGoogle }
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -35,11 +35,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   SignInController get _signIn => ref.read(signInProvider.notifier);
 
-  Future<void> _withGoogle() async => _prefill(await _signIn.withGoogle());
-
-  Future<void> _withApple() async => _prefill(await _signIn.withApple());
-
-  void _prefill(String? existingEmail) {
+  Future<void> _withGoogle() async {
+    final existingEmail = await _signIn.withGoogle();
     if (existingEmail != null && mounted) _emailController.text = existingEmail;
   }
 
@@ -51,10 +48,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     switch (await _resolveSignInFailure(email)) {
       case _SignInFailureChoice.useGoogle:
         await _withGoogle();
-      case _SignInFailureChoice.useApple:
-        await _withApple();
       case _SignInFailureChoice.createAccount:
-        await _signIn.createAccount(email, password, emailTaken: const AppMessage(MessageCode.emailTakenTryProvider));
+        await _signIn.createAccount(email, password, emailTaken: const AppMessage(MessageCode.emailTakenTryGoogle));
       case null:
         break;
     }
@@ -81,10 +76,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(_SignInFailureChoice.useGoogle),
             child: Text(context.l10n.tryGoogle),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(_SignInFailureChoice.useApple),
-            child: Text(context.l10n.tryApple),
           ),
           SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
         ],
@@ -148,14 +139,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               expand: true,
               height: 48,
               onPressed: busy ? null : _withGoogle,
-            ),
-            const SizedBox(height: 10),
-            LineButton(
-              label: context.l10n.continueWithApple,
-              leading: const AppleIcon(),
-              expand: true,
-              height: 48,
-              onPressed: busy ? null : _withApple,
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),

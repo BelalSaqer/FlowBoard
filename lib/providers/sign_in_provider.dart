@@ -23,25 +23,14 @@ class SignInController extends Notifier<SignInState> {
 
   /// Returns the email when it already has a password account, so the form can
   /// fill it in.
-  Future<String?> withGoogle() => _withProvider(MessageCode.accountExistsGoogle, _auth.signInWithGoogle);
-
-  /// Like [withGoogle].
-  Future<String?> withApple() => _withProvider(MessageCode.accountExistsApple, _auth.signInWithApple);
-
-  Future<String?> _withProvider(MessageCode linkMessage, Future<void> Function() signIn) async {
+  Future<String?> withGoogle() async {
     String? existingEmail;
     await _run(
-      signIn,
+      _auth.signInWithGoogle,
       describe: (failure) {
-        switch (failure) {
-          case AccountExistsFailure(:final email):
-            existingEmail = email;
-            return AppMessage(linkMessage, value: email);
-          case AuthFailure(problem: AuthProblem.cancelled):
-            return null; // They closed the popup; they know.
-          default:
-            return failure.notice;
-        }
+        if (failure is AccountExistsFailure) existingEmail = failure.email;
+        final closed = failure is AuthFailure && failure.problem == AuthProblem.cancelled;
+        return closed ? null : failure.notice; // They closed the popup; they know.
       },
     );
     return existingEmail;

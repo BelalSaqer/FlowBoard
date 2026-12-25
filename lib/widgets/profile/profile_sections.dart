@@ -7,8 +7,8 @@ import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
 import '../content_text.dart';
+import '../google_icon.dart';
 import '../grid_controls.dart';
-import '../oauth_icons.dart';
 import '../shell/page_header.dart';
 
 /// Pieces of the profile screen: the identity block, the guest account
