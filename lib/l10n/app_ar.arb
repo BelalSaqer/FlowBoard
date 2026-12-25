@@ -79,7 +79,7 @@
   "messageNotFound": "هذا العنصر لم يعد موجودًا. ربما حذفه شخص آخر.",
   "messageUnexpected": "حدث خطأ ما. حاول مجددًا.",
   "messageAccountExistsGoogle": "يوجد حساب بكلمة مرور للبريد \u2068{email}\u2069. سجّل الدخول أدناه، وسيُربط حسابك على Google للمرة القادمة.",
-  "messageGoogleWebOnly": "تسجيل الدخول عبر Google متاح في تطبيق الويب فقط. استخدم بريدك الإلكتروني هنا.",
+  "messageGoogleUnavailable": "تسجيل الدخول عبر Google غير متاح على هذا الجهاز. استخدم بريدك الإلكتروني هنا.",
   "messageInvalidEmail": "يبدو أن عنوان البريد الإلكتروني غير صحيح.",
   "messageAccountDisabled": "هذا الحساب معطّل.",
   "messageNoAccountForEmail": "لا يوجد حساب بهذا البريد الإلكتروني.",

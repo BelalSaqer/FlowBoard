@@ -12,7 +12,28 @@
           "package_name": "com.flowboard.flowboard"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "551128520698-qtvs9dqc2008eq75i6buo9btgekfe528.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.flowboard.flowboard",
+            "certificate_hash": "f9812059d2ada62d353e2e898b22fdeb8b26a9cc"
+          }
+        },
+        {
+          "client_id": "551128520698-ted1di0edjk42k3iqe282st2p48nonv6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.flowboard.flowboard",
+            "certificate_hash": "78547fdbc7f54a864473d44b6e34bad8fdf93ac3"
+          }
+        },
+        {
+          "client_id": "551128520698-tum0l6u5t0qgspq481j6n6c2vtkhdqt9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBeMexxGMD58FjBv_mIqsudgplyBG9kT-k"
@@ -20,7 +41,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "551128520698-tum0l6u5t0qgspq481j6n6c2vtkhdqt9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "551128520698-31r1bfi5lq3uvftmn96meedtf2v5flb3.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.flowboard.flowboard"
+              }
+            }
+          ]
         }
       }
     }

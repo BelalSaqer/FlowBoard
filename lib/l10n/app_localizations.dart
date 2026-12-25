@@ -492,11 +492,11 @@ abstract class AppLocalizations {
   /// **'An account already exists for {email} with a password. Sign in below, and your Google account will be linked for next time.'**
   String messageAccountExistsGoogle(String email);
 
-  /// No description provided for @messageGoogleWebOnly.
+  /// No description provided for @messageGoogleUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Google sign-in only works in the web app. Use your email here.'**
-  String get messageGoogleWebOnly;
+  /// **'Google sign-in isn\'t available on this device. Use your email here.'**
+  String get messageGoogleUnavailable;
 
   /// No description provided for @messageInvalidEmail.
   ///

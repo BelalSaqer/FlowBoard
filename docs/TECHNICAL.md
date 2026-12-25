@@ -90,8 +90,10 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 4. A pending invite link is handled after sign-in: the person joins through
    the self-join rule and the board opens.
 
-Google sign-in opens a popup, which Firebase supports on the web only. On
-Android, use email or a guest session.
+Google sign-in opens Firebase's popup on the web. On Android it opens the
+system's own account window (`data/google_on_android.dart`) and hands the token
+to Firebase. That needs the SHA-1 of the signing key in the Firebase project;
+without it Android reports the sign-in as cancelled.
 
 A web build with `--dart-define=FLOWBOARD_EMULATOR=true` uses the Auth and
 Firestore emulators and the offline project `demo-flowboard`

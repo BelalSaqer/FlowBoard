@@ -223,7 +223,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get messageGoogleWebOnly => 'تسجيل الدخول عبر Google متاح في تطبيق الويب فقط. استخدم بريدك الإلكتروني هنا.';
+  String get messageGoogleUnavailable =>
+      'تسجيل الدخول عبر Google غير متاح على هذا الجهاز. استخدم بريدك الإلكتروني هنا.';
 
   @override
   String get messageInvalidEmail => 'يبدو أن عنوان البريد الإلكتروني غير صحيح.';

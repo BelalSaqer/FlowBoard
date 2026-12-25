@@ -27,6 +27,9 @@ dependencies:
   cloud_firestore: ^7.3.0
   firebase_auth: ^7.2.0
   firebase_core: ^5.3.0
+  # The Android part alone: see lib/data/google_on_android.dart.
+  google_sign_in_android: ^7.2.11
+  google_sign_in_platform_interface: ^3.1.0
   http: ^1.7.0
 
   # Device and browser

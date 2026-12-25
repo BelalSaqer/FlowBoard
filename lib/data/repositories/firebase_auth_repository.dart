@@ -5,13 +5,17 @@ import '../../domain/app_message.dart';
 import '../../domain/failures.dart';
 import '../../domain/models/auth_user.dart';
 import '../../domain/rules/start_language.dart';
+import '../google_on_android.dart';
 import 'auth_repository.dart';
 
 /// [AuthRepository] on Firebase Auth.
 class FirebaseAuthRepository implements AuthRepository {
   final FirebaseAuth _auth;
 
-  FirebaseAuthRepository(this._auth);
+  /// Null where Firebase opens a popup of its own.
+  final GoogleAccountPicker? _pickGoogleAccount;
+
+  FirebaseAuthRepository(this._auth, {this._pickGoogleAccount});
 
   /// A Google credential waiting for the password sign-in that proves both
   /// accounts are the same person's, or for [signInWithKnownGoogle].
@@ -50,7 +54,7 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithGoogle() => _guard(() async {
     try {
-      await _auth.signInWithPopup(GoogleAuthProvider());
+      await _withGoogle(popup: _auth.signInWithPopup, credential: _auth.signInWithCredential);
       _pendingCredential = null;
     } on FirebaseAuthException catch (e, stack) {
       // With email-enumeration protection on, Firebase may report this case
@@ -107,7 +111,8 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> linkGoogle() => _guard(() async {
     try {
-      await _auth.currentUser!.linkWithPopup(GoogleAuthProvider());
+      final guest = _auth.currentUser!;
+      await _withGoogle(popup: guest.linkWithPopup, credential: guest.linkWithCredential);
       _pendingCredential = null;
     } on FirebaseAuthException catch (e, stack) {
       _pendingCredential = e.credential;
@@ -161,7 +166,37 @@ class FirebaseAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<void> confirmGoogle() => _guard(() => _auth.currentUser!.reauthenticateWithPopup(GoogleAuthProvider()));
+  Future<void> confirmGoogle() => _guard(() {
+    final user = _auth.currentUser!;
+    return _withGoogle(popup: user.reauthenticateWithPopup, credential: user.reauthenticateWithCredential);
+  });
+
+  /// Firebase's own popup in a browser, or [_pickGoogleAccount].
+  Future<void> _withGoogle({
+    required Future<void> Function(AuthProvider) popup,
+    required Future<void> Function(AuthCredential) credential,
+  }) async {
+    final pick = _pickGoogleAccount;
+    if (pick == null) return popup(GoogleAuthProvider());
+    final account = await pick();
+    final google = GoogleAuthProvider.credential(idToken: account.idToken);
+    try {
+      await credential(google);
+    } on FirebaseAuthException catch (e, stack) {
+      // Unlike the popup, this leaves out whose account it was and what to
+      // sign in with next.
+      const clashes = {'account-exists-with-different-credential', 'email-already-in-use'};
+      Error.throwWithStackTrace(
+        FirebaseAuthException(
+          code: e.code,
+          message: e.message,
+          email: e.email ?? (clashes.contains(e.code) ? account.email : null),
+          credential: google,
+        ),
+        stack,
+      );
+    }
+  }
 
   @override
   Future<void> deleteAccount() => _guard(() async {
@@ -186,8 +221,8 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e, stack) {
       Error.throwWithStackTrace(authFailure(e), stack);
     } on UnimplementedError catch (e, stack) {
-      // Firebase has sign-in popups on the web only.
-      const notice = AppMessage(MessageCode.googleWebOnly);
+      // Neither a popup nor an account window of its own.
+      const notice = AppMessage(MessageCode.googleUnavailable);
       Error.throwWithStackTrace(AuthFailure(notice, cause: e), stack);
     }
   }

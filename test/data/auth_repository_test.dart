@@ -79,7 +79,8 @@ class _Linked extends Fake implements UserCredential {}
 class _LinkingGuest extends MockUser {
   final List<String> log;
   final FirebaseAuthException? popupError;
-  _LinkingGuest(this.log, {this.popupError}) : super(uid: 'gus', isAnonymous: true);
+  final FirebaseAuthException? linkError;
+  _LinkingGuest(this.log, {this.popupError, this.linkError}) : super(uid: 'gus', isAnonymous: true);
 
   @override
   Future<UserCredential> linkWithPopup(AuthProvider provider) async {
@@ -90,6 +91,7 @@ class _LinkingGuest extends MockUser {
 
   @override
   Future<UserCredential> linkWithCredential(AuthCredential credential) async {
+    if (linkError case final error?) throw error;
     log.add('link ${(credential as EmailAuthCredential).email}');
     return _Linked();
   }
@@ -223,6 +225,51 @@ void main() {
     expect(user.linked, hasLength(1));
   });
 
+  group('with the account window of the device', () {
+    final google = GoogleAuthProvider.credential(idToken: 'ada');
+    Future<({String idToken, String email})> pick() async => (idToken: 'ada', email: 'ada@example.com');
+
+    test('a person signs in, and a guest keeps their boards', () async {
+      final log = <String>[];
+      await FirebaseAuthRepository(_KnownGoogle(log, _LinkingGuest(log)), pickGoogleAccount: pick).signInWithGoogle();
+      expect(log, ['sign in with ada']);
+      final user = _LinkableUser();
+      final auth = MockFirebaseAuth(signedIn: true, mockUser: user);
+      await FirebaseAuthRepository(auth, pickGoogleAccount: pick).linkGoogle();
+      expect((user.linked.single! as GoogleAuthCredential).idToken, google.idToken);
+    });
+
+    test('a guest whose Google account has a FlowBoard account can open that one', () async {
+      final log = <String>[];
+      final taken = FirebaseAuthException(code: 'credential-already-in-use');
+      final repository = FirebaseAuthRepository(
+        _KnownGoogle(log, _LinkingGuest(log, linkError: taken)),
+        pickGoogleAccount: pick,
+      );
+      await expectLater(
+        repository.linkGoogle(),
+        throwsA(isA<AuthFailure>().having((f) => f.problem, 'problem', AuthProblem.accountInUse)),
+      );
+      await repository.signInWithKnownGoogle();
+      expect(log, ['sign in with ada']);
+    });
+
+    test('a clash with a password account names the address, another error does not', () async {
+      Future<void> link(String code) => FirebaseAuthRepository(
+        MockFirebaseAuth(
+          signedIn: true,
+          mockUser: _LinkingGuest([], linkError: FirebaseAuthException(code: code)),
+        ),
+        pickGoogleAccount: pick,
+      ).linkGoogle();
+      await expectLater(
+        link('email-already-in-use'),
+        throwsA(isA<AccountExistsFailure>().having((f) => f.email, 'email', 'ada@example.com')),
+      );
+      await expectLater(link('network-request-failed'), throwsA(isA<NetworkFailure>()));
+    });
+  });
+
   test('closing the popup is reported as cancelled', () {
     final auth = _FailingAuth()..popupError = FirebaseAuthException(code: 'popup-closed-by-user');
     expect(
@@ -231,7 +278,7 @@ void main() {
     );
   });
 
-  test('where popups do not exist (Android), it says to use email', () {
+  test('where there is neither a popup nor an account window, it says to use email', () {
     final auth = _FailingAuth()..popupError = UnimplementedError('signInWithPopup');
     expect(
       FirebaseAuthRepository(auth).signInWithGoogle(),

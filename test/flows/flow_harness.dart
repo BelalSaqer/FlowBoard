@@ -50,6 +50,7 @@ Future<FakeFirebaseFirestore> pumpApp(
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
         cameByInviteProvider.overrideWithValue(cameByInvite),
         firestoreProvider.overrideWithValue(db),
+        googleAccountPickerProvider.overrideWithValue(null),
         firebaseAuthProvider.overrideWithValue(
           auth ??
               MockFirebaseAuth(

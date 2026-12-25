@@ -67,7 +67,7 @@ extension DisplayText on AppLocalizations {
       MessageCode.notFound => messageNotFound,
       MessageCode.unexpected => messageUnexpected,
       MessageCode.accountExistsGoogle => messageAccountExistsGoogle(value),
-      MessageCode.googleWebOnly => messageGoogleWebOnly,
+      MessageCode.googleUnavailable => messageGoogleUnavailable,
       MessageCode.invalidEmail => messageInvalidEmail,
       MessageCode.accountDisabled => messageAccountDisabled,
       MessageCode.noAccountForEmail => messageNoAccountForEmail,

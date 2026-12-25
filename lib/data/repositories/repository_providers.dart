@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../google_on_android.dart';
 import 'auth_repository.dart';
 import 'board_repository.dart';
 import 'comment_repository.dart';
@@ -32,8 +33,13 @@ final firestoreProvider = Provider<FirebaseFirestore>((ref) => FirebaseFirestore
 
 final firebaseAuthProvider = Provider<FirebaseAuth>((ref) => FirebaseAuth.instance);
 
+final googleAccountPickerProvider = Provider<GoogleAccountPicker?>((ref) => deviceGoogleAccounts);
+
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => FirebaseAuthRepository(ref.watch(firebaseAuthProvider)),
+  (ref) => FirebaseAuthRepository(
+    ref.watch(firebaseAuthProvider),
+    pickGoogleAccount: ref.watch(googleAccountPickerProvider),
+  ),
 );
 
 final boardRepositoryProvider = Provider<BoardRepository>(

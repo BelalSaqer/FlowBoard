@@ -29,7 +29,7 @@ enum MessageCode {
     'An account already exists for {value} with a password. Sign in below, and your Google account '
     'will be linked for next time.',
   ),
-  googleWebOnly('Google sign-in only works in the web app. Use your email here.'),
+  googleUnavailable("Google sign-in isn't available on this device. Use your email here."),
   invalidEmail('That email address looks invalid.'),
   accountDisabled('This account has been disabled.'),
   noAccountForEmail('No account found for that email.'),

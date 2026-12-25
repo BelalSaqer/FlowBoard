@@ -223,7 +223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get messageGoogleWebOnly => 'Google sign-in only works in the web app. Use your email here.';
+  String get messageGoogleUnavailable => 'Google sign-in isn\'t available on this device. Use your email here.';
 
   @override
   String get messageInvalidEmail => 'That email address looks invalid.';

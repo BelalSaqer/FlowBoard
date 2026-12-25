@@ -123,7 +123,7 @@
       }
     }
   },
-  "messageGoogleWebOnly": "Google sign-in only works in the web app. Use your email here.",
+  "messageGoogleUnavailable": "Google sign-in isn't available on this device. Use your email here.",
   "messageInvalidEmail": "That email address looks invalid.",
   "messageAccountDisabled": "This account has been disabled.",
   "messageNoAccountForEmail": "No account found for that email.",
