@@ -12,6 +12,7 @@ import '../../domain/models/activity_entry.dart';
 import '../../domain/models/board.dart';
 import '../../domain/models/comment.dart';
 import '../../domain/models/member.dart';
+import '../../domain/models/subtask.dart';
 import '../../domain/rules/names.dart';
 import '../../domain/rules/start_language.dart';
 import '../firestore/guard.dart';
@@ -126,21 +127,31 @@ class FirestoreDemoCopyRepository implements DemoCopyRepository {
     };
   }
 
-  /// Writes the tasks and marks the copy as complete, together.
+  /// Writes the tasks, and marks the copy as complete with the last of them.
+  ///
+  /// One batch for each board: the rules look up the board twice for each task,
+  /// and Firestore allows 20 look-ups in a batch. Batches are sent in order, and
+  /// so is what the guest changes meanwhile. So finishing an interrupted copy
+  /// can't undo a change of theirs.
   Future<void> _writeTasks(
     DocumentReference<JsonMap> profile,
     _DemoContent demo,
     Map<String, String> boards,
     Member guest,
   ) {
-    final batch = _db.batch();
-    for (final (boardId, taskId, task) in demo.tasks()) {
+    final batches = <WriteBatch>[];
+    for (final (boardId, tasks) in demo.tasks()) {
       final board = boards[boardId];
       if (board == null) continue; // They deleted it in the meantime.
-      batch.set(_db.doc('boards/$board/tasks/$taskId'), {...task, ...changedBy(guest)});
+      final batch = _db.batch();
+      for (final (taskId, task) in tasks) {
+        batch.set(_db.doc('boards/$board/tasks/$taskId'), {...task, ...changedBy(guest)});
+      }
+      batches.add(batch);
     }
-    batch.update(profile, {'demoCopy': _complete});
-    return batch.commit();
+    if (batches.isEmpty) batches.add(_db.batch());
+    batches.last.update(profile, {'demoCopy': _complete});
+    return Future.wait([for (final batch in batches) batch.commit()]);
   }
 }
 
@@ -189,10 +200,11 @@ class _DemoContent {
       ),
   ];
 
-  /// Every task as (demo id of its board, its own id, document without author).
-  List<(String, String, JsonMap)> tasks() => [
+  /// The tasks by demo id of their board, each as (its id, document without
+  /// author).
+  List<(String, List<(String, JsonMap)>)> tasks() => [
     for (final board in _boards)
-      for (final task in _objects(board['tasks'])) (board['id'] as String, task['id'] as String, _document(task)),
+      (board['id'] as String, [for (final task in _objects(board['tasks'])) (task['id'] as String, _document(task))]),
   ];
 
   JsonMap _document(JsonMap task) => {
@@ -203,7 +215,10 @@ class _DemoContent {
     'dueDate': Timestamp.fromDate(DateTime(today.year, today.month, today.day + (task['due'] as int))),
     'column': task['column'],
     'order': (task['order'] as num).toDouble(),
-    'subtasks': <JsonMap>[],
+    'subtasks': [
+      for (final (i, subtask) in _objects(task['subtasks'] ?? const <JsonMap>[]).indexed)
+        subtaskToMap(SubTask(id: 's$i', text: subtask['text'] as String, done: subtask['done'] as bool)),
+    ],
     'comments': [
       for (final (i, comment) in _objects(task['comments']).indexed)
         commentToMap(

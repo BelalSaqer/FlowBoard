@@ -118,8 +118,253 @@
         }
       ]
     },
-    {"id": "b2", "name": "Design System", "color": 4293419324, "members": ["tc", "ar"], "tasks": []},
-    {"id": "b3", "name": "Q4 Marketing", "color": 4292446994, "members": ["rk", "ms", "tc"], "tasks": []},
-    {"id": "b4", "name": "Research Backlog", "color": 4281310863, "members": ["jl"], "tasks": []}
+    {
+      "id": "b2",
+      "name": "Design System",
+      "color": 4293419324,
+      "members": ["tc", "ar"],
+      "tasks": [
+        {
+          "id": "t8",
+          "title": "Document the spacing scale",
+          "description": "When to use 4, 8, 16 or 24, with one example of each.",
+          "priority": "medium",
+          "assignee": "ar",
+          "due": 9,
+          "column": "todo",
+          "order": 0,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t9",
+          "title": "Retire the old icon set",
+          "description": "Twelve screens still use it. Swap the icons there, then delete the files.",
+          "priority": "low",
+          "assignee": "tc",
+          "due": 24,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t10",
+          "title": "Button states",
+          "description": "Hover, focus, pressed and disabled for all three button styles.",
+          "priority": "high",
+          "assignee": "tc",
+          "due": 4,
+          "column": "inProgress",
+          "order": 0,
+          "subtasks": [
+            {"text": "Hover and pressed", "done": true},
+            {"text": "Focus ring", "done": false},
+            {"text": "Disabled", "done": false},
+            {"text": "Check all of them in dark mode", "done": false}
+          ],
+          "comments": [
+            {
+              "author": "ar",
+              "day": -1,
+              "time": "11:15",
+              "body": "The focus ring is hard to see on the green button. Could it be two pixels wide?"
+            }
+          ],
+          "activity": []
+        },
+        {
+          "id": "t11",
+          "title": "Name colors by their role",
+          "description": "“Surface” and “accent” instead of “gray 100”, so dark mode needs no second list.",
+          "priority": "medium",
+          "assignee": "ar",
+          "due": 11,
+          "column": "inProgress",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t12",
+          "title": "Type scale for phones",
+          "description": "Six sizes instead of eleven, readable on the smallest screens.",
+          "priority": "medium",
+          "assignee": "tc",
+          "due": -4,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "Theo moved this card to Done", "day": -5, "time": "15:30", "color": 4284171744}]
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "name": "Q4 Marketing",
+      "color": 4292446994,
+      "members": ["rk", "ms", "tc"],
+      "tasks": [
+        {
+          "id": "t13",
+          "title": "Landing page for the year-end offer",
+          "description": "One offer and one button. The text comes first, then the layout.",
+          "priority": "high",
+          "assignee": "rk",
+          "due": 12,
+          "column": "todo",
+          "order": 0,
+          "subtasks": [
+            {"text": "Write the headline", "done": true},
+            {"text": "Choose a customer quote", "done": false},
+            {"text": "Try the form on a phone", "done": false}
+          ],
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t14",
+          "title": "Customer story video",
+          "description": "Ninety seconds with one customer, with subtitles.",
+          "priority": "medium",
+          "assignee": "ms",
+          "due": 18,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t15",
+          "title": "Plan the first newsletter of the new year",
+          "description": "Three short stories and one tip.",
+          "priority": "low",
+          "assignee": "tc",
+          "due": 27,
+          "column": "todo",
+          "order": 2000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t16",
+          "title": "Email the offer to existing customers",
+          "description": "Try two subject lines on a tenth of the list first.",
+          "priority": "high",
+          "assignee": "ms",
+          "due": 2,
+          "column": "inProgress",
+          "order": 0,
+          "comments": [
+            {
+              "author": "rk",
+              "day": -1,
+              "time": "09:50",
+              "body": "I'd go with the shorter subject line. The long one is cut off on phones."
+            },
+            {
+              "author": "ms",
+              "day": -1,
+              "time": "10:05",
+              "body": "Good point. I'll test it against the one with the question."
+            }
+          ],
+          "activity": []
+        },
+        {
+          "id": "t17",
+          "title": "Compare ad costs by channel",
+          "description": "Search, social media and newsletter: what does one new customer cost?",
+          "priority": "medium",
+          "assignee": "tc",
+          "due": -2,
+          "column": "inProgress",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t18",
+          "title": "Agree on the budget for the quarter",
+          "description": "Half for ads, a third for video, the rest in reserve.",
+          "priority": "medium",
+          "assignee": "rk",
+          "due": -5,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "Rae moved this card to Done", "day": -6, "time": "12:10", "color": 4284171744}]
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "name": "Research Backlog",
+      "color": 4281310863,
+      "members": ["jl"],
+      "tasks": [
+        {
+          "id": "t19",
+          "title": "Talk to five people who stopped using the app",
+          "description": "What made them leave, and what do they use now?",
+          "priority": "medium",
+          "assignee": "jl",
+          "due": 16,
+          "column": "todo",
+          "order": 0,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t20",
+          "title": "Survey: how do small teams plan their week?",
+          "description": "Ten questions at most, for teams of up to ten people.",
+          "priority": "low",
+          "assignee": "jl",
+          "due": 32,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t21",
+          "title": "Watch people invite a teammate",
+          "description": "Five people, each on their own phone. Where do they hesitate?",
+          "priority": "high",
+          "assignee": "jl",
+          "due": 7,
+          "column": "inProgress",
+          "order": 0,
+          "subtasks": [
+            {"text": "Write the script", "done": true},
+            {"text": "Find five people", "done": true},
+            {"text": "Hold the sessions", "done": false},
+            {"text": "Sum up the findings on one page", "done": false}
+          ],
+          "comments": [
+            {
+              "author": "jl",
+              "day": -1,
+              "time": "16:25",
+              "body": "Three sessions done. Two people looked for the link in the board menu first."
+            }
+          ],
+          "activity": []
+        },
+        {
+          "id": "t22",
+          "title": "Read three months of support requests",
+          "description": "Sorted into ten topics. Most people ask how to find old tasks.",
+          "priority": "low",
+          "assignee": "jl",
+          "due": -7,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "Jun moved this card to Done", "day": -8, "time": "14:45", "color": 4284171744}]
+        }
+      ]
+    }
   ]
 }

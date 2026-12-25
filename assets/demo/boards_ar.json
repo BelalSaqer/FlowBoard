@@ -118,8 +118,253 @@
         }
       ]
     },
-    {"id": "b2", "name": "نظام التصميم", "color": 4293419324, "members": ["tc", "ar"], "tasks": []},
-    {"id": "b3", "name": "تسويق الربع الرابع", "color": 4292446994, "members": ["rk", "ms", "tc"], "tasks": []},
-    {"id": "b4", "name": "قائمة الأبحاث", "color": 4281310863, "members": ["jl"], "tasks": []}
+    {
+      "id": "b2",
+      "name": "نظام التصميم",
+      "color": 4293419324,
+      "members": ["tc", "ar"],
+      "tasks": [
+        {
+          "id": "t8",
+          "title": "توثيق مقياس المسافات",
+          "description": "متى نستخدم 4 أو 8 أو 16 أو 24، مع مثال على كل منها.",
+          "priority": "medium",
+          "assignee": "ar",
+          "due": 9,
+          "column": "todo",
+          "order": 0,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t9",
+          "title": "الاستغناء عن الأيقونات القديمة",
+          "description": "ما زالت مستخدمة في اثنتي عشرة شاشة. نستبدلها هناك ثم نحذف ملفاتها.",
+          "priority": "low",
+          "assignee": "tc",
+          "due": 24,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t10",
+          "title": "حالات الأزرار",
+          "description": "التمرير والتركيز والضغط والتعطيل، لأنماط الأزرار الثلاثة.",
+          "priority": "high",
+          "assignee": "tc",
+          "due": 4,
+          "column": "inProgress",
+          "order": 0,
+          "subtasks": [
+            {"text": "التمرير والضغط", "done": true},
+            {"text": "إطار التركيز", "done": false},
+            {"text": "التعطيل", "done": false},
+            {"text": "مراجعتها كلها في المظهر الداكن", "done": false}
+          ],
+          "comments": [
+            {
+              "author": "ar",
+              "day": -1,
+              "time": "11:15",
+              "body": "إطار التركيز بالكاد يظهر على الزر الأخضر. ما رأيك في أن نجعل سُمكه بكسلين؟"
+            }
+          ],
+          "activity": []
+        },
+        {
+          "id": "t11",
+          "title": "تسمية الألوان حسب وظيفتها",
+          "description": "«خلفية» و«لون بارز» بدلًا من «رمادي 100»، فلا نحتاج إلى قائمة ثانية للمظهر الداكن.",
+          "priority": "medium",
+          "assignee": "ar",
+          "due": 11,
+          "column": "inProgress",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t12",
+          "title": "مقاسات الخط على الجوال",
+          "description": "ستة مقاسات بدلًا من أحد عشر، وكلها مقروءة على أصغر الشاشات.",
+          "priority": "medium",
+          "assignee": "tc",
+          "due": -4,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "تامر moved this card to Done", "day": -5, "time": "15:30", "color": 4284171744}]
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "name": "تسويق الربع الرابع",
+      "color": 4292446994,
+      "members": ["rk", "ms", "tc"],
+      "tasks": [
+        {
+          "id": "t13",
+          "title": "صفحة عرض نهاية العام",
+          "description": "عرض واحد وزر واحد. نكتب النص أولًا ثم نصمّم الصفحة.",
+          "priority": "high",
+          "assignee": "rk",
+          "due": 12,
+          "column": "todo",
+          "order": 0,
+          "subtasks": [
+            {"text": "كتابة العنوان الرئيسي", "done": true},
+            {"text": "اختيار اقتباس من أحد العملاء", "done": false},
+            {"text": "تجربة النموذج على الجوال", "done": false}
+          ],
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t14",
+          "title": "فيديو قصة عميل",
+          "description": "تسعون ثانية مع عميل واحد، مع ترجمة مكتوبة.",
+          "priority": "medium",
+          "assignee": "ms",
+          "due": 18,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t15",
+          "title": "التخطيط لأول نشرة بريدية في العام الجديد",
+          "description": "ثلاثة أخبار قصيرة ونصيحة واحدة.",
+          "priority": "low",
+          "assignee": "tc",
+          "due": 27,
+          "column": "todo",
+          "order": 2000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t16",
+          "title": "إرسال العرض إلى العملاء الحاليين",
+          "description": "نجرّب عنوانين للرسالة على عُشر القائمة أولًا.",
+          "priority": "high",
+          "assignee": "ms",
+          "due": 2,
+          "column": "inProgress",
+          "order": 0,
+          "comments": [
+            {
+              "author": "rk",
+              "day": -1,
+              "time": "09:50",
+              "body": "أفضّل العنوان الأقصر، فالطويل لا يظهر كاملًا على الجوال."
+            },
+            {
+              "author": "ms",
+              "day": -1,
+              "time": "10:05",
+              "body": "ملاحظة في محلها. سأقارنه بالعنوان المكتوب على شكل سؤال."
+            }
+          ],
+          "activity": []
+        },
+        {
+          "id": "t17",
+          "title": "مقارنة تكلفة الإعلانات بين القنوات",
+          "description": "البحث ومواقع التواصل والنشرة البريدية: كم يكلّفنا العميل الجديد في كل منها؟",
+          "priority": "medium",
+          "assignee": "tc",
+          "due": -2,
+          "column": "inProgress",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t18",
+          "title": "الاتفاق على ميزانية الربع",
+          "description": "النصف للإعلانات، والثلث للفيديو، والباقي احتياطي.",
+          "priority": "medium",
+          "assignee": "rk",
+          "due": -5,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "رنا moved this card to Done", "day": -6, "time": "12:10", "color": 4284171744}]
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "name": "قائمة الأبحاث",
+      "color": 4281310863,
+      "members": ["jl"],
+      "tasks": [
+        {
+          "id": "t19",
+          "title": "مقابلة خمسة أشخاص توقفوا عن استخدام التطبيق",
+          "description": "ما الذي دفعهم إلى تركه؟ وماذا يستخدمون الآن؟",
+          "priority": "medium",
+          "assignee": "jl",
+          "due": 16,
+          "column": "todo",
+          "order": 0,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t20",
+          "title": "استبيان: كيف تخطط الفرق الصغيرة لأسبوعها؟",
+          "description": "عشرة أسئلة على الأكثر، لفرق لا تتجاوز عشرة أشخاص.",
+          "priority": "low",
+          "assignee": "jl",
+          "due": 32,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t21",
+          "title": "مراقبة خطوات دعوة زميل إلى اللوحة",
+          "description": "خمسة أشخاص، كلٌّ على جواله. أين يترددون؟",
+          "priority": "high",
+          "assignee": "jl",
+          "due": 7,
+          "column": "inProgress",
+          "order": 0,
+          "subtasks": [
+            {"text": "كتابة سيناريو الجلسة", "done": true},
+            {"text": "إيجاد خمسة مشاركين", "done": true},
+            {"text": "إجراء الجلسات", "done": false},
+            {"text": "تلخيص النتائج في صفحة واحدة", "done": false}
+          ],
+          "comments": [
+            {
+              "author": "jl",
+              "day": -1,
+              "time": "16:25",
+              "body": "انتهت ثلاث جلسات. اثنان من المشاركين بحثا عن الرابط في قائمة اللوحة أولًا."
+            }
+          ],
+          "activity": []
+        },
+        {
+          "id": "t22",
+          "title": "قراءة طلبات الدعم في آخر ثلاثة أشهر",
+          "description": "صُنّفت في عشرة مواضيع، وأكثرها عن كيفية العثور على المهام القديمة.",
+          "priority": "low",
+          "assignee": "jl",
+          "due": -7,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "جاد moved this card to Done", "day": -8, "time": "14:45", "color": 4284171744}]
+        }
+      ]
+    }
   ]
 }

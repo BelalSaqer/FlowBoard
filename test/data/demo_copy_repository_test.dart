@@ -52,7 +52,7 @@ void main() {
   Future<List<TaskDoc>> tasks(Board board) => FirestoreTaskRepository(db).watchTasks(board.id).first;
   Future<Map<String, dynamic>> profile() async => (await db.doc('users/g').get()).data()!;
 
-  test('a new guest owns four boards, the first with seven tasks', () async {
+  test('a new guest owns four boards, all of them with tasks', () async {
     await start();
     final mine = await boards();
     expect(mine.map((b) => b.name), ['Mobile App v2', 'Design System', 'Q4 Marketing', 'Research Backlog']);
@@ -62,7 +62,7 @@ void main() {
       expect(board.members.skip(1).every((m) => isDemoPerson(m.id)), isTrue);
     }
     expect(mine.first.members.map((m) => m.name), ['Belal Saqer', 'Milo Sato', 'Jun Lee', 'Ana Ruiz', 'Rae Kim']);
-    expect([for (final board in mine) (await tasks(board)).length], [7, 0, 0, 0]);
+    expect([for (final board in mine) (await tasks(board)).length], [7, 5, 6, 4]);
     expect((await tasks(mine.first)).map((t) => t.updatedBy), everyElement(_guest));
     expect(await profile(), {'id': 'g', 'name': 'Belal Saqer', 'demoCopy': 'complete'});
   });
@@ -73,6 +73,9 @@ void main() {
     expect(mine.first.name, 'تطبيق الجوال، الإصدار 2');
     expect(mine.first.members.last.initials, 'رك');
     expect((await tasks(mine.first)).map((t) => t.task.title), contains('أداء السحب في اللوحة'));
+    final buttons = (await tasks(mine[1])).map((t) => t.task).firstWhere((t) => t.title == 'حالات الأزرار');
+    expect(buttons.subtasks.map((s) => (s.text, s.done)).take(2), [('التمرير والضغط', true), ('إطار التركيز', false)]);
+    expect(buttons.comments.single.author.name, 'آية رمضان');
   });
 
   test('the next start changes nothing: what was deleted stays deleted', () async {
@@ -108,7 +111,7 @@ void main() {
       await db.doc('boards/${(await interrupted()).id}').delete();
       await start();
       expect(await boards(), hasLength(3));
-      expect((await db.collectionGroup('tasks').get()).docs, isEmpty);
+      expect((await db.collectionGroup('tasks').get()).docs, hasLength(5 + 6 + 4));
       expect((await profile())['demoCopy'], 'complete');
     });
   });
@@ -125,18 +128,24 @@ void main() {
     expect((await db.collection('boards').get()).docs, isEmpty);
   });
 
-  test('today, one task is overdue and nothing comes from the future', () async {
+  test('today, two tasks are overdue and nothing comes from the future', () async {
     await start();
     final now = DateTime.now();
-    final all = [for (final doc in await tasks((await boards()).first)) doc.task];
-    expect(all.where((t) => t.isOverdue).map((t) => t.title), ['Board drag performance']);
+    final all = [
+      for (final board in await boards())
+        for (final doc in await tasks(board)) doc.task,
+    ];
+    expect(all.where((t) => t.isOverdue).map((t) => t.title), [
+      'Board drag performance',
+      'Compare ad costs by channel',
+    ]);
     final times = [
       for (final task in all) ...[
         for (final comment in task.comments) comment.time,
         for (final entry in task.activity) entry.time,
       ],
     ];
-    expect(times, hasLength(7));
+    expect(times, hasLength(14));
     expect(times.where((t) => t.isAfter(now)), isEmpty);
   });
 
@@ -175,7 +184,26 @@ void main() {
           if (readHistory(text) case final event?) '${event.runtimeType}',
       ];
       expect(events(arabic), events(english));
-      expect(events(english), hasLength(3));
+      expect(events(english), hasLength(6));
+    });
+
+    test('have tasks in every column, for people on the board, and few enough for one batch', () {
+      for (final board in (english['boards'] as List<dynamic>).cast<Map<String, dynamic>>()) {
+        final tasks = (board['tasks'] as List<dynamic>).cast<Map<String, dynamic>>();
+        final name = board['name'] as String;
+        Set<Object?> all(String key) => {for (final task in tasks) task[key]};
+        expect(all('column'), {'todo', 'inProgress', 'done'}, reason: name);
+        expect(all('priority'), {'high', 'medium', 'low'}, reason: name);
+        expect(all('id'), hasLength(tasks.length), reason: name);
+        // The rules look up the board twice for each task, of 20 times a batch.
+        expect(tasks.length, lessThanOrEqualTo(10), reason: name);
+        if (board['id'] == 'b1') continue; // One of its tasks is for someone from another board.
+        final writers = {
+          for (final task in tasks)
+            for (final comment in (task['comments'] as List<dynamic>).cast<Map<String, dynamic>>()) comment['author'],
+        };
+        expect(board['members'], containsAll({...all('assignee'), ...writers}), reason: name);
+      }
     });
   });
 
