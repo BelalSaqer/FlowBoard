@@ -1,0 +1,125 @@
+{
+  "people": {
+    "ar": {"name": "Ana Ruiz", "color": 4284171744},
+    "ms": {"name": "Milo Sato", "color": 4293419324},
+    "jl": {"name": "Jun Lee", "color": 4281310863},
+    "rk": {"name": "Rae Kim", "color": 4292446994},
+    "tc": {"name": "Theo Cole", "color": 4290921343}
+  },
+  "boards": [
+    {
+      "id": "b1",
+      "name": "Mobile App v2",
+      "color": 4284171744,
+      "members": ["ms", "jl", "ar", "rk"],
+      "tasks": [
+        {
+          "id": "t1",
+          "title": "Refine onboarding copy",
+          "description": "Tighten the three intro screens and cut the second CTA.",
+          "priority": "medium",
+          "assignee": "ar",
+          "due": 13,
+          "column": "todo",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "Ana created this card", "day": -2, "time": "07:40", "color": 4284171744}]
+        },
+        {
+          "id": "t2",
+          "title": "Empty states for offline mode",
+          "description": "Placeholder + retry action for every list view when the socket drops.",
+          "priority": "low",
+          "assignee": "rk",
+          "due": 20,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t3",
+          "title": "Audit color contrast",
+          "description": "Priority tags fail 4.5:1 on the dark surface.",
+          "priority": "low",
+          "assignee": "tc",
+          "due": 30,
+          "column": "todo",
+          "order": 2000,
+          "comments": [
+            {"author": "tc", "day": -1, "time": "10:40", "body": "Flagging this before it ships in the dark theme pass."}
+          ],
+          "activity": []
+        },
+        {
+          "id": "t4",
+          "title": "Realtime cursor presence",
+          "description": "Sync avatar positions over the websocket channel and fade idle viewers.",
+          "priority": "high",
+          "assignee": "ms",
+          "due": 6,
+          "column": "inProgress",
+          "order": 0,
+          "comments": [
+            {
+              "author": "ms",
+              "day": -1,
+              "time": "14:02",
+              "body": "Interpolation is in. Still seeing a jump when a viewer reconnects — I think we replay the last packet twice."
+            },
+            {
+              "author": "jl",
+              "day": -1,
+              "time": "14:20",
+              "body": "Dedupe on packet id should fix it. I can pick that up after the drag profiling."
+            }
+          ],
+          "activity": [
+            {"text": "Milo moved this card to In Progress", "day": -1, "time": "13:41", "color": 4284171744},
+            {"text": "Jun changed priority from Medium to High", "day": -1, "time": "11:08", "color": 4293419324},
+            {"text": "Ana attached the websocket RFC", "day": -2, "time": "17:22", "color": 4281310863}
+          ]
+        },
+        {
+          "id": "t5",
+          "title": "Board drag performance",
+          "description": "Frame drops on columns with more than forty cards during drag.",
+          "priority": "medium",
+          "assignee": "jl",
+          "due": -1,
+          "column": "inProgress",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t6",
+          "title": "Ship push notifications",
+          "description": "Mentions and assignment events, batched per board.",
+          "priority": "high",
+          "assignee": "ar",
+          "due": -3,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t7",
+          "title": "Settings screen polish",
+          "description": "Grouped rows, new switch component.",
+          "priority": "low",
+          "assignee": "ms",
+          "due": -6,
+          "column": "done",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        }
+      ]
+    },
+    {"id": "b2", "name": "Design System", "color": 4293419324, "members": ["tc", "ar"], "tasks": []},
+    {"id": "b3", "name": "Q4 Marketing", "color": 4292446994, "members": ["rk", "ms", "tc"], "tasks": []},
+    {"id": "b4", "name": "Research Backlog", "color": 4281310863, "members": ["jl"], "tasks": []}
+  ]
+}

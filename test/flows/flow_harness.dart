@@ -7,6 +7,7 @@ import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
 import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/providers/retry.dart';
+import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,8 @@ final bobMap = {'id': 'bob', 'name': 'Bob Lee', 'initials': 'BL', 'color': Store
 
 /// The whole app on a fake Firestore and fake Auth. Signed in as [signedInAs],
 /// or signed out. Past the welcome pages, unless it is the [firstVisit]. [auth]
-/// is for tests that need more than one account.
+/// is for tests that need more than one account. [saved] is what the device
+/// remembers from before.
 Future<FakeFirebaseFirestore> pumpApp(
   WidgetTester tester, {
   required Size size,
@@ -31,19 +33,22 @@ Future<FakeFirebaseFirestore> pumpApp(
   AppLanguage language = AppLanguage.english,
   void Function()? endVisit,
   bool firstVisit = false,
+  bool cameByInvite = false,
+  Map<String, Object> saved = const {},
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(() => AppTextStyles.arabic = false);
-  SharedPreferences.setMockInitialValues({if (!firstVisit) 'hasSeenOnboarding': true});
+  SharedPreferences.setMockInitialValues({if (!firstVisit) 'hasSeenOnboarding': true, ...saved});
   final db = firestore ?? FakeFirebaseFirestore();
   await tester.pumpWidget(
     ProviderScope(
       retry: neverRetry,
       overrides: [
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
+        cameByInviteProvider.overrideWithValue(cameByInvite),
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(
           auth ??

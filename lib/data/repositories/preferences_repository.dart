@@ -13,6 +13,10 @@ abstract interface class PreferencesRepository {
   Future<bool> hasSeenOnboarding();
   Future<void> setOnboardingSeen();
 
+  /// The line above a guest's demo boards.
+  Future<bool> isDemoNoteClosed();
+  Future<void> closeDemoNote();
+
   /// The search filters saved for one board; empty if there are none or they
   /// can't be read.
   Future<List<SavedFilter>> loadFilters(String boardId);

@@ -163,7 +163,7 @@
     }
   },
   "messageLostBoards": "Lost the live connection to your boards.",
-  "messageLostDemoBoards": "Lost the live connection to your demo boards.",
+  "messageDemoBoardsFailed": "Your demo boards could not be set up. Open the app again to retry.",
   "messageLostTasks": "Lost the live connection to this board's tasks.",
   "messageEnterEmailOrUsername": "Enter an email or username.",
   "messageAlreadyMember": "{name} is already a member.",
@@ -287,6 +287,10 @@
         "type": "String"
       }
     }
+  },
+  "demoNote": "This is your own demo copy. Change anything.",
+  "@demoNote": {
+    "description": "A line above the boards of a guest. It can be closed."
   },
   "filterAll": "All",
   "filterShared": "Shared",

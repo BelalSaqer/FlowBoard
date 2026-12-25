@@ -9,6 +9,7 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -17,6 +18,7 @@ import {
   setLogLevel,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 
 // Refusals are what most of these tests are about, so don't log each one.
@@ -55,14 +57,14 @@ const adding = (uid) => ({
 const taskBy = (uid, title = 'Task') => ({ title, updatedBy: person(uid) });
 
 // launch: a private board. open: the same with its invite link on.
-// demo: one of the shared demo boards.
+// demo: somebody's demo board. `isDemo` once opened it to every guest.
 beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, 'boards/launch'), board());
     await setDoc(doc(db, 'boards/open'), board({ linkJoinEnabled: true }));
-    await setDoc(doc(db, 'boards/demo'), board({ isDemo: true }));
+    await setDoc(doc(db, 'boards/demo'), board({ isDemo: true, guestCopy: 'b1' }));
     for (const id of ['launch', 'open', 'demo']) {
       await setDoc(doc(db, `boards/${id}/tasks/t`), taskBy('owner'));
     }
@@ -151,21 +153,49 @@ describe('joining by link', () => {
   });
 });
 
-describe('the demo boards', () => {
-  test('are open to every guest, for reading and writing', async () => {
-    await assertSucceeds(getDoc(doc(guest(), 'boards/demo')));
-    await assertSucceeds(setDoc(doc(guest(), 'boards/demo/tasks/new'), taskBy('guest')));
-    await assertSucceeds(deleteDoc(doc(guest(), 'boards/demo/tasks/t')));
-    await assertFails(deleteDoc(doc(guest(), 'boards/demo')));
+describe('demo boards', () => {
+  test('a guest writes their own copy: the boards, then the tasks', async () => {
+    const db = guest();
+    const mine = (id) =>
+      board({
+        ownerId: 'guest',
+        memberIds: ['guest', 'demo-ms'],
+        members: [person('guest'), person('demo-ms')],
+        roles: { guest: 'owner' },
+        guestCopy: id,
+      });
+    await assertSucceeds(setDoc(doc(db, 'users/guest'), person('guest')));
+    const boards = writeBatch(db);
+    for (const id of ['b1', 'b2', 'b3', 'b4']) boards.set(doc(db, `boards/copy-${id}`), mine(id));
+    boards.update(doc(db, 'users/guest'), { demoCopy: 'boards' });
+    await assertSucceeds(boards.commit());
+
+    const tasks = writeBatch(db);
+    for (const id of ['t1', 't2']) tasks.set(doc(db, `boards/copy-b1/tasks/${id}`), taskBy('guest'));
+    tasks.update(doc(db, 'users/guest'), { demoCopy: 'complete' });
+    await assertSucceeds(tasks.commit());
+
+    await assertSucceeds(updateDoc(doc(db, 'boards/copy-b1'), { ...adding('friend'), name: 'Mine' }));
+    await assertSucceeds(deleteDoc(doc(db, 'boards/copy-b1/tasks/t1')));
+    await assertSucceeds(deleteDoc(doc(db, 'boards/copy-b1')));
   });
 
-  test('are hidden from real accounts', async () => {
-    await assertFails(getDoc(doc(account('stranger'), 'boards/demo')));
-    await assertFails(getDoc(doc(account('stranger'), 'boards/demo/tasks/t')));
+  test('are closed to everyone who isn\'t on them, guests too', async () => {
+    for (const db of [guest(), account('stranger')]) {
+      await assertFails(getDoc(doc(db, 'boards/demo')));
+      await assertFails(updateDoc(doc(db, 'boards/demo'), { name: 'Mine' }));
+      await assertFails(getDoc(doc(db, 'boards/demo/tasks/t')));
+      await assertFails(deleteDoc(doc(db, 'boards/demo/tasks/t')));
+    }
+    await assertFails(setDoc(doc(guest(), 'boards/demo/tasks/new'), taskBy('guest')));
   });
 
-  test('still refuse a task in someone else\'s name', async () => {
-    await assertFails(setDoc(doc(guest(), 'boards/demo/tasks/new'), taskBy('owner')));
+  test('only the owner says whether a board is one', async () => {
+    const demo = (uid) => doc(account(uid), 'boards/demo');
+    await assertFails(updateDoc(demo('editor'), { guestCopy: deleteField() }));
+    await assertFails(updateDoc(doc(account('editor'), 'boards/launch'), { guestCopy: 'b1' }));
+    await assertFails(updateDoc(doc(account('stranger'), 'boards/open'), { ...adding('stranger'), guestCopy: 'b1' }));
+    await assertSucceeds(updateDoc(demo('owner'), { guestCopy: deleteField() }));
   });
 });
 
@@ -240,20 +270,12 @@ describe('taking over a board', () => {
     await assertSucceeds(updateDoc(launch('owner'), { 'roles.friend': 'viewer' }));
   });
 
-  test('a guest cannot take over a demo board', async () => {
-    const ref = doc(guest(), 'boards/demo');
+  test('a guest gets no further than anyone else', async () => {
+    const ref = doc(guest(), 'boards/open');
+    await assertSucceeds(updateDoc(ref, adding('guest')));
     await assertFails(updateDoc(ref, { ownerId: 'guest' }));
-    await assertFails(updateDoc(ref, { isDemo: false }));
     await assertFails(updateDoc(ref, { memberIds: ['guest'] }));
-    await assertFails(updateDoc(ref, { members: [person('guest')] }));
-    await assertFails(updateDoc(ref, { roles: {} }));
     await assertFails(updateDoc(ref, { 'roles.guest': 'owner' }));
-  });
-
-  test('a guest still renames a demo board and adds someone to it', async () => {
-    const ref = doc(guest(), 'boards/demo');
-    await assertSucceeds(updateDoc(ref, { name: 'Ours' }));
-    await assertSucceeds(updateDoc(ref, adding('friend')));
   });
 });
 
@@ -287,21 +309,12 @@ describe('listing boards', () => {
     await assertFails(list(account('stranger'), where('memberIds', 'array-contains', 'owner')));
   });
 
-  test('finds the demo boards for guests only', async () => {
-    await assertSucceeds(list(guest(), where('isDemo', '==', true)));
-    await assertFails(list(account('stranger'), where('isDemo', '==', true)));
+  test('never finds other people\'s demo boards', async () => {
+    for (const db of [guest(), account('stranger')]) {
+      await assertFails(list(db, where('isDemo', '==', true)));
+      await assertFails(list(db, where('guestCopy', '==', 'b1')));
+    }
   });
-});
-
-test('nobody can make a demo board', async () => {
-  for (const db of [account('stranger'), guest('stranger')]) {
-    const mine = board({ ownerId: 'stranger', memberIds: ['stranger'] });
-    await assertFails(setDoc(doc(db, 'boards/fake'), { ...mine, isDemo: true }));
-    await assertSucceeds(setDoc(doc(db, 'boards/mine'), mine));
-    await assertFails(updateDoc(doc(db, 'boards/mine'), { isDemo: true }));
-    await env.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), 'boards/mine')));
-  }
-  await assertFails(updateDoc(doc(account('editor'), 'boards/launch'), { isDemo: true }));
 });
 
 describe('the email in a profile', () => {

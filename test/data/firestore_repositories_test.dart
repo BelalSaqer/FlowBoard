@@ -18,8 +18,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
 
-import '../support/demo_boards.dart';
-
 const _alice = Member(id: 'alice', name: 'Alice', initials: 'AL', color: Color(0xFF111111));
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: Color(0xFF222222));
 
@@ -82,12 +80,6 @@ void main() {
     test('a board that does not exist is null', () async {
       expect(await boards.fetchBoard('nope'), isNull);
       expect((await boards.fetchBoard(await create('Mine')))!.name, 'Mine');
-    });
-
-    test('the demo boards are the four known ones, not any board marked as a demo', () async {
-      await addDemoBoards(db);
-      await db.doc('boards/mine').set({...(await db.doc('boards/b1').get()).data()!, 'name': 'Look at me'});
-      expect((await boards.watchDemoBoards().first).map((b) => b.id), unorderedEquals(['b1', 'b2', 'b3', 'b4']));
     });
   });
 

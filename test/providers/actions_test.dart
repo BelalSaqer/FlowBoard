@@ -1,6 +1,5 @@
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/failures.dart';
-import 'package:flowboard/domain/models/auth_user.dart';
 import 'package:flowboard/domain/models/board.dart';
 import 'package:flowboard/domain/models/board_column.dart';
 import 'package:flowboard/domain/models/board_template.dart';
@@ -107,30 +106,13 @@ void main() {
   String? shown(ProviderContainer container) => container.read(failureProvider)?.message.english;
 
   group('boards', () {
-    for (final isGuest in [true, false]) {
-      test(isGuest ? 'a guest also sees the demo boards' : 'an account sees only its own boards', () async {
-        auth.user = AuthUser(uid: 'ada', isAnonymous: isGuest);
-        final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
-        await settle();
-        container.read(boardsProvider);
-        boards.mine.add([_board('mine')]);
-        boards.demo.add([_board('demo')]);
-        await settle();
-        expect({for (final b in container.read(boardsProvider).boards) b.id}, isGuest ? {'mine', 'demo'} : {'mine'});
-      });
-    }
-
-    test('an empty list means no boards only once everything has arrived', () async {
-      auth.user = const AuthUser(uid: 'ada', isAnonymous: true);
+    test('an empty list means no boards only once it has arrived', () async {
       final container = signedInAs(_ada)..listen(boardsProvider, (_, _) {});
       bool loaded() => container.read(boardsProvider).loaded;
       await settle();
       container.read(boardsProvider);
       expect(loaded(), isFalse);
       boards.mine.add([]);
-      await settle();
-      expect(loaded(), isFalse, reason: 'the demo boards are still on their way');
-      boards.demo.add([]);
       await settle();
       expect(loaded(), isTrue);
     });
@@ -238,6 +220,15 @@ void main() {
       await container.read(taskActionsProvider('b')).add(BoardColumnId.todo, 'New', assignee: _bob);
       expect(tasks.calls, ['add New at 6000.0']);
       expect(inbox.calls, ['assigned to bob']);
+    });
+
+    test('a teammate of the demo boards has no inbox', () async {
+      final milo = _bob.copyWith(id: 'demo-ms');
+      final container = await onBoard([_task('x', 0, assignee: milo)]);
+      final actions = container.read(taskActionsProvider('b'));
+      await actions.add(BoardColumnId.todo, 'New', assignee: milo);
+      await actions.comment('x', 'Hi');
+      expect(inbox.calls, isEmpty);
     });
 
     test('a move lands between its neighbours, and only a new column is logged', () async {

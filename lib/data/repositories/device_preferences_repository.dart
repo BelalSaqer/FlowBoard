@@ -11,6 +11,7 @@ class DevicePreferencesRepository implements PreferencesRepository {
   static const _themeMode = 'themeMode';
   static const _language = 'language';
   static const _onboarding = 'hasSeenOnboarding';
+  static const _demoNote = 'demoNoteClosed';
   static String _filters(String boardId) => 'savedFilters_$boardId';
 
   @override
@@ -30,6 +31,12 @@ class DevicePreferencesRepository implements PreferencesRepository {
 
   @override
   Future<void> setOnboardingSeen() async => (await SharedPreferences.getInstance()).setBool(_onboarding, true);
+
+  @override
+  Future<bool> isDemoNoteClosed() async => (await SharedPreferences.getInstance()).getBool(_demoNote) ?? false;
+
+  @override
+  Future<void> closeDemoNote() async => (await SharedPreferences.getInstance()).setBool(_demoNote, true);
 
   @override
   Future<List<SavedFilter>> loadFilters(String boardId) async {

@@ -17,26 +17,9 @@ class FirestoreBoardRepository implements BoardRepository {
 
   CollectionReference<JsonMap> get _boards => _db.collection('boards');
 
-  // Two queries rather than one, because Firestore refuses a query unless it
-  // can prove from the `where` clause that the rules allow every result. Each
-  // of these matches one branch of the read rule for boards.
-
   @override
-  Stream<List<Board>> watchMemberBoards(String uid) => _watch(_boards.where('memberIds', arrayContains: uid));
-
-  @override
-  Stream<List<Board>> watchDemoBoards() => _watch(_boards.where('isDemo', isEqualTo: true)).map(
-    (boards) => [
-      for (final board in boards)
-        if (_demoBoardIds.contains(board.id)) board,
-    ],
-  );
-
-  /// The boards tool/demo-reset writes. The rules let anyone mark a board of
-  /// their own as a demo, and that must not put it on every guest's screen.
-  static const _demoBoardIds = {'b1', 'b2', 'b3', 'b4'};
-
-  Stream<List<Board>> _watch(Query<JsonMap> query) => query
+  Stream<List<Board>> watchMemberBoards(String uid) => _boards
+      .where('memberIds', arrayContains: uid)
       .snapshots()
       .map(
         (snap) => [

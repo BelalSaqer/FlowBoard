@@ -43,7 +43,7 @@ final class HistoryMoved extends HistoryEvent {
   const HistoryMoved(super.name, this.to);
 }
 
-/// Only on the demo boards: the app itself can't change a priority.
+/// Only on demo boards: the app itself can't change a priority.
 final class HistoryPriority extends HistoryEvent {
   final Priority from;
   final Priority to;

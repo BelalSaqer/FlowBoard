@@ -51,6 +51,7 @@ flutter:
   # condensed one, so that is a font family of its own.
   assets:
     - assets/fonts/
+    - assets/demo/
   fonts:
     - family: IBM Plex Sans Condensed
       fonts:

@@ -39,4 +39,4 @@ Flutter draws the page on a canvas, but it can also build an accessibility
 tree: the same one screen readers use. The tests switch it on and then look for
 buttons and text by name, so they also notice when something loses its label.
 
-Guests share the demo boards, so the tests don't rely on particular cards.
+Every guest gets demo boards of their own, so each run starts with the same ones.

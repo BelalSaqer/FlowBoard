@@ -4,6 +4,7 @@ import 'dart:ui' show Color;
 import 'package:flowboard/data/repositories/auth_repository.dart';
 import 'package:flowboard/data/repositories/board_repository.dart';
 import 'package:flowboard/data/repositories/comment_repository.dart';
+import 'package:flowboard/data/repositories/demo_copy_repository.dart';
 import 'package:flowboard/data/repositories/notification_repository.dart';
 import 'package:flowboard/data/repositories/presence_repository.dart';
 import 'package:flowboard/data/repositories/profile_repository.dart';
@@ -69,13 +70,10 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
 
 class FakeBoardRepository extends FakeRepository implements BoardRepository {
   final mine = StreamController<List<Board>>.broadcast();
-  final demo = StreamController<List<Board>>.broadcast();
   Board? board;
 
   @override
   Stream<List<Board>> watchMemberBoards(String uid) => mine.stream;
-  @override
-  Stream<List<Board>> watchDemoBoards() => demo.stream;
   @override
   Future<Board?> fetchBoard(String boardId) => record('fetch $boardId', board);
   @override
@@ -89,6 +87,12 @@ class FakeBoardRepository extends FakeRepository implements BoardRepository {
     required Member creator,
     List<NewTask> starterTasks = const [],
   }) => record('create $name ${[for (final t in starterTasks) '${t.title}@${t.order}']}');
+}
+
+class FakeDemoCopyRepository extends FakeRepository implements DemoCopyRepository {
+  @override
+  Future<void> ensure(Member guest, {required AppLanguage language}) =>
+      record('copy for ${guest.name} in ${language.code}');
 }
 
 class FakeTaskRepository extends FakeRepository implements TaskRepository {

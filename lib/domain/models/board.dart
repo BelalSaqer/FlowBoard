@@ -20,6 +20,9 @@ class Board {
   /// Whether anyone holding the invite link can add themselves.
   final bool linkJoinEnabled;
 
+  /// Whether this is a guest's own copy of a demo board.
+  final bool isDemoCopy;
+
   const Board({
     required this.id,
     required this.name,
@@ -29,6 +32,7 @@ class Board {
     required this.ownerId,
     this.roles = const {},
     this.linkJoinEnabled = false,
+    this.isDemoCopy = false,
   });
 
   /// 'owner', 'editor', or 'viewer'. The owner always resolves to 'owner'
@@ -50,6 +54,7 @@ class Board {
     String? ownerId,
     Map<String, String>? roles,
     bool? linkJoinEnabled,
+    bool? isDemoCopy,
   }) => Board(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -59,6 +64,7 @@ class Board {
     ownerId: ownerId ?? this.ownerId,
     roles: roles ?? this.roles,
     linkJoinEnabled: linkJoinEnabled ?? this.linkJoinEnabled,
+    isDemoCopy: isDemoCopy ?? this.isDemoCopy,
   );
 
   @override
@@ -71,7 +77,8 @@ class Board {
       other.updatedAt == updatedAt &&
       other.ownerId == ownerId &&
       mapEquals(other.roles, roles) &&
-      other.linkJoinEnabled == linkJoinEnabled;
+      other.linkJoinEnabled == linkJoinEnabled &&
+      other.isDemoCopy == isDemoCopy;
 
   @override
   int get hashCode => Object.hash(
@@ -83,5 +90,6 @@ class Board {
     ownerId,
     Object.hashAllUnordered([for (final e in roles.entries) Object.hash(e.key, e.value)]),
     linkJoinEnabled,
+    isDemoCopy,
   );
 }

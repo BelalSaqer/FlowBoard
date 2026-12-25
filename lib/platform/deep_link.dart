@@ -26,6 +26,9 @@ void captureInitialDeepLink() {
   }
 }
 
+/// Whether the app was opened with an invite link that is still waiting.
+bool get hasInitialJoinBoardId => _initialJoinBoardId != null;
+
 /// Reads and clears the pending join board id, so it's only ever acted
 /// on once even if the widget that consumes it rebuilds.
 String? takeInitialJoinBoardId() {

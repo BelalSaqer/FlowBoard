@@ -648,11 +648,11 @@ abstract class AppLocalizations {
   /// **'Lost the live connection to your boards.'**
   String get messageLostBoards;
 
-  /// No description provided for @messageLostDemoBoards.
+  /// No description provided for @messageDemoBoardsFailed.
   ///
   /// In en, this message translates to:
-  /// **'Lost the live connection to your demo boards.'**
-  String get messageLostDemoBoards;
+  /// **'Your demo boards could not be set up. Open the app again to retry.'**
+  String get messageDemoBoardsFailed;
 
   /// No description provided for @messageLostTasks.
   ///
@@ -953,6 +953,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restored \"{name}\"'**
   String restoredBoard(String name);
+
+  /// A line above the boards of a guest. It can be closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own demo copy. Change anything.'**
+  String get demoNote;
 
   /// No description provided for @filterAll.
   ///

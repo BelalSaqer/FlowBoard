@@ -6,10 +6,12 @@ import 'package:http/http.dart' as http;
 import 'auth_repository.dart';
 import 'board_repository.dart';
 import 'comment_repository.dart';
+import 'demo_copy_repository.dart';
 import 'device_preferences_repository.dart';
 import 'firebase_auth_repository.dart';
 import 'firestore_board_repository.dart';
 import 'firestore_comment_repository.dart';
+import 'firestore_demo_copy_repository.dart';
 import 'firestore_notification_repository.dart';
 import 'firestore_presence_repository.dart';
 import 'firestore_profile_repository.dart';
@@ -36,6 +38,10 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final boardRepositoryProvider = Provider<BoardRepository>(
   (ref) => FirestoreBoardRepository(ref.watch(firestoreProvider)),
+);
+
+final demoCopyRepositoryProvider = Provider<DemoCopyRepository>(
+  (ref) => FirestoreDemoCopyRepository(ref.watch(firestoreProvider)),
 );
 
 final taskRepositoryProvider = Provider<TaskRepository>((ref) => FirestoreTaskRepository(ref.watch(firestoreProvider)));

@@ -1,4 +1,3 @@
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
@@ -10,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/demo_boards.dart';
 import 'flow_harness.dart';
 
 /// The welcome pages of a first visit, and the short way from them to the demo
@@ -25,9 +23,7 @@ void main() {
   for (final (device, size) in [('phone', phone), ('desktop', desktop)]) {
     for (var page = 0; page < 3; page++) {
       testWidgets('$device: one tap on page ${page + 1} opens the demo boards', (tester) async {
-        final db = FakeFirebaseFirestore();
-        await addDemoBoards(db);
-        await pumpApp(tester, size: size, firestore: db, firstVisit: true);
+        await pumpApp(tester, size: size, firstVisit: true);
         await goToPage(tester, page);
         await tester.tap(find.text('Continue as guest'));
         await tester.pumpAndSettle();

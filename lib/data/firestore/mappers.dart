@@ -27,8 +27,8 @@ typedef JsonMap = Map<String, dynamic>;
 JsonMap _map(Object? value) => Map<String, dynamic>.from(value! as Map);
 
 /// Reads every document in [snap]. One that can't be read is logged and left
-/// out: anyone may write to someone's inbox, or to a demo board, and one broken
-/// document must not take the rest of the list with it.
+/// out: other people write to someone's inbox and to shared boards, and one
+/// broken document must not take the rest of the list with it.
 List<T> readEach<T>(QuerySnapshot<JsonMap> snap, T Function(QueryDocumentSnapshot<JsonMap>) read) {
   final items = <T>[];
   for (final doc in snap.docs) {
@@ -70,6 +70,7 @@ Board boardFromDoc(DocumentSnapshot<JsonMap> doc) {
     ownerId: data['ownerId'] as String? ?? (members.isNotEmpty ? members.first.id : ''),
     roles: {for (final entry in (data['roles'] as JsonMap? ?? {}).entries) entry.key: entry.value as String},
     linkJoinEnabled: data['linkJoinEnabled'] as bool? ?? false,
+    isDemoCopy: data['guestCopy'] != null,
   );
 }
 

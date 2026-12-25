@@ -105,7 +105,7 @@
   "messageImageTooLarge": "هذه الصورة كبيرة جدًا حتى بعد ضغطها. جرّب صورة أخرى.",
   "messageAttachmentLimit": "الحد الأقصى للمرفقات في كل مهمة: {count}.",
   "messageLostBoards": "انقطع الاتصال المباشر بلوحاتك.",
-  "messageLostDemoBoards": "انقطع الاتصال المباشر باللوحات التجريبية.",
+  "messageDemoBoardsFailed": "تعذّر إعداد لوحاتك التجريبية. افتح التطبيق من جديد لإعادة المحاولة.",
   "messageLostTasks": "انقطع الاتصال المباشر بمهام هذه اللوحة.",
   "messageEnterEmailOrUsername": "أدخل بريدًا إلكترونيًا أو اسم مستخدم.",
   "messageAlreadyMember": "\u2068{name}\u2069 من أعضاء اللوحة بالفعل.",
@@ -165,6 +165,7 @@
     "description": "Boards list"
   },
   "restoredBoard": "استُعيدت اللوحة «\u2068{name}\u2069»",
+  "demoNote": "هذه نسختك التجريبية. غيّر فيها كما تشاء.",
   "filterAll": "الكل",
   "filterShared": "المشتركة",
   "filterArchived": "المؤرشفة",

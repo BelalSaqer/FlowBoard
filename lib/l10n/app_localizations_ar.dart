@@ -307,7 +307,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageLostBoards => 'انقطع الاتصال المباشر بلوحاتك.';
 
   @override
-  String get messageLostDemoBoards => 'انقطع الاتصال المباشر باللوحات التجريبية.';
+  String get messageDemoBoardsFailed => 'تعذّر إعداد لوحاتك التجريبية. افتح التطبيق من جديد لإعادة المحاولة.';
 
   @override
   String get messageLostTasks => 'انقطع الاتصال المباشر بمهام هذه اللوحة.';
@@ -485,6 +485,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String restoredBoard(String name) {
     return 'استُعيدت اللوحة «⁨$name⁩»';
   }
+
+  @override
+  String get demoNote => 'هذه نسختك التجريبية. غيّر فيها كما تشاء.';
 
   @override
   String get filterAll => 'الكل';

@@ -92,7 +92,7 @@ extension DisplayText on AppLocalizations {
       MessageCode.imageTooLarge => messageImageTooLarge,
       MessageCode.attachmentLimit => messageAttachmentLimit(count),
       MessageCode.lostBoards => messageLostBoards,
-      MessageCode.lostDemoBoards => messageLostDemoBoards,
+      MessageCode.demoBoardsFailed => messageDemoBoardsFailed,
       MessageCode.lostTasks => messageLostTasks,
       MessageCode.enterEmailOrUsername => messageEnterEmailOrUsername,
       MessageCode.noAccountForUsername => messageNoAccountForUsername,

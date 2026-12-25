@@ -20,8 +20,7 @@ A team's tasks on one board, live for everyone who has it open:
 - See who is looking at the board right now.
 
 **[Open the app](https://flowboard-app.web.app)** and choose **Continue as
-guest**. No account needed; the demo boards are shared, so you may meet another
-visitor.
+guest**. No account needed. You get demo boards of your own, so change anything.
 
 ## Screenshots
 
@@ -152,7 +151,6 @@ To use your own Firebase project, with the
 2. In the Firebase Console, turn on the Google, email and anonymous sign-in
    methods.
 3. `firebase deploy --only firestore:rules`
-4. Add the demo boards with [tool/demo-reset](tool/demo-reset/README.md).
 
 With a Gemini key the app suggests subtasks. Without one it adds the same general
 steps to any task. A key can only be used on a device
@@ -221,7 +219,6 @@ docs/          technical notes, decision records, screenshots
   or run there.
 - **Subtasks** on the web are the same general steps for every task.
 - **Saved filters** and the language stay on the device.
-- **The demo boards** are in English only.
 - **CSV import** matches people by name. A name that is missing or ambiguous is
   given to whoever imports, and listed for review.
 - **Card order** is the midpoint between two neighbours. After roughly fifty

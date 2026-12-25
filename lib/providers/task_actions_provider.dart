@@ -7,6 +7,7 @@ import '../data/repositories/profile_repository.dart';
 import '../data/repositories/repository_providers.dart';
 import '../data/repositories/task_repository.dart';
 import '../domain/failures.dart';
+import '../domain/guest_persona.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/comment.dart';
 import '../domain/models/member.dart';
@@ -133,6 +134,7 @@ class TaskActions {
   /// The task or comment is saved by now, so a notification that fails is only
   /// logged. Reporting it would make the whole action look as if it had failed.
   Future<void> _notify(Member to, NotificationType type, {required String taskId, required String taskTitle}) async {
+    if (isDemoPerson(to.id)) return;
     try {
       await _notifications.notify(
         recipient: to,

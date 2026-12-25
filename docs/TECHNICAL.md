@@ -66,6 +66,7 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 |---|---|
 | `AuthRepository` | Sign-in (Google, email, guest), linking, sign-out |
 | `BoardRepository` | Board documents, membership, roles, joining by link |
+| `DemoCopyRepository` | A guest's copy of the demo boards |
 | `TaskRepository` | Task documents: add, change, move, bulk changes, import |
 | `CommentRepository` | Comments on a task |
 | `PresenceRepository` | Heartbeats of people viewing a board |
@@ -83,7 +84,9 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 2. `RootGate` shows onboarding once per device, then `AuthGate`. Each of its
    pages has "Continue as guest" too, so one tap opens the demo boards.
 3. `AuthGate` shows `SignInScreen` when signed out. When signed in it makes
-   sure the profile document exists, then opens the boards list.
+   sure the profile document exists, and for a guest the
+   [copy of the demo boards](adr/0003-demo-copies.md). Then it opens the boards
+   list.
 4. A pending invite link is handled after sign-in: the person joins through
    the self-join rule and the board opens.
 
@@ -157,11 +160,12 @@ Gemini (the general steps take over).
 ## Data model
 
 ```
-users/{uid}                       name, initials, color, email, username, bio, photoBase64, createdAt
+users/{uid}                       name, initials, color, email, username, bio, photoBase64, createdAt,
+                                  demoCopy? (guests: boards, then complete)
 users/{uid}/notifications/{id}    type, actor, boardId, taskId, taskTitle, read, createdAt
 usernames/{name}                  { uid }, one document per claimed username
 boards/{boardId}                  name, color, members[], memberIds[], ownerId, roles{uid: role},
-                                  updatedAt, archived?, isDemo?, linkJoinEnabled?
+                                  updatedAt, archived?, linkJoinEnabled?, guestCopy?
 boards/{boardId}/presence/{uid}   a viewer's heartbeat
 boards/{boardId}/tasks/{taskId}   title, description, priority, assignee, dueDate, column, order,
                                   subtasks[], comments[], activity[], labels[], attachments[],
@@ -187,12 +191,14 @@ action writes, field by field.
 
 ## Security rules
 
-- **Boards:** members can read. A guest can read the demo boards. While the
-  invite link is on, anyone signed in can open the board by its id, but no
-  query finds it for them (`get` and `list` have separate rules).
+- **Guests** have the same rights as everyone else. Their demo boards are their
+  own.
+- **Boards:** members can read. While the invite link is on, anyone signed in
+  can open the board by its id, but no query finds it for them (`get` and
+  `list` have separate rules).
 - **Editing a board:** members who aren't viewers can rename, recolour and
   archive it and switch the invite link. Only the owner can change who owns it,
-  who is on it and their roles, or delete it.
+  who is on it and their roles, whether it is a demo copy, or delete it.
 - **Joining by link** adds one person, yourself, as an editor, and leaves
   everyone else as they were.
 - **Tasks:** members read; owners and editors write. Every create and update
@@ -202,10 +208,6 @@ action writes, field by field.
   with, in lower case. Guests have none.
 - **Usernames:** a claim is a create of `usernames/{name}`, so the second of
   two simultaneous claims fails. Claims can't be updated.
-- **Demo boards** need an anonymous token. Real accounts can't open them. A
-  guest can do what an editor can there, and add someone as an editor. Nobody
-  can make a demo board or turn one into an ordinary board from a client; only
-  `tool/demo-reset` can, because the Admin SDK isn't bound by the rules.
 
 `test/rules` has a test for each of these, and for the ways around them.
 
@@ -459,6 +461,7 @@ until the hour is over.
 
 ## Demo data reset
 
-Guests share four demo boards ([ADR 3](adr/0003-shared-demo-boards.md)), and
-their changes stay. [`tool/demo-reset/`](../tool/demo-reset/README.md) puts the
-boards back, with due dates counted from that day. By default it only prints what it would change.
+Every guest has their own copy of `assets/demo/` ([ADR 3](adr/0003-demo-copies.md)).
+[`tool/demo-reset/`](../tool/demo-reset/README.md) still puts back the four
+boards that all guests shared before. By default it only prints what it would
+change.

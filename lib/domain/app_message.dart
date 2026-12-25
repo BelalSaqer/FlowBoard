@@ -60,7 +60,7 @@ enum MessageCode {
 
   // Boards and members
   lostBoards('Lost the live connection to your boards.'),
-  lostDemoBoards('Lost the live connection to your demo boards.'),
+  demoBoardsFailed('Your demo boards could not be set up. Open the app again to retry.'),
   lostTasks("Lost the live connection to this board's tasks."),
   enterEmailOrUsername('Enter an email or username.'),
   noAccountForUsername('No account found for that username.'),

@@ -8,50 +8,31 @@ import '../domain/rules/board_lists.dart';
 import 'failure_provider.dart';
 import 'session_provider.dart';
 
-/// [loaded] is false until every list has arrived (or failed to). An empty list
+/// [loaded] is false until the list has arrived (or failed to). An empty list
 /// means nothing before that.
 typedef BoardsState = ({List<Board> boards, bool loaded});
 
-/// The boards on the boards screen, live: the ones this person belongs to
-/// and, for guests, the shared demo boards. Archived boards are left out.
-///
-/// Real accounts never see the demo boards. They start empty, like a new
-/// account anywhere else, and the rules hold them to it.
+/// The boards this person belongs to, live. Archived boards are left out.
 class BoardsNotifier extends Notifier<BoardsState> {
   @override
   BoardsState build() {
     final repository = ref.watch(boardRepositoryProvider);
     final failures = ref.watch(failureProvider.notifier);
     final uid = ref.watch(currentMemberProvider.select((me) => me.value?.id));
-    final isGuest = ref.watch(authStateProvider.select((user) => user.value?.isAnonymous ?? false));
     const nothingYet = (boards: <Board>[], loaded: false);
     if (uid == null) return nothingYet;
 
-    List<Board>? mine;
-    List<Board>? demo = isGuest ? null : const [];
-    void show() => state = (
-      boards: mergeBoards(mine: mine ?? const [], demo: demo ?? const []),
-      loaded: mine != null && demo != null,
-    );
-    void listen(Stream<List<Board>> boards, MessageCode onLost, void Function(List<Board>) store) {
-      final subscription = boards.listen(
-        (list) {
-          store(list);
-          show();
-        },
-        // Without this the list would quietly stop updating.
-        onError: (Object e) {
-          failures.report(e as AppFailure, message: AppMessage(onLost));
-          mine ??= const [];
-          demo ??= const [];
-          show();
-        },
-      );
-      ref.onDispose(subscription.cancel);
-    }
-
-    listen(repository.watchMemberBoards(uid), MessageCode.lostBoards, (list) => mine = list);
-    if (isGuest) listen(repository.watchDemoBoards(), MessageCode.lostDemoBoards, (list) => demo = list);
+    final subscription = repository
+        .watchMemberBoards(uid)
+        .listen(
+          (boards) => state = (boards: latestFirst(boards), loaded: true),
+          // Without this the list would quietly stop updating.
+          onError: (Object e) {
+            failures.report(e as AppFailure, message: const AppMessage(MessageCode.lostBoards));
+            state = (boards: state.boards, loaded: true);
+          },
+        );
+    ref.onDispose(subscription.cancel);
     return nothingYet;
   }
 }

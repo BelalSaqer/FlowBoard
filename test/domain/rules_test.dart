@@ -221,11 +221,9 @@ void main() {
     }
   });
 
-  test('boards: each once, my copy wins, newest change first', () {
-    final mine = _board('a', updated: 2);
-    final merged = mergeBoards(mine: [mine], demo: [_board('a'), _board('b', updated: 3)]);
-    expect(merged.map((b) => b.id), ['b', 'a']);
-    expect(merged.last, same(mine));
+  test('boards: the latest change first, and which ones are shared', () {
+    final boards = [_board('a', updated: 2), _board('b', updated: 3), _board('c')];
+    expect(latestFirst(boards).map((b) => b.id), ['b', 'a', 'c']);
     expect(sharedBoards([_board('a'), _board('b', owner: 'bob')], myId: 'alice').map((b) => b.id), ['b']);
   });
 

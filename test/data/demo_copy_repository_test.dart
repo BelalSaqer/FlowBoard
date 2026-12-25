@@ -1,0 +1,181 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flowboard/data/repositories/firestore_board_repository.dart';
+import 'package:flowboard/data/repositories/firestore_demo_copy_repository.dart';
+import 'package:flowboard/data/repositories/firestore_task_repository.dart';
+import 'package:flowboard/domain/failures.dart';
+import 'package:flowboard/domain/guest_persona.dart';
+import 'package:flowboard/domain/models/board.dart';
+import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/models/task_doc.dart';
+import 'package:flowboard/domain/rules/activity_log.dart';
+import 'package:flowboard/domain/rules/board_lists.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mock_exceptions/mock_exceptions.dart';
+
+const _guest = Member(id: 'g', name: 'Belal Saqer', initials: 'BS', color: Color(0xFF5B45E0));
+
+/// The files themselves, or none at all.
+class _Assets extends CachingAssetBundle {
+  final bool offline;
+  _Assets({this.offline = false});
+
+  @override
+  Future<ByteData> load(String key) async =>
+      offline ? throw Exception('no network') : ByteData.sublistView(File(key).readAsBytesSync());
+}
+
+Map<String, dynamic> _file(AppLanguage language) =>
+    jsonDecode(File('assets/demo/boards_${language.code}.json').readAsStringSync()) as Map<String, dynamic>;
+
+void main() {
+  late FakeFirebaseFirestore db;
+  late FirestoreDemoCopyRepository repository;
+
+  setUp(() async {
+    db = FakeFirebaseFirestore();
+    repository = FirestoreDemoCopyRepository(db, assets: _Assets());
+    await db.doc('users/g').set({'id': 'g', 'name': 'Belal Saqer'});
+  });
+
+  Future<void> start([AppLanguage language = AppLanguage.english]) async {
+    await repository.ensure(_guest, language: language);
+    await pumpEventQueue(); // Nobody waits for the tasks.
+  }
+
+  Future<List<Board>> boards() async => latestFirst(await FirestoreBoardRepository(db).watchMemberBoards('g').first);
+  Future<List<TaskDoc>> tasks(Board board) => FirestoreTaskRepository(db).watchTasks(board.id).first;
+  Future<Map<String, dynamic>> profile() async => (await db.doc('users/g').get()).data()!;
+
+  test('a new guest owns four boards, the first with seven tasks', () async {
+    await start();
+    final mine = await boards();
+    expect(mine.map((b) => b.name), ['Mobile App v2', 'Design System', 'Q4 Marketing', 'Research Backlog']);
+    for (final board in mine) {
+      expect((board.ownerId, board.roleOf('g'), board.isDemoCopy), ('g', 'owner', true));
+      expect(board.members.first, _guest);
+      expect(board.members.skip(1).every((m) => isDemoPerson(m.id)), isTrue);
+    }
+    expect(mine.first.members.map((m) => m.name), ['Belal Saqer', 'Milo Sato', 'Jun Lee', 'Ana Ruiz', 'Rae Kim']);
+    expect([for (final board in mine) (await tasks(board)).length], [7, 0, 0, 0]);
+    expect((await tasks(mine.first)).map((t) => t.updatedBy), everyElement(_guest));
+    expect(await profile(), {'id': 'g', 'name': 'Belal Saqer', 'demoCopy': 'complete'});
+  });
+
+  test('it is written in the language of the app', () async {
+    await start(AppLanguage.arabic);
+    final mine = await boards();
+    expect(mine.first.name, 'تطبيق الجوال، الإصدار 2');
+    expect(mine.first.members.last.initials, 'رك');
+    expect((await tasks(mine.first)).map((t) => t.task.title), contains('أداء السحب في اللوحة'));
+  });
+
+  test('the next start changes nothing: what was deleted stays deleted', () async {
+    await start();
+    final [first, second, ...] = await boards();
+    final repository = FirestoreBoardRepository(db);
+    await repository.deleteBoard(first.id);
+    await repository.rename(second.id, 'Mine now');
+    await start(AppLanguage.arabic);
+    expect((await boards()).map((b) => b.name), unorderedEquals(['Mine now', 'Q4 Marketing', 'Research Backlog']));
+  });
+
+  group('a copy that was interrupted before its tasks', () {
+    Future<Board> interrupted() async {
+      await start();
+      final first = (await boards()).first;
+      for (final task in (await db.collection('boards/${first.id}/tasks').get()).docs) {
+        await task.reference.delete();
+      }
+      await db.doc('users/g').update({'demoCopy': 'boards'});
+      return first;
+    }
+
+    test('gets them at the next start, and no second set of boards', () async {
+      final first = await interrupted();
+      await start();
+      expect(await boards(), hasLength(4));
+      expect(await tasks(first), hasLength(7));
+      expect((await profile())['demoCopy'], 'complete');
+    });
+
+    test('is done if the board is gone', () async {
+      await db.doc('boards/${(await interrupted()).id}').delete();
+      await start();
+      expect(await boards(), hasLength(3));
+      expect((await db.collectionGroup('tasks').get()).docs, isEmpty);
+      expect((await profile())['demoCopy'], 'complete');
+    });
+  });
+
+  test('without a connection it fails as such, and leaves nothing behind', () async {
+    await expectLater(
+      FirestoreDemoCopyRepository(db, assets: _Assets(offline: true)).ensure(_guest, language: AppLanguage.english),
+      throwsA(isA<NetworkFailure>()),
+    );
+    whenCalling(Invocation.method(#get, null))
+        .on(db.doc('users/g'))
+        .thenThrow(FirebaseException(plugin: 'firestore', code: 'unavailable'));
+    await expectLater(repository.ensure(_guest, language: AppLanguage.english), throwsA(isA<NetworkFailure>()));
+    expect((await db.collection('boards').get()).docs, isEmpty);
+  });
+
+  test('today, one task is overdue and nothing comes from the future', () async {
+    await start();
+    final now = DateTime.now();
+    final all = [for (final doc in await tasks((await boards()).first)) doc.task];
+    expect(all.where((t) => t.isOverdue).map((t) => t.title), ['Board drag performance']);
+    final times = [
+      for (final task in all) ...[
+        for (final comment in task.comments) comment.time,
+        for (final entry in task.activity) entry.time,
+      ],
+    ];
+    expect(times, hasLength(7));
+    expect(times.where((t) => t.isAfter(now)), isEmpty);
+  });
+
+  group('the two language files', () {
+    const texts = {'name', 'title', 'description', 'body', 'text'};
+    final english = _file(AppLanguage.english);
+    final arabic = _file(AppLanguage.arabic);
+
+    Object? withoutTexts(Object? value) => switch (value) {
+      final Map<String, dynamic> map => {
+        for (final MapEntry(:key, :value) in map.entries) key: texts.contains(key) ? '' : withoutTexts(value),
+      },
+      final List<dynamic> list => [for (final item in list) withoutTexts(item)],
+      _ => value,
+    };
+    Iterable<String> textsIn(Object? value) sync* {
+      if (value is List) {
+        for (final item in value) {
+          yield* textsIn(item);
+        }
+      } else if (value is Map<String, dynamic>) {
+        for (final MapEntry(:key, :value) in value.entries) {
+          yield* texts.contains(key) ? [value as String] : textsIn(value);
+        }
+      }
+    }
+
+    test('hold the same demo', () {
+      expect(withoutTexts(arabic), withoutTexts(english));
+      expect(textsIn(arabic).where((t) => !t.contains(RegExp('[\u0621-\u064A]'))), isEmpty);
+    });
+
+    test('have history the app can read in both', () {
+      Iterable<String> events(Map<String, dynamic> file) => [
+        for (final text in textsIn(file))
+          if (readHistory(text) case final event?) '${event.runtimeType}',
+      ];
+      expect(events(arabic), events(english));
+      expect(events(english), hasLength(3));
+    });
+  });
+}

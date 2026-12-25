@@ -3,14 +3,10 @@ rules_version = '2';
 // FlowBoard is a real per-board membership model: a board is only
 // readable/writable by users listed in its `memberIds` array, and a
 // member with the 'viewer' role can read but not write tasks or board
-// fields (except the owner, who can always change roles). The 4 seeded
-// demo boards (`isDemo: true`) are the one exception — but only for
-// guests (anonymous auth): they get a populated, live, editable board
-// immediately with no invite needed, purely as a sandbox for
-// visualization. A real account (Google or email) never sees the demo
-// boards — it starts genuinely empty, same as any board created
-// afterwards via "Create board", which is fully membership-gated for
-// everyone. Identity integrity is enforced throughout too: you can only
+// fields (except the owner, who can always change roles). Guests
+// (anonymous auth) are bound by the same rules as everyone else: their
+// demo boards are copies that they own (docs/adr/0003-demo-copies.md).
+// Identity integrity is enforced throughout too: you can only
 // write your own profile/presence doc, and any task write must be
 // attributed to the account that made it (no spoofing another user via
 // the denormalized `updatedBy`/`author` fields the UI relies on for
@@ -24,10 +20,6 @@ service cloud.firestore {
 
     function isSelf(uid) {
       return request.auth.uid == uid;
-    }
-
-    function isAnonymousUser() {
-      return isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
 
     match /meta/{docId} {
@@ -76,9 +68,6 @@ service cloud.firestore {
     }
 
     match /boards/{boardId} {
-      function isDemoBoard() {
-        return resource.data.isDemo == true && isAnonymousUser();
-      }
       function isMember() {
         return isSignedIn() && request.auth.uid in resource.data.memberIds;
       }
@@ -97,10 +86,11 @@ service cloud.firestore {
       function isLinkJoinEnabled() {
         return resource.data.linkJoinEnabled == true;
       }
-      // Whoever can write these four decides who is on the board and who
-      // can delete it, so only the owner may.
-      function keepsMembership() {
-        return !changes(['ownerId', 'members', 'memberIds', 'roles']);
+      // Whoever can write the first four decides who is on the board and who
+      // can delete it. `guestCopy` marks a guest's demo board, which the
+      // weekly clean-up deletes some day. So only the owner may.
+      function keepsOwnerFields() {
+        return !changes(['ownerId', 'members', 'memberIds', 'roles', 'guestCopy']);
       }
       // Exactly one person more than before, as an editor, and everyone who
       // was there untouched.
@@ -117,12 +107,6 @@ service cloud.firestore {
           && roles.diff(resource.data.get('roles', {})).affectedKeys().hasOnly([newId])
           && roles[newId] == 'editor';
       }
-      // A guest can do what an editor can on a demo board, and add someone.
-      // They can't remove anyone, change a role or become the owner.
-      function isGuestOnDemo() {
-        return isDemoBoard()
-          && (keepsMembership() || (!changes(['ownerId']) && addsOneEditor()));
-      }
       // A non-member may add themselves (only themselves, only as
       // 'editor', touching only membership fields) while the board
       // owner has the invite-link toggle on — the same "anyone with the
@@ -136,20 +120,13 @@ service cloud.firestore {
 
       // A link that is on opens the board to whoever has its id. It doesn't
       // put the board in anyone's search results: `list` leaves it out.
-      allow get: if isSignedIn() && (isDemoBoard() || isMember() || isLinkJoinEnabled());
-      allow list: if isSignedIn() && (isDemoBoard() || isMember());
-      // Demo boards are open to every guest, so only tool/demo-reset, which
-      // isn't bound by these rules, makes one or stops it being one.
-      allow create: if isSignedIn()
-        && isMemberOfNew()
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.get('isDemo', false) == false;
+      allow get: if isSignedIn() && (isMember() || isLinkJoinEnabled());
+      allow list: if isMember();
+      allow create: if isMemberOfNew() && request.resource.data.ownerId == request.auth.uid;
       // Any member who isn't a viewer can edit the board (rename, recolor,
-      // archive, switch the invite link). Guests can do that on demo boards.
+      // archive, switch the invite link).
       allow update: if isSignedIn()
-        && !changes(['isDemo'])
-        && (isGuestOnDemo()
-            || (isMember() && myRole() != 'viewer' && (keepsMembership() || isOwner()))
+        && ((isMember() && myRole() != 'viewer' && (keepsOwnerFields() || isOwner()))
             || isSelfJoiningViaLink());
       allow delete: if isOwner();
 
@@ -162,9 +139,6 @@ service cloud.firestore {
         function board() {
           return get(/databases/$(database)/documents/boards/$(boardId)).data;
         }
-        function isDemoTaskBoard() {
-          return board().isDemo == true && isAnonymousUser();
-        }
         function isBoardMember() {
           return isSignedIn() && request.auth.uid in board().memberIds;
         }
@@ -172,11 +146,11 @@ service cloud.firestore {
           return board().roles[request.auth.uid] == 'viewer';
         }
 
-        allow read: if isSignedIn() && (isDemoTaskBoard() || isBoardMember());
-        allow create, update: if isSignedIn()
-          && (isDemoTaskBoard() || (isBoardMember() && !isBoardViewer()))
+        allow read: if isBoardMember();
+        allow create, update: if isBoardMember()
+          && !isBoardViewer()
           && request.resource.data.updatedBy.id == request.auth.uid;
-        allow delete: if isSignedIn() && (isDemoTaskBoard() || (isBoardMember() && !isBoardViewer()));
+        allow delete: if isBoardMember() && !isBoardViewer();
       }
     }
   }

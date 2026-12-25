@@ -38,6 +38,12 @@ void main() {
     expect(await repository.loadFilters('b'), [filter]);
   });
 
+  test('the line above the demo boards is closed once', () async {
+    expect(await repository.isDemoNoteClosed(), isFalse);
+    await repository.closeDemoNote();
+    expect(await repository.isDemoNoteClosed(), isTrue);
+  });
+
   test('theme and onboarding', () async {
     expect(await repository.loadThemeMode(), isNull);
     await repository.saveThemeMode('dark');

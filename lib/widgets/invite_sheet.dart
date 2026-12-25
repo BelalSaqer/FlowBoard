@@ -73,11 +73,6 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
     final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
     final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isOwner = myId == board.ownerId;
-    // Adding someone gives them a role, and the rules leave roles to the owner.
-    // Everyone else shares the link. Guests on a demo board, who aren't members
-    // of it, may change anything there.
-    final canAdd = isOwner || (myId != null && !board.hasMember(myId));
-
     return Container(
       decoration: BoxDecoration(
         color: c.canvas,
@@ -170,7 +165,9 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                       ),
                     ],
                   ),
-                  if (canAdd) ...[
+                  // Adding someone gives them a role, and the rules leave roles to
+                  // the owner. Everyone else shares the link.
+                  if (isOwner) ...[
                     const SizedBox(height: 28),
                     GridSectionHeader(title: context.l10n.addMember),
                     const SizedBox(height: 8),

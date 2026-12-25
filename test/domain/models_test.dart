@@ -76,6 +76,7 @@ void main() {
     'TaskCard': (_task(), _task(), _task(title: 'U')),
     'TaskCard, nested': (_task(), _task(), _task(done: true)),
     'Board': (_board(), _board(), _board(role: 'viewer')),
+    'Board, demo copy': (_board(), _board(), _board().copyWith(isDemoCopy: true)),
     'NotificationEntry': (_notification(), _notification(), _notification(read: true)),
     'ConflictInfo': (
       ConflictInfo(editedBy: _member(), at: _time),

@@ -2,7 +2,10 @@ import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/models/auth_user.dart';
 import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/providers/failure_provider.dart';
+import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
 import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
@@ -14,19 +17,28 @@ import '../support/fake_repositories.dart';
 void main() {
   late FakeAuthRepository auth;
   late FakeProfileRepository profiles;
+  late FakeDemoCopyRepository demo;
   late ProviderContainer container;
 
-  setUp(() {
-    auth = FakeAuthRepository();
-    profiles = FakeProfileRepository();
+  void open({bool cameByInvite = false, AppLanguage language = AppLanguage.english}) {
     container = ProviderContainer(
       retry: neverRetry,
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(profiles),
+        demoCopyRepositoryProvider.overrideWithValue(demo),
+        cameByInviteProvider.overrideWithValue(cameByInvite),
+        languageStartProvider.overrideWithValue((language: language, endVisit: () {})),
       ],
     );
     addTearDown(container.dispose);
+  }
+
+  setUp(() {
+    auth = FakeAuthRepository();
+    profiles = FakeProfileRepository();
+    demo = FakeDemoCopyRepository();
+    open();
   });
 
   /// Listens as `AuthGate` does: a provider nobody listens to is paused.
@@ -40,6 +52,29 @@ void main() {
     final me = await signedIn();
     expect(me, const Member(id: 'g1', name: 'Belal Saqer', initials: 'BS', color: StoredColors.primary));
     expect(profiles.calls, ['create Belal Saqer (null)']);
+    expect(demo.calls, ['copy for Belal Saqer in en']);
+  });
+
+  test('a new guest who comes through an invite link is a guest', () async {
+    auth.user = const AuthUser(uid: 'g1', isAnonymous: true);
+    for (final (language, name, initials) in [
+      (AppLanguage.english, 'Guest', 'GU'),
+      (AppLanguage.arabic, 'ضيف', 'ضي'),
+    ]) {
+      profiles.members.clear();
+      open(cameByInvite: true, language: language);
+      final me = (await signedIn())!;
+      expect((me.name, me.initials), (name, initials));
+      expect(StoredColors.avatarPalette, contains(me.color));
+    }
+    expect(demo.calls, ['copy for Guest in en', 'copy for ضيف in ar']);
+  });
+
+  test('a guest gets in without the demo boards when copying them fails', () async {
+    auth.user = const AuthUser(uid: 'g1', isAnonymous: true);
+    demo.failure = const NetworkFailure();
+    expect((await signedIn())!.name, 'Belal Saqer');
+    expect(container.read(failureProvider)!.message.english, startsWith('Your demo boards could not be set up.'));
   });
 
   test('a new account keeps its name', () async {
@@ -48,6 +83,7 @@ void main() {
     expect((ada.name, ada.initials), ('Ada Lovelace', 'AL'));
     expect(StoredColors.avatarPalette, contains(ada.color));
     expect(profiles.calls, ['create Ada Lovelace (ada@example.com)']);
+    expect(demo.calls, isEmpty);
   });
 
   test('a new account without a name is called Member', () async {

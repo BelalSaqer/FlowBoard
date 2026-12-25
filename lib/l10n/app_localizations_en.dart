@@ -306,7 +306,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageLostBoards => 'Lost the live connection to your boards.';
 
   @override
-  String get messageLostDemoBoards => 'Lost the live connection to your demo boards.';
+  String get messageDemoBoardsFailed => 'Your demo boards could not be set up. Open the app again to retry.';
 
   @override
   String get messageLostTasks => 'Lost the live connection to this board\'s tasks.';
@@ -475,6 +475,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String restoredBoard(String name) {
     return 'Restored \"$name\"';
   }
+
+  @override
+  String get demoNote => 'This is your own demo copy. Change anything.';
 
   @override
   String get filterAll => 'All';

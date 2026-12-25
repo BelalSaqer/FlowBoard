@@ -11,10 +11,6 @@ abstract interface class BoardRepository {
   /// The boards [uid] belongs to, without archived ones.
   Stream<List<Board>> watchMemberBoards(String uid);
 
-  /// The shared demo boards, without archived ones. The rules only let guests
-  /// read them.
-  Stream<List<Board>> watchDemoBoards();
-
   /// The archived boards [uid] belongs to.
   Future<List<Board>> fetchArchivedBoards(String uid);
 

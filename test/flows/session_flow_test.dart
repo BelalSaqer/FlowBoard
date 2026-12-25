@@ -54,6 +54,7 @@ void main() {
           languageStartProvider.overrideWithValue((language: AppLanguage.english, endVisit: () {})),
           authRepositoryProvider.overrideWithValue(auth),
           profileRepositoryProvider.overrideWithValue(profiles),
+          demoCopyRepositoryProvider.overrideWithValue(FakeDemoCopyRepository()),
           boardRepositoryProvider.overrideWithValue(_Boards(events)),
           presenceRepositoryProvider.overrideWithValue(_Presence(events)),
           taskRepositoryProvider.overrideWithValue(_Tasks(events)),

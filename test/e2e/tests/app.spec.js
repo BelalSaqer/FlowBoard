@@ -34,8 +34,7 @@ test('a guest finds the demo boards, opens one and signs out', async ({ page }) 
   await continueAsGuest(page);
   await page.getByRole('button', { name: /^Mobile App v2/ }).click();
   await expect(page.getByRole('button', { name: 'New task' })).toBeVisible();
-  // Any guest may have moved the cards, so only that there are some is certain.
-  await expect(page.getByRole('button', { name: /P[123] (High|Medium|Low) priority, assigned to/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /P1 High priority, assigned to Milo Sato/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByText('Profile').last().click();

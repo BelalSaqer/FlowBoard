@@ -1,0 +1,125 @@
+{
+  "people": {
+    "ar": {"name": "آية رمضان", "color": 4284171744},
+    "ms": {"name": "مازن سعد", "color": 4293419324},
+    "jl": {"name": "جاد لبيب", "color": 4281310863},
+    "rk": {"name": "رنا كمال", "color": 4292446994},
+    "tc": {"name": "تامر خليل", "color": 4290921343}
+  },
+  "boards": [
+    {
+      "id": "b1",
+      "name": "تطبيق الجوال، الإصدار 2",
+      "color": 4284171744,
+      "members": ["ms", "jl", "ar", "rk"],
+      "tasks": [
+        {
+          "id": "t1",
+          "title": "تحسين نصوص الشاشات الترحيبية",
+          "description": "اختصار شاشات البداية الثلاث وحذف الزر الثاني.",
+          "priority": "medium",
+          "assignee": "ar",
+          "due": 13,
+          "column": "todo",
+          "order": 0,
+          "comments": [],
+          "activity": [{"text": "آية created this card", "day": -2, "time": "07:40", "color": 4284171744}]
+        },
+        {
+          "id": "t2",
+          "title": "الشاشات الفارغة دون اتصال",
+          "description": "نص بديل وزر لإعادة المحاولة في كل قائمة عند انقطاع الاتصال.",
+          "priority": "low",
+          "assignee": "rk",
+          "due": 20,
+          "column": "todo",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t3",
+          "title": "فحص تباين الألوان",
+          "description": "وسوم الأولوية لا تبلغ نسبة التباين 4.5:1 على الخلفية الداكنة.",
+          "priority": "low",
+          "assignee": "tc",
+          "due": 30,
+          "column": "todo",
+          "order": 2000,
+          "comments": [
+            {"author": "tc", "day": -1, "time": "10:40", "body": "أنبّه إلى هذا قبل إطلاق المظهر الداكن."}
+          ],
+          "activity": []
+        },
+        {
+          "id": "t4",
+          "title": "عرض المؤشرات مباشرةً",
+          "description": "مزامنة مواضع الصور الرمزية عبر قناة websocket وتعتيم غير النشطين.",
+          "priority": "high",
+          "assignee": "ms",
+          "due": 6,
+          "column": "inProgress",
+          "order": 0,
+          "comments": [
+            {
+              "author": "ms",
+              "day": -1,
+              "time": "14:02",
+              "body": "تنعيم الحركة جاهز. ما زلت ألاحظ قفزة عندما يعود اتصال أحد المشاهدين، وأظن أننا نعيد إرسال آخر حزمة مرتين."
+            },
+            {
+              "author": "jl",
+              "day": -1,
+              "time": "14:20",
+              "body": "تجاهل الحزم المكررة حسب رقمها سيحل المشكلة. يمكنني تولي ذلك بعد الانتهاء من قياس أداء السحب."
+            }
+          ],
+          "activity": [
+            {"text": "مازن moved this card to In Progress", "day": -1, "time": "13:41", "color": 4284171744},
+            {"text": "جاد changed priority from Medium to High", "day": -1, "time": "11:08", "color": 4293419324},
+            {"text": "إرفاق وثيقة websocket بواسطة آية", "day": -2, "time": "17:22", "color": 4281310863}
+          ]
+        },
+        {
+          "id": "t5",
+          "title": "أداء السحب في اللوحة",
+          "description": "تقطّع في الحركة أثناء السحب في الأعمدة التي تضم أكثر من أربعين بطاقة.",
+          "priority": "medium",
+          "assignee": "jl",
+          "due": -1,
+          "column": "inProgress",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t6",
+          "title": "إطلاق الإشعارات الفورية",
+          "description": "إشعارات الإشارة وإسناد المهام، مجمّعة لكل لوحة.",
+          "priority": "high",
+          "assignee": "ar",
+          "due": -3,
+          "column": "done",
+          "order": 0,
+          "comments": [],
+          "activity": []
+        },
+        {
+          "id": "t7",
+          "title": "تحسين شاشة الإعدادات",
+          "description": "صفوف مجمّعة ومفتاح تبديل جديد.",
+          "priority": "low",
+          "assignee": "ms",
+          "due": -6,
+          "column": "done",
+          "order": 1000,
+          "comments": [],
+          "activity": []
+        }
+      ]
+    },
+    {"id": "b2", "name": "نظام التصميم", "color": 4293419324, "members": ["tc", "ar"], "tasks": []},
+    {"id": "b3", "name": "تسويق الربع الرابع", "color": 4292446994, "members": ["rk", "ms", "tc"], "tasks": []},
+    {"id": "b4", "name": "قائمة الأبحاث", "color": 4281310863, "members": ["jl"], "tasks": []}
+  ]
+}

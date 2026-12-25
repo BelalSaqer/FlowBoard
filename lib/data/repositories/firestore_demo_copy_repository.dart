@@ -1,0 +1,195 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ui' show Color;
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+
+import '../../domain/failures.dart';
+import '../../domain/guest_persona.dart';
+import '../../domain/models/activity_entry.dart';
+import '../../domain/models/board.dart';
+import '../../domain/models/comment.dart';
+import '../../domain/models/member.dart';
+import '../../domain/rules/names.dart';
+import '../../domain/rules/start_language.dart';
+import '../firestore/guard.dart';
+import '../firestore/mappers.dart';
+import 'demo_copy_repository.dart';
+
+/// [DemoCopyRepository] with the content of `assets/demo/`.
+///
+/// A copy is made in two steps, because the rules look up a task's board and
+/// can't see one that is written together with it: first the boards, then the
+/// tasks. `demoCopy` in the guest's profile says how far it got.
+class FirestoreDemoCopyRepository implements DemoCopyRepository {
+  final FirebaseFirestore _db;
+  final AssetBundle _assets;
+
+  FirestoreDemoCopyRepository(this._db, {AssetBundle? assets}) : _assets = assets ?? rootBundle;
+
+  static const _boardsWritten = 'boards';
+  static const _complete = 'complete';
+
+  @override
+  Future<void> ensure(Member guest, {required AppLanguage language}) => guard(() async {
+    final profile = _db.collection('users').doc(guest.id);
+    if ((await profile.get()).data()?['demoCopy'] == _complete) return;
+
+    final demo = await _content(language, guest);
+    final boards = await _writeBoards(profile, demo, guest) ?? await _writtenBoards(guest);
+    // Nobody has to wait for the tasks: they show from this device at once. If
+    // they don't get through, the next start writes them.
+    unawaited(
+      _writeTasks(profile, demo, boards, guest).onError((Object e, _) => debugPrint('The demo tasks are missing: $e')),
+    );
+  });
+
+  Future<_DemoContent> _content(AppLanguage language, Member guest) async {
+    try {
+      final source = await _assets.loadString('assets/demo/boards_${language.code}.json', cache: false);
+      return _DemoContent(jsonDecode(source) as JsonMap, today: DateTime.now());
+    } on Object catch (e) {
+      throw NetworkFailure(e); // On the web an asset is a download like any other.
+    }
+  }
+
+  /// Creates the boards and returns their ids by demo id, or null if they have
+  /// been created before. A transaction, so that two tabs that start at the
+  /// same moment don't make two copies.
+  Future<Map<String, String>?> _writeBoards(DocumentReference<JsonMap> profile, _DemoContent demo, Member guest) async {
+    try {
+      return await _db.runTransaction((transaction) async {
+        if ((await transaction.get(profile)).data()?['demoCopy'] != null) return null;
+        final ids = <String, String>{};
+        for (final (id, board) in demo.boards(guest)) {
+          final ref = _db.collection('boards').doc();
+          transaction.set(ref, {
+            ...boardToMap(board),
+            'guestCopy': id,
+            'updatedAt': Timestamp.fromDate(board.updatedAt), // The list is sorted by it.
+          });
+          ids[id] = ref.id;
+        }
+        transaction.update(profile, {'demoCopy': _boardsWritten});
+        return ids;
+      }, timeout: const Duration(seconds: 10));
+    } on TimeoutException catch (e) {
+      throw NetworkFailure(e);
+    }
+  }
+
+  Future<Map<String, String>> _writtenBoards(Member guest) async {
+    final mine = await _db.collection('boards').where('memberIds', arrayContains: guest.id).get();
+    return {
+      for (final doc in mine.docs)
+        if (doc.data() case {'ownerId': final String owner, 'guestCopy': final String id} when owner == guest.id)
+          id: doc.id,
+    };
+  }
+
+  /// Writes the tasks and marks the copy as complete, together.
+  Future<void> _writeTasks(
+    DocumentReference<JsonMap> profile,
+    _DemoContent demo,
+    Map<String, String> boards,
+    Member guest,
+  ) {
+    final batch = _db.batch();
+    for (final (boardId, taskId, task) in demo.tasks()) {
+      final board = boards[boardId];
+      if (board == null) continue; // They deleted it in the meantime.
+      batch.set(_db.doc('boards/$board/tasks/$taskId'), {...task, ...changedBy(guest)});
+    }
+    batch.update(profile, {'demoCopy': _complete});
+    return batch.commit();
+  }
+}
+
+/// `assets/demo/boards_*.json`. Its days count from [today], so the demo never
+/// looks old: 3 is in three days, -1 is yesterday.
+class _DemoContent {
+  final JsonMap _json;
+  final DateTime today;
+
+  _DemoContent(this._json, {required this.today});
+
+  static List<JsonMap> _objects(Object? list) => (list! as List<dynamic>).cast();
+
+  late final List<JsonMap> _boards = _objects(_json['boards']);
+
+  late final Map<String, Member> _people = {
+    for (final MapEntry(key: id, value: person)
+        in (_json['people'] as Map<String, dynamic>).cast<String, JsonMap>().entries)
+      id: Member(
+        id: demoPersonId(id),
+        name: person['name'] as String,
+        initials: initialsFor(person['name'] as String),
+        color: Color(person['color'] as int),
+      ),
+  };
+
+  DateTime _at(JsonMap entry) {
+    final [hours, minutes] = [for (final part in (entry['time'] as String).split(':')) int.parse(part)];
+    return DateTime(today.year, today.month, today.day + (entry['day'] as int), hours, minutes);
+  }
+
+  /// Every board as (demo id, board of [owner]), the first one changed last.
+  List<(String, Board)> boards(Member owner) => [
+    for (final (i, board) in _boards.indexed)
+      (
+        board['id'] as String,
+        Board(
+          id: '',
+          name: board['name'] as String,
+          color: Color(board['color'] as int),
+          members: [owner, for (final id in board['members'] as List<dynamic>) _people[id]!],
+          updatedAt: today.subtract(Duration(seconds: i)),
+          ownerId: owner.id,
+          roles: {owner.id: 'owner'},
+        ),
+      ),
+  ];
+
+  /// Every task as (demo id of its board, its own id, document without author).
+  List<(String, String, JsonMap)> tasks() => [
+    for (final board in _boards)
+      for (final task in _objects(board['tasks'])) (board['id'] as String, task['id'] as String, _document(task)),
+  ];
+
+  JsonMap _document(JsonMap task) => {
+    'title': task['title'],
+    'description': task['description'],
+    'priority': task['priority'],
+    'assignee': memberToMap(_people[task['assignee']]!),
+    'dueDate': Timestamp.fromDate(DateTime(today.year, today.month, today.day + (task['due'] as int))),
+    'column': task['column'],
+    'order': (task['order'] as num).toDouble(),
+    'subtasks': <JsonMap>[],
+    'comments': [
+      for (final (i, comment) in _objects(task['comments']).indexed)
+        commentToMap(
+          TaskComment(
+            id: 'c$i',
+            author: _people[comment['author']]!,
+            time: _at(comment),
+            body: comment['body'] as String,
+          ),
+        ),
+    ],
+    'activity': [
+      for (final (i, entry) in _objects(task['activity']).indexed)
+        activityToMap(
+          ActivityEntry(
+            id: 'a$i',
+            text: entry['text'] as String,
+            time: _at(entry),
+            dotColor: Color(entry['color'] as int),
+          ),
+        ),
+    ],
+    'labels': <String>[],
+    'attachments': <String>[],
+  };
+}

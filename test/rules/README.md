@@ -1,9 +1,9 @@
 # Rules tests
 
 Checks [`firestore.rules`](../../firestore.rules) on the Firestore emulator:
-owners, editors, viewers, strangers, guests on the demo boards, invite links,
+owners, editors, viewers, strangers, guests and their demo boards, invite links,
 usernames, notifications, writes in someone else's name, and attempts to take
-over a board, fake an email address or make a demo board.
+over a board or fake an email address.
 
 They run under the project id `demo-flowboard`. Firebase treats ids that start
 with `demo-` as offline only, so they can't reach the live project.
