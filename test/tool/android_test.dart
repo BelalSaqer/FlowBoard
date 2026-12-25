@@ -18,6 +18,15 @@ void main() {
   final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
   final gradle = File('android/app/build.gradle.kts').readAsStringSync();
 
+  test('a release build keeps what Google sign-in looks up by name', () {
+    expect(
+      File('android/app/src/main/res/raw/keep.xml').readAsStringSync(),
+      contains('tools:keep="@string/default_web_client_id"'),
+    );
+    // Where it comes from: the web client, type 3.
+    expect(File('android/app/google-services.json').readAsStringSync(), contains('"client_type": 3'));
+  });
+
   test('the app asks for invite links', () {
     expect(manifest, contains('android:autoVerify="true"'));
     expect(manifest, contains('android:host="$inviteHost" android:pathPrefix="/join/"'));
