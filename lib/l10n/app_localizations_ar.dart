@@ -380,13 +380,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showPassword => 'إظهار كلمة المرور';
 
   @override
-  String get justLooking => 'تريد إلقاء نظرة فقط؟';
-
-  @override
-  String get guestPitch => 'جرّب فلوبورد دون حساب، مع لوحات تجريبية تستكشفها. يمكنك تسجيل الدخول في أي وقت.';
-
-  @override
   String get continueAsGuest => 'المتابعة كضيف';
+
+  @override
+  String get noAccountNeeded => 'لا حاجة إلى حساب';
 
   @override
   String get noAccount => 'ليس لديك حساب؟ ';

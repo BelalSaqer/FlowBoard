@@ -3,16 +3,20 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
 import 'package:flowboard/domain/models/member.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/l10n/l10n.dart';
+import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/providers/retry.dart';
 import 'package:flowboard/providers/session_provider.dart';
 import 'package:flowboard/screens/boards_list_screen.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
 import 'package:flowboard/screens/sign_in_screen.dart';
 import 'package:flowboard/screens/splash_screen.dart';
+import 'package:flowboard/theme/app_text_styles.dart';
 import 'package:flowboard/widgets/empty_states.dart';
 import 'package:flowboard/widgets/flowboard_logo.dart';
+import 'package:flowboard/widgets/grid_controls.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +84,53 @@ void main() {
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Sign in'), findsWidgets);
   });
+
+  for (final (device, size) in const [
+    ('a phone', Size(390, 664)), // An iPhone, between the bars of Safari.
+    ('a small phone', Size(360, 640)),
+    ('the smallest phone', Size(320, 568)),
+    ('a phone held sideways', Size(844, 390)),
+    ('a small phone held sideways', Size(568, 320)),
+    ('a laptop', Size(1366, 768)),
+    ('a small laptop', Size(1024, 600)),
+  ]) {
+    for (final language in AppLanguage.values) {
+      testWidgets('the guest button stands out on $device, without scrolling (${language.code})', (tester) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        addTearDown(() => AppTextStyles.arabic = false);
+        AppTextStyles.arabic = language == AppLanguage.arabic;
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: neverRetry,
+            overrides: [
+              firebaseAuthProvider.overrideWithValue(MockFirebaseAuth()),
+              languageStartProvider.overrideWithValue((language: language, endVisit: () {})),
+            ],
+            child: MaterialApp(
+              locale: Locale(language.code),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: appLocalizationsDelegates,
+              home: const SignInScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final l10n = lookupAppLocalizations(Locale(language.code));
+
+        final guest = tester.getRect(find.widgetWithText(SignalButton, l10n.continueAsGuest));
+        final google = tester.getRect(find.widgetWithText(LineButton, l10n.continueWithGoogle));
+        final hint = tester.getRect(find.text(l10n.noAccountNeeded));
+        expect(google.bottom, lessThan(guest.top));
+        expect(guest.bottom, lessThan(hint.top));
+        expect(hint.bottom, lessThanOrEqualTo(size.height));
+        expect(find.byType(SignalButton), findsOneWidget, reason: 'only one button is highlighted');
+        expect(find.widgetWithText(LineButton, l10n.signIn), findsOneWidget);
+      });
+    }
+  }
 
   testWidgets('Join with an invite link dialog joins a real board from a pasted URL', (WidgetTester tester) async {
     final db = FakeFirebaseFirestore();

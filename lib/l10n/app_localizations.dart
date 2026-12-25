@@ -762,23 +762,17 @@ abstract class AppLocalizations {
   /// **'Show password'**
   String get showPassword;
 
-  /// No description provided for @justLooking.
-  ///
-  /// In en, this message translates to:
-  /// **'Just looking around?'**
-  String get justLooking;
-
-  /// No description provided for @guestPitch.
-  ///
-  /// In en, this message translates to:
-  /// **'Try FlowBoard without an account, with demo boards to explore. You can sign in any time.'**
-  String get guestPitch;
-
   /// No description provided for @continueAsGuest.
   ///
   /// In en, this message translates to:
   /// **'Continue as guest'**
   String get continueAsGuest;
+
+  /// No description provided for @noAccountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed'**
+  String get noAccountNeeded;
 
   /// No description provided for @noAccount.
   ///

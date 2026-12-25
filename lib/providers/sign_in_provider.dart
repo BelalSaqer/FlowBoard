@@ -5,10 +5,15 @@ import '../data/repositories/repository_providers.dart';
 import '../domain/app_message.dart';
 import '../domain/failures.dart';
 
+enum SignInMethod { google, guest, email }
+
 class SignInState {
-  final bool busy;
+  /// What is running, so that its button can show it. The others wait.
+  final SignInMethod? running;
   final AppMessage? error;
-  const SignInState({this.busy = false, this.error});
+  const SignInState({this.running, this.error});
+
+  bool get busy => running != null;
 }
 
 /// The sign-in screen's logic. Signing in successfully needs no answer:
@@ -19,13 +24,14 @@ class SignInController extends Notifier<SignInState> {
   @override
   SignInState build() => const SignInState();
 
-  Future<void> asGuest() => _run(_auth.signInAsGuest);
+  Future<void> asGuest() => _run(SignInMethod.guest, _auth.signInAsGuest);
 
   /// Returns the email when it already has a password account, so the form can
   /// fill it in.
   Future<String?> withGoogle() async {
     String? existingEmail;
     await _run(
+      SignInMethod.google,
       _auth.signInWithGoogle,
       describe: (failure) {
         if (failure is AccountExistsFailure) existingEmail = failure.email;
@@ -47,6 +53,7 @@ class SignInController extends Notifier<SignInState> {
     }
     var refused = false;
     await _run(
+      SignInMethod.email,
       () => _auth.signInWithEmail(email, password),
       describe: (failure) {
         refused = failure is AuthFailure && failure.problem == AuthProblem.badCredentials;
@@ -63,6 +70,7 @@ class SignInController extends Notifier<SignInState> {
       return;
     }
     await _run(
+      SignInMethod.email,
       () => _auth.createAccount(email, password),
       describe: (failure) =>
           failure is AuthFailure && failure.problem == AuthProblem.emailInUse ? emailTaken : failure.notice,
@@ -86,8 +94,12 @@ class SignInController extends Notifier<SignInState> {
 
   /// Runs [action] with the form disabled. [describe] turns a failure into the
   /// message to show, or null for none.
-  Future<void> _run(Future<void> Function() action, {AppMessage? Function(AppFailure)? describe}) async {
-    state = const SignInState(busy: true);
+  Future<void> _run(
+    SignInMethod method,
+    Future<void> Function() action, {
+    AppMessage? Function(AppFailure)? describe,
+  }) async {
+    state = SignInState(running: method);
     AppMessage? error;
     try {
       await action();

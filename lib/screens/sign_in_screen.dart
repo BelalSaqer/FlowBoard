@@ -100,8 +100,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final SignInState(:busy, :error) = ref.watch(signInProvider);
+    final SignInState(:busy, :running, :error) = ref.watch(signInProvider);
     final desktop = AppBreakpoints.isDesktop(context);
+    // On a phone held sideways the guest button should be in sight too.
+    final size = MediaQuery.sizeOf(context);
+    final low = !desktop && size.width > size.height && size.height < 500;
 
     final form = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
@@ -111,12 +114,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           children: [
             if (!desktop) ...[
               const Row(children: [Wordmark(fontSize: 22), Spacer(), LanguageSwitch()]),
-              const SizedBox(height: 28),
+              SizedBox(height: low ? 8 : 28),
             ],
-            Text(context.l10n.signIn, style: AppTextStyles.display(color: c.ink, fontSize: 36, letterSpacing: -0.8)),
-            const SizedBox(height: 6),
+            Text(
+              context.l10n.signIn,
+              style: AppTextStyles.display(color: c.ink, fontSize: low ? 26 : 36, letterSpacing: -0.8),
+            ),
+            SizedBox(height: low ? 2 : 6),
             Text(context.l10n.signInTagline, style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
-            const SizedBox(height: 24),
+            SizedBox(height: low ? 12 : 24),
             if (error != null) ...[
               Semantics(
                 liveRegion: true,
@@ -138,7 +144,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               leading: const GoogleIcon(),
               expand: true,
               height: 48,
+              busy: running == SignInMethod.google,
               onPressed: busy ? null : _withGoogle,
+            ),
+            const SizedBox(height: 10),
+            SignalButton(
+              label: context.l10n.continueAsGuest,
+              expand: true,
+              height: 48,
+              busy: running == SignInMethod.guest,
+              onPressed: busy ? null : _signIn.asGuest,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.l10n.noAccountNeeded,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.small(color: c.muted),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
@@ -198,15 +219,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            SignalButton(label: context.l10n.signIn, expand: true, height: 48, busy: busy, onPressed: _withEmail),
-            const SizedBox(height: 26),
-            Divider(color: c.line, height: 1),
-            const SizedBox(height: 22),
-            Text(context.l10n.justLooking, style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 15.5)),
-            const SizedBox(height: 4),
-            Text(context.l10n.guestPitch, style: AppTextStyles.body(color: c.muted)),
-            const SizedBox(height: 12),
-            _GuestButton(onPressed: busy ? null : _signIn.asGuest),
+            LineButton(
+              label: context.l10n.signIn,
+              expand: true,
+              height: 48,
+              busy: running == SignInMethod.email,
+              onPressed: busy ? null : _withEmail,
+            ),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -225,7 +244,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       return Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+            padding: EdgeInsets.fromLTRB(24, low ? 12 : 24, 24, 0),
             child: Center(child: form),
           ),
         ),
@@ -279,39 +298,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// "Continue as guest →": full width, 1.5px ink outline.
-class _GuestButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-  const _GuestButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return SizedBox(
-      height: 48,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: c.ink,
-          side: BorderSide(color: c.ink, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.button)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              context.l10n.continueAsGuest,
-              style: AppTextStyles.button(color: c.ink).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.arrow_forward, size: 20, color: c.ink),
-          ],
-        ),
       ),
     );
   }

@@ -107,7 +107,7 @@ void main() {
     expect(before, containsAll(["stop ada's boards", "stop ada's inbox"]));
     expect(events.where((e) => !e.startsWith('stop ')), ['signed out']);
     expect(listening(), isEmpty);
-    expect(find.text('Just looking around?'), findsOneWidget);
+    expect(find.text('No account needed'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -136,7 +136,7 @@ void main() {
 
     auth.failure = null;
     await tester.tapText('Sign out');
-    expect(find.text('Just looking around?'), findsOneWidget);
+    expect(find.text('No account needed'), findsOneWidget);
     expect(listening(), isEmpty);
   });
 
@@ -145,7 +145,7 @@ void main() {
     auth.users.add(null);
     await tester.pumpAndSettle();
     expect(listening(), isEmpty);
-    expect(find.text('Just looking around?'), findsOneWidget);
+    expect(find.text('No account needed'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -156,7 +156,7 @@ void main() {
     auth.users.add(null);
     await tester.pumpAndSettle();
     expect(listening(), isEmpty);
-    expect(find.text('Just looking around?'), findsOneWidget);
+    expect(find.text('No account needed'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   });
 

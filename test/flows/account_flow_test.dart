@@ -32,7 +32,7 @@ void main() {
       expect(find.text('Link Google account'), findsOneWidget);
       await tester.tapText('Dark');
       await tester.tapText('Sign out');
-      expect(find.text('Just looking around?'), findsOneWidget);
+      expect(find.text('No account needed'), findsOneWidget);
     });
 
     testWidgets('$device: create a board, rename it, archive it and bring it back', (tester) async {
@@ -198,7 +198,7 @@ void main() {
     expect((await presence.get()).exists, isTrue);
     await tester.tapOn(find.byTooltip('Account menu'));
     await tester.tapText('Sign out');
-    expect(find.text('Just looking around?'), findsOneWidget);
+    expect(find.text('No account needed'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
     expect((await presence.get()).exists, isFalse);
   });

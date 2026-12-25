@@ -369,13 +369,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showPassword => 'Show password';
 
   @override
-  String get justLooking => 'Just looking around?';
-
-  @override
-  String get guestPitch => 'Try FlowBoard without an account, with demo boards to explore. You can sign in any time.';
-
-  @override
   String get continueAsGuest => 'Continue as guest';
+
+  @override
+  String get noAccountNeeded => 'No account needed';
 
   @override
   String get noAccount => 'No account? ';

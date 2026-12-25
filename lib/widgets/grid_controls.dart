@@ -56,6 +56,7 @@ class LineButton extends StatelessWidget {
   final bool expand;
   final double height;
   final Widget? leading;
+  final bool busy;
 
   const LineButton({
     super.key,
@@ -66,6 +67,7 @@ class LineButton extends StatelessWidget {
     this.expand = false,
     this.height = 40,
     this.leading,
+    this.busy = false,
   });
 
   @override
@@ -75,19 +77,21 @@ class LineButton extends StatelessWidget {
       height: height,
       width: expand ? double.infinity : null,
       child: OutlinedButton(
-        onPressed: onPressed,
+        onPressed: busy ? null : onPressed,
         style: OutlinedButton.styleFrom(
           minimumSize: Size(0, height),
           padding: EdgeInsets.symmetric(horizontal: icon != null ? 12 : 14),
           side: BorderSide(color: onPressed == null ? c.line : c.lineStrong),
         ),
-        child: _ButtonContent(
-          label: label,
-          icon: icon,
-          leading: leading,
-          trailingIcon: trailingIcon,
-          color: onPressed == null ? c.muted : c.ink,
-        ),
+        child: busy
+            ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: c.ink))
+            : _ButtonContent(
+                label: label,
+                icon: icon,
+                leading: leading,
+                trailingIcon: trailingIcon,
+                color: onPressed == null ? c.muted : c.ink,
+              ),
       ),
     );
   }

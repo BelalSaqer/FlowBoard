@@ -33,6 +33,15 @@ void main() {
     expect(error(), isNull);
   });
 
+  test('only the button that was pressed shows that it is busy', () async {
+    final running = <SignInMethod?>[];
+    container.listen(signInProvider, (_, state) => running.add(state.running));
+    await signIn().asGuest();
+    await signIn().withGoogle();
+    await signIn().withEmail('ada@example.com', 'secret');
+    expect(running, [SignInMethod.guest, null, SignInMethod.google, null, SignInMethod.email, null]);
+  });
+
   test('a failure is shown with its own message', () async {
     auth.failure = const NetworkFailure();
     await signIn().asGuest();
