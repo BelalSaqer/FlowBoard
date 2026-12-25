@@ -90,9 +90,10 @@ class FirestoreProfileRepository implements ProfileRepository {
     return _holderOf(_username(name));
   });
 
-  /// Whoever a username or an address belongs to.
+  /// Whoever a username or an address belongs to. Asks the server, so that
+  /// offline it fails at once instead of finding someone who can't be added.
   Future<Member?> _holderOf(DocumentReference<JsonMap> entry) async {
-    final uid = (await entry.get()).data()?['uid'] as String?;
+    final uid = (await entry.get(const GetOptions(source: Source.server))).data()?['uid'] as String?;
     if (uid == null) return null;
     final user = (await _user(uid).get()).data();
     return user == null ? null : _member(uid, user);

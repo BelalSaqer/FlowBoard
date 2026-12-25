@@ -15,6 +15,10 @@ class FirestoreBoardRepository implements BoardRepository {
 
   FirestoreBoardRepository(this._db);
 
+  /// Offline this fails at once, where Firestore would otherwise answer from
+  /// what the device remembers, and that may be too little to go on.
+  static const _fromServer = GetOptions(source: Source.server);
+
   CollectionReference<JsonMap> get _boards => _db.collection('boards');
 
   @override
@@ -38,15 +42,18 @@ class FirestoreBoardRepository implements BoardRepository {
   @override
   Future<List<Board>> fetchAllBoards(String uid) => guard(() async {
     final mine = _boards.where('memberIds', arrayContains: uid);
-    return readEach(await mine.get(const GetOptions(source: Source.server)), boardFromDoc);
+    return readEach(await mine.get(_fromServer), boardFromDoc);
   });
 
   @override
   Future<Board?> fetchBoard(String boardId) => guard(() async {
-    final snap = await _boards.doc(boardId).get();
+    final snap = await _boards.doc(boardId).get(_fromServer);
     return snap.exists ? boardFromDoc(snap) : null;
   });
 
+  // The tasks don't wait for the board: offline its confirmation can take hours,
+  // and the tasks would be missing until then. Firestore sends writes in the
+  // order they were made, so the board exists when the tasks arrive.
   @override
   Future<void> createBoard({
     required String name,
@@ -54,7 +61,8 @@ class FirestoreBoardRepository implements BoardRepository {
     required Member creator,
     List<NewTask> starterTasks = const [],
   }) => guard(() async {
-    final board = await _boards.add(
+    final board = _boards.doc();
+    final created = board.set(
       boardToMap(
         Board(
           id: '',
@@ -67,12 +75,12 @@ class FirestoreBoardRepository implements BoardRepository {
         ),
       ),
     );
-    if (starterTasks.isEmpty) return;
+    if (starterTasks.isEmpty) return created;
     final batch = _db.batch();
     for (final task in starterTasks) {
       batch.set(board.collection('tasks').doc(), {...newTaskToMap(task), 'attachments': <String>[]});
     }
-    await batch.commit();
+    await Future.wait([created, batch.commit()]);
   });
 
   @override
@@ -125,12 +133,12 @@ class FirestoreBoardRepository implements BoardRepository {
       guard(() => _boards.doc(boardId).update({...fields, 'updatedAt': FieldValue.serverTimestamp()}));
 
   // Deleting a board document leaves its subcollections behind, so the tasks
-  // go first. Presence documents stay: only their owners may delete them, and
+  // go first, and all of them have to be known. Presence documents stay: only their owners may delete them, and
   // without the board nothing can reach them.
   @override
   Future<void> deleteBoard(String boardId) => guard(() async {
     final board = _boards.doc(boardId);
-    final tasks = await board.collection('tasks').get();
+    final tasks = await board.collection('tasks').get(_fromServer);
     final batch = _db.batch();
     for (final task in tasks.docs) {
       batch.delete(task.reference);

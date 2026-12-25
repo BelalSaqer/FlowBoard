@@ -154,6 +154,13 @@ One pattern everywhere:
    runs the action through `ref.attempt(...)`, which puts the failure in
    `failureProvider`. `FlowBoardApp` shows it as a snackbar.
 
+Offline, Firestore stores a change on the device and sends it later. The forms
+for boards and tasks therefore wait at most a second for the server
+(`ref.attemptInForm`), then close; a refusal after that is a snackbar. Inviting,
+joining, leaving, ticking a subtask and deleting a board need the server's
+data first, so offline they fail with a message. In a browser, waiting changes
+last only as long as the tab.
+
 Live data works the same way: a listener that fails reports a lost connection
 instead of going quiet. A document in a list that can't be read is skipped and
 logged, so one broken task can't hide the others.

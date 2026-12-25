@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flowboard/data/repositories/board_repository.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/data/repositories/task_repository.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
@@ -26,7 +28,7 @@ final bobMap = {'id': 'bob', 'name': 'Bob Lee', 'initials': 'BL', 'color': Store
 /// The whole app on a fake Firestore and fake Auth. Signed in as [signedInAs],
 /// or signed out. Past the welcome pages, unless it is the [firstVisit]. [auth]
 /// is for tests that need more than one account. [saved] is what the device
-/// remembers from before.
+/// remembers from before. [boards] and [tasks] replace the real repositories.
 Future<FakeFirebaseFirestore> pumpApp(
   WidgetTester tester, {
   required Size size,
@@ -38,6 +40,8 @@ Future<FakeFirebaseFirestore> pumpApp(
   bool firstVisit = false,
   bool cameByInvite = false,
   Map<String, Object> saved = const {},
+  BoardRepository? boards,
+  TaskRepository? tasks,
 }) async {
   tester.view
     ..physicalSize = size
@@ -53,6 +57,8 @@ Future<FakeFirebaseFirestore> pumpApp(
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
         cameByInviteProvider.overrideWithValue(() => cameByInvite),
         firestoreProvider.overrideWithValue(db),
+        if (boards != null) boardRepositoryProvider.overrideWithValue(boards),
+        if (tasks != null) taskRepositoryProvider.overrideWithValue(tasks),
         googleAccountPickerProvider.overrideWithValue(null),
         subtaskSuggesterProvider.overrideWithValue(FakeSubtaskSuggester()..failure = const NetworkFailure()),
         firebaseAuthProvider.overrideWithValue(

@@ -10,7 +10,9 @@ import {
   collection,
   deleteDoc,
   deleteField,
+  disableNetwork,
   doc,
+  enableNetwork,
   getDoc,
   getDocs,
   query,
@@ -115,6 +117,18 @@ describe('a private board', () => {
     await assertFails(setDoc(doc(editor, 'boards/launch/tasks/new'), taskBy('owner')));
     await assertFails(updateDoc(doc(editor, 'boards/launch/tasks/t'), { title: 'Changed' }));
     await assertSucceeds(updateDoc(doc(editor, 'boards/launch/tasks/t'), taskBy('editor', 'Changed')));
+  });
+
+  test('a board and its tasks written offline arrive in that order', async () => {
+    const db = account('owner');
+    await disableNetwork(db);
+    const mine = board({ memberIds: ['owner'], members: [person('owner')], roles: { owner: 'owner' } });
+    const created = setDoc(doc(db, 'boards/new'), mine);
+    const tasks = writeBatch(db);
+    tasks.set(doc(db, 'boards/new/tasks/t'), taskBy('owner'));
+    const added = tasks.commit();
+    await enableNetwork(db);
+    await assertSucceeds(Promise.all([created, added]));
   });
 
   test('a new board belongs to whoever creates it', async () => {

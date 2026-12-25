@@ -45,7 +45,7 @@ class _CreateBoardDialogState extends ConsumerState<CreateBoardDialog> {
     if (_controller.text.trim().isEmpty || _submitting) return;
     final template = boardTemplates(context.l10n)[_template];
     setState(() => _submitting = true);
-    final created = await ref.attempt(
+    final created = await ref.attemptInForm(
       () => ref.read(boardActionsProvider).create(_controller.text, _color, template: template.tasks),
     );
     if (!mounted) return;

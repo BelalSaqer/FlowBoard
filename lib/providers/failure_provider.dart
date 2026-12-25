@@ -46,4 +46,12 @@ extension AttemptRef on WidgetRef {
   /// [FailureReporter.attempt], for callbacks. After an `await` the widget may
   /// be gone and with it this ref, so read [failureProvider] before waiting.
   Future<bool> attempt(Future<void> Function() action) => read(failureProvider.notifier).attempt(action);
+
+  /// [attempt] for a form that closes when this is true. Offline the change is
+  /// stored on the device at once, but the server's answer only comes with the
+  /// connection. So the form waits a moment, long enough to keep what was typed
+  /// if the server refuses it, and then counts it as saved. A refusal after
+  /// that is still reported.
+  Future<bool> attemptInForm(Future<void> Function() action) =>
+      attempt(action).timeout(const Duration(seconds: 1), onTimeout: () => true);
 }

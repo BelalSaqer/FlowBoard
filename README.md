@@ -214,8 +214,8 @@ docs/          technical notes, decision records, screenshots
 - **Editing a task after creating it.** Status, labels, subtasks, attachments
   and comments can change; title, description, priority, assignee and due date
   can't yet. Nor can a member be removed or leave.
-- **Working offline.** Changes are kept and sent later, but a form waits for the
-  server before it closes.
+- **Working offline.** Changes are kept and sent later, in a browser only while
+  the tab stays open. Inviting, joining and leaving need a connection.
 - **Opening invite links in the Android app.** They open in the browser.
 - **Google sign-in on Android.** It uses a popup, which only works on the web.
   Email and guest sign-in work everywhere.

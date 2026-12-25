@@ -92,7 +92,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     if (_titleController.text.trim().isEmpty || _submitting) return;
     setState(() => _submitting = true);
     final actions = ref.read(taskActionsProvider(widget.boardId));
-    final saved = await ref.attempt(
+    final saved = await ref.attemptInForm(
       () => _task == null
           ? actions.add(
               widget.column,
