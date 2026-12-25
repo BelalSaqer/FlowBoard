@@ -187,15 +187,27 @@ class _Strip extends StatelessWidget {
           end: atStart ? BorderSide(color: c.lineStrong) : BorderSide.none,
         ),
       ),
-      child: Center(
-        child: RotatedBox(
-          quarterTurns: 1,
-          child: Text(
-            context.l10n.columnName(column),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodyStrong(color: text),
-          ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            // Twice where there is room: the held card covers one of them.
+            for (var i = 0; i < (constraints.maxHeight > 360 ? 2 : 1); i++)
+              Flexible(
+                child: ExcludeSemantics(
+                  excluding: i > 0,
+                  child: RotatedBox(
+                    quarterTurns: 1,
+                    child: Text(
+                      context.l10n.columnName(column),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodyStrong(color: text),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
