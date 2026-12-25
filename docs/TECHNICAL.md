@@ -437,6 +437,7 @@ flutter test --coverage && dart run tool/coverage.dart    # coverage per layer
 | `test/providers/` | Providers on hand-written fake repositories, including failures |
 | `test/widgets/` | Single widgets and the screens before signing in |
 | `test/flows/` | The real app on a fake project, phone and desktop: sign in, move a card, edit, share, sign out |
+| `test/layout/` | Every screen in both languages, resized while open through 28 window sizes from 280 to 2560 px, with 200% text and with the keyboard open: nothing overflows, is cut off, out of reach or forgotten |
 | `test/goldens/` | Images of the card, priority tag and column header, in both languages, light and dark, with the real fonts |
 | `test/tool/` | The layer check, the web build check and the demo data |
 | `test/rules/` | `firestore.rules` on the Firestore emulator (Node) |
