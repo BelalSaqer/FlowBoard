@@ -246,9 +246,6 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
 
 class FakeSubtaskSuggester extends FakeRepository implements SubtaskSuggester {
   @override
-  bool isConfigured = true;
-
-  @override
   Future<List<String>> suggest({required String title, required String description, AppLanguage? language}) =>
       record('suggest for $title in ${language?.code ?? 'its language'}', ['One', 'Two']);
 }

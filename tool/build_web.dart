@@ -1,8 +1,7 @@
 import 'dart:io';
 
 /// The release web build. Everything in it is public, so this refuses to run
-/// with a Gemini key and checks that no unexpected Google key is in the result.
-/// It also refuses a build for the emulators:
+/// for the emulators, and checks that no unexpected Google key is in the result:
 ///
 ///     dart run tool/build_web.dart
 ///
@@ -40,12 +39,7 @@ Future<void> main(List<String> args) async {
 }
 
 /// What a release may not be built with, and why.
-const _forbidden = {
-  'GEMINI_API_KEY':
-      'A web build is public: anyone can read a key in it. The web app adds general subtasks instead.\n'
-      'See "Keys and secrets" in docs/TECHNICAL.md.',
-  'FLOWBOARD_EMULATOR': 'Such a build only works on this computer, with the Firebase emulators.',
-};
+const _forbidden = {'FLOWBOARD_EMULATOR': 'Such a build only works on this computer, with the Firebase emulators.'};
 
 /// Why these arguments may not be used, or null if they are fine.
 String? refusal(List<String> args, {required String Function(String path) readFile}) {

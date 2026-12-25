@@ -61,11 +61,12 @@ final _rules = <String, _Rule>{
 
 /// Everything in data/repositories/ but the implementations, which are named
 /// after what they are built on.
-final _repositoryInterfaces = RegExp('^data/repositories/(?!firebase_|firestore_|gemini_|device_)');
+final _repositoryInterfaces = RegExp('^data/repositories/(?!firebase_|firestore_|worker_|device_)');
 
 bool _isBackend(String import) =>
     import.startsWith('package:cloud_firestore/') ||
     import.startsWith('package:firebase_') ||
+    import.startsWith('package:google_sign_in') ||
     import.startsWith('package:http/') ||
     import.startsWith('package:shared_preferences/');
 

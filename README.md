@@ -67,8 +67,8 @@ guest**. No account needed. You get demo boards of your own, so change anything.
 - Priorities, labels, due dates, subtasks, comments with `@mentions` and light
   markdown, image attachments, and an activity log with a velocity chart.
 - Select several cards to move or delete them. Deletes can be undone.
-- Subtasks start from a few general steps. With a Gemini key, on a device, the
-  app suggests some for the task.
+- AI suggests subtasks for a task. When it can't, the card gets a general list
+  that says it is one.
 
 **Finding things**
 - My tasks: everything assigned to you, across boards.
@@ -107,7 +107,7 @@ flowchart LR
   ui["Screens and widgets"] --> providers["Providers<br>state and actions"]
   providers --> repos["Repositories"]
   repos --> firebase[("Firestore · Auth")]
-  repos --> gemini[("Gemini API")]
+  repos --> worker[("Cloudflare Worker<br>subtask suggestions")]
   ui & providers & repos --> domain["Domain<br>value types and rules"]
 ```
 
@@ -116,7 +116,7 @@ doesn't. Widgets and providers never touch Firebase: repositories own every
 call and turn every error into one the app can show. The rules of the app
 (ordering, due dates, conflicts, filters, CSV) are plain functions.
 
-There is no server. `firestore.rules` decides who can read and write what, and
+The boards need no server: `firestore.rules` decides who can read and write what, and
 has its own tests.
 
 More in [docs/TECHNICAL.md](docs/TECHNICAL.md), and the reasons behind it in
@@ -125,7 +125,7 @@ More in [docs/TECHNICAL.md](docs/TECHNICAL.md), and the reasons behind it in
 ## Tech stack
 
 Flutter 3.50 (web and Android) · Riverpod 3 · Firebase (Firestore, Auth,
-Hosting) · Gemini API
+Hosting) · Cloudflare Workers AI
 
 It runs on Firebase's free plan. There are no Cloud Functions and no Firebase
 Storage: photos and attachments are compressed on the client and stored in
@@ -154,10 +154,11 @@ To use your own Firebase project, with the
    methods.
 3. `firebase deploy --only firestore:rules`
 
-With a Gemini key the app suggests subtasks. Without one it adds the same general
-steps to any task. A key can only be used on a device
-(`flutter run --dart-define=GEMINI_API_KEY=...`), never on the web, where
-anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-secrets).
+Subtask suggestions come from a small Cloudflare Worker, which has
+[its own README](worker/README.md). For a project of your own, deploy it with
+your project id in `worker/wrangler.jsonc` and put its address in
+`lib/data/repositories/worker_subtask_suggester.dart`. Without it the app adds a
+general list.
 
 ## Tests and CI
 
@@ -200,14 +201,13 @@ lib/
   theme/       Grid tokens, type, colour mapping
   platform/    browser and device helpers
 test/          the same layers, plus flows/, goldens/, rules/ and e2e/
+worker/        the Cloudflare Worker that suggests subtasks
 tool/          layer check, web build, coverage, demo reset
 docs/          technical notes, decision records, screenshots
 ```
 
 ## Limits and roadmap
 
-- **A server-side proxy for Gemini**, so suggestions work on the web without
-  exposing the key. It needs a paid backend.
 - **Email addresses.** Whoever knows one can find out that it has an account
   here: inviting by email depends on that. The rules' other
   [limits](docs/TECHNICAL.md#limits).
@@ -221,7 +221,8 @@ docs/          technical notes, decision records, screenshots
   Email and guest sign-in work everywhere.
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
-- **Subtasks** on the web are the same general steps for every task.
+- **Subtask suggestions** are limited to 10 a day for each person and 100 for
+  everyone, so they stay free.
 - **Saved filters** and the language stay on the device.
 - **CSV import** matches people by name. A name that is missing or ambiguous is
   given to whoever imports, and listed for review.

@@ -224,7 +224,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 for (final (icon, text) in [
                   (Icons.visibility_outlined, context.l10n.signInPresence),
                   (Icons.pan_tool_outlined, context.l10n.signInDrag),
-                  (Icons.chat_bubble_outline, context.l10n.signInComments),
+                  (Icons.auto_awesome, context.l10n.signInAi),
                 ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),

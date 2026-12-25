@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flowboard/domain/rules/general_subtasks.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/l10n/l10n.dart';
-import 'package:flowboard/providers/subtask_suggestions_provider.dart';
 import 'package:flowboard/widgets/board/draggable_card.dart';
 import 'package:flowboard/widgets/search/search_filter_panel.dart';
 import 'package:flutter/services.dart';
@@ -30,11 +30,11 @@ void main() {
         await tester.tapOn(find.widgetWithText(CheckedPopupMenuItem<String>, 'Design'));
         expect((await stored())['labels'], ['Design']);
 
-        expect(find.text('Suggest subtasks'), findsNothing, reason: 'there is no AI to suggest any');
-        await tester.tapText('Add general steps');
-        expect((await stored())['subtasks'], hasLength(SubtaskSuggestions.general.length));
-        expect(find.text('Add general steps'), findsNothing);
-        await tester.tapText(SubtaskSuggestions.general[1]);
+        await tester.tapText('Suggest subtasks');
+        expect((await stored())['subtasks'], hasLength(4));
+        expect(find.text('Suggest subtasks'), findsNothing);
+        expect(find.textContaining('A general list'), findsOneWidget, reason: 'nobody answers in this test');
+        await tester.tapText(generalSubtasks(AppLanguage.english)[1]);
         expect(((await stored())['subtasks'] as List).cast<Map<String, dynamic>>()[1]['done'], isTrue);
 
         await tester.tapOn(find.byTooltip('Edit task'));

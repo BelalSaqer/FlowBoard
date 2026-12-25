@@ -168,8 +168,8 @@ class _NameTag extends StatelessWidget {
   }
 }
 
-class StepsIllustration extends StatelessWidget {
-  const StepsIllustration({super.key});
+class AiIllustration extends StatelessWidget {
+  const AiIllustration({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +182,7 @@ class StepsIllustration extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.checklist, size: 18, color: c.ink),
+              Icon(Icons.auto_awesome, size: 18, color: c.ink),
               const SizedBox(width: 8),
               Text(context.l10n.subtasks, style: AppTextStyles.column(color: c.ink)),
               const SizedBox(width: 8),

@@ -29,15 +29,15 @@ flowchart TB
   ui["screens/ · widgets/ · theme/<br>what you see"]
   providers["providers/<br>state and actions"]
   interfaces["data/repositories/<br>interfaces"]
-  impl["data/repositories/<br>Firebase and Gemini implementations"]
+  impl["data/repositories/<br>Firebase and Worker implementations"]
   domain["domain/<br>value types and rules"]
   firebase[("Firestore · Auth")]
-  gemini[("Gemini API")]
+  worker[("Cloudflare Worker<br>worker/")]
 
   ui --> providers --> interfaces
   impl -. implements .-> interfaces
   impl --> firebase
-  impl --> gemini
+  impl --> worker
   ui --> domain
   providers --> domain
   interfaces --> domain
@@ -72,7 +72,7 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 | `PresenceRepository` | Heartbeats of people viewing a board |
 | `NotificationRepository` | The inbox and the unread count |
 | `ProfileRepository` | `users/{uid}`, photos, username claims |
-| `SubtaskSuggester` | Gemini, on a device with a key |
+| `SubtaskSuggester` | The Cloudflare Worker in `worker/` |
 | `PreferencesRepository` | Theme, language, onboarding and saved filters, on the device |
 
 ### Start-up
@@ -160,7 +160,7 @@ logged, so one broken task can't hide the others.
 
 Some failures are only logged, because what the person asked for did work:
 presence, a notification after a saved change, restoring a username, and
-Gemini (the general steps take over).
+the subtask suggestions (the general list takes over).
 
 ## Data model
 
@@ -372,21 +372,14 @@ others can do with it:
 | Android | Package name and signing certificate | The same |
 | iOS | Bundle id | The same |
 
-**A Gemini key is a real secret**, and whatever is compiled into an app can be
-read by whoever has the app. So:
+**The app holds no secret.** Whatever is compiled into it can be read by
+whoever has it, so subtask suggestions go through a Cloudflare Worker
+([worker/](../worker/README.md)). It checks the Firebase ID token of whoever
+asks, counts per person and per day, and asks one of Cloudflare's own models, so
+there is no key there either. The app knows only its address.
 
-- On the web the key is a constant empty string
-  (`data/repositories/gemini_subtask_suggester.dart`). The compiler drops any
-  key passed to the build, and the app adds general steps instead.
-- `tool/build_web.dart` refuses to start with a Gemini key, then searches the
-  finished build for any Google key other than the known Firebase ones.
-- CI builds the web app with a dummy key and fails if it shows up in the result.
-- For local Android runs, pass it with
-  `--dart-define=GEMINI_API_KEY=...` and never share that build.
-
-The proper fix is a small server-side proxy that holds the key, checks the
-caller's Firebase token and limits requests. It needs a backend (Cloud
-Functions require the paid plan), so it isn't built.
+`tool/build_web.dart` refuses a build for the emulators, and searches the
+finished one for any Google key other than the known Firebase ones.
 
 **The Android signing key** and its password are outside the repository, in
 `.flowboard` in the home folder. Gradle reads them there for a release build.
@@ -456,8 +449,9 @@ for development:
 |---|---|
 | Format, analyze, test | `dart format`, `flutter analyze`, the layer check, tests with coverage |
 | Golden images | The golden tests, on Windows |
-| Web build | `tool/build_web.dart`, then the dummy Gemini key check |
+| Web build | `tool/build_web.dart` |
 | Android debug build | `flutter build apk --debug` |
+| Worker for subtasks | The tests in `worker/`, and bundles it without deploying |
 | Firestore rules | `test/rules` and the tests of `tool/demo-reset`, on the emulators |
 
 Dependabot proposes pub and GitHub Actions updates weekly. Pub packages get
@@ -484,6 +478,9 @@ address, `flowboard-app-7539.web.app` (target `legacy`), answers every path with
 a 301 to the same path on the new one, `?lang` included, so old invite links
 keep working.
 `--only hosting` deploys both.
+
+The Worker is deployed by itself, after a change in `worker/` and before the
+app: `npm ci`, then `npm run deploy` there.
 
 `flutter build apk --release` makes the Android app, signed as described in
 "Keys and secrets". It isn't in a store.

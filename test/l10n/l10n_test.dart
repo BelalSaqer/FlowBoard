@@ -51,10 +51,9 @@ void main() {
       }
     });
 
-    // The web version, which most people open, has no AI yet, and no version
-    // shows where someone's cursor is.
-    test('promise neither AI nor live cursors', () {
-      final promise = RegExp('\\bAI\\b|الذكاء الاصطناعي|their cursor|مؤشره');
+    // Nothing shows where someone's cursor is.
+    test('promise no live cursors', () {
+      final promise = RegExp('their cursor|مؤشره');
       for (final arb in [en, ar]) {
         for (final key in _keys(arb)) {
           expect(arb[key], isNot(matches(promise)), reason: key);

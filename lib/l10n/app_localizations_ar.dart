@@ -418,7 +418,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInDrag => 'اسحب البطاقات ليرى الجميع حركتها';
 
   @override
-  String get signInComments => 'علّق على أي بطاقة وأشر إلى من تريد بـ @';
+  String get signInAi => 'قسّم المهام الكبيرة إلى مهام فرعية بالذكاء الاصطناعي';
 
   @override
   String get signInFailedTitle => 'تعذّر تسجيل الدخول';
@@ -453,10 +453,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingLiveBody => 'اعرف من على اللوحة، وما الذي تغيّر لحظة حدوثه.';
 
   @override
-  String get onboardingStepsTitle => 'قسّم العمل إلى خطوات';
+  String get onboardingAiTitle => 'التقسيم بالذكاء الاصطناعي';
 
   @override
-  String get onboardingStepsBody => 'أعطِ البطاقة قائمة خطوات وأشّر على ما أنجزته منها، فتُظهر البطاقة مدى التقدّم.';
+  String get onboardingAiBody =>
+      'حوّل البطاقة الغامضة إلى قائمة خطوات. يقترح الذكاء الاصطناعي الخطوات، وتؤشّر أنت على ما أنجزته منها.';
 
   @override
   String get skip => 'تخطي';
@@ -1221,7 +1222,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestSubtasks => 'اقتراح مهام فرعية';
 
   @override
-  String get addGeneralSteps => 'إضافة خطوات عامة';
+  String get generalList => 'قائمة عامة تناسب أي مهمة، ولم تُعدّ لهذه المهمة.';
 
   @override
   String historyCreated(String name) {

@@ -17,13 +17,13 @@ import 'firestore_notification_repository.dart';
 import 'firestore_presence_repository.dart';
 import 'firestore_profile_repository.dart';
 import 'firestore_task_repository.dart';
-import 'gemini_subtask_suggester.dart';
 import 'notification_repository.dart';
 import 'preferences_repository.dart';
 import 'presence_repository.dart';
 import 'profile_repository.dart';
 import 'subtask_suggester.dart';
 import 'task_repository.dart';
+import 'worker_subtask_suggester.dart';
 
 // The one place where each repository interface gets its implementation.
 // Everything above the data layer asks for the interface. Tests replace either
@@ -71,7 +71,7 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
 final subtaskSuggesterProvider = Provider<SubtaskSuggester>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  return GeminiSubtaskSuggester(client);
+  return WorkerSubtaskSuggester(client, ref.watch(firebaseAuthProvider));
 });
 
 final preferencesRepositoryProvider = Provider<PreferencesRepository>((ref) => DevicePreferencesRepository());

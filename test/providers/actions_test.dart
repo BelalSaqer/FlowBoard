@@ -9,6 +9,7 @@ import 'package:flowboard/domain/models/presence_entry.dart';
 import 'package:flowboard/domain/models/priority.dart';
 import 'package:flowboard/domain/models/task_card.dart';
 import 'package:flowboard/domain/models/task_doc.dart';
+import 'package:flowboard/domain/rules/general_subtasks.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/providers/board_actions_provider.dart';
@@ -297,19 +298,13 @@ void main() {
       await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
       expect(suggester.calls, ['suggest for x in its language']);
       expect(tasks.calls, ['subtasks [-One, -Two]']);
-      expect(container.read(subtaskSuggestionsProvider('b')).madeForTheTask, isTrue);
     });
 
-    test('are the general ones when the suggester fails or has no key', () async {
+    test('are the general ones when the suggester fails', () async {
       final container = signedInAs(_ada);
       suggester.failure = const NetworkFailure();
       await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
-      suggester.isConfigured = false;
-      await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
-      expect(tasks.calls, hasLength(2));
-      expect(tasks.calls, everyElement(contains(SubtaskSuggestions.general.first)));
-      expect(suggester.calls, hasLength(1));
-      expect(container.read(subtaskSuggestionsProvider('b')).madeForTheTask, isFalse);
+      expect(tasks.calls.single, contains(generalSubtasks(AppLanguage.english).first));
     });
 
     test('are in the language of the title, or of the interface when it has no letters', () async {
@@ -328,13 +323,13 @@ void main() {
         'suggest for Ship in its language',
       ]);
 
-      suggester.isConfigured = false;
+      suggester.failure = const NetworkFailure();
       tasks.calls.clear();
       await suggest('كتابة النص');
       await suggest('Ship');
       expect(tasks.calls, [
-        contains(SubtaskSuggestions.generalArabic.first),
-        contains(SubtaskSuggestions.general.first),
+        contains(generalSubtasks(AppLanguage.arabic).first),
+        contains(generalSubtasks(AppLanguage.english).first),
       ]);
     });
   });

@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/models/board.dart';
 import 'package:flowboard/domain/models/board_column.dart';
 import 'package:flowboard/domain/models/member.dart';
@@ -18,6 +19,8 @@ import 'package:flowboard/providers/task_actions_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_repositories.dart';
+
 /// The whole app below the UI, signed in as [me], on a fake Firestore.
 class AppUnderTest {
   static const boardId = 'board-1';
@@ -32,6 +35,8 @@ class AppUnderTest {
         overrides: [
           firestoreProvider.overrideWithValue(db),
           firebaseAuthProvider.overrideWithValue(MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: me.id))),
+          // Nothing in a test may reach the live Worker.
+          subtaskSuggesterProvider.overrideWithValue(FakeSubtaskSuggester()..failure = const NetworkFailure()),
           currentMemberProvider.overrideWithBuild((_, _) => me),
         ],
       ) {

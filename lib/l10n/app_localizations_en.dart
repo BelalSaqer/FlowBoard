@@ -408,7 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInDrag => 'Drag cards and everyone sees it move';
 
   @override
-  String get signInComments => 'Comment and @mention people on any card';
+  String get signInAi => 'Break big tasks into subtasks with AI';
 
   @override
   String get signInFailedTitle => 'Couldn\'t sign in';
@@ -443,11 +443,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLiveBody => 'See who is on the board, and what changed the moment it happens.';
 
   @override
-  String get onboardingStepsTitle => 'Break it into steps';
+  String get onboardingAiTitle => 'Let AI break it down';
 
   @override
-  String get onboardingStepsBody =>
-      'Give a card a checklist and tick off the steps. The card shows how far along it is.';
+  String get onboardingAiBody => 'Turn a vague card into a checklist. AI suggests the steps, and you tick them off.';
 
   @override
   String get skip => 'Skip';
@@ -1158,7 +1157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestSubtasks => 'Suggest subtasks';
 
   @override
-  String get addGeneralSteps => 'Add general steps';
+  String get generalList => 'A general list that fits any task. It wasn\'t made for this one.';
 
   @override
   String historyCreated(String name) {

@@ -91,7 +91,7 @@ class TaskDetailSheet extends ConsumerStatefulWidget {
 
 class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
   final _commentController = TextEditingController();
-  bool _addingSubtasks = false;
+  bool _suggesting = false;
 
   // Snapshot of `updatedAt` as of opening this sheet. A later `updatedAt`
   // from someone other than the current user is a real concurrent edit,
@@ -156,10 +156,10 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     );
   }
 
-  Future<void> _addSubtasks(TaskCard task) async {
-    setState(() => _addingSubtasks = true);
+  Future<void> _suggestSubtasks(TaskCard task) async {
+    setState(() => _suggesting = true);
     await ref.attempt(() => ref.read(subtaskSuggestionsProvider(widget.boardId)).addTo(task));
-    if (mounted) setState(() => _addingSubtasks = false);
+    if (mounted) setState(() => _suggesting = false);
   }
 
   Future<void> _delete(TaskCard task) async {
@@ -303,9 +303,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 TaskSubtasks(
                   task: task,
                   canEdit: canEdit,
-                  madeForTheTask: ref.watch(subtaskSuggestionsProvider(widget.boardId).select((s) => s.madeForTheTask)),
-                  loading: _addingSubtasks,
-                  onAdd: () => _addSubtasks(task),
+                  loading: _suggesting,
+                  onSuggest: () => _suggestSubtasks(task),
                   onToggle: canEdit ? (id) => ref.attempt(() => _actions.toggleSubtask(task.id, id)) : null,
                 ),
                 const SizedBox(height: 22),

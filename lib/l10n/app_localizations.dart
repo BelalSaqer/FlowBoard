@@ -834,11 +834,11 @@ abstract class AppLocalizations {
   /// **'Drag cards and everyone sees it move'**
   String get signInDrag;
 
-  /// No description provided for @signInComments.
+  /// No description provided for @signInAi.
   ///
   /// In en, this message translates to:
-  /// **'Comment and @mention people on any card'**
-  String get signInComments;
+  /// **'Break big tasks into subtasks with AI'**
+  String get signInAi;
 
   /// No description provided for @signInFailedTitle.
   ///
@@ -894,17 +894,17 @@ abstract class AppLocalizations {
   /// **'See who is on the board, and what changed the moment it happens.'**
   String get onboardingLiveBody;
 
-  /// No description provided for @onboardingStepsTitle.
+  /// No description provided for @onboardingAiTitle.
   ///
   /// In en, this message translates to:
-  /// **'Break it into steps'**
-  String get onboardingStepsTitle;
+  /// **'Let AI break it down'**
+  String get onboardingAiTitle;
 
-  /// No description provided for @onboardingStepsBody.
+  /// No description provided for @onboardingAiBody.
   ///
   /// In en, this message translates to:
-  /// **'Give a card a checklist and tick off the steps. The card shows how far along it is.'**
-  String get onboardingStepsBody;
+  /// **'Turn a vague card into a checklist. AI suggests the steps, and you tick them off.'**
+  String get onboardingAiBody;
 
   /// No description provided for @skip.
   ///
@@ -2040,11 +2040,11 @@ abstract class AppLocalizations {
   /// **'Suggest subtasks'**
   String get suggestSubtasks;
 
-  /// No description provided for @addGeneralSteps.
+  /// No description provided for @generalList.
   ///
   /// In en, this message translates to:
-  /// **'Add general steps'**
-  String get addGeneralSteps;
+  /// **'A general list that fits any task. It wasn\'t made for this one.'**
+  String get generalList;
 
   /// No description provided for @historyCreated.
   ///

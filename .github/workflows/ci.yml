@@ -97,14 +97,6 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Build, and check the result for keys
         run: dart run tool/build_web.dart
-      - name: A Gemini key can't reach a web build
-        # Goes around the build tool on purpose: the code itself must drop the key.
-        run: |
-          flutter build web --release --dart-define=GEMINI_API_KEY=not-a-real-key-7539
-          if grep -rq 'not-a-real-key-7539' build/web; then
-            echo '::error::The Gemini key ended up in the web build'
-            exit 1
-          fi
 
   android:
     name: Android debug build

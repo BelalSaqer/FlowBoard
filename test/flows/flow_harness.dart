@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
 import 'package:flowboard/main.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/fake_repositories.dart';
 
 const phone = Size(390, 844);
 const desktop = Size(1440, 900);
@@ -51,6 +54,7 @@ Future<FakeFirebaseFirestore> pumpApp(
         cameByInviteProvider.overrideWithValue(() => cameByInvite),
         firestoreProvider.overrideWithValue(db),
         googleAccountPickerProvider.overrideWithValue(null),
+        subtaskSuggesterProvider.overrideWithValue(FakeSubtaskSuggester()..failure = const NetworkFailure()),
         firebaseAuthProvider.overrideWithValue(
           auth ??
               MockFirebaseAuth(

@@ -221,7 +221,7 @@
   "signInHeadline": "Boards your team edits together, live.",
   "signInPresence": "See who is on a board while you work",
   "signInDrag": "Drag cards and everyone sees it move",
-  "signInComments": "Comment and @mention people on any card",
+  "signInAi": "Break big tasks into subtasks with AI",
   "signInFailedTitle": "Couldn't sign in",
   "signInFailedBody": "Either the password is wrong, there's no account yet for {email}, or this email is already registered through Google (which doesn't use a password here).",
   "@signInFailedBody": {
@@ -248,8 +248,8 @@
   "onboardingOrganizeBody": "Columns, cards and priorities that read at a glance. Drag work across the board as it moves.",
   "onboardingLiveTitle": "Work together, live",
   "onboardingLiveBody": "See who is on the board, and what changed the moment it happens.",
-  "onboardingStepsTitle": "Break it into steps",
-  "onboardingStepsBody": "Give a card a checklist and tick off the steps. The card shows how far along it is.",
+  "onboardingAiTitle": "Let AI break it down",
+  "onboardingAiBody": "Turn a vague card into a checklist. AI suggests the steps, and you tick them off.",
   "skip": "Skip",
   "next": "Next",
   "getStarted": "Get started",
@@ -825,7 +825,7 @@
   "send": "Send",
   "thinking": "Thinking…",
   "suggestSubtasks": "Suggest subtasks",
-  "addGeneralSteps": "Add general steps",
+  "generalList": "A general list that fits any task. It wasn't made for this one.",
   "@_13": {
     "description": "History: stored in English, shown through these"
   },

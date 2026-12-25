@@ -62,7 +62,7 @@ foreach ($tag in $tags) {
     Invoke-Step "Push $tag" { git push origin "refs/tags/$tag" }
 }
 
-# Build the web app. This refuses a build with a Gemini key in it.
+# Build the web app. This refuses a build for the emulators.
 Invoke-Step 'Build the web app' { dart run tool/build_web.dart }
 
 # Deploy the sites, and the rules before or after them. 'hosting' covers both
