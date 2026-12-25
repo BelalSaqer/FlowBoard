@@ -87,8 +87,10 @@ screen, widget or provider imports Firebase or http. The exact rules are in
    sure the profile document exists, and for a guest the
    [copy of the demo boards](adr/0003-demo-copies.md). Then it opens the boards
    list.
-4. A pending invite link is handled after sign-in: the person joins through
-   the self-join rule and the board opens.
+4. An invite link waits in `platform/deep_link.dart` until someone is signed
+   in. They join through the self-join rule and the board opens. On Android
+   the links open the app itself: the manifest asks for them, and
+   `web/.well-known/assetlinks.json` names the keys the app is signed with.
 
 Google sign-in opens Firebase's popup on the web. On Android it opens the
 system's own account window (`data/google_on_android.dart`) and hands the token

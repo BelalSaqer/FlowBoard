@@ -30,6 +30,7 @@ void main() async {
   final asked = captureVisitLanguage();
   WidgetsFlutterBinding.ensureInitialized();
   configureUrlStrategy();
+  listenForDeepLinks();
   // Every font is in assets/fonts.
   GoogleFonts.config.allowRuntimeFetching = false;
   await Firebase.initializeApp(options: useEmulators ? emulatorOptions : DefaultFirebaseOptions.currentPlatform);
@@ -43,7 +44,7 @@ void main() async {
       retry: neverRetry,
       overrides: [
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisitLanguage)),
-        cameByInviteProvider.overrideWithValue(hasInitialJoinBoardId),
+        cameByInviteProvider.overrideWithValue(() => cameByInvite),
       ],
       child: const FlowBoardApp(),
     ),
@@ -68,6 +69,11 @@ Future<AppLanguage> languageToStartIn(
     device: WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag(),
   );
 }
+
+Route<void> _home() => MaterialPageRoute(
+  settings: const RouteSettings(name: Navigator.defaultRouteName),
+  builder: (_) => const RootGate(),
+);
 
 class FlowBoardApp extends ConsumerWidget {
   const FlowBoardApp({super.key});
@@ -101,7 +107,10 @@ class FlowBoardApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      home: const RootGate(),
+      // The app has one page here. An invite link, which can be what Android
+      // starts it with, is handled in deep_link.dart.
+      onGenerateInitialRoutes: (_) => [_home()],
+      onGenerateRoute: (settings) => settings.name == Navigator.defaultRouteName ? _home() : null,
     );
   }
 }

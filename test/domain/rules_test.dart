@@ -227,6 +227,15 @@ void main() {
     expect(sharedBoards([_board('a'), _board('b', owner: 'bob')], myId: 'alice').map((b) => b.id), ['b']);
   });
 
+  test('only an invite link opens a board', () {
+    String? board(String link) => boardIdFromLink(Uri.parse(link));
+    expect(board('https://flowboard-app.web.app/join/abc?lang=ar'), 'abc');
+    expect(board('/join/abc/'), 'abc');
+    for (final other in ['/', '/join', '/join/', '/join/abc/tasks', '/privacy/ar', '/join/a%2Fb']) {
+      expect(board(other), isNull, reason: other);
+    }
+  });
+
   test('invite links', () {
     expect(boardIdFromInvite(inviteLink('abc')), 'abc');
     expect(inviteLink('abc'), 'flowboard-app.web.app/join/abc');

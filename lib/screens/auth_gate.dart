@@ -40,11 +40,28 @@ class AuthGate extends ConsumerWidget {
   }
 }
 
-class _ProfileGate extends ConsumerWidget {
+class _ProfileGate extends ConsumerStatefulWidget {
   const _ProfileGate();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ProfileGate> createState() => _ProfileGateState();
+}
+
+class _ProfileGateState extends ConsumerState<_ProfileGate> {
+  @override
+  void initState() {
+    super.initState();
+    waitingInvite.addListener(_openInvite);
+  }
+
+  @override
+  void dispose() {
+    waitingInvite.removeListener(_openInvite);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final member = ref.watch(currentMemberProvider);
 
     return member.when(
@@ -53,9 +70,8 @@ class _ProfileGate extends ConsumerWidget {
       skipLoadingOnReload: member.value != null,
       data: (me) {
         // Null while they are signing out. The boards screen stays until then.
-        final joinBoardId = me == null ? null : takeInitialJoinBoardId();
-        if (joinBoardId != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _handleJoinLink(ref, joinBoardId));
+        if (me != null && waitingInvite.value != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _openInvite());
         }
         return const BoardsListScreen();
       },
@@ -64,9 +80,15 @@ class _ProfileGate extends ConsumerWidget {
     );
   }
 
-  // Uses the app's navigator and messenger, not a BuildContext: by the time
-  // Firestore answers, the widget that asked may be gone.
-  Future<void> _handleJoinLink(WidgetRef ref, String boardId) async {
+  /// Joins the board of an invite link and opens it. A link that comes before
+  /// anyone is signed in waits until then.
+  ///
+  /// Uses the app's navigator and messenger, not a BuildContext: by the time
+  /// Firestore answers, this widget may be gone.
+  Future<void> _openInvite() async {
+    if (!mounted || ref.read(currentMemberProvider).value == null) return;
+    final boardId = takeWaitingInvite();
+    if (boardId == null) return;
     try {
       final board = await ref.read(boardMembersProvider).joinByLink(boardId);
       navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => BoardDetailScreen(board: board)));

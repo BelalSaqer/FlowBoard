@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.flowboard.flowboard",
+      "sha256_cert_fingerprints": [
+        "CB:D7:BB:09:D1:DF:80:00:E1:D9:CF:05:7E:65:E9:1D:C0:B4:C1:D1:13:41:69:86:6D:03:A7:A8:83:01:5A:69",
+        "18:5D:36:EE:A1:6C:5C:2F:5A:01:CC:DC:AD:F4:D5:9E:18:C6:70:A8:64:F3:05:AC:92:C2:A0:CD:B3:CF:01:A5"
+      ]
+    }
+  }
+]

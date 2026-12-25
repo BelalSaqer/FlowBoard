@@ -9,6 +9,12 @@ const _path = '/join/';
 
 String inviteLink(String boardId) => '$inviteHost$_path$boardId';
 
+/// The board id if [link] is an invite link, otherwise null.
+String? boardIdFromLink(Uri link) => switch ([...link.pathSegments.where((s) => s.isNotEmpty)]) {
+  ['join', final id] when !id.contains('/') => id,
+  _ => null,
+};
+
 /// The board id in [input]: a whole invite link (with or without `https://`)
 /// or just the id. Null when there is nothing to use.
 String? boardIdFromInvite(String input) {

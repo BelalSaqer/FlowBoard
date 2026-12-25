@@ -28,7 +28,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(profiles),
         demoCopyRepositoryProvider.overrideWithValue(demo),
-        cameByInviteProvider.overrideWithValue(cameByInvite),
+        cameByInviteProvider.overrideWithValue(() => cameByInvite),
         languageStartProvider.overrideWithValue((language: language, endVisit: () {})),
       ],
     );

@@ -18,8 +18,12 @@ import '../domain/stored_colors.dart';
 import 'failure_provider.dart';
 import 'language_provider.dart';
 
-/// Whether this visit began at an invite link. `main` sets it.
-final cameByInviteProvider = Provider<bool>((ref) => false);
+/// Whether an invite link has opened the app. `main` sets it. A function,
+/// because on Android a link can also come while the app is open.
+final cameByInviteProvider = Provider<bool Function()>(
+  (ref) =>
+      () => false,
+);
 
 /// The signed-in account, or null. `AuthGate` uses it to choose between the
 /// sign-in screen and the app.
@@ -52,7 +56,7 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
     if (member == null) {
       member = switch (user.isAnonymous) {
         false => _accountHolder(user),
-        true when invited => _person(user, invitedGuestName(language)),
+        true when invited() => _person(user, invitedGuestName(language)),
         true => _persona(user),
       };
       await profiles.createProfile(member);

@@ -48,7 +48,7 @@ Future<FakeFirebaseFirestore> pumpApp(
       retry: neverRetry,
       overrides: [
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
-        cameByInviteProvider.overrideWithValue(cameByInvite),
+        cameByInviteProvider.overrideWithValue(() => cameByInvite),
         firestoreProvider.overrideWithValue(db),
         googleAccountPickerProvider.overrideWithValue(null),
         firebaseAuthProvider.overrideWithValue(
