@@ -49,4 +49,8 @@ abstract interface class ProfileRepository {
 
   /// Gives up [uid]'s username and returns it, or null if they had none.
   Future<String?> releaseUsername(String uid);
+
+  /// Deletes the profile, frees the username, and takes [email] out of the
+  /// lookup. All of it, or nothing.
+  Future<void> deleteProfile(String uid, {required String? email});
 }

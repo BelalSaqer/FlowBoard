@@ -76,6 +76,12 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
   @override
   Future<void> refresh() => record('refresh');
   @override
+  Future<void> confirmPassword(String password) => record('confirm $password');
+  @override
+  Future<void> confirmGoogle() => record('confirm google');
+  @override
+  Future<void> deleteAccount() => record('delete account');
+  @override
   Future<void> signOut() => record('sign out');
 }
 
@@ -85,6 +91,11 @@ class FakeBoardRepository extends FakeRepository implements BoardRepository {
 
   @override
   Stream<List<Board>> watchMemberBoards(String uid) => mine.stream;
+  @override
+  Future<List<Board>> fetchAllBoards(String uid) => record('fetch all', all);
+  List<Board> all = [];
+  @override
+  Future<void> deleteBoard(String boardId) => record('delete $boardId');
   @override
   Future<Board?> fetchBoard(String boardId) => record('fetch $boardId', board);
   @override
@@ -164,6 +175,8 @@ class FakeNotificationRepository extends FakeRepository implements NotificationR
 
   @override
   Future<void> markRead(String uid, Iterable<String> notificationIds) => record('read ${notificationIds.toList()}');
+  @override
+  Future<void> deleteAll(String uid) => record('delete all of $uid');
 }
 
 class FakePresenceRepository extends FakeRepository implements PresenceRepository {
@@ -227,6 +240,8 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
   Future<void> claimFirstUsername(String uid, String username) => record('first claim $username for $uid');
   @override
   Future<String?> releaseUsername(String uid) => record('release for $uid', reserved);
+  @override
+  Future<void> deleteProfile(String uid, {required String? email}) => record('delete $uid with $email');
 }
 
 class FakeSubtaskSuggester extends FakeRepository implements SubtaskSuggester {

@@ -49,5 +49,13 @@ abstract interface class AuthRepository {
   /// such as a verified address. [watchUser] sends it.
   Future<void> refresh();
 
+  /// Signs in again as the same person, which Firebase wants to have seen just
+  /// before [deleteAccount].
+  Future<void> confirmPassword(String password);
+  Future<void> confirmGoogle();
+
+  /// Deletes the account itself and ends the session.
+  Future<void> deleteAccount();
+
   Future<void> signOut();
 }

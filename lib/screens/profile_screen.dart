@@ -14,6 +14,7 @@ import '../providers/session_provider.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/account/delete_account_dialog.dart';
 import '../widgets/account/sign_out.dart';
 import '../widgets/ask_for_text_dialog.dart';
 import '../widgets/content_text.dart';
@@ -23,6 +24,7 @@ import '../widgets/profile/profile_sections.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/page_header.dart';
 import '../widgets/shell/shell_tabs.dart';
+import '../widgets/underlined_link.dart';
 import '../widgets/verify_email_notice.dart';
 
 const _maxBioLength = 160;
@@ -247,6 +249,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               child: const Icon(Icons.logout, size: 20),
                             ),
                             label: Text(context.l10n.signOut),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: UnderlinedLink(
+                            label: context.l10n.deleteAccount,
+                            onTap: () => showDeleteAccount(context),
                           ),
                         ),
                       ],

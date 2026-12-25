@@ -135,6 +135,7 @@
   "messageEmailTakenTryGoogle": "This email is already registered, most likely with Google. Try Google above instead.",
   "messageExistingAccountRefused": "That is not the password of the account with this email. It may use Google: try the button above.",
   "messageGoogleAccountInUse": "That Google account is already linked to a different FlowBoard account.",
+  "messageOtherAccount": "That is a different Google account. Choose the one you use here.",
   "messageWeakPassword": "Choose a password with at least 6 characters.",
   "messageTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
   "messageSignInCancelled": "Sign-in was cancelled.",
@@ -164,6 +165,8 @@
       }
     }
   },
+  "messageEnterPassword": "Enter your password.",
+  "messageAccountNotDeleted": "Not everything could be deleted yet. Check your connection and try again to finish.",
   "messageLostBoards": "Lost the live connection to your boards.",
   "messageDemoBoardsFailed": "Your demo boards could not be set up. Open the app again to retry.",
   "messageLostTasks": "Lost the live connection to this board's tasks.",
@@ -1196,5 +1199,29 @@
   "themeSystem": "System",
   "themeMatchSystem": "Match system",
   "language": "Language",
-  "signOut": "Sign out"
+  "signOut": "Sign out",
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteOwnBoards": "{count, plural, one{Your board is deleted with all its cards, for everyone on it.} other{Your {count} boards are deleted with all their cards, for everyone on them.}}",
+  "@deleteOwnBoards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteOtherBoards": "{count, plural, one{You leave 1 board of someone else. Your cards and comments stay there, with your name.} other{You leave {count} boards of other people. Your cards and comments stay there, with your name.}}",
+  "@deleteOtherBoards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteProfileData": "Your profile, photo, username and notifications are deleted.",
+  "deleteForGood": "Nobody can bring this back.",
+  "confirmWithPassword": "To confirm, enter your password",
+  "confirmWithGoogle": "Confirm with Google and delete",
+  "deletingAccount": "Deleting… Please keep this window open.",
+  "accountDeleted": "Your account is deleted."
 }

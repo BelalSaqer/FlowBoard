@@ -262,6 +262,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageGoogleAccountInUse => 'That Google account is already linked to a different FlowBoard account.';
 
   @override
+  String get messageOtherAccount => 'That is a different Google account. Choose the one you use here.';
+
+  @override
   String get messageWeakPassword => 'Choose a password with at least 6 characters.';
 
   @override
@@ -309,6 +312,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String messageAttachmentLimit(int count) {
     return 'Up to $count attachments per task.';
   }
+
+  @override
+  String get messageEnterPassword => 'Enter your password.';
+
+  @override
+  String get messageAccountNotDeleted =>
+      'Not everything could be deleted yet. Check your connection and try again to finish.';
 
   @override
   String get messageLostBoards => 'Lost the live connection to your boards.';
@@ -1472,4 +1482,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOut => 'Sign out';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String deleteOwnBoards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your $count boards are deleted with all their cards, for everyone on them.',
+      one: 'Your board is deleted with all its cards, for everyone on it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteOtherBoards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You leave $count boards of other people. Your cards and comments stay there, with your name.',
+      one: 'You leave 1 board of someone else. Your cards and comments stay there, with your name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteProfileData => 'Your profile, photo, username and notifications are deleted.';
+
+  @override
+  String get deleteForGood => 'Nobody can bring this back.';
+
+  @override
+  String get confirmWithPassword => 'To confirm, enter your password';
+
+  @override
+  String get confirmWithGoogle => 'Confirm with Google and delete';
+
+  @override
+  String get deletingAccount => 'Deleting… Please keep this window open.';
+
+  @override
+  String get accountDeleted => 'Your account is deleted.';
 }

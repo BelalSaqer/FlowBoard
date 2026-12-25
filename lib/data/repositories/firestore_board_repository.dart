@@ -36,6 +36,12 @@ class FirestoreBoardRepository implements BoardRepository {
   });
 
   @override
+  Future<List<Board>> fetchAllBoards(String uid) => guard(() async {
+    final mine = _boards.where('memberIds', arrayContains: uid);
+    return readEach(await mine.get(const GetOptions(source: Source.server)), boardFromDoc);
+  });
+
+  @override
   Future<Board?> fetchBoard(String boardId) => guard(() async {
     final snap = await _boards.doc(boardId).get();
     return snap.exists ? boardFromDoc(snap) : null;

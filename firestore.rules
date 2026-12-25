@@ -123,8 +123,12 @@ service cloud.firestore {
       function changes(fields) {
         return request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
       }
+      // Boards from before `ownerId` belong to their first member.
+      function ownerOf(board) {
+        return board.get('ownerId', board.memberIds[0]);
+      }
       function isOwner() {
-        return isSignedIn() && resource.data.ownerId == request.auth.uid;
+        return isSignedIn() && ownerOf(resource.data) == request.auth.uid;
       }
       function isLinkJoinEnabled() {
         return resource.data.linkJoinEnabled == true;
@@ -162,14 +166,13 @@ service cloud.firestore {
       }
 
       // Whoever leaves takes out exactly themselves, viewers too. The owner
-      // can't: a board always has one. Boards from before `ownerId` belong to
-      // their first member.
+      // can't: a board always has one.
       function isLeaving() {
         let me = request.auth.uid;
         let old = resource.data;
         let new = request.resource.data;
         let gone = old.members.removeAll(new.members);
-        return me != old.get('ownerId', old.memberIds[0])
+        return me != ownerOf(old)
           && new.diff(old).affectedKeys().hasOnly(['members', 'memberIds', 'roles', 'updatedAt'])
           && new.memberIds == old.memberIds.removeAll([me])
           && gone.size() == 1

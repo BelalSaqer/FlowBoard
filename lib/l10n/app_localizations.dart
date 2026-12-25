@@ -564,6 +564,12 @@ abstract class AppLocalizations {
   /// **'That Google account is already linked to a different FlowBoard account.'**
   String get messageGoogleAccountInUse;
 
+  /// No description provided for @messageOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'That is a different Google account. Choose the one you use here.'**
+  String get messageOtherAccount;
+
   /// No description provided for @messageWeakPassword.
   ///
   /// In en, this message translates to:
@@ -653,6 +659,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to {count} attachments per task.'**
   String messageAttachmentLimit(int count);
+
+  /// No description provided for @messageEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get messageEnterPassword;
+
+  /// No description provided for @messageAccountNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be deleted yet. Check your connection and try again to finish.'**
+  String get messageAccountNotDeleted;
 
   /// No description provided for @messageLostBoards.
   ///
@@ -2531,6 +2549,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get signOut;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteOwnBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Your board is deleted with all its cards, for everyone on it.} other{Your {count} boards are deleted with all their cards, for everyone on them.}}'**
+  String deleteOwnBoards(int count);
+
+  /// No description provided for @deleteOtherBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{You leave 1 board of someone else. Your cards and comments stay there, with your name.} other{You leave {count} boards of other people. Your cards and comments stay there, with your name.}}'**
+  String deleteOtherBoards(int count);
+
+  /// No description provided for @deleteProfileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, photo, username and notifications are deleted.'**
+  String get deleteProfileData;
+
+  /// No description provided for @deleteForGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can bring this back.'**
+  String get deleteForGood;
+
+  /// No description provided for @confirmWithPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, enter your password'**
+  String get confirmWithPassword;
+
+  /// No description provided for @confirmWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with Google and delete'**
+  String get confirmWithGoogle;
+
+  /// No description provided for @deletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting… Please keep this window open.'**
+  String get deletingAccount;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted.'**
+  String get accountDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

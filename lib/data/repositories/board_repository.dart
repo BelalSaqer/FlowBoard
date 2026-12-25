@@ -14,6 +14,9 @@ abstract interface class BoardRepository {
   /// The archived boards [uid] belongs to.
   Future<List<Board>> fetchArchivedBoards(String uid);
 
+  /// Every board [uid] belongs to, archived or not, straight from the server.
+  Future<List<Board>> fetchAllBoards(String uid);
+
   /// One board, or null if it doesn't exist. Someone who isn't a member can
   /// read it only while its invite link is on.
   Future<Board?> fetchBoard(String boardId);

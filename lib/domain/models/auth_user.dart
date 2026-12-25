@@ -11,12 +11,18 @@ class AuthUser {
   /// True for guests.
   final bool isAnonymous;
 
+  /// How they can sign in, and so confirm that it is them.
+  final bool hasPassword;
+  final bool hasGoogle;
+
   const AuthUser({
     required this.uid,
     this.email,
     this.emailVerified = false,
     this.displayName,
     this.isAnonymous = false,
+    this.hasPassword = false,
+    this.hasGoogle = false,
   });
 
   /// The same account without what may change while someone is at work: a new
@@ -30,8 +36,10 @@ class AuthUser {
       other.email == email &&
       other.emailVerified == emailVerified &&
       other.displayName == displayName &&
-      other.isAnonymous == isAnonymous;
+      other.isAnonymous == isAnonymous &&
+      other.hasPassword == hasPassword &&
+      other.hasGoogle == hasGoogle;
 
   @override
-  int get hashCode => Object.hash(uid, email, emailVerified, displayName, isAnonymous);
+  int get hashCode => Object.hash(uid, email, emailVerified, displayName, isAnonymous, hasPassword, hasGoogle);
 }

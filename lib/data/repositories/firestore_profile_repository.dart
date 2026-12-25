@@ -152,6 +152,15 @@ class FirestoreProfileRepository implements ProfileRepository {
     return reserved.first.id;
   });
 
+  @override
+  Future<void> deleteProfile(String uid, {required String? email}) => guard(() async {
+    final entry = email == null ? null : _email(email);
+    final batch = _db.batch()..delete(_user(uid));
+    (await _reservedFor(uid)).forEach(batch.delete);
+    if (entry != null && (await entry.get()).data()?['uid'] == uid) batch.delete(entry);
+    await batch.commit();
+  });
+
   /// Puts a username that is reserved for [uid] back on a profile without one.
   /// Older versions reserved it first and wrote the profile last, so it could
   /// be missing here and still be taken.

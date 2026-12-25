@@ -261,6 +261,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageGoogleAccountInUse => 'حساب Google هذا مرتبط بالفعل بحساب آخر على فلوبورد.';
 
   @override
+  String get messageOtherAccount => 'هذا حساب Google مختلف. اختر الحساب الذي تستخدمه هنا.';
+
+  @override
   String get messageWeakPassword => 'اختر كلمة مرور من 6 أحرف على الأقل.';
 
   @override
@@ -309,6 +312,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String messageAttachmentLimit(int count) {
     return 'الحد الأقصى للمرفقات في كل مهمة: $count.';
   }
+
+  @override
+  String get messageEnterPassword => 'أدخل كلمة المرور.';
+
+  @override
+  String get messageAccountNotDeleted => 'تعذّر حذف كل شيء حتى الآن. تحقق من اتصالك ثم حاول مرة أخرى لإكمال الحذف.';
 
   @override
   String get messageLostBoards => 'انقطع الاتصال المباشر بلوحاتك.';
@@ -1620,4 +1629,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String deleteOwnBoards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تُحذف لوحاتك الـ$count بكل بطاقاتها لدى جميع الأعضاء.',
+      many: 'تُحذف لوحاتك الـ$count بكل بطاقاتها لدى جميع الأعضاء.',
+      few: 'تُحذف لوحاتك الـ$count بكل بطاقاتها لدى جميع الأعضاء.',
+      two: 'تُحذف لوحتاك بكل بطاقاتهما لدى جميع الأعضاء.',
+      one: 'تُحذف لوحتك بكل بطاقاتها لدى جميع أعضائها.',
+      zero: 'لا تُحذف أي لوحة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteOtherBoards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغادر $count لوحة لآخرين. تبقى بطاقاتك وتعليقاتك فيها وعليها اسمك.',
+      many: 'تغادر $count لوحة لآخرين. تبقى بطاقاتك وتعليقاتك فيها وعليها اسمك.',
+      few: 'تغادر $count لوحات لآخرين. تبقى بطاقاتك وتعليقاتك فيها وعليها اسمك.',
+      two: 'تغادر لوحتين لآخرين. تبقى بطاقاتك وتعليقاتك فيهما وعليها اسمك.',
+      one: 'تغادر لوحة واحدة لشخص آخر. تبقى بطاقاتك وتعليقاتك فيها وعليها اسمك.',
+      zero: 'لا تغادر أي لوحة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteProfileData => 'يُحذف ملفك الشخصي وصورتك واسم المستخدم وإشعاراتك.';
+
+  @override
+  String get deleteForGood => 'لا يمكن لأحد استعادة ذلك.';
+
+  @override
+  String get confirmWithPassword => 'للتأكيد، أدخل كلمة المرور';
+
+  @override
+  String get confirmWithGoogle => 'التأكيد عبر Google والحذف';
+
+  @override
+  String get deletingAccount => 'جارٍ الحذف… أبقِ هذه النافذة مفتوحة.';
+
+  @override
+  String get accountDeleted => 'حُذف حسابك.';
 }

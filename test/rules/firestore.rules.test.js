@@ -269,6 +269,18 @@ describe('people', () => {
     await assertFails(getDocs(query(collection(account('editor'), 'usernames'), where('uid', '==', 'owner'))));
   });
 
+  test('deleting an account takes the profile, the username and the address in one write', async () => {
+    const mine = env.authenticatedContext('owner', { email: 'owner@example.com', email_verified: true }).firestore();
+    await setDoc(doc(mine, 'emails/owner@example.com'), { uid: 'owner' });
+    const all = (db) => {
+      const batch = writeBatch(db);
+      for (const path of ['users/owner', 'usernames/taken', 'emails/owner@example.com']) batch.delete(doc(db, path));
+      return batch.commit();
+    };
+    await assertFails(all(account('stranger')));
+    await assertSucceeds(all(mine));
+  });
+
   test('a username, the profile and the old name change in one write', async () => {
     const db = account('owner');
     const change = (name) => {
@@ -410,6 +422,14 @@ describe('taking over a board', () => {
   });
 });
 
+// Only the oldest boards. The app shows their first member as the owner.
+test('a board without an owner belongs to its first member', async () => {
+  const { ownerId: _, ...old } = board();
+  await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'boards/launch'), old));
+  await assertFails(deleteDoc(doc(account('editor'), 'boards/launch')));
+  await assertSucceeds(deleteDoc(doc(account('owner'), 'boards/launch')));
+});
+
 describe('leaving a board', () => {
   const launch = (uid) => doc(account(uid), 'boards/launch');
   // What the app writes, with [uid] taken out.
@@ -454,11 +474,6 @@ describe('leaving a board', () => {
 
   test('is not for the owner, nor for a stranger', async () => {
     await assertFails(updateDoc(launch('stranger'), without('viewer')));
-    // The owner may change the members, so this is only about the new rule: a
-    // board from before `ownerId`, whose first member owns it.
-    const { ownerId: _, ...old } = board();
-    await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'boards/launch'), old));
-    await assertFails(updateDoc(launch('owner'), without('owner')));
   });
 
   test('the owner takes someone out, and an editor does not', async () => {

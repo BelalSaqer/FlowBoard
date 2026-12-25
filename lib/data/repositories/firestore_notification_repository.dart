@@ -63,4 +63,18 @@ class FirestoreNotificationRepository implements NotificationRepository {
     }
     await batch.commit();
   });
+
+  // In parts, because an inbox is never emptied otherwise and can be long.
+  @override
+  Future<void> deleteAll(String uid) => guard(() async {
+    while (true) {
+      final some = await _inbox(uid).limit(400).get(const GetOptions(source: Source.server));
+      if (some.docs.isEmpty) return;
+      final batch = _db.batch();
+      for (final doc in some.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+  });
 }

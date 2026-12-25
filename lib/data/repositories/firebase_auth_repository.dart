@@ -31,6 +31,8 @@ class FirebaseAuthRepository implements AuthRepository {
           emailVerified: user.emailVerified,
           displayName: _name(user),
           isAnonymous: user.isAnonymous,
+          hasPassword: user.providerData.any((p) => p.providerId == EmailAuthProvider.PROVIDER_ID),
+          hasGoogle: user.providerData.any((p) => p.providerId == GoogleAuthProvider.PROVIDER_ID),
         );
 
   /// A guest who linked Google has their name only there.
@@ -153,6 +155,29 @@ class FirebaseAuthRepository implements AuthRepository {
   });
 
   @override
+  Future<void> confirmPassword(String password) => _guard(() async {
+    final user = _auth.currentUser!;
+    await user.reauthenticateWithCredential(EmailAuthProvider.credential(email: user.email!, password: password));
+  });
+
+  @override
+  Future<void> confirmGoogle() => _guard(() => _auth.currentUser!.reauthenticateWithPopup(GoogleAuthProvider()));
+
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      // A guest can't sign in again. Nobody can come back to the empty account
+      // either, once the session is over.
+      if (!user.isAnonymous || e.code != 'requires-recent-login') rethrow;
+      await _auth.signOut();
+    }
+  });
+
+  @override
   Future<void> signOut() => _guard(_auth.signOut);
 
   Future<void> _guard(Future<void> Function() action) async {
@@ -182,6 +207,7 @@ AppFailure authFailure(FirebaseAuthException e) {
     'user-not-found' => failure(MessageCode.noAccountForEmail, AuthProblem.badCredentials),
     'wrong-password' || 'invalid-credential' => failure(MessageCode.badCredentials, AuthProblem.badCredentials),
     'email-already-in-use' => failure(MessageCode.emailInUse, AuthProblem.emailInUse),
+    'user-mismatch' => failure(MessageCode.otherAccount),
     'credential-already-in-use' => failure(MessageCode.googleAccountInUse, AuthProblem.accountInUse),
     'weak-password' => failure(MessageCode.weakPassword),
     'network-request-failed' => NetworkFailure(e),

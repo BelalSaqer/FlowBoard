@@ -23,4 +23,7 @@ abstract interface class NotificationRepository {
   });
 
   Future<void> markRead(String uid, Iterable<String> notificationIds);
+
+  /// Empties [uid]'s inbox.
+  Future<void> deleteAll(String uid);
 }

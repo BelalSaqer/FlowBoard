@@ -41,6 +41,7 @@ enum MessageCode {
     'That is not the password of the account with this email. It may use Google: try the button above.',
   ),
   googleAccountInUse('That Google account is already linked to a different FlowBoard account.'),
+  otherAccount('That is a different Google account. Choose the one you use here.'),
   weakPassword('Choose a password with at least 6 characters.'),
   tooManyAttempts('Too many attempts. Please wait a moment and try again.'),
   signInCancelled('Sign-in was cancelled.'),
@@ -60,6 +61,10 @@ enum MessageCode {
   photoTooLarge('That photo is too large even after compression — try a different one.'),
   imageTooLarge('That image is too large even after compression — try a different one.'),
   attachmentLimit('Up to {count} attachments per task.'),
+
+  // Deleting an account
+  enterPassword('Enter your password.'),
+  accountNotDeleted('Not everything could be deleted yet. Check your connection and try again to finish.'),
 
   // Boards and members
   lostBoards('Lost the live connection to your boards.'),
