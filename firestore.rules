@@ -165,8 +165,9 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'roles', 'updatedAt']);
       }
 
-      // Whoever leaves takes out exactly themselves, viewers too. The owner
-      // can't: a board always has one.
+      // Whoever leaves takes out exactly themselves, viewers too. This isn't
+      // for the owner, who may change all of the board anyway. The app doesn't
+      // offer them to leave, so that a board keeps its owner.
       function isLeaving() {
         let me = request.auth.uid;
         let old = resource.data;

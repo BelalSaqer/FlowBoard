@@ -13,6 +13,8 @@ Deploy the [Worker](worker/README.md) first, then the rules and the app
   next column. Holding the card there turns the page.
 - "Move to" on every card, for people who can't drag.
 - Every move can be undone.
+- Closing a form by tapping outside, with Back or Esc asks before it discards
+  what was typed.
 - Members can leave a board, and the owner can remove them.
 - An account can be deleted in the profile, with its boards.
 - A [privacy page](https://flowboard-app.web.app/privacy/) in both languages.
@@ -32,12 +34,14 @@ Deploy the [Worker](worker/README.md) first, then the rules and the app
   fields were cut off or out of reach.
 - A guest can sign out without a connection.
 - "Undo" could hardly be read in dark mode.
+- Copying the invite link says so on the button. The message was hidden behind
+  the sheet.
 - A board created without an owner, by the first versions, can be deleted.
 
 ### Security
 - Someone leaving a board can take out only themselves.
-- The Worker checks who asks and holds no key. The option to build a Gemini key
-  into the app is gone.
+- The Worker checks who asks, holds no key and keeps no IP addresses in its log.
+  The option to build a Gemini key into the app is gone.
 - Android release builds are signed with a key of their own, kept outside the
   repository. An app signed with the old one has to be uninstalled first.
 

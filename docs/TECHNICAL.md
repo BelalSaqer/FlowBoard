@@ -223,8 +223,9 @@ action writes, field by field.
   who is on it and their roles, whether it is a demo copy, or delete it.
 - **Joining by link** adds one person, yourself, as an editor, and leaves
   everyone else as they were.
-- **Leaving** takes out one person, yourself, viewers too. The owner can't leave,
-  because a board always has one, but can remove others and delete the board.
+- **Leaving** takes out one person, yourself, viewers too. The app doesn't offer
+  it to the owner, who can remove others and delete the board. The rules don't
+  stop an owner who writes to the database directly.
 - **Tasks:** members read; owners and editors write. Every create and update
   must carry the caller's own uid in `updatedBy`.
 - **Presence:** members read it and write their own entry, which they can also

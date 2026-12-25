@@ -167,7 +167,7 @@ general list.
 
 ## Tests and CI
 
-523 Flutter tests cover 93% of the lines in `lib/`. 49 more check the security
+535 Flutter tests cover 93% of the lines in `lib/`. 49 more check the security
 rules and 11 the weekly clean-up of demo boards, both on the Firebase emulators,
 and 11 the Worker. None of them need a network. The only code no test loads is
 the browser side of files and web addresses.
@@ -219,7 +219,9 @@ docs/          technical notes, decision records, screenshots
   here: inviting by email depends on that. The rules' other
   [limits](docs/TECHNICAL.md#limits).
 - **Working offline.** Changes are kept and sent later, in a browser only while
-  the tab stays open. Inviting, joining and leaving need a connection.
+  the tab stays open. If two people change the same thing, the one that arrives
+  last stays, even if it was written first. Inviting, joining and leaving need a
+  connection.
 - **The Android app** isn't in a store.
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
