@@ -36,27 +36,39 @@ class TaskSubtasks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(Icons.auto_awesome, size: 19, color: c.ink),
-            const SizedBox(width: 8),
-            Text(context.l10n.subtasks, style: sheetSectionStyle(c)),
-            if (hasAny) ...[
-              const SizedBox(width: 8),
-              Text(context.l10n.progressOf(done, task.subtasks.length), style: AppTextStyles.body(color: c.muted)),
-            ],
-            const Spacer(),
-            if (canEdit && !hasAny)
-              TextButton(
-                onPressed: loading ? null : onSuggest,
-                style: TextButton.styleFrom(
-                  foregroundColor: c.ink,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  textStyle: AppTextStyles.bodyStrong(),
-                ),
-                child: Text(loading ? context.l10n.thinking : context.l10n.suggestSubtasks),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.auto_awesome, size: 19, color: c.ink),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(context.l10n.subtasks, style: sheetSectionStyle(c))),
+                  if (hasAny) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      context.l10n.progressOf(done, task.subtasks.length),
+                      style: AppTextStyles.body(color: c.muted),
+                    ),
+                  ],
+                ],
               ),
-          ],
+              if (canEdit && !hasAny)
+                TextButton(
+                  onPressed: loading ? null : onSuggest,
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.ink,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    textStyle: AppTextStyles.bodyStrong(),
+                  ),
+                  child: Text(loading ? context.l10n.thinking : context.l10n.suggestSubtasks),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: 6),
         if (isGeneralList(task.subtasks))

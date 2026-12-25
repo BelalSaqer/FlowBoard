@@ -22,17 +22,7 @@ class BoardsEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: [
-          SizedBox(
-            width: 240,
-            height: 96,
-            child: Row(
-              children: [
-                _LaneGhost(label: context.l10n.columnTodo, cards: 2),
-                _LaneGhost(label: context.l10n.columnInProgress, cards: 1),
-                _LaneGhost(label: context.l10n.columnDone, cards: 0),
-              ],
-            ),
-          ),
+          const _EmptyLanes(size: Size(240, 96)),
           const SizedBox(height: 28),
           Text(context.l10n.createFirstBoard, style: AppTextStyles.heading(color: c.ink)),
           const SizedBox(height: 8),
@@ -79,17 +69,7 @@ class BoardTasksEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 280,
-              height: 104,
-              child: Row(
-                children: [
-                  _LaneGhost(label: context.l10n.columnTodo, cards: 2),
-                  _LaneGhost(label: context.l10n.columnInProgress, cards: 1),
-                  _LaneGhost(label: context.l10n.columnDone, cards: 0),
-                ],
-              ),
-            ),
+            const _EmptyLanes(size: Size(280, 104)),
             const SizedBox(height: 24),
             Text(context.l10n.noTasksYet, style: AppTextStyles.heading(color: c.ink)),
             const SizedBox(height: 8),
@@ -110,6 +90,26 @@ class BoardTasksEmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The board in miniature. A picture, so its text doesn't grow with the rest.
+class _EmptyLanes extends StatelessWidget {
+  final Size size;
+  const _EmptyLanes({required this.size});
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
+    child: SizedBox.fromSize(
+      size: size,
+      child: Row(
+        children: [
+          _LaneGhost(label: context.l10n.columnTodo, cards: 2),
+          _LaneGhost(label: context.l10n.columnInProgress, cards: 1),
+          _LaneGhost(label: context.l10n.columnDone, cards: 0),
+        ],
+      ),
+    ),
+  );
 }
 
 class _LaneGhost extends StatelessWidget {
@@ -133,11 +133,9 @@ class _LaneGhost extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: c.ink, width: 1.5)),
               ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 12),
+              alignment: AlignmentDirectional.centerStart,
+              child: ShrinkToFit(
+                child: Text(label, style: AppTextStyles.column(color: c.ink).copyWith(fontSize: 12)),
               ),
             ),
             const SizedBox(height: 6),

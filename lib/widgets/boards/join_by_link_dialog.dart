@@ -54,6 +54,7 @@ class _JoinByLinkDialogState extends ConsumerState<JoinByLinkDialog> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(context.l10n.joinWithInviteLink, style: AppTextStyles.heading(color: c.ink)),
       content: SizedBox(
         width: 380,

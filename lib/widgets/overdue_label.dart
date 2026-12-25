@@ -29,7 +29,6 @@ class OverdueLabel extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.smallStrong(color: c.overdue).copyWith(fontSize: fontSize),
           ),
         ),

@@ -22,6 +22,7 @@ import '../widgets/empty_states.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/notice_line.dart';
 import '../widgets/shell/app_shell.dart';
+import '../widgets/shell/page_header.dart';
 import '../widgets/shell/shell_tabs.dart';
 import '../widgets/verify_email_notice.dart';
 import 'board_detail_screen.dart';
@@ -200,7 +201,9 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(context.l10n.boards, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
+                  child: PageTitleScale(
+                    child: Text(context.l10n.boards, style: AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
+                  ),
                 ),
                 IconButton(
                   tooltip: _phoneSearch ? context.l10n.closeSearch : context.l10n.searchBoards,

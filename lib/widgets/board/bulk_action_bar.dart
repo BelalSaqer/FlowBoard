@@ -22,37 +22,50 @@ class BulkActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final narrow = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 340;
+    final selected = Text(
+      count == 0 ? context.l10n.tapToSelect : context.l10n.selectedCount(count),
+      style: AppTextStyles.bodyStrong(color: c.ink),
+    );
+    final actions = [
+      TextButton(onPressed: onDone, child: Text(context.l10n.doneButton)),
+      MoveToButton(onMove: count > 0 ? onMove : null),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: OutlinedButton(
+          onPressed: count > 0 ? onDelete : null,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 40),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: c.overdue,
+            side: BorderSide(color: count > 0 ? c.overdue : c.line),
+          ),
+          child: Text(context.l10n.delete),
+        ),
+      ),
+    ];
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
         color: c.canvas,
         border: Border(top: BorderSide(color: c.line)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              count == 0 ? context.l10n.tapToSelect : context.l10n.selectedCount(count),
-              style: AppTextStyles.bodyStrong(color: c.ink),
+      child: narrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                selected,
+                const SizedBox(height: 4),
+                Wrap(spacing: 8, runSpacing: 8, children: actions),
+              ],
+            )
+          : Row(
+              spacing: 8,
+              children: [
+                Expanded(child: selected),
+                ...actions,
+              ],
             ),
-          ),
-          TextButton(onPressed: onDone, child: Text(context.l10n.doneButton)),
-          const SizedBox(width: 8),
-          MoveToButton(onMove: count > 0 ? onMove : null),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: 40,
-            child: OutlinedButton(
-              onPressed: count > 0 ? onDelete : null,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: c.overdue,
-                side: BorderSide(color: count > 0 ? c.overdue : c.line),
-              ),
-              child: Text(context.l10n.delete),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

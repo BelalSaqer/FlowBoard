@@ -55,7 +55,7 @@ class PhoneColumnTabs extends StatelessWidget {
                     child: InkWell(
                       onTap: () => onTap(i),
                       child: Container(
-                        height: 48,
+                        constraints: const BoxConstraints(minHeight: 48),
                         decoration: BoxDecoration(
                           border: Border(bottom: BorderSide(color: selected ? c.ink : Colors.transparent, width: 2)),
                         ),
@@ -98,12 +98,12 @@ class _TabLabel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
-          child: Text(
-            context.l10n.columnName(column),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.body(color: selected ? c.ink : c.muted)
-                .copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+          child: ShrinkToFit(
+            child: Text(
+              context.l10n.columnName(column),
+              style: AppTextStyles.body(color: selected ? c.ink : c.muted)
+                  .copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+            ),
           ),
         ),
         const SizedBox(width: 6),

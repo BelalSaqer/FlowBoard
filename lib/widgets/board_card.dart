@@ -17,6 +17,7 @@ import 'relative_time.dart';
 
 /// Column widths of the desktop table: Board, Progress, Members, Viewing now, Updated.
 const _flex = [22, 16, 16, 13, 10];
+const _narrowFlex = [28, 12, 15, 12, 10];
 const _gap = 24.0;
 
 /// "Ana, Milo, Jun +2" or "Rae and Belal": first names, as in the mockup.
@@ -58,11 +59,12 @@ class _Cells extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flex = MediaQuery.sizeOf(context).width < 1000 ? _narrowFlex : _flex;
     return Row(
       children: [
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0) const SizedBox(width: _gap),
-          Expanded(flex: _flex[i], child: children[i]),
+          Expanded(flex: flex[i], child: children[i]),
         ],
       ],
     );
@@ -132,12 +134,7 @@ class BoardTableRow extends StatelessWidget {
                         style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: 17, height: 1.3),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        n.breakdown(context.l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.small(color: c.muted),
-                      ),
+                      Text(n.breakdown(context.l10n), style: AppTextStyles.small(color: c.muted)),
                     ],
                   ),
                 ),

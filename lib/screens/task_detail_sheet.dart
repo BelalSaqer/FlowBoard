@@ -76,7 +76,6 @@ Future<void> showTaskSheet(BuildContext context, {required String boardId, requi
     barrierColor: c.scrim,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet))),
     clipBehavior: Clip.antiAlias,
-    constraints: const BoxConstraints(),
     builder: (context) => SizedBox(height: MediaQuery.sizeOf(context).height - 44, child: sheet),
   );
 }
@@ -237,7 +236,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final conflict = detectConflict(openedAt: _baselineUpdatedAt, current: taskDoc, myId: myId);
     final breadcrumb = [if (board != null) board.name, context.l10n.columnName(task.column)].join(' / ');
 
-    final sheet = Column(
+    final header = Column(
       children: [
         if (!desktop) const Padding(padding: EdgeInsets.only(top: 8), child: SheetHandle()),
         TaskSheetHeader(
@@ -246,74 +245,98 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           onDelete: canEdit ? () => _delete(task) : null,
           onClose: () => Navigator.of(context).maybePop(),
         ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(pad, 20, pad, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (conflict != null) ...[
-                  TaskConflictBanner(
-                    editedBy: conflict.editedBy,
-                    text: context.l10n.alsoEdited(conflict.editedBy.name),
-                    onDismiss: () => setState(() => _baselineUpdatedAt = conflict.at),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                ContentText(
-                  task.title,
-                  style: AppTextStyles.title(color: c.ink, fontSize: 30, letterSpacing: -0.6, height: 1.1),
-                ),
-                const SizedBox(height: 18),
-                TaskPropertyGrid(
-                  task: task,
-                  canEdit: canEdit,
-                  onMove: _moveTo,
-                  onToggleLabel: (label) => _toggleLabel(task, label),
-                ),
-                const SizedBox(height: 20),
-                Text(context.l10n.description, style: sheetSectionStyle(c)),
-                const SizedBox(height: 6),
-                task.description.isEmpty
-                    ? Text(
-                        context.l10n.noDescription,
-                        style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5),
-                      )
-                    : RichTextContent(
-                        text: task.description,
-                        style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5, height: 1.6),
-                      ),
-                const SizedBox(height: 14),
-                TaskImageWell(
-                  attachments: task.attachments,
-                  canEdit: canEdit,
-                  canAddMore: task.attachments.length < TaskActions.maxAttachments,
-                  height: desktop ? 190 : 150,
-                  onAdd: () => _addAttachment(task),
-                  onView: (b64) => _viewAttachment(b64, canEdit, task),
-                ),
-                const SizedBox(height: 22),
-                TaskSubtasks(
-                  task: task,
-                  canEdit: canEdit,
-                  loading: _suggesting,
-                  onSuggest: () => _suggestSubtasks(task),
-                  onToggle: canEdit ? (id) => ref.attempt(() => _actions.toggleSubtask(task.id, id)) : null,
-                ),
-                const SizedBox(height: 22),
-                TaskComments(comments: task.comments),
-                if (task.activity.isNotEmpty) ...[const SizedBox(height: 22), TaskActivity(entries: task.activity)],
-              ],
-            ),
-          ),
-        ),
-        if (canEdit)
-          TaskComposer(
-            controller: _commentController,
-            horizontalPadding: pad,
-            onSend: () => _comment(task, board?.members ?? const []),
-          ),
       ],
+    );
+    // With the keyboard open on a phone held sideways hardly any room is left.
+    // Then the header scrolls along, and what is being written stays in view.
+    final sheet = LayoutBuilder(
+      builder: (context, box) {
+        final low = box.maxHeight < 300;
+        return Column(
+          children: [
+            if (!low) header,
+            Expanded(
+              key: const ValueKey('card'),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    if (low) header,
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 20, pad, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (conflict != null) ...[
+                            TaskConflictBanner(
+                              editedBy: conflict.editedBy,
+                              text: context.l10n.alsoEdited(conflict.editedBy.name),
+                              onDismiss: () => setState(() => _baselineUpdatedAt = conflict.at),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          ContentText(
+                            task.title,
+                            style: AppTextStyles.title(color: c.ink, fontSize: 30, letterSpacing: -0.6, height: 1.1),
+                          ),
+                          const SizedBox(height: 18),
+                          TaskPropertyGrid(
+                            task: task,
+                            canEdit: canEdit,
+                            onMove: _moveTo,
+                            onToggleLabel: (label) => _toggleLabel(task, label),
+                          ),
+                          const SizedBox(height: 20),
+                          Text(context.l10n.description, style: sheetSectionStyle(c)),
+                          const SizedBox(height: 6),
+                          task.description.isEmpty
+                              ? Text(
+                                  context.l10n.noDescription,
+                                  style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5),
+                                )
+                              : RichTextContent(
+                                  text: task.description,
+                                  style: AppTextStyles.body(color: c.ink).copyWith(fontSize: 14.5, height: 1.6),
+                                ),
+                          const SizedBox(height: 14),
+                          TaskImageWell(
+                            attachments: task.attachments,
+                            canEdit: canEdit,
+                            canAddMore: task.attachments.length < TaskActions.maxAttachments,
+                            height: desktop ? 190 : 150,
+                            onAdd: () => _addAttachment(task),
+                            onView: (b64) => _viewAttachment(b64, canEdit, task),
+                          ),
+                          const SizedBox(height: 22),
+                          TaskSubtasks(
+                            task: task,
+                            canEdit: canEdit,
+                            loading: _suggesting,
+                            onSuggest: () => _suggestSubtasks(task),
+                            onToggle: canEdit ? (id) => ref.attempt(() => _actions.toggleSubtask(task.id, id)) : null,
+                          ),
+                          const SizedBox(height: 22),
+                          TaskComments(comments: task.comments),
+                          if (task.activity.isNotEmpty) ...[
+                            const SizedBox(height: 22),
+                            TaskActivity(entries: task.activity),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (canEdit)
+              TaskComposer(
+                key: const ValueKey('composer'),
+                controller: _commentController,
+                horizontalPadding: pad,
+                onSend: () => _comment(task, board?.members ?? const []),
+              ),
+          ],
+        );
+      },
     );
     // A Scaffold of its own, because the snackbars of the page behind it can't
     // be seen: an error, or the offer to undo a move.

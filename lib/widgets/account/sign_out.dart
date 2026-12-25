@@ -38,6 +38,7 @@ class _LeaveGuestDialog extends StatelessWidget {
     final c = AppColors.of(context);
     void choose(_GuestChoice? choice) => Navigator.of(context).pop(choice);
     return AlertDialog(
+      scrollable: true,
       title: Text(context.l10n.leaveGuestTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),

@@ -114,10 +114,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!desktop) ...[
-            const Row(children: [Wordmark(fontSize: 22), Spacer(), LanguageSwitch()]),
-            SizedBox(height: low ? 8 : 28),
-          ],
+          if (!desktop) ...[const _WordmarkRow(fontSize: 22), SizedBox(height: low ? 8 : 28)],
           Text(
             context.l10n.signIn,
             style: AppTextStyles.display(color: c.ink, fontSize: low ? 26 : 36, letterSpacing: -0.8),
@@ -176,8 +173,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             onPressed: busy ? null : _withEmail,
           ),
           const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(context.l10n.noAccount, style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
               UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
@@ -189,6 +187,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ],
       ),
     );
+
+    // The form needs 400 px and its margins beside the panel.
+    final wide = size.width >= 1140;
 
     if (!desktop) {
       return Scaffold(
@@ -205,8 +206,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       body: Row(
         children: [
           Container(
-            width: 640,
-            padding: const EdgeInsets.fromLTRB(56, 48, 56, 48),
+            width: wide ? 640 : size.width / 2,
+            padding: EdgeInsets.all(wide ? 56 : 40).copyWith(top: 48, bottom: 48),
             decoration: BoxDecoration(
               color: c.lane,
               border: BorderDirectional(end: BorderSide(color: c.line)),
@@ -214,11 +215,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(children: [Wordmark(fontSize: 24), Spacer(), LanguageSwitch()]),
+                const _WordmarkRow(fontSize: 24),
                 const Spacer(),
                 Text(
                   context.l10n.signInHeadline,
-                  style: AppTextStyles.display(color: c.ink, fontSize: 56, letterSpacing: -1.6, height: 1.02),
+                  style: AppTextStyles.display(
+                    color: c.ink,
+                    fontSize: wide ? 56 : 44,
+                    letterSpacing: -1.6,
+                    height: 1.02,
+                  ),
                 ),
                 const SizedBox(height: 32),
                 for (final (icon, text) in [
@@ -232,7 +238,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       children: [
                         Icon(icon, size: 22, color: c.ink),
                         const SizedBox(width: 12),
-                        Text(text, style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontSize: 15.5)),
+                        Expanded(
+                          child: Text(text, style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontSize: 15.5)),
+                        ),
                       ],
                     ),
                   ),
@@ -242,7 +250,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           Expanded(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 32),
+                padding: EdgeInsets.symmetric(horizontal: wide ? 48 : 32, vertical: 32),
                 child: form,
               ),
             ),
@@ -251,4 +259,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       ),
     );
   }
+}
+
+class _WordmarkRow extends StatelessWidget {
+  final double fontSize;
+  const _WordmarkRow({required this.fontSize});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ShrinkToFit(child: Wordmark(fontSize: fontSize)),
+        ),
+      ),
+      const LanguageSwitch(),
+    ],
+  );
 }

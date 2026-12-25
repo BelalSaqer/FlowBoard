@@ -11,17 +11,19 @@ class GoogleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Center(
-        child: Text(
-          'G',
-          style: TextStyle(
-            fontSize: size * 0.8,
-            fontWeight: FontWeight.w700,
-            color: color ?? AppColors.of(context).ink,
-            height: 1,
+    return MediaQuery.withNoTextScaling(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Center(
+          child: Text(
+            'G',
+            style: TextStyle(
+              fontSize: size * 0.8,
+              fontWeight: FontWeight.w700,
+              color: color ?? AppColors.of(context).ink,
+              height: 1,
+            ),
           ),
         ),
       ),

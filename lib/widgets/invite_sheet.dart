@@ -126,7 +126,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                     children: [
                       Expanded(
                         child: Container(
-                          height: 48,
+                          constraints: const BoxConstraints(minHeight: 48),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           alignment: AlignmentDirectional.centerStart,
                           decoration: BoxDecoration(

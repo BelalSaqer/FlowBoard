@@ -29,9 +29,9 @@ class SignalButton extends StatelessWidget {
     final child = busy
         ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: c.onSignal))
         : _ButtonContent(label: label, icon: icon, color: c.onSignal, bold: true);
-    return SizedBox(
+    return _ButtonBox(
       height: height,
-      width: expand ? double.infinity : null,
+      expand: expand,
       child: FilledButton(
         onPressed: busy ? null : onPressed,
         style: FilledButton.styleFrom(
@@ -39,6 +39,7 @@ class SignalButton extends StatelessWidget {
           foregroundColor: c.onSignal,
           disabledBackgroundColor: busy ? c.signal : c.line,
           minimumSize: Size(0, height),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           padding: EdgeInsets.symmetric(horizontal: icon != null ? 14 : 18),
         ),
         child: child,
@@ -73,13 +74,14 @@ class LineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return SizedBox(
+    return _ButtonBox(
       height: height,
-      width: expand ? double.infinity : null,
+      expand: expand,
       child: OutlinedButton(
         onPressed: busy ? null : onPressed,
         style: OutlinedButton.styleFrom(
           minimumSize: Size(0, height),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           padding: EdgeInsets.symmetric(horizontal: icon != null ? 12 : 14),
           side: BorderSide(color: onPressed == null ? c.line : c.lineStrong),
         ),
@@ -95,6 +97,20 @@ class LineButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A button's height, which grows when its label needs more than one line.
+class _ButtonBox extends StatelessWidget {
+  final double height;
+  final bool expand;
+  final Widget child;
+  const _ButtonBox({required this.height, required this.expand, required this.child});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: height, minWidth: expand ? double.infinity : 0),
+    child: child,
+  );
 }
 
 class _ButtonContent extends StatelessWidget {
@@ -124,7 +140,7 @@ class _ButtonContent extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: AppTextStyles.button(color: color).copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w600),
           ),
         ),
@@ -154,8 +170,8 @@ class SignalFab extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           borderRadius: BorderRadius.circular(AppRadii.fab),
-          child: SizedBox(
-            height: 56,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 20, 0),
               child: Row(
@@ -215,25 +231,27 @@ class GridSegmented<T> extends StatelessWidget {
         child: InkWell(
           onTap: () => onChanged(s.value),
           child: Container(
-            height: height - 2,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            constraints: BoxConstraints(minHeight: height - 2),
+            padding: EdgeInsets.symmetric(horizontal: expand ? 6 : 14),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active ? c.ink : Colors.transparent,
               border: i == 0 ? null : BorderDirectional(start: BorderSide(color: c.lineStrong)),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(s.label, style: AppTextStyles.smallStrong(color: active ? c.canvas : c.ink)),
-                if (s.count != null) ...[
-                  const SizedBox(width: 6),
-                  Text(
-                    s.count!,
-                    style: AppTextStyles.small(color: active ? c.canvas.withValues(alpha: 0.75) : c.muted),
-                  ),
+            child: ShrinkToFit(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(s.label, style: AppTextStyles.smallStrong(color: active ? c.canvas : c.ink)),
+                  if (s.count != null) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      s.count!,
+                      style: AppTextStyles.small(color: active ? c.canvas.withValues(alpha: 0.75) : c.muted),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -260,17 +278,19 @@ class CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return Container(
-      constraints: const BoxConstraints(minWidth: 18),
-      height: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.ink,
-        borderRadius: BorderRadius.circular(9),
-        boxShadow: ring ? [BoxShadow(color: c.canvas, spreadRadius: 2)] : null,
+    return MediaQuery.withNoTextScaling(
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 18),
+        height: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c.ink,
+          borderRadius: BorderRadius.circular(9),
+          boxShadow: ring ? [BoxShadow(color: c.canvas, spreadRadius: 2)] : null,
+        ),
+        child: Text(count > 99 ? '99+' : '$count', style: AppTextStyles.badge(color: c.canvas)),
       ),
-      child: Text(count > 99 ? '99+' : '$count', style: AppTextStyles.badge(color: c.canvas)),
     );
   }
 }
@@ -402,4 +422,14 @@ class SheetHandle extends StatelessWidget {
     height: 4,
     decoration: BoxDecoration(color: AppColors.of(context).lineStrong, borderRadius: BorderRadius.circular(2)),
   );
+}
+
+/// One line of text that gets smaller where there is too little room for it,
+/// for labels whose end must not be missing.
+class ShrinkToFit extends StatelessWidget {
+  final Widget child;
+  const ShrinkToFit({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: child);
 }

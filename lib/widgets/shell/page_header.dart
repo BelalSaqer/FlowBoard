@@ -24,6 +24,8 @@ class ShellPageHeader extends StatelessWidget {
     final c = AppColors.of(context);
     final desktop = AppBreakpoints.isDesktop(context);
     final pad = shellPagePadding(context);
+    // Large text on a phone leaves no room for a button beside the title.
+    final narrow = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 330;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         onBack != null && !desktop ? 4 : pad,
@@ -46,24 +48,27 @@ class ShellPageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: desktop
-                      ? AppTextStyles.display(color: c.ink).copyWith(fontSize: 44)
-                      : (onBack != null
-                            ? AppTextStyles.appBarTitle(color: c.ink)
-                            : AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
+                PageTitleScale(
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: desktop
+                        ? AppTextStyles.display(color: c.ink).copyWith(fontSize: 44)
+                        : (onBack != null
+                              ? AppTextStyles.appBarTitle(color: c.ink)
+                              : AppTextStyles.display(color: c.ink).copyWith(fontSize: 40)),
+                  ),
                 ),
                 if (subtitle != null) ...[
                   SizedBox(height: desktop ? 8 : 2),
                   Text(subtitle!, style: AppTextStyles.body(color: c.muted)),
                 ],
+                if (narrow) ...actions,
               ],
             ),
           ),
-          ...actions,
+          if (!narrow) ...actions,
         ],
       ),
     );
@@ -89,6 +94,15 @@ class ShellPageBody extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Titles are large as they are, and needn't grow as much as the rest.
+class PageTitleScale extends StatelessWidget {
+  final Widget child;
+  const PageTitleScale({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: child);
 }
 
 /// A section title inside a page: name, count and a 2px ink rule, the same

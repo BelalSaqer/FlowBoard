@@ -76,43 +76,42 @@ class _CreateAccountDialogState extends ConsumerState<CreateAccountDialog> {
     final existing = _existing;
     final body = AppTextStyles.body(color: c.muted);
     return AlertDialog(
+      scrollable: true,
       title: Text(existing == null ? context.l10n.createAccount : context.l10n.existingAccountTitle),
       content: SizedBox(
         width: 380,
-        child: SingleChildScrollView(
-          child: existing != null
-              ? Text(context.l10n.existingAccountBody, style: body)
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(context.l10n.createAccountBody, style: body),
-                    const SizedBox(height: 16),
-                    if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
-                    LineButton(
-                      label: context.l10n.continueWithGoogle,
-                      leading: const GoogleIcon(),
-                      expand: true,
-                      height: 48,
-                      busy: running == SignInMethod.google,
-                      onPressed: busy ? null : _withGoogle,
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      context.l10n.orWithEmail,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.small(color: c.muted),
-                    ),
-                    const SizedBox(height: 10),
-                    EmailPasswordFields(
-                      email: _email,
-                      password: _password,
-                      newAccount: true,
-                      onSubmitted: busy ? null : _withEmail,
-                    ),
-                  ],
-                ),
-        ),
+        child: existing != null
+            ? Text(context.l10n.existingAccountBody, style: body)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(context.l10n.createAccountBody, style: body),
+                  const SizedBox(height: 16),
+                  if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
+                  LineButton(
+                    label: context.l10n.continueWithGoogle,
+                    leading: const GoogleIcon(),
+                    expand: true,
+                    height: 48,
+                    busy: running == SignInMethod.google,
+                    onPressed: busy ? null : _withGoogle,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    context.l10n.orWithEmail,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.small(color: c.muted),
+                  ),
+                  const SizedBox(height: 10),
+                  EmailPasswordFields(
+                    email: _email,
+                    password: _password,
+                    newAccount: true,
+                    onSubmitted: busy ? null : _withEmail,
+                  ),
+                ],
+              ),
       ),
       actions: existing != null
           ? [

@@ -50,6 +50,8 @@ class DesktopBoard extends StatelessWidget {
     final c = AppColors.of(context);
     final all = tasksByColumn.values.expand((l) => l).toList();
     final done = (tasksByColumn[BoardColumnId.done] ?? const []).length;
+    // Beside the buttons there is only room for who is here on a wide window.
+    final wide = MediaQuery.sizeOf(context).width >= 1140;
     final overdue = all.where((t) => t.isOverdue).length;
 
     final bold = AppTextStyles.body(color: c.ink).copyWith(fontWeight: FontWeight.w700);
@@ -126,11 +128,12 @@ class DesktopBoard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (!wide && presence.isNotEmpty) ...[const SizedBox(height: 6), PresenceLine(viewers: presence)],
                   ],
                 ),
               ),
               const SizedBox(width: 28),
-              if (presence.isNotEmpty) ...[
+              if (wide && presence.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: ConstrainedBox(

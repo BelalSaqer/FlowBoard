@@ -28,17 +28,20 @@ class PresenceLine extends StatelessWidget {
         children: [
           Icon(Icons.visibility_outlined, size: fontSize + 5, color: c.ink),
           const SizedBox(width: 6),
-          Text(
-            context.l10n.viewingCount(viewers.length),
-            style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: fontSize),
-          ),
-          const SizedBox(width: 6),
           Flexible(
-            child: Text(
-              names,
+            child: Text.rich(
+              TextSpan(
+                text: context.l10n.viewingCount(viewers.length),
+                style: AppTextStyles.bodyStrong(color: c.ink).copyWith(fontSize: fontSize),
+                children: [
+                  TextSpan(
+                    text: '  $names',
+                    style: AppTextStyles.body(color: c.muted).copyWith(fontSize: fontSize),
+                  ),
+                ],
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.body(color: c.muted).copyWith(fontSize: fontSize),
             ),
           ),
         ],

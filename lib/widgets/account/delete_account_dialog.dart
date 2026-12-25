@@ -58,65 +58,64 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     return PopScope(
       canPop: !busy,
       child: AlertDialog(
+        scrollable: true,
         title: Text(l10n.deleteAccountTitle),
         content: SizedBox(
           width: 380,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ...boards.when(
-                  data: (boards) => [
-                    for (final line in [
-                      if (boards.own.isNotEmpty) l10n.deleteOwnBoards(boards.own.length),
-                      if (boards.others.isNotEmpty) l10n.deleteOtherBoards(boards.others.length),
-                      l10n.deleteProfileData,
-                      l10n.deleteForGood,
-                    ]) ...[Text(line, style: body), const SizedBox(height: 10)],
-                  ],
-                  loading: () => [
-                    const Center(
-                      child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()),
-                    ),
-                  ],
-                  error: (e, _) => [ErrorLine(l10n.failureText(e))],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...boards.when(
+                data: (boards) => [
+                  for (final line in [
+                    if (boards.own.isNotEmpty) l10n.deleteOwnBoards(boards.own.length),
+                    if (boards.others.isNotEmpty) l10n.deleteOtherBoards(boards.others.length),
+                    l10n.deleteProfileData,
+                    l10n.deleteForGood,
+                  ]) ...[Text(line, style: body), const SizedBox(height: 10)],
+                ],
+                loading: () => [
+                  const Center(
+                    child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()),
+                  ),
+                ],
+                error: (e, _) => [ErrorLine(l10n.failureText(e))],
+              ),
+              if (error != null) ...[const SizedBox(height: 4), ErrorLine(l10n.messageText(error))],
+              if (hasPassword) ...[
+                const SizedBox(height: 10),
+                Text(l10n.confirmWithPassword, style: AppTextStyles.smallStrong(color: c.ink)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _password,
+                  textDirection: TextDirection.ltr,
+                  obscureText: true,
+                  enabled: !busy,
+                  autofillHints: const [AutofillHints.password],
+                  style: AppTextStyles.bodyLarge(color: c.ink),
+                  onSubmitted: ready ? (_) => withPassword() : null,
                 ),
-                if (error != null) ...[const SizedBox(height: 4), ErrorLine(l10n.messageText(error))],
-                if (hasPassword) ...[
-                  const SizedBox(height: 10),
-                  Text(l10n.confirmWithPassword, style: AppTextStyles.smallStrong(color: c.ink)),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _password,
-                    textDirection: TextDirection.ltr,
-                    obscureText: true,
-                    enabled: !busy,
-                    autofillHints: const [AutofillHints.password],
-                    style: AppTextStyles.bodyLarge(color: c.ink),
-                    onSubmitted: ready ? (_) => withPassword() : null,
-                  ),
-                ],
-                if (hasGoogle) ...[
-                  const SizedBox(height: 14),
-                  LineButton(
-                    label: l10n.confirmWithGoogle,
-                    leading: const GoogleIcon(),
-                    expand: true,
-                    height: 48,
-                    busy: running == SignInMethod.google,
-                    onPressed: ready ? () => _delete((d) => d.withGoogle()) : null,
-                  ),
-                ],
-                if (busy) ...[
-                  const SizedBox(height: 14),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(l10n.deletingAccount, style: AppTextStyles.small(color: c.muted)),
-                  ),
-                ],
               ],
-            ),
+              if (hasGoogle) ...[
+                const SizedBox(height: 14),
+                LineButton(
+                  label: l10n.confirmWithGoogle,
+                  leading: const GoogleIcon(),
+                  expand: true,
+                  height: 48,
+                  busy: running == SignInMethod.google,
+                  onPressed: ready ? () => _delete((d) => d.withGoogle()) : null,
+                ),
+              ],
+              if (busy) ...[
+                const SizedBox(height: 14),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(l10n.deletingAccount, style: AppTextStyles.small(color: c.muted)),
+                ),
+              ],
+            ],
           ),
         ),
         actions: [

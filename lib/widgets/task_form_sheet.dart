@@ -139,6 +139,151 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       conflict = detectConflict(openedAt: _openedAt, current: current, myId: widget.currentMember.id);
     }
 
+    final header = Column(
+      children: [
+        const SizedBox(height: 8),
+        const SheetHandle(),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      task == null ? context.l10n.newTask : context.l10n.editTask,
+                      style: AppTextStyles.title(color: c.ink),
+                    ),
+                    Text(
+                      context.l10n.inColumn(context.l10n.columnName(widget.column)),
+                      style: AppTextStyles.body(color: c.muted),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: context.l10n.close,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(Icons.close, color: c.ink),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final fields = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (conflict != null) ...[
+          TaskConflictBanner(
+            editedBy: conflict.editedBy,
+            text: context.l10n.editedMeanwhile(conflict.editedBy.name),
+            onDismiss: () => setState(() => _openedAt = conflict!.at),
+          ),
+          const SizedBox(height: 16),
+        ],
+        _FieldLabel(context.l10n.taskTitle),
+        ContentDirection(
+          controller: _titleController,
+          builder: (direction) => TextField(
+            controller: _titleController,
+            textDirection: direction,
+            autofocus: task == null,
+            style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontWeight: FontWeight.w600),
+            decoration: InputDecoration(hintText: context.l10n.taskTitleHint),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            _FieldLabel(context.l10n.description),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(context.l10n.formatHint, style: AppTextStyles.small(color: c.muted)),
+            ),
+          ],
+        ),
+        ContentDirection(
+          controller: _descriptionController,
+          builder: (direction) => TextField(
+            controller: _descriptionController,
+            textDirection: direction,
+            minLines: 2,
+            maxLines: 4,
+            style: AppTextStyles.body(color: c.ink),
+          ),
+        ),
+        const SizedBox(height: 18),
+        _FieldLabel(context.l10n.priority),
+        GridSegmented<Priority>(
+          expand: true,
+          height: 44,
+          selected: _priority,
+          onChanged: (p) => setState(() => _priority = p),
+          segments: [
+            for (final p in Priority.values.reversed)
+              GridSegment(value: p, label: '${p.code} ${context.l10n.priorityName(p)}'),
+          ],
+        ),
+        const SizedBox(height: 18),
+        _FieldLabel(context.l10n.assignee),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in assignees)
+              _AssigneeOption(member: m, selected: m.id == _assignee.id, onTap: () => setState(() => _assignee = m)),
+          ],
+        ),
+        const SizedBox(height: 18),
+        _FieldLabel(context.l10n.dueDate),
+        LineButton(
+          label: _dueDate == null ? context.l10n.noDueDate : context.l10n.weekdayDate(_dueDate!),
+          icon: Icons.event,
+          trailingIcon: Icons.expand_more,
+          expand: true,
+          height: 48,
+          onPressed: _pickDueDate,
+        ),
+        const SizedBox(height: 18),
+        _FieldLabel(context.l10n.labels),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final label in labels)
+              LabelChip(
+                label: context.l10n.labelName(label),
+                selected: _labels.contains(label),
+                onTap: () => setState(() {
+                  if (_labels.contains(label)) {
+                    _labels.remove(label);
+                  } else {
+                    _labels.add(label);
+                  }
+                }),
+              ),
+          ],
+        ),
+      ],
+    );
+    final button = Container(
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: SignalButton(
+        label: task == null ? context.l10n.createTask : context.l10n.save,
+        icon: task == null ? Icons.add : Icons.check,
+        expand: true,
+        height: 48,
+        busy: _submitting,
+        onPressed: _submit,
+      ),
+    );
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: FractionallySizedBox(
@@ -151,157 +296,34 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           child: _WithMessages(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                children: [
-                  const SizedBox(height: 8),
-                  const SheetHandle(),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 4),
-                    child: Row(
-                      children: [
-                        Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // With the keyboard open on a phone held sideways hardly any
+                  // room is left. Then the title and the button scroll along.
+                  final low = box.maxHeight < 300;
+                  return Column(
+                    children: [
+                      if (!low) header,
+                      Expanded(
+                        key: const ValueKey('fields'),
+                        child: SingleChildScrollView(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                task == null ? context.l10n.newTask : context.l10n.editTask,
-                                style: AppTextStyles.title(color: c.ink),
-                              ),
-                              Text(
-                                context.l10n.inColumn(context.l10n.columnName(widget.column)),
-                                style: AppTextStyles.body(color: c.muted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: context.l10n.close,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: Icon(Icons.close, color: c.ink),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (conflict != null) ...[
-                            TaskConflictBanner(
-                              editedBy: conflict.editedBy,
-                              text: context.l10n.editedMeanwhile(conflict.editedBy.name),
-                              onDismiss: () => setState(() => _openedAt = conflict!.at),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          _FieldLabel(context.l10n.taskTitle),
-                          ContentDirection(
-                            controller: _titleController,
-                            builder: (direction) => TextField(
-                              controller: _titleController,
-                              textDirection: direction,
-                              autofocus: task == null,
-                              style: AppTextStyles.bodyLarge(color: c.ink).copyWith(fontWeight: FontWeight.w600),
-                              decoration: InputDecoration(hintText: context.l10n.taskTitleHint),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(child: _FieldLabel(context.l10n.description)),
+                              if (low) header,
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Text(context.l10n.formatHint, style: AppTextStyles.small(color: c.muted)),
+                                key: const ValueKey('fields'),
+                                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                                child: fields,
                               ),
+                              if (low) button,
                             ],
                           ),
-                          ContentDirection(
-                            controller: _descriptionController,
-                            builder: (direction) => TextField(
-                              controller: _descriptionController,
-                              textDirection: direction,
-                              minLines: 2,
-                              maxLines: 4,
-                              style: AppTextStyles.body(color: c.ink),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          _FieldLabel(context.l10n.priority),
-                          GridSegmented<Priority>(
-                            expand: true,
-                            height: 44,
-                            selected: _priority,
-                            onChanged: (p) => setState(() => _priority = p),
-                            segments: [
-                              for (final p in Priority.values.reversed)
-                                GridSegment(value: p, label: '${p.code} ${context.l10n.priorityName(p)}'),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          _FieldLabel(context.l10n.assignee),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final m in assignees)
-                                _AssigneeOption(
-                                  member: m,
-                                  selected: m.id == _assignee.id,
-                                  onTap: () => setState(() => _assignee = m),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          _FieldLabel(context.l10n.dueDate),
-                          LineButton(
-                            label: _dueDate == null ? context.l10n.noDueDate : context.l10n.weekdayDate(_dueDate!),
-                            icon: Icons.event,
-                            trailingIcon: Icons.expand_more,
-                            expand: true,
-                            height: 48,
-                            onPressed: _pickDueDate,
-                          ),
-                          const SizedBox(height: 18),
-                          _FieldLabel(context.l10n.labels),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final label in labels)
-                                LabelChip(
-                                  label: context.l10n.labelName(label),
-                                  selected: _labels.contains(label),
-                                  onTap: () => setState(() {
-                                    if (_labels.contains(label)) {
-                                      _labels.remove(label);
-                                    } else {
-                                      _labels.add(label);
-                                    }
-                                  }),
-                                ),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
-                    decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: c.line)),
-                    ),
-                    child: SignalButton(
-                      label: task == null ? context.l10n.createTask : context.l10n.save,
-                      icon: task == null ? Icons.add : Icons.check,
-                      expand: true,
-                      height: 48,
-                      busy: _submitting,
-                      onPressed: _submit,
-                    ),
-                  ),
-                ],
+                      if (!low) button,
+                    ],
+                  );
+                },
               ),
             ),
           ),

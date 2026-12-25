@@ -39,30 +39,33 @@ class MemberAvatar extends ConsumerWidget {
     final bytes = photoB64 == null || photoB64.isEmpty ? null : _decode(photoB64);
 
     final arabic = hasArabicLetters(member.initials);
-    return Container(
-      width: size,
-      height: size,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        // Always keep the color fill, even when showing a photo: a photo
-        // with any transparent pixels (a PNG with a transparent
-        // background, a decode failure, a not-fully-loaded frame) would
-        // otherwise show through as a see-through hole instead of a
-        // reasonable-looking avatar.
-        // Stored colour mapped to its Grid swatch; Firestore keeps the original.
-        color: displayColor(member.color),
-        shape: BoxShape.circle,
+    // The initials are a picture: they stay as large as the circle allows.
+    return MediaQuery.withNoTextScaling(
+      child: Container(
+        width: size,
+        height: size,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          // Always keep the color fill, even when showing a photo: a photo
+          // with any transparent pixels (a PNG with a transparent
+          // background, a decode failure, a not-fully-loaded frame) would
+          // otherwise show through as a see-through hole instead of a
+          // reasonable-looking avatar.
+          // Stored colour mapped to its Grid swatch; Firestore keeps the original.
+          color: displayColor(member.color),
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: bytes != null
+            ? Image.memory(bytes, width: size, height: size, fit: BoxFit.cover)
+            : Text(
+                // Arabic letters would join up into what looks like a word, so a
+                // hair space keeps them apart.
+                arabic ? member.initials.split('').join('\u200A') : member.initials,
+                style: AppTextStyles.caption(color: Colors.white)
+                    .copyWith(fontSize: size * (arabic ? 0.34 : 0.38), fontWeight: FontWeight.w600),
+              ),
       ),
-      alignment: Alignment.center,
-      child: bytes != null
-          ? Image.memory(bytes, width: size, height: size, fit: BoxFit.cover)
-          : Text(
-              // Arabic letters would join up into what looks like a word, so a
-              // hair space keeps them apart.
-              arabic ? member.initials.split('').join('\u200A') : member.initials,
-              style: AppTextStyles.caption(color: Colors.white)
-                  .copyWith(fontSize: size * (arabic ? 0.34 : 0.38), fontWeight: FontWeight.w600),
-            ),
     );
   }
 }

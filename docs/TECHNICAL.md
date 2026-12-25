@@ -106,13 +106,18 @@ Firestore emulators and the offline project `demo-flowboard`
 
 ### Layout
 
-One breakpoint: `AppBreakpoints.desktop`, 1024 logical pixels.
+Two layouts, and one question that decides: `AppBreakpoints.isDesktop`, from
+840 × 480 logical pixels. Larger text counts as a smaller window, as when zooming
+in a browser.
 
 - **Desktop:** top bar, boards as a table, three columns side by side, and the
   task in a 600 px panel on the right (on the left in Arabic).
 - **Phone:** bottom navigation, boards as a list, one column at a time behind
   tabs, and the task in a full-height sheet. A phone held sideways uses this
-  layout too, with onboarding in two halves.
+  layout too, with onboarding in two halves. On a wider screen the page is
+  centred, at most 640 px wide.
+
+What has a height of its own grows with its text (`minHeight`, never `height`).
 
 ## State
 

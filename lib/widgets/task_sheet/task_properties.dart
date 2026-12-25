@@ -173,7 +173,7 @@ class _PropertyRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 104,
+            width: MediaQuery.textScalerOf(context).scale(104).clamp(104, 156),
             child: Text(label, style: AppTextStyles.body(color: c.muted)),
           ),
           Expanded(

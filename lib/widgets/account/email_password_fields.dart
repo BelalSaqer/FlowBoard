@@ -51,10 +51,11 @@ class _EmailPasswordFieldsState extends State<EmailPasswordFields> {
             decoration: const InputDecoration(hintText: 'you@company.com', hintTextDirection: TextDirection.ltr),
           ),
           const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
-              Expanded(child: Text(context.l10n.password, style: label)),
+              Text(context.l10n.password, style: label),
               if (widget.forgot case final forgot?)
                 UnderlinedLink(label: context.l10n.forgotPassword, onTap: forgot.onTap),
             ],

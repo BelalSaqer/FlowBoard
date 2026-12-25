@@ -11,6 +11,7 @@ import '../widgets/error_line.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
 import '../widgets/onboarding_illustrations.dart';
+import '../widgets/shell/page_header.dart';
 import '../widgets/wordmark.dart';
 
 /// The welcome pages. Every one of them has a way straight to the demo boards.
@@ -87,8 +88,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 12, 0),
                   child: Row(
                     children: [
-                      const Wordmark(),
-                      const Spacer(),
+                      const Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ShrinkToFit(child: Wordmark()),
+                        ),
+                      ),
                       const LanguageSwitch(),
                       TextButton(
                         onPressed: widget.onDone,
@@ -128,8 +133,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               ],
                             ),
                           ),
-                          const Spacer(),
-                          if (sideways) ...[asGuest, const SizedBox(width: 12)],
+                          if (sideways) const SizedBox(width: 12) else const Spacer(),
+                          if (sideways) ...[Flexible(child: asGuest), const SizedBox(width: 12)],
                           SignalButton(label: isLast ? l10n.getStarted : l10n.next, height: 48, onPressed: _next),
                         ],
                       ),
@@ -155,8 +160,12 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final title = Text(this.title, style: AppTextStyles.display(color: c.ink, fontSize: 36, letterSpacing: -0.8));
+    final title = PageTitleScale(
+      child: Text(this.title, style: AppTextStyles.display(color: c.ink, fontSize: 36, letterSpacing: -0.8)),
+    );
     final body = Text(this.body, style: AppTextStyles.bodyLarge(color: c.muted));
+    // Its text is part of the picture, so it doesn't grow with the rest.
+    final picture = MediaQuery.withNoTextScaling(child: illustration);
     return LayoutBuilder(
       builder: (context, box) {
         // A phone held sideways is too short to stack the illustration over
@@ -169,15 +178,18 @@ class _OnboardingPage extends StatelessWidget {
                 Expanded(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: SizedBox(width: 300, height: 240, child: Center(child: illustration)),
+                    child: SizedBox(width: 300, height: 240, child: Center(child: picture)),
                   ),
                 ),
                 const SizedBox(width: 32),
                 Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [title, const SizedBox(height: 10), body],
+                  child: _ScrollsIfLow(
+                    height: box.maxHeight,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [title, const SizedBox(height: 10), body],
+                    ),
                   ),
                 ),
               ],
@@ -186,30 +198,48 @@ class _OnboardingPage extends StatelessWidget {
         }
         // On the smallest phones the picture gives way to the text.
         final pictureHeight = math.min(240.0, math.max(100.0, box.maxHeight - 200));
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Spacer(flex: 2),
-              SizedBox(
-                height: pictureHeight,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SizedBox(width: 300, child: illustration),
+        return _ScrollsIfLow(
+          height: box.maxHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Spacer(flex: 2),
+                SizedBox(
+                  height: pictureHeight,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(width: 300, child: picture),
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(flex: 2),
-              title,
-              const SizedBox(height: 10),
-              body,
-              const Spacer(),
-            ],
+                const Spacer(flex: 2),
+                title,
+                const SizedBox(height: 10),
+                body,
+                const Spacer(),
+              ],
+            ),
           ),
         );
       },
     );
   }
+}
+
+/// Fills [height], and scrolls when its content needs more, as large text does.
+class _ScrollsIfLow extends StatelessWidget {
+  final double height;
+  final Widget child;
+  const _ScrollsIfLow({required this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: IntrinsicHeight(child: child),
+    ),
+  );
 }

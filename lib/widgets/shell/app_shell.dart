@@ -11,12 +11,12 @@ import 'top_bar.dart';
 
 /// Responsive app chrome.
 ///
-/// Desktop (width >= [AppBreakpoints.desktop]): the Grid top bar with the
+/// Desktop ([AppBreakpoints.isDesktop]): the Grid top bar with the
 /// wordmark, Boards / My tasks / Inbox / Activity, the search field and the
 /// user menu. Activity only appears inside a board ([board] set).
 ///
 /// Phone: the Grid bottom navigation (Boards, My tasks, Inbox, Profile) and an
-/// optional floating main action.
+/// optional floating main action. A page on a tablet held upright is centred.
 ///
 /// Navigation reuses the app's existing screen pushes; no routes are added.
 class AppShell extends ConsumerWidget {
@@ -68,7 +68,16 @@ class AppShell extends ConsumerWidget {
     }
     return Scaffold(
       backgroundColor: c.canvas,
-      body: SafeArea(bottom: false, child: body),
+      body: SafeArea(
+        bottom: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppBreakpoints.phonePage),
+            child: body,
+          ),
+        ),
+      ),
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: GridBottomNav(active: active, unread: unread),
     );

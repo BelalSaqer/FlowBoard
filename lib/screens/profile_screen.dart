@@ -234,8 +234,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onPressed: () => _editName(me.id, me.name),
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      height: 48,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
                       child: TextButton.icon(
                         onPressed: () => signOutFrom(context, ref),
                         style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),

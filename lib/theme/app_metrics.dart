@@ -18,13 +18,21 @@ class AppRadii {
   static const fab = 16.0;
 }
 
-/// Layout breakpoints.
+/// Which of the two layouts fits.
 class AppBreakpoints {
   AppBreakpoints._();
 
-  /// At or above this width the app uses the desktop layout: top bar,
-  /// side-by-side columns, table boards list, side-panel task sheet.
-  static const desktop = 1024.0;
+  /// The least room for the desktop layout: top bar, side-by-side columns, table
+  /// boards list, side-panel task sheet. A phone held sideways is too low for it.
+  static const _desktop = Size(840, 480);
 
-  static bool isDesktop(BuildContext context) => MediaQuery.sizeOf(context).width >= desktop;
+  /// How wide a page of the phone layout gets. On what is wider it is centred.
+  static const phonePage = 640.0;
+
+  /// Larger text needs more room, so it counts as a smaller window, as when
+  /// zooming in a browser.
+  static bool isDesktop(BuildContext context) {
+    final room = MediaQuery.sizeOf(context) / MediaQuery.textScalerOf(context).scale(1);
+    return room.width >= _desktop.width && room.height >= _desktop.height;
+  }
 }

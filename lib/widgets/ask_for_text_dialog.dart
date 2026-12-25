@@ -43,6 +43,7 @@ class _AskForTextDialogState extends State<_AskForTextDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: Text(widget.title),
     // A prefix ("@") belongs on the left of a name in Latin letters.
     content: Directionality(

@@ -109,12 +109,16 @@ class _VelocityChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(context.l10n.velocity, style: AppTextStyles.column(color: c.ink)),
-              const Spacer(),
-              Text(context.l10n.completedThisWeek(total), style: AppTextStyles.small(color: c.muted)),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(context.l10n.velocity, style: AppTextStyles.column(color: c.ink)),
+                Text(context.l10n.completedThisWeek(total), style: AppTextStyles.small(color: c.muted)),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(

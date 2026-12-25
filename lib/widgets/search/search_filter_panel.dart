@@ -41,8 +41,8 @@ class FilterToggle extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadii.button),
-          child: SizedBox(
-            height: 48,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
@@ -230,14 +230,16 @@ class _ToggleChip extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadii.button),
           child: Container(
-            height: 36,
+            constraints: const BoxConstraints(minHeight: 36),
             padding: EdgeInsetsDirectional.only(start: avatar != null ? 4 : 12, end: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (avatar != null) ...[MemberAvatar(member: avatar!, size: 26), const SizedBox(width: 8)],
                 if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 6)],
-                Text(label, style: AppTextStyles.smallStrong(color: fg)),
+                Flexible(
+                  child: Text(label, style: AppTextStyles.smallStrong(color: fg)),
+                ),
               ],
             ),
           ),

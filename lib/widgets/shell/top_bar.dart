@@ -69,12 +69,16 @@ class GridTopBar extends ConsumerWidget {
             ),
             const SizedBox(width: 24),
           ],
-          const Spacer(),
-          if (onSearchTap != null || onSearchChanged != null) ...[
-            _TopBarSearch(onTap: onSearchTap, onChanged: onSearchChanged),
-            const SizedBox(width: 20),
-          ],
-          const _UserMenu(),
+          Expanded(
+            child: onSearchTap == null && onSearchChanged == null
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _TopBarSearch(onTap: onSearchTap, onChanged: onSearchChanged),
+                  ),
+          ),
+          const SizedBox(width: 20),
+          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 200), child: const _UserMenu()),
         ],
       ),
     );
@@ -235,7 +239,14 @@ class _UserMenu extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(me?.name ?? context.l10n.account, style: AppTextStyles.bodyStrong(color: c.ink)),
+            Flexible(
+              child: Text(
+                me?.name ?? context.l10n.account,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodyStrong(color: c.ink),
+              ),
+            ),
             const SizedBox(width: 6),
             Icon(Icons.expand_more, size: 20, color: c.muted),
           ],
