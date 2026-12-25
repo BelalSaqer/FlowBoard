@@ -34,7 +34,7 @@ test('a guest finds the demo boards, opens one and signs out', async ({ page }) 
   await continueAsGuest(page);
   await page.getByRole('button', { name: /^Mobile App v2/ }).click();
   await expect(page.getByRole('button', { name: 'New task' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /P1 High priority, assigned to Milo Sato/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Refine onboarding copy, P2 Medium priority/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByText('Profile').last().click();

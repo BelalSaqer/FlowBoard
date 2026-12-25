@@ -78,9 +78,11 @@ guest**. No account needed. You get demo boards of your own, so change anything.
 - `N` for a new task, `/` for search, `Esc` to close.
 
 **People**
-- Google, email or guest sign-in. A guest who links Google keeps their profile
-  and their own boards.
-- The owner invites by email or `@username`; any editor can share a link.
+- Google, email or guest sign-in. A guest who creates an account keeps their
+  boards, tasks and username.
+- The owner invites by verified email address or `@username`; any editor can
+  share a link.
+- Email addresses are private: nobody can look through them.
 - Owner, editor and viewer roles, enforced by the security rules and not only
   hidden in the UI.
 - An inbox for assignments, comments and mentions.
@@ -159,15 +161,17 @@ anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-
 
 ## Tests and CI
 
-342 Flutter tests cover 90% of the lines in `lib/`, and 31 more check the
-security rules on the Firestore emulator. None of them need a network. The only
+419 Flutter tests cover 92% of the lines in `lib/`. 41 more check the security
+rules and 11 the weekly clean-up of demo boards, both on the Firebase emulators.
+None of them need a network. The only
 code no test loads is the browser side of files and web addresses.
 
 ```bash
 flutter analyze
 dart run tool/check_layers.dart
 flutter test                      # add --exclude-tags golden off Windows
-cd test/rules && npm ci && npm test
+(cd test/rules && npm ci && npm test)
+(cd tool/demo-reset && npm ci && npm test)
 ```
 
 [CI](.github/workflows/ci.yml) runs all of it on every pull request, plus a
@@ -204,9 +208,9 @@ docs/          technical notes, decision records, screenshots
 
 - **A server-side proxy for Gemini**, so suggestions work on the web without
   exposing the key. It needs a paid backend.
-- **Verifying email addresses.** The app sends no verification mail, so an
-  invitation by email trusts the address someone registered with. What else the
-  rules leave open is [listed](docs/TECHNICAL.md#limits).
+- **Email addresses.** Whoever knows one can find out that it has an account
+  here: inviting by email depends on that. The rules' other
+  [limits](docs/TECHNICAL.md#limits).
 - **Editing a task after creating it.** Status, labels, subtasks, attachments
   and comments can change; title, description, priority, assignee and due date
   can't yet. Nor can a member be removed or leave.

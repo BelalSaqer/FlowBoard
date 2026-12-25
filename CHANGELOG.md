@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.3.0 (December 2026)
+
+A better first visit, and email addresses are private.
+
+Deploy the app first and the rules right after (`-Rules Last`), then run the
+[one-time clean-up](tool/demo-reset/README.md#once-after-the-release-of-230).
+
+### Added
+- Every guest gets their own copy of the demo boards, in the language of the
+  app, and finds it again in the same browser.
+- "Continue as guest" is on every welcome page and comes second on the sign-in
+  page.
+- A guest can create an account with Google or an email address, and keeps
+  their boards, tasks and username.
+- New email addresses are verified. Whose isn't yet sees a notice, with "Send
+  again"; nothing is locked.
+- The username is in the account menu.
+
+### Changed
+- A guest who signs out is asked first, because their boards can't come back.
+- Invitations by email only reach a verified address.
+- The app no longer promises AI on the web, or live cursors. Subtasks start from
+  general steps that fit any task.
+- "Continue with Apple" is gone. It was never enabled.
+
+### Fixed
+- A username could be missing from its owner's profile and still be taken.
+- A new board on a slow connection said it had lost the connection, and its
+  tasks didn't appear.
+
+### Security
+- Nobody can list profiles or read the email address of someone else.
+- Notifications only go between people who share a board, in the sender's own
+  name.
+- Only members see who is on a board.
+- `meta`, which the app never used, is closed.
+
+### Tooling
+- The Friday job deletes the demo boards of guests who have been away for 30
+  days. It needs the role Firebase Authentication Viewer.
+- `--dart-define=FLOWBOARD_EMULATOR=true` runs the app on the emulators only.
+- `tool/release.ps1 -Rules First` or `-Rules Last` deploys the rules before or
+  after the app.
+
 ## 2.2.0 (December 2026)
 
 Mostly an update of what is underneath. The app looks the same.

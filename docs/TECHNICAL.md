@@ -430,7 +430,7 @@ for development:
 | Golden images | The golden tests, on Windows |
 | Web build | `tool/build_web.dart`, then the dummy Gemini key check |
 | Android debug build | `flutter build apk --debug` |
-| Firestore rules | `test/rules` on the emulator |
+| Firestore rules | `test/rules` and the tests of `tool/demo-reset`, on the emulators |
 
 Dependabot proposes pub and GitHub Actions updates weekly. Pub packages get
 minor and patch updates only; a major upgrade is done by hand. While the newest
@@ -441,7 +441,8 @@ Firebase is a major ahead, Dependabot proposes nothing for it.
 On Windows, `.\tool\release.ps1` does a whole release from a clean `main`: it
 pushes `main` and the release tag, builds, deploys the site, and checks the live
 cache headers. The tag is set at the top of the script. The security rules are
-only deployed with `-Rules First` or `-Rules Last`, before or after the app. The script doesn't wait for CI.
+only deployed with `-Rules First` or `-Rules Last`, before or after the app; the
+changelog says which one a release needs. The script doesn't wait for CI.
 By hand:
 
 ```bash

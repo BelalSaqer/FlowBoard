@@ -24,10 +24,10 @@ preview channel) with:
 FLOWBOARD_URL=http://localhost:5000 npm test
 ```
 
-A local build uses the live project too, so most tests create guest accounts
-there. Those about the language don't: add `-- -g "visit"` to run only them. A
-build for the emulators (see [Run it](../../README.md#run-it)) stays on your
-computer:
+An ordinary build uses the live project from there too, so most tests create
+guest accounts in it. Those about the language don't: add `-- -g "visit"` to run
+only them. With a build for the emulators (see [Run it](../../README.md#run-it))
+everything stays on your computer:
 
 ```
 flutter build web --dart-define=FLOWBOARD_EMULATOR=true -o build/web-emulator
