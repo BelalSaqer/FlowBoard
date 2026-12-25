@@ -148,6 +148,8 @@ class _TopBarSearch extends StatelessWidget {
           filled: true,
           fillColor: c.lane,
           contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          // Computers make fields smaller, and this one would then sit too high.
+          visualDensity: VisualDensity.standard,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.button), borderSide: BorderSide.none),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadii.button),

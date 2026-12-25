@@ -5,6 +5,7 @@ import 'package:flowboard/main.dart';
 import 'package:flowboard/screens/onboarding_screen.dart';
 import 'package:flowboard/widgets/app_keys.dart';
 import 'package:flowboard/widgets/language_switch.dart';
+import 'package:flowboard/widgets/shell/top_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +62,26 @@ void main() {
     expect(find.text(ar.editProfile), findsOneWidget);
     expect(await saved(), 'ar');
   });
+
+  // Flutter makes fields smaller on computers than on phones, which left the
+  // search field at the top of its place.
+  testWidgets('the search in the top bar is level with what is next to it', (tester) async {
+    await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
+    final bar = tester.getRect(find.byType(GridTopBar)).center.dy;
+    for (final l10n in [en, ar]) {
+      final search = find.descendant(of: find.byType(GridTopBar), matching: find.byType(TextField));
+      final decorator = find.descendant(of: search, matching: find.byType(InputDecorator));
+      final hint = find.text(l10n.searchTasksAndBoards);
+      final icon = find.descendant(of: search, matching: find.byIcon(Icons.search));
+      expect(InputDecorator.containerOf(tester.element(hint))!.size.height, tester.getSize(decorator).height);
+      for (final part in [decorator, hint, icon]) {
+        expect(tester.getCenter(part).dy, closeTo(bar, 1), reason: '$part, ${l10n.localeName}');
+      }
+      if (l10n == ar) continue;
+      await tester.tapOn(find.byTooltip(en.accountMenu));
+      await tester.tapText(AppLanguage.arabic.ownName);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('in the account menu', (tester) async {
     await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());

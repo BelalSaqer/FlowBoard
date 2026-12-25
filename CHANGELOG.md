@@ -2,7 +2,7 @@
 
 ## 2.4.1 (December 2026)
 
-Two things a visitor stumbled over.
+Small things a visitor stumbled over.
 
 Only the app has to be deployed. The rules and the Worker are the same as in
 2.4.0.
@@ -12,6 +12,9 @@ Only the app has to be deployed. The rules and the Worker are the same as in
   have their copy keep it as it is.
 - The form of a task says "Supports Markdown" instead of showing the characters
   to type.
+
+### Fixed
+- On computers, the search field in the top bar sat too high.
 
 ## 2.4.0 (December 2026)
 
