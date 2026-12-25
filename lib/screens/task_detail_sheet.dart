@@ -23,6 +23,7 @@ import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/content_text.dart';
+import '../widgets/grid_controls.dart';
 import '../widgets/move_tasks.dart';
 import '../widgets/rich_text_content.dart';
 import '../widgets/task_form_sheet.dart';
@@ -238,15 +239,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
 
     final sheet = Column(
       children: [
-        if (!desktop)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Container(
-              width: 32,
-              height: 4,
-              decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
+        if (!desktop) const Padding(padding: EdgeInsets.only(top: 8), child: SheetHandle()),
         TaskSheetHeader(
           breadcrumb: breadcrumb,
           onEdit: canEdit ? () => _edit(task, board?.members ?? const []) : null,

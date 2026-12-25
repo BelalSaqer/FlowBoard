@@ -188,7 +188,7 @@ void main() {
       expect(resolve('Zed').warning!.english, contains('No board member named "Zed"'));
     });
     test('two matches go to the first with a warning', () {
-      final other = _bob.copyWith(id: 'bob-2');
+      const other = Member(id: 'bob-2', name: 'Bob', initials: 'BO', color: Color(0xFF222222));
       expect(resolve('Bob', [_bob, other]).assignee, _bob);
       expect(resolve('Bob', [_bob, other]).warning!.english, contains('2 board members are named "Bob"'));
     });

@@ -45,26 +45,17 @@ class Board {
 
   bool hasMember(String uid) => members.any((m) => m.id == uid);
 
-  Board copyWith({
-    String? id,
-    String? name,
-    Color? color,
-    List<Member>? members,
-    DateTime? updatedAt,
-    String? ownerId,
-    Map<String, String>? roles,
-    bool? linkJoinEnabled,
-    bool? isDemoCopy,
-  }) => Board(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    color: color ?? this.color,
-    members: members ?? this.members,
-    updatedAt: updatedAt ?? this.updatedAt,
-    ownerId: ownerId ?? this.ownerId,
-    roles: roles ?? this.roles,
-    linkJoinEnabled: linkJoinEnabled ?? this.linkJoinEnabled,
-    isDemoCopy: isDemoCopy ?? this.isDemoCopy,
+  /// The board with [member] on it as an editor.
+  Board withEditor(Member member) => Board(
+    id: id,
+    name: name,
+    color: color,
+    members: [...members, member],
+    updatedAt: DateTime.now(),
+    ownerId: ownerId,
+    roles: {...roles, member.id: 'editor'},
+    linkJoinEnabled: linkJoinEnabled,
+    isDemoCopy: isDemoCopy,
   );
 
   @override

@@ -45,34 +45,6 @@ class TaskCard {
 
   /// Passing null for [dueDate] keeps the current date; nothing in the app
   /// clears one.
-  TaskCard copyWith({
-    String? id,
-    String? title,
-    String? description,
-    Priority? priority,
-    Member? assignee,
-    DateTime? dueDate,
-    BoardColumnId? column,
-    List<SubTask>? subtasks,
-    List<TaskComment>? comments,
-    List<ActivityEntry>? activity,
-    List<String>? labels,
-    List<String>? attachments,
-  }) => TaskCard(
-    id: id ?? this.id,
-    title: title ?? this.title,
-    description: description ?? this.description,
-    priority: priority ?? this.priority,
-    assignee: assignee ?? this.assignee,
-    dueDate: dueDate ?? this.dueDate,
-    column: column ?? this.column,
-    subtasks: subtasks ?? this.subtasks,
-    comments: comments ?? this.comments,
-    activity: activity ?? this.activity,
-    labels: labels ?? this.labels,
-    attachments: attachments ?? this.attachments,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is TaskCard &&

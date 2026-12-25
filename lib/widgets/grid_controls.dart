@@ -391,3 +391,15 @@ class GridProgressBar extends StatelessWidget {
     );
   }
 }
+
+/// The bar at the top of a sheet that says it can be pulled down.
+class SheetHandle extends StatelessWidget {
+  const SheetHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 32,
+    height: 4,
+    decoration: BoxDecoration(color: AppColors.of(context).lineStrong, borderRadius: BorderRadius.circular(2)),
+  );
+}

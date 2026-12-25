@@ -20,9 +20,11 @@ choices are in [docs/adr/](adr/README.md).
 
 ## Architecture
 
-A Flutter app (web and Android) on Firebase Auth and Cloud Firestore. There is
-no server of our own: every read and write goes from the client to Firestore,
-so `firestore.rules` is the security boundary.
+A Flutter app (web and Android) on Firebase Auth and Cloud Firestore. No server
+of our own stands in between: every read and write goes from the client to
+Firestore, so `firestore.rules` is the security boundary. The one thing outside
+Firebase is the [Worker](../worker/README.md) that suggests subtasks, and it has
+no access to the data.
 
 ```mermaid
 flowchart TB

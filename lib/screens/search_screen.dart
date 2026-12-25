@@ -66,7 +66,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final pad = shellPagePadding(context);
     final tasksByColumn = ref.watch(boardTasksProvider(widget.board.id));
     final savedFilters = ref.watch(savedFiltersProvider(widget.board.id));
     final now = DateTime.now();
@@ -88,83 +87,76 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             subtitle: context.l10n.searchMatches(widget.board.name, hits.length),
             onBack: () => Navigator.of(context).maybePop(),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: pad),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          ShellPageBody(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _queryController,
-                            autofocus: !widget.openFilters,
-                            onChanged: (_) => setState(() {}),
-                            style: AppTextStyles.bodyLarge(color: c.ink),
-                            decoration: InputDecoration(
-                              hintText: context.l10n.searchTasks,
-                              prefixIcon: Icon(Icons.search, size: 20, color: c.muted),
-                            ),
-                          ),
+                    Expanded(
+                      child: TextField(
+                        controller: _queryController,
+                        autofocus: !widget.openFilters,
+                        onChanged: (_) => setState(() {}),
+                        style: AppTextStyles.bodyLarge(color: c.ink),
+                        decoration: InputDecoration(
+                          hintText: context.l10n.searchTasks,
+                          prefixIcon: Icon(Icons.search, size: 20, color: c.muted),
                         ),
-                        const SizedBox(width: 8),
-                        FilterToggle(
-                          open: _filterOpen,
-                          count: _filter.count,
-                          onTap: () => setState(() => _filterOpen = !_filterOpen),
-                        ),
-                      ],
+                      ),
                     ),
-                    if (savedFilters.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final f in savedFilters)
-                            SavedFilterChip(
-                              filter: f,
-                              onTap: () => setState(() => _filter = f.filter),
-                              onDelete: () => ref.read(savedFiltersProvider(widget.board.id).notifier).delete(f),
-                            ),
-                        ],
-                      ),
-                    ],
-                    if (_filterOpen) ...[
-                      const SizedBox(height: 12),
-                      SearchFilterPanel(
-                        board: widget.board,
-                        filter: _filter,
-                        onTogglePriority: _togglePriority,
-                        onToggleAssignee: _toggleAssignee,
-                        onToggleOverdue: _toggleOverdue,
-                        onToggleDueSoon: _toggleDueSoon,
-                        onClear: () => setState(() => _filter = const TaskFilter()),
-                        onApply: () => setState(() => _filterOpen = false),
-                        onSave: _filter.count > 0 ? _saveCurrentFilter : null,
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-                    if (hits.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text(context.l10n.noMatchingTasks, style: AppTextStyles.body(color: c.muted)),
-                      )
-                    else ...[
-                      Container(height: 2, color: c.ink),
-                      for (final t in hits)
-                        SearchHitRow(
-                          task: t,
-                          onTap: () => showTaskSheet(context, boardId: widget.board.id, taskId: t.id),
-                        ),
-                    ],
+                    const SizedBox(width: 8),
+                    FilterToggle(
+                      open: _filterOpen,
+                      count: _filter.count,
+                      onTap: () => setState(() => _filterOpen = !_filterOpen),
+                    ),
                   ],
                 ),
-              ),
+                if (savedFilters.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final f in savedFilters)
+                        SavedFilterChip(
+                          filter: f,
+                          onTap: () => setState(() => _filter = f.filter),
+                          onDelete: () => ref.read(savedFiltersProvider(widget.board.id).notifier).delete(f),
+                        ),
+                    ],
+                  ),
+                ],
+                if (_filterOpen) ...[
+                  const SizedBox(height: 12),
+                  SearchFilterPanel(
+                    board: widget.board,
+                    filter: _filter,
+                    onTogglePriority: _togglePriority,
+                    onToggleAssignee: _toggleAssignee,
+                    onToggleOverdue: _toggleOverdue,
+                    onToggleDueSoon: _toggleDueSoon,
+                    onClear: () => setState(() => _filter = const TaskFilter()),
+                    onApply: () => setState(() => _filterOpen = false),
+                    onSave: _filter.count > 0 ? _saveCurrentFilter : null,
+                  ),
+                ],
+                const SizedBox(height: 20),
+                if (hits.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(context.l10n.noMatchingTasks, style: AppTextStyles.body(color: c.muted)),
+                  )
+                else ...[
+                  Container(height: 2, color: c.ink),
+                  for (final t in hits)
+                    SearchHitRow(
+                      task: t,
+                      onTap: () => showTaskSheet(context, boardId: widget.board.id, taskId: t.id),
+                    ),
+                ],
+              ],
             ),
           ),
         ],

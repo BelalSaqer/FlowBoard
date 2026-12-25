@@ -41,14 +41,15 @@ TaskCard _task({String title = 'T', bool done = false}) => TaskCard(
   attachments: ['img'],
 );
 
-Board _board({String role = 'editor'}) => Board(
+Board _board({String role = 'editor', bool isDemoCopy = false}) => Board(
   id: 'b',
   name: 'B',
   color: const Color(0xFF000000),
   members: [_member()],
   updatedAt: _time,
   ownerId: 'm',
-  roles: {'x': role},
+  roles: {'m': role, 'x': role},
+  isDemoCopy: isDemoCopy,
 );
 
 NotificationEntry _notification({bool read = false}) => NotificationEntry(
@@ -76,7 +77,7 @@ void main() {
     'TaskCard': (_task(), _task(), _task(title: 'U')),
     'TaskCard, nested': (_task(), _task(), _task(done: true)),
     'Board': (_board(), _board(), _board(role: 'viewer')),
-    'Board, demo copy': (_board(), _board(), _board().copyWith(isDemoCopy: true)),
+    'Board, demo copy': (_board(), _board(), _board(isDemoCopy: true)),
     'NotificationEntry': (_notification(), _notification(), _notification(read: true)),
     'ConflictInfo': (
       ConflictInfo(editedBy: _member(), at: _time),
@@ -109,19 +110,8 @@ void main() {
     });
   });
 
-  test('copyWith changes what is given and keeps the rest', () {
-    expect(_task().copyWith(), _task());
-    expect(_task().copyWith(title: 'U'), _task(title: 'U'));
-    expect(_board().copyWith(), _board());
-    expect(_board().copyWith(roles: {'x': 'viewer'}), _board(role: 'viewer'));
-    expect(_member().copyWith(name: 'Bob'), _member('Bob'));
-    expect(_notification().copyWith(read: true), _notification(read: true));
-    expect(_comment().copyWith(body: 'y'), _comment('y'));
-    expect(_activity().copyWith(text: 'y'), _activity('y'));
-  });
-
   test('board roles: the owner is always owner, others default to editor', () {
-    final board = _board(role: 'viewer').copyWith(roles: {'m': 'viewer', 'x': 'viewer'});
+    final board = _board(role: 'viewer');
     expect(board.roleOf('m'), 'owner');
     expect(board.roleOf('x'), 'viewer');
     expect(board.roleOf('someone'), 'editor');

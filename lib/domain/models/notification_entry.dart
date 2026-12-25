@@ -23,26 +23,6 @@ class NotificationEntry {
     required this.createdAt,
   });
 
-  NotificationEntry copyWith({
-    String? id,
-    NotificationType? type,
-    Member? actor,
-    String? taskTitle,
-    String? boardId,
-    String? taskId,
-    bool? read,
-    DateTime? createdAt,
-  }) => NotificationEntry(
-    id: id ?? this.id,
-    type: type ?? this.type,
-    actor: actor ?? this.actor,
-    taskTitle: taskTitle ?? this.taskTitle,
-    boardId: boardId ?? this.boardId,
-    taskId: taskId ?? this.taskId,
-    read: read ?? this.read,
-    createdAt: createdAt ?? this.createdAt,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is NotificationEntry &&

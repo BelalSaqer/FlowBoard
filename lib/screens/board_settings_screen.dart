@@ -95,7 +95,6 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final pad = shellPagePadding(context);
     final board = ref.watch(boardProvider(widget.board.id)) ?? widget.board;
     final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isOwner = myId != null && myId == board.ownerId;
@@ -110,95 +109,87 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
             subtitle: board.name,
             onBack: () => Navigator.of(context).maybePop(),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: pad),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          ShellPageBody(
+            maxWidth: 640,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(context.l10n.boardName, style: AppTextStyles.smallStrong(color: c.ink)),
+                const SizedBox(height: 6),
+                ContentDirection(
+                  controller: _nameController,
+                  builder: (direction) => TextField(
+                    controller: _nameController,
+                    textDirection: direction,
+                    style: AppTextStyles.bodyLarge(color: c.ink),
+                    onSubmitted: (_) => _saveName(),
+                    onTapOutside: (_) => _saveName(),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(context.l10n.boardColour, style: AppTextStyles.smallStrong(color: c.ink)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    Text(context.l10n.boardName, style: AppTextStyles.smallStrong(color: c.ink)),
-                    const SizedBox(height: 6),
-                    ContentDirection(
-                      controller: _nameController,
-                      builder: (direction) => TextField(
-                        controller: _nameController,
-                        textDirection: direction,
-                        style: AppTextStyles.bodyLarge(color: c.ink),
-                        onSubmitted: (_) => _saveName(),
-                        onTapOutside: (_) => _saveName(),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Text(context.l10n.boardColour, style: AppTextStyles.smallStrong(color: c.ink)),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final stored in _boardPalette)
-                          Semantics(
-                            button: true,
-                            selected: _color.toARGB32() == stored.toARGB32(),
-                            label: colorName(context.l10n, stored),
-                            child: InkWell(
-                              onTap: () => _pickColor(stored),
-                              borderRadius: BorderRadius.circular(AppRadii.tag),
-                              child: Container(
-                                width: 44,
-                                height: 44,
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: _color.toARGB32() == stored.toARGB32() ? c.ink : Colors.transparent,
-                                    width: 2,
-                                  ),
-                                  borderRadius: BorderRadius.circular(AppRadii.tag),
-                                ),
-                                child: ColoredBox(color: displayColor(stored)),
+                    for (final stored in _boardPalette)
+                      Semantics(
+                        button: true,
+                        selected: _color.toARGB32() == stored.toARGB32(),
+                        label: colorName(context.l10n, stored),
+                        child: InkWell(
+                          onTap: () => _pickColor(stored),
+                          borderRadius: BorderRadius.circular(AppRadii.tag),
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: _color.toARGB32() == stored.toARGB32() ? c.ink : Colors.transparent,
+                                width: 2,
                               ),
+                              borderRadius: BorderRadius.circular(AppRadii.tag),
                             ),
+                            child: ColoredBox(color: displayColor(stored)),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 32),
-                    GridSectionHeader(title: context.l10n.members, count: '${board.members.length}'),
-                    if (isOwner)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(context.l10n.tapRole, style: AppTextStyles.small(color: c.muted)),
+                        ),
                       ),
-                    const SizedBox(height: 4),
-                    for (final m in board.members)
-                      MemberRoleRow(
-                        member: m,
-                        role: board.roleOf(m.id),
-                        onRoleTap: (isOwner && m.id != board.ownerId)
-                            ? () => changeMember(context, ref, board, m)
-                            : null,
-                      ),
-                    if (isOwner) ...[
-                      const SizedBox(height: 32),
-                      GridSectionHeader(title: context.l10n.dangerZone, color: c.overdue),
-                      const SizedBox(height: 4),
-                      _DangerAction(
-                        title: context.l10n.archiveBoard,
-                        subtitle: context.l10n.archiveBoardHint,
-                        icon: Icons.archive_outlined,
-                        onTap: _archive,
-                      ),
-                      _DangerAction(
-                        title: context.l10n.deleteBoard,
-                        subtitle: context.l10n.deleteBoardHint,
-                        icon: Icons.delete_outline,
-                        onTap: _delete,
-                      ),
-                    ],
                   ],
                 ),
-              ),
+                const SizedBox(height: 32),
+                GridSectionHeader(title: context.l10n.members, count: '${board.members.length}'),
+                if (isOwner)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(context.l10n.tapRole, style: AppTextStyles.small(color: c.muted)),
+                  ),
+                const SizedBox(height: 4),
+                for (final m in board.members)
+                  MemberRoleRow(
+                    member: m,
+                    role: board.roleOf(m.id),
+                    onRoleTap: (isOwner && m.id != board.ownerId) ? () => changeMember(context, ref, board, m) : null,
+                  ),
+                if (isOwner) ...[
+                  const SizedBox(height: 32),
+                  GridSectionHeader(title: context.l10n.dangerZone, color: c.overdue),
+                  const SizedBox(height: 4),
+                  _DangerAction(
+                    title: context.l10n.archiveBoard,
+                    subtitle: context.l10n.archiveBoardHint,
+                    icon: Icons.archive_outlined,
+                    onTap: _archive,
+                  ),
+                  _DangerAction(
+                    title: context.l10n.deleteBoard,
+                    subtitle: context.l10n.deleteBoardHint,
+                    icon: Icons.delete_outline,
+                    onTap: _delete,
+                  ),
+                ],
+              ],
             ),
           ),
         ],

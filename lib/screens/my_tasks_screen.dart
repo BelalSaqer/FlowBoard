@@ -48,27 +48,20 @@ class MyTasksScreen extends ConsumerWidget {
               child: Text(context.l10n.nothingAssigned, style: AppTextStyles.body(color: c.muted)),
             )
           else
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: pad),
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: Column(
-                    children: [
-                      if (overdue.isNotEmpty)
-                        _Section(
-                          title: context.l10n.overdue,
-                          refs: overdue,
-                          color: c.overdue,
-                          leading: Icon(Icons.schedule, size: 20, color: c.overdue),
-                        ),
-                      if (dueSoon.isNotEmpty) _Section(title: context.l10n.dueSoon, refs: dueSoon),
-                      if (upcoming.isNotEmpty) _Section(title: context.l10n.upcoming, refs: upcoming),
-                      if (noDueDate.isNotEmpty) _Section(title: context.l10n.noDueDate, refs: noDueDate),
-                    ],
-                  ),
-                ),
+            ShellPageBody(
+              child: Column(
+                children: [
+                  if (overdue.isNotEmpty)
+                    _Section(
+                      title: context.l10n.overdue,
+                      refs: overdue,
+                      color: c.overdue,
+                      leading: Icon(Icons.schedule, size: 20, color: c.overdue),
+                    ),
+                  if (dueSoon.isNotEmpty) _Section(title: context.l10n.dueSoon, refs: dueSoon),
+                  if (upcoming.isNotEmpty) _Section(title: context.l10n.upcoming, refs: upcoming),
+                  if (noDueDate.isNotEmpty) _Section(title: context.l10n.noDueDate, refs: noDueDate),
+                ],
               ),
             ),
         ],

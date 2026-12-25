@@ -11,7 +11,8 @@ abstract interface class AuthRepository {
 
   Future<void> signInAsGuest();
 
-  /// Opens Google's popup, which only exists on the web.
+  /// Lets someone choose their Google account, in a popup on the web and in
+  /// Android's own window there.
   ///
   /// Throws [AccountExistsFailure] when the email already has a password
   /// account. The Google account is remembered, and linked the next time
@@ -37,7 +38,7 @@ abstract interface class AuthRepository {
   Future<void> linkGoogle();
 
   /// Signs in with the Google account that [linkGoogle] just asked for, without
-  /// another popup.
+  /// asking again.
   Future<void> signInWithKnownGoogle();
 
   /// Turns the guest into an account with a password, and sends the mail that

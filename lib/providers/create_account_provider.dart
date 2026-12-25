@@ -15,7 +15,7 @@ enum CreateAccountOutcome {
   /// so the form says that first.
   exists,
 
-  /// The reason is in the state, or they closed Google's popup.
+  /// The reason is in the state, or they closed Google's window.
   failed,
 }
 
@@ -70,7 +70,7 @@ class CreateAccountController extends Notifier<SignInState> with RunsSignIn {
     return exists ? CreateAccountOutcome.exists : CreateAccountOutcome.failed;
   }
 
-  /// Opens the account of the Google popup just now. True if it worked.
+  /// Opens the Google account that was chosen just now. True if it worked.
   Future<bool> openGoogleAccount() =>
       run(SignInMethod.google, () => ref.read(sessionProvider).openAccount(_auth.signInWithKnownGoogle));
 

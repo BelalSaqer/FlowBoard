@@ -57,11 +57,7 @@ class BoardMembers {
     if (board.hasMember(me.id)) return board;
     if (!board.linkJoinEnabled) throw closed;
     await _boards.addMember(boardId, me);
-    return board.copyWith(
-      members: [...board.members, me],
-      roles: {...board.roles, me.id: 'editor'},
-      updatedAt: DateTime.now(),
-    );
+    return board.withEditor(me);
   }
 
   /// [role] is 'editor' or 'viewer'. Only the owner may change roles.

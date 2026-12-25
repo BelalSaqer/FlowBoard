@@ -70,6 +70,27 @@ class ShellPageHeader extends StatelessWidget {
   }
 }
 
+/// What a shell screen shows under its [ShellPageHeader], with the same padding
+/// and no wider than reads well.
+class ShellPageBody extends StatelessWidget {
+  final double maxWidth;
+  final Widget child;
+
+  const ShellPageBody({super.key, this.maxWidth = 960, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: shellPagePadding(context)),
+    child: Align(
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    ),
+  );
+}
+
 /// A section title inside a page: name, count and a 2px ink rule, the same
 /// shape as a board column header.
 class GridSectionHeader extends StatelessWidget {

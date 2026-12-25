@@ -227,7 +227,7 @@ void main() {
     });
 
     test('a teammate of the demo boards has no inbox', () async {
-      final milo = _bob.copyWith(id: 'demo-ms');
+      const milo = Member(id: 'demo-ms', name: 'Milo', initials: 'MS', color: StoredColors.success);
       final container = await onBoard([_task('x', 0, assignee: milo)]);
       final actions = container.read(taskActionsProvider('b'));
       await actions.add(BoardColumnId.todo, 'New', assignee: milo);

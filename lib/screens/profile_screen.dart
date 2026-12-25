@@ -127,7 +127,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final themeMode = ref.watch(themeModeProvider);
     final user = ref.watch(authStateProvider).value;
     final unverifiedEmail = ref.watch(unverifiedEmailProvider);
-    final pad = shellPagePadding(context);
 
     return AppShell(
       active: ShellTab.profile,
@@ -156,114 +155,108 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ],
               ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: pad),
-                child: Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ProfileIdentity(
-                          avatar: MemberAvatar(member: me, size: 88),
-                          name: me.name,
-                          username: profile.username,
-                          email: user?.email ?? context.l10n.guestAccount,
-                          onUploadPhoto: () => _uploadPhoto(me.id),
-                          onEditName: () => _editName(me.id, me.name),
-                          onEditUsername: () => _editUsername(me.id, profile.username),
-                        ),
-                        if (unverifiedEmail != null) ...[
-                          const SizedBox(height: 24),
-                          VerifyEmailNotice(email: unverifiedEmail),
-                        ],
-                        const SizedBox(height: 32),
-                        GridSectionHeader(title: context.l10n.bio),
-                        const SizedBox(height: 12),
-                        ContentDirection(
-                          controller: _bioController,
-                          builder: (direction) => TextField(
-                            controller: _bioController,
-                            textDirection: direction,
-                            maxLines: 3,
-                            maxLength: _maxBioLength,
-                            style: AppTextStyles.body(color: c.ink),
-                            decoration: InputDecoration(hintText: context.l10n.bioHint, counterText: ''),
-                            onChanged: (_) => setState(() {}),
-                            onSubmitted: (_) => _saveBio(me.id),
-                            onTapOutside: (_) => _saveBio(me.id),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${_bioController.text.length} / $_maxBioLength',
-                          textDirection: TextDirection.ltr,
-                          textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.left : TextAlign.right,
-                          style: AppTextStyles.small(color: c.muted),
-                        ),
-                        const SizedBox(height: 24),
-                        GridSectionHeader(title: context.l10n.theme),
-                        const SizedBox(height: 12),
-                        GridSegmented<ThemeMode>(
-                          expand: true,
-                          height: 44,
-                          selected: themeMode,
-                          onChanged: (m) => ref.read(themeModeProvider.notifier).setThemeMode(m),
-                          segments: [
-                            GridSegment(value: ThemeMode.light, label: context.l10n.themeLight),
-                            GridSegment(value: ThemeMode.dark, label: context.l10n.themeDark),
-                            GridSegment(value: ThemeMode.system, label: context.l10n.themeSystem),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        GridSectionHeader(title: context.l10n.language),
-                        const SizedBox(height: 12),
-                        GridSegmented<AppLanguage>(
-                          expand: true,
-                          height: 44,
-                          selected: ref.watch(languageProvider),
-                          onChanged: (l) => ref.read(languageProvider.notifier).choose(l),
-                          segments: [for (final l in AppLanguage.values) GridSegment(value: l, label: l.ownName)],
-                        ),
-                        if (user != null && user.isAnonymous) ...[
-                          const SizedBox(height: 32),
-                          GuestAccountSection(onCreateAccount: () => showCreateAccount(context)),
-                        ],
-                        const SizedBox(height: 32),
-                        SignalButton(
-                          label: context.l10n.editProfile,
-                          icon: Icons.edit_outlined,
-                          expand: true,
-                          height: 48,
-                          onPressed: () => _editName(me.id, me.name),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          height: 48,
-                          child: TextButton.icon(
-                            onPressed: () => signOutFrom(context, ref),
-                            style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
-                            // Flutter mirrors its arrows, but not this one.
-                            icon: Transform.flip(
-                              flipX: Directionality.of(context) == TextDirection.rtl,
-                              child: const Icon(Icons.logout, size: 20),
-                            ),
-                            label: Text(context.l10n.signOut),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 24,
-                          children: [
-                            const PrivacyLink(),
-                            UnderlinedLink(label: context.l10n.deleteAccount, onTap: () => showDeleteAccount(context)),
-                          ],
-                        ),
+              ShellPageBody(
+                maxWidth: 640,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ProfileIdentity(
+                      avatar: MemberAvatar(member: me, size: 88),
+                      name: me.name,
+                      username: profile.username,
+                      email: user?.email ?? context.l10n.guestAccount,
+                      onUploadPhoto: () => _uploadPhoto(me.id),
+                      onEditName: () => _editName(me.id, me.name),
+                      onEditUsername: () => _editUsername(me.id, profile.username),
+                    ),
+                    if (unverifiedEmail != null) ...[
+                      const SizedBox(height: 24),
+                      VerifyEmailNotice(email: unverifiedEmail),
+                    ],
+                    const SizedBox(height: 32),
+                    GridSectionHeader(title: context.l10n.bio),
+                    const SizedBox(height: 12),
+                    ContentDirection(
+                      controller: _bioController,
+                      builder: (direction) => TextField(
+                        controller: _bioController,
+                        textDirection: direction,
+                        maxLines: 3,
+                        maxLength: _maxBioLength,
+                        style: AppTextStyles.body(color: c.ink),
+                        decoration: InputDecoration(hintText: context.l10n.bioHint, counterText: ''),
+                        onChanged: (_) => setState(() {}),
+                        onSubmitted: (_) => _saveBio(me.id),
+                        onTapOutside: (_) => _saveBio(me.id),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${_bioController.text.length} / $_maxBioLength',
+                      textDirection: TextDirection.ltr,
+                      textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.left : TextAlign.right,
+                      style: AppTextStyles.small(color: c.muted),
+                    ),
+                    const SizedBox(height: 24),
+                    GridSectionHeader(title: context.l10n.theme),
+                    const SizedBox(height: 12),
+                    GridSegmented<ThemeMode>(
+                      expand: true,
+                      height: 44,
+                      selected: themeMode,
+                      onChanged: (m) => ref.read(themeModeProvider.notifier).setThemeMode(m),
+                      segments: [
+                        GridSegment(value: ThemeMode.light, label: context.l10n.themeLight),
+                        GridSegment(value: ThemeMode.dark, label: context.l10n.themeDark),
+                        GridSegment(value: ThemeMode.system, label: context.l10n.themeSystem),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 24),
+                    GridSectionHeader(title: context.l10n.language),
+                    const SizedBox(height: 12),
+                    GridSegmented<AppLanguage>(
+                      expand: true,
+                      height: 44,
+                      selected: ref.watch(languageProvider),
+                      onChanged: (l) => ref.read(languageProvider.notifier).choose(l),
+                      segments: [for (final l in AppLanguage.values) GridSegment(value: l, label: l.ownName)],
+                    ),
+                    if (user != null && user.isAnonymous) ...[
+                      const SizedBox(height: 32),
+                      GuestAccountSection(onCreateAccount: () => showCreateAccount(context)),
+                    ],
+                    const SizedBox(height: 32),
+                    SignalButton(
+                      label: context.l10n.editProfile,
+                      icon: Icons.edit_outlined,
+                      expand: true,
+                      height: 48,
+                      onPressed: () => _editName(me.id, me.name),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 48,
+                      child: TextButton.icon(
+                        onPressed: () => signOutFrom(context, ref),
+                        style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
+                        // Flutter mirrors its arrows, but not this one.
+                        icon: Transform.flip(
+                          flipX: Directionality.of(context) == TextDirection.rtl,
+                          child: const Icon(Icons.logout, size: 20),
+                        ),
+                        label: Text(context.l10n.signOut),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 24,
+                      children: [
+                        const PrivacyLink(),
+                        UnderlinedLink(label: context.l10n.deleteAccount, onTap: () => showDeleteAccount(context)),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],

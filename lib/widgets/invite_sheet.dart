@@ -89,13 +89,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 32,
-                      height: 4,
-                      decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
+                  const Center(child: SheetHandle()),
                   const SizedBox(height: 12),
                   Row(
                     children: [

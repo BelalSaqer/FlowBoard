@@ -209,7 +209,7 @@ void main() {
       updatedAt: DateTime(2026),
       ownerId: 'ada',
     );
-    final task = TaskCard(
+    TaskCard labelled(List<String> labels) => TaskCard(
       id: 't',
       title: 'كتابة النص',
       description: 'd',
@@ -217,8 +217,9 @@ void main() {
       assignee: ada,
       column: BoardColumnId.inProgress,
       dueDate: DateTime(2026, 9, 18),
-      labels: const ['Bug', 'Backend', 'Customer X'],
+      labels: labels,
     );
+    final task = labelled(const ['Bug', 'Backend', 'Customer X']);
 
     for (final (name, l10n) in [('English', _en), ('Arabic', _ar)]) {
       test('an $name file can be imported, whatever the language of the app', () {
@@ -234,13 +235,14 @@ void main() {
 
     test('every preset label is exported in the language of the app, and imported from either', () {
       const custom = 'Customer X';
-      final labelled = task.copyWith(labels: [...presetLabels, custom]);
       for (final (l10n, shown) in [
         (_en, 'Bug; Feature; Design; Backend; Frontend; Docs; Urgent; $custom'),
         (_ar, 'خلل; ميزة; تصميم; Backend; Frontend; توثيق; عاجل; $custom'),
       ]) {
         final csv = buildBoardCsv(board, {
-          BoardColumnId.inProgress: [labelled],
+          BoardColumnId.inProgress: [
+            labelled([...presetLabels, custom]),
+          ],
         }, l10n.csvWording);
         expect(csv, contains('"$shown"'));
         expect(parseBoardCsv(csv, allCsvWordings).single.labels, [...presetLabels, custom]);

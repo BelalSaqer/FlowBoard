@@ -9,13 +9,6 @@ class ActivityEntry {
 
   const ActivityEntry({required this.id, required this.text, required this.time, required this.dotColor});
 
-  ActivityEntry copyWith({String? id, String? text, DateTime? time, Color? dotColor}) => ActivityEntry(
-    id: id ?? this.id,
-    text: text ?? this.text,
-    time: time ?? this.time,
-    dotColor: dotColor ?? this.dotColor,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is ActivityEntry &&

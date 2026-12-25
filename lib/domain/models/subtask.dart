@@ -5,8 +5,7 @@ class SubTask {
 
   const SubTask({required this.id, required this.text, this.done = false});
 
-  SubTask copyWith({String? id, String? text, bool? done}) =>
-      SubTask(id: id ?? this.id, text: text ?? this.text, done: done ?? this.done);
+  SubTask toggled() => SubTask(id: id, text: text, done: !done);
 
   @override
   bool operator ==(Object other) => other is SubTask && other.id == id && other.text == text && other.done == done;

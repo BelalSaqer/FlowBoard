@@ -154,11 +154,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               child: Column(
                 children: [
                   const SizedBox(height: 8),
-                  Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(color: c.lineStrong, borderRadius: BorderRadius.circular(2)),
-                  ),
+                  const SheetHandle(),
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 4),
                     child: Row(

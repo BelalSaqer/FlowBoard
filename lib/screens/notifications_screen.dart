@@ -23,7 +23,6 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = AppColors.of(context);
     final notifsAsync = ref.watch(inboxProvider);
-    final pad = shellPagePadding(context);
 
     return AppShell(
       active: ShellTab.inbox,
@@ -49,37 +48,30 @@ class NotificationsScreen extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: pad),
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 960),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (notifs.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 24),
-                                child: Text(context.l10n.noNotifications, style: AppTextStyles.body(color: c.muted)),
-                              )
-                            else ...[
-                              Container(height: 2, color: c.ink),
-                              for (final n in notifs) _NotificationTile(entry: n),
-                            ],
-                            if (canLoadMore)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 16),
-                                child: Center(
-                                  child: LineButton(
-                                    label: context.l10n.loadMore,
-                                    onPressed: () => ref.read(inboxLimitProvider.notifier).loadMore(),
-                                  ),
-                                ),
+                  ShellPageBody(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (notifs.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: Text(context.l10n.noNotifications, style: AppTextStyles.body(color: c.muted)),
+                          )
+                        else ...[
+                          Container(height: 2, color: c.ink),
+                          for (final n in notifs) _NotificationTile(entry: n),
+                        ],
+                        if (canLoadMore)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: Center(
+                              child: LineButton(
+                                label: context.l10n.loadMore,
+                                onPressed: () => ref.read(inboxLimitProvider.notifier).loadMore(),
                               ),
-                          ],
-                        ),
-                      ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],

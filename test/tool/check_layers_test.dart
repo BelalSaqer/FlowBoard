@@ -58,6 +58,6 @@ void main() {
   });
 
   test('a new folder needs a rule before anything may live in it', () {
-    expect(layerViolations('services/gemini.dart', ''), hasLength(1));
+    expect(layerViolations('services/mail.dart', ''), hasLength(1));
   });
 }

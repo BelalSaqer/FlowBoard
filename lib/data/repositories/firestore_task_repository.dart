@@ -100,7 +100,7 @@ class FirestoreTaskRepository implements TaskRepository {
     boardId,
     taskId,
     by,
-    (subtasks) => [for (final s in subtasks) s.id == subtaskId ? s.copyWith(done: !s.done) : s],
+    (subtasks) => [for (final s in subtasks) s.id == subtaskId ? s.toggled() : s],
   );
 
   @override

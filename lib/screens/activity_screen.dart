@@ -33,7 +33,6 @@ class ActivityScreen extends ConsumerWidget {
     }
 
     final c = AppColors.of(context);
-    final pad = shellPagePadding(context);
     return AppShell(
       active: ShellTab.activity,
       board: board,
@@ -45,33 +44,26 @@ class ActivityScreen extends ConsumerWidget {
             subtitle: context.l10n.allMembers(board.name),
             onBack: () => Navigator.of(context).maybePop(),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: pad),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (rows.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Text(context.l10n.noActivity, style: AppTextStyles.body(color: c.muted)),
-                      )
-                    else ...[
-                      _VelocityChart(rows: rows),
-                      const SizedBox(height: 28),
-                      for (final key in groups.keys) ...[
-                        GridSectionHeader(title: key, count: context.l10n.eventCount(groups[key]!.length)),
-                        const SizedBox(height: 4),
-                        for (final row in groups[key]!) _ActivityTile(row: row),
-                        const SizedBox(height: 24),
-                      ],
-                    ],
+          ShellPageBody(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (rows.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(context.l10n.noActivity, style: AppTextStyles.body(color: c.muted)),
+                  )
+                else ...[
+                  _VelocityChart(rows: rows),
+                  const SizedBox(height: 28),
+                  for (final key in groups.keys) ...[
+                    GridSectionHeader(title: key, count: context.l10n.eventCount(groups[key]!.length)),
+                    const SizedBox(height: 4),
+                    for (final row in groups[key]!) _ActivityTile(row: row),
+                    const SizedBox(height: 24),
                   ],
-                ),
-              ),
+                ],
+              ],
             ),
           ),
         ],

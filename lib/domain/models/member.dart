@@ -13,13 +13,6 @@ class Member {
 
   const Member({required this.id, required this.name, required this.initials, required this.color});
 
-  Member copyWith({String? id, String? name, String? initials, Color? color}) => Member(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    initials: initials ?? this.initials,
-    color: color ?? this.color,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is Member && other.id == id && other.name == name && other.initials == initials && other.color == color;
