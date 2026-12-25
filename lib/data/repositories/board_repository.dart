@@ -35,6 +35,10 @@ abstract interface class BoardRepository {
   /// Adds [member] as an editor.
   Future<void> addMember(String boardId, Member member);
 
+  /// Takes a member off the board. The owner may do this to anyone else, and
+  /// everyone else to themselves.
+  Future<void> removeMember(String boardId, String uid);
+
   /// Sets a member's role to 'editor' or 'viewer'. Only the owner may.
   Future<void> setMemberRole(String boardId, String uid, String role);
 

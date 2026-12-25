@@ -707,6 +707,45 @@
   "tapRole": "Tap a role to change it.",
   "dangerZone": "Danger zone",
   "changeRole": "Change role",
+  "remove": "Remove",
+  "removeFromBoard": "Remove from board",
+  "removeMemberTitle": "Remove {name}?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberBody": "They lose access right away. Their cards and comments stay.",
+  "removeMemberLinkBody": "They lose access right away. Their cards and comments stay. The invite link is on, so turn it off if they shouldn't come back with it.",
+  "leave": "Leave",
+  "leaveBoard": "Leave board",
+  "leaveBoardTitle": "Leave this board?",
+  "leaveBoardBody": "You lose access to \"{name}\" and need a new invitation to come back. Your cards and comments stay.",
+  "@leaveBoardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leftBoard": "You left \"{name}\".",
+  "@leftBoard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardGone": "\"{name}\" isn't available to you any more.",
+  "@boardGone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "shareBoard": "Share board",
   "shareSubtitle": "{board} · anyone with the link can edit",
   "@shareSubtitle": {

@@ -9,7 +9,7 @@ import '../domain/models/board.dart';
 import '../domain/models/member.dart';
 import 'session_provider.dart';
 
-/// Who is on a board: inviting, joining by link, and roles. Every method
+/// Who is on a board: inviting, joining by link, leaving, and roles. Every method
 /// throws an [AppFailure] when it fails.
 class BoardMembers {
   final BoardRepository _boards;
@@ -66,6 +66,12 @@ class BoardMembers {
 
   /// [role] is 'editor' or 'viewer'. Only the owner may change roles.
   Future<void> setRole(String boardId, String uid, String role) => _boards.setMemberRole(boardId, uid, role);
+
+  /// Takes someone off the board. Only the owner may.
+  Future<void> remove(String boardId, String uid) => _boards.removeMember(boardId, uid);
+
+  /// Takes the signed-in person off a board that isn't theirs.
+  Future<void> leave(String boardId) => _boards.removeMember(boardId, (_me ?? (throw const PermissionFailure())).id);
 
   /// While on, anyone signed in who has the link can open the board and join
   /// it as an editor.

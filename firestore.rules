@@ -161,6 +161,24 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'roles', 'updatedAt']);
       }
 
+      // Whoever leaves takes out exactly themselves, viewers too. The owner
+      // can't: a board always has one. Boards from before `ownerId` belong to
+      // their first member.
+      function isLeaving() {
+        let me = request.auth.uid;
+        let old = resource.data;
+        let new = request.resource.data;
+        let gone = old.members.removeAll(new.members);
+        return me != old.get('ownerId', old.memberIds[0])
+          && new.diff(old).affectedKeys().hasOnly(['members', 'memberIds', 'roles', 'updatedAt'])
+          && new.memberIds == old.memberIds.removeAll([me])
+          && gone.size() == 1
+          && gone[0].id == me
+          && new.members == old.members.removeAll(gone)
+          && new.get('roles', {}).diff(old.get('roles', {})).affectedKeys().hasOnly([me])
+          && !(me in new.get('roles', {}));
+      }
+
       // A link that is on opens the board to whoever has its id. It doesn't
       // put the board in anyone's search results: `list` leaves it out.
       allow get: if isSignedIn() && (isMember() || isLinkJoinEnabled());
@@ -170,6 +188,7 @@ service cloud.firestore {
       // archive, switch the invite link).
       allow update: if isSignedIn()
         && ((isMember() && myRole() != 'viewer' && (keepsOwnerFields() || isOwner()))
+            || (isMember() && isLeaving())
             || isSelfJoiningViaLink());
       allow delete: if isOwner();
 

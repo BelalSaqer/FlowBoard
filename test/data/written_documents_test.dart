@@ -431,6 +431,29 @@ void main() {
       expect(await onlyDoc(created()), withBob('viewer'));
     });
 
+    test('remove a member, also one stored differently, then leave', () async {
+      await app.open();
+      final carl = {'id': 'carl', 'name': 'Carl', 'initials': 'CA', 'color': 1, 'old': true};
+      final stored = db.doc('boards/b');
+      await stored.set(
+        board(
+          members: [_bobMap, _aliceMap, carl],
+          memberIds: ['bob', 'alice', 'carl'],
+          roles: {'bob': 'owner', 'carl': 'viewer'},
+        ),
+      );
+      await app.members.remove('b', 'carl');
+      expect(
+        await onlyDoc(db.collection('boards')),
+        board(members: [_bobMap, _aliceMap], memberIds: ['bob', 'alice'], roles: {'bob': 'owner'}),
+      );
+      await app.members.leave('b');
+      expect(
+        await onlyDoc(db.collection('boards')),
+        board(members: [_bobMap], memberIds: ['bob'], roles: {'bob': 'owner'}),
+      );
+    });
+
     test('join by link', () async {
       final id = await create();
       await app.members.setLinkJoin(id, enabled: true);

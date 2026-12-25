@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/l10n/l10n.dart';
 import 'package:flowboard/providers/subtask_suggestions_provider.dart';
@@ -261,6 +262,72 @@ void main() {
     await tester.tapText('Undo');
     expect((await db.doc('boards/launch/tasks/t1').get()).data()!['column'], 'todo');
     expect((await db.doc('boards/launch/tasks/t2').get()).data()!['column'], 'inProgress');
+  });
+
+  Future<List<Object?>> memberIds(FakeFirebaseFirestore db) async =>
+      ((await db.doc('boards/launch').get()).data()!['memberIds'] as List).cast();
+
+  for (final role in ['editor', 'viewer']) {
+    testWidgets('someone with the role $role leaves a board', (tester) async {
+      final db = await pumpApp(
+        tester,
+        size: phone,
+        signedInAs: alice,
+        firestore: await launchBoard(aliceRole: role),
+      );
+      await tester.tapText('Launch');
+      await tester.tapOn(find.byTooltip('Board menu'));
+      await tester.tapText('Leave board');
+      expect(await memberIds(db), ['alice', 'bob'], reason: 'asks first');
+      await tester.tapText('Leave');
+      expect(await memberIds(db), ['bob']);
+      expect(find.text('You left "Launch".'), findsOneWidget);
+      expect(find.byTooltip('Board menu'), findsNothing);
+    });
+  }
+
+  testWidgets('the owner removes someone, and has no way to leave', (tester) async {
+    final db = await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapOn(find.byTooltip('Board menu'));
+    expect(find.text('Leave board'), findsNothing);
+    await tester.tapText('Board settings');
+    await tester.tapText('Editor');
+    await tester.tapText('Remove from board');
+    expect(find.text('Remove Bob Lee?'), findsOneWidget);
+    await tester.tapText('Remove');
+    expect(await memberIds(db), ['alice']);
+    expect(find.text('Bob Lee'), findsNothing);
+  });
+
+  testWidgets('a board closes with a message when access ends, whatever is open on it', (tester) async {
+    for (final open in ['Write copy', 'Activity']) {
+      final db = await launchBoard(aliceRole: 'editor');
+      await pumpApp(tester, size: phone, signedInAs: alice, firestore: db);
+      await tester.tapText('Launch');
+      if (open == 'Activity') await tester.tapOn(find.byTooltip('Board menu'));
+      await tester.tapText(open);
+      await db.doc('boards/launch').update({
+        'memberIds': ['bob'],
+        'members': [bobMap],
+        'roles': {'bob': 'owner'},
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('"Launch" isn\'t available to you any more.'), findsOneWidget);
+      expect(find.byTooltip('Board menu'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('whoever archives a board is not told that it is gone', (tester) async {
+    await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard());
+    await tester.tapText('Launch');
+    await tester.tapOn(find.byTooltip('Board menu'));
+    await tester.tapText('Board settings');
+    await tester.tapText('Archive board');
+    await tester.tapText('Archive');
+    expect(find.textContaining('available to you'), findsNothing);
+    expect(find.text('Launch'), findsNothing);
   });
 
   testWidgets('activity lists what happened, newest first, and the cards finished this week', (tester) async {

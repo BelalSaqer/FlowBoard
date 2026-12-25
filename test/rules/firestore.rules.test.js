@@ -410,6 +410,64 @@ describe('taking over a board', () => {
   });
 });
 
+describe('leaving a board', () => {
+  const launch = (uid) => doc(account(uid), 'boards/launch');
+  // What the app writes, with [uid] taken out.
+  const without = (uid, extra = {}) => ({
+    members: board().members.filter((m) => m.id !== uid),
+    memberIds: board().memberIds.filter((id) => id !== uid),
+    [`roles.${uid}`]: deleteField(),
+    updatedAt: serverTimestamp(),
+    ...extra,
+  });
+
+  test('editors and viewers take themselves out', async () => {
+    for (const uid of ['editor', 'viewer']) {
+      await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'boards/launch'), board()));
+      await assertSucceeds(updateDoc(launch(uid), without(uid)));
+      await assertFails(getDoc(launch(uid)));
+      await assertFails(getDoc(doc(account(uid), 'boards/launch/tasks/t')));
+    }
+  });
+
+  test('works on a board without roles', async () => {
+    const { roles: _, ...old } = board();
+    await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'boards/launch'), old));
+    const { 'roles.editor': __, ...change } = without('editor');
+    await assertSucceeds(updateDoc(launch('editor'), change));
+  });
+
+  test('takes nobody else along and changes nothing else', async () => {
+    await assertFails(updateDoc(launch('editor'), without('viewer')));
+    await assertFails(updateDoc(launch('viewer'), without('editor')));
+    await assertFails(updateDoc(launch('viewer'), without('viewer', { name: 'Mine' })));
+    await assertFails(updateDoc(launch('viewer'), without('viewer', { ownerId: 'editor' })));
+    await assertFails(updateDoc(launch('viewer'), without('viewer', { 'roles.editor': 'viewer' })));
+    await assertFails(updateDoc(launch('viewer'), without('viewer', { memberIds: ['owner'] })));
+    await assertFails(updateDoc(launch('viewer'), without('viewer', { members: [person('owner')] })));
+    await assertFails(
+      updateDoc(launch('viewer'), without('viewer', { members: [person('owner'), { ...person('editor'), name: 'Fool' }] })),
+    );
+    await assertFails(updateDoc(launch('viewer'), { memberIds: ['owner', 'editor'] }));
+    await assertFails(updateDoc(launch('viewer'), without('viewer', { 'roles.viewer': 'viewer' })));
+  });
+
+  test('is not for the owner, nor for a stranger', async () => {
+    await assertFails(updateDoc(launch('stranger'), without('viewer')));
+    // The owner may change the members, so this is only about the new rule: a
+    // board from before `ownerId`, whose first member owns it.
+    const { ownerId: _, ...old } = board();
+    await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'boards/launch'), old));
+    await assertFails(updateDoc(launch('owner'), without('owner')));
+  });
+
+  test('the owner takes someone out, and an editor does not', async () => {
+    await assertFails(updateDoc(launch('editor'), without('viewer')));
+    await assertSucceeds(updateDoc(launch('owner'), without('viewer')));
+    await assertFails(getDoc(launch('viewer')));
+  });
+});
+
 test('joining by link leaves the other members as they were', async () => {
   const ref = doc(account('stranger'), 'boards/open');
   const renamed = { ...person('owner'), name: 'Fool' };

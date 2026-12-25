@@ -1,10 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/models/board.dart';
 import '../domain/models/member.dart';
 import '../l10n/l10n.dart';
+import '../providers/board_members_provider.dart';
+import '../providers/failure_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import 'confirm_dialog.dart';
 import 'member_avatar.dart';
 
 /// A member's role relative to a board: 'owner', 'editor', or 'viewer'.
@@ -76,10 +81,32 @@ class MemberRoleRow extends StatelessWidget {
   }
 }
 
-/// Owner-only picker for switching a member between Editor (can edit
-/// tasks and board settings) and Viewer (read-only, enforced by
-/// security rules, not just hidden UI).
-Future<String?> showRolePickerDialog(BuildContext context, String currentRole) {
+/// For the owner: makes [member] an editor (can edit tasks and board settings)
+/// or a viewer (can only look, which the rules enforce), or takes them off the
+/// board.
+Future<void> changeMember(BuildContext context, WidgetRef ref, Board board, Member member) async {
+  final members = ref.read(boardMembersProvider);
+  final failures = ref.read(failureProvider.notifier);
+  final picked = await _pickRole(context, board.roleOf(member.id));
+  if (picked == null || !context.mounted) return;
+  if (picked != _remove) {
+    await failures.attempt(() => members.setRole(board.id, member.id, picked));
+    return;
+  }
+  final l10n = context.l10n;
+  final confirmed = await confirm(
+    context,
+    title: l10n.removeMemberTitle(member.name),
+    body: board.linkJoinEnabled ? l10n.removeMemberLinkBody : l10n.removeMemberBody,
+    confirmLabel: l10n.remove,
+    destructive: true,
+  );
+  if (confirmed) await failures.attempt(() => members.remove(board.id, member.id));
+}
+
+const _remove = 'remove';
+
+Future<String?> _pickRole(BuildContext context, String currentRole) {
   return showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(
@@ -95,6 +122,10 @@ Future<String?> showRolePickerDialog(BuildContext context, String currentRole) {
               ],
             ),
           ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.of(context).pop(_remove),
+          child: Text(context.l10n.removeFromBoard, style: TextStyle(color: AppColors.of(context).overdue)),
+        ),
       ],
     ),
   );

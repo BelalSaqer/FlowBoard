@@ -982,6 +982,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeRole => 'Change role';
 
   @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeFromBoard => 'Remove from board';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get removeMemberBody => 'They lose access right away. Their cards and comments stay.';
+
+  @override
+  String get removeMemberLinkBody =>
+      'They lose access right away. Their cards and comments stay. The invite link is on, so turn it off if they shouldn\'t come back with it.';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get leaveBoard => 'Leave board';
+
+  @override
+  String get leaveBoardTitle => 'Leave this board?';
+
+  @override
+  String leaveBoardBody(String name) {
+    return 'You lose access to \"$name\" and need a new invitation to come back. Your cards and comments stay.';
+  }
+
+  @override
+  String leftBoard(String name) {
+    return 'You left \"$name\".';
+  }
+
+  @override
+  String boardGone(String name) {
+    return '\"$name\" isn\'t available to you any more.';
+  }
+
+  @override
   String get shareBoard => 'Share board';
 
   @override

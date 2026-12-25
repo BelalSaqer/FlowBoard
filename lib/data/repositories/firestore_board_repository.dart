@@ -88,6 +88,26 @@ class FirestoreBoardRepository implements BoardRepository {
     'roles.${member.id}': 'editor',
   });
 
+  // Read first: the stored entry may differ from the one this app would write,
+  // and taking it out of the list needs exactly what is stored.
+  @override
+  Future<void> removeMember(String boardId, String uid) => guard(
+    () => _db.runTransaction((txn) async {
+      final ref = _boards.doc(boardId);
+      final data = (await txn.get(ref)).data();
+      if (data == null) return;
+      txn.update(ref, {
+        'members': [
+          for (final member in data['members'] as List)
+            if ((member as Map)['id'] != uid) member,
+        ],
+        'memberIds': FieldValue.arrayRemove([uid]),
+        'roles.$uid': FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }),
+  );
+
   @override
   Future<void> setMemberRole(String boardId, String uid, String role) => _update(boardId, {'roles.$uid': role});
 

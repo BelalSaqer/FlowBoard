@@ -22,6 +22,7 @@ class DesktopBoard extends StatelessWidget {
   final BoardTasksState tasksByColumn;
   final List<Member> presence;
   final bool isViewer;
+  final bool canLeave;
   final bool selectionMode;
   final VoidCallback onFilter;
   final VoidCallback onShare;
@@ -35,6 +36,7 @@ class DesktopBoard extends StatelessWidget {
     required this.tasksByColumn,
     required this.presence,
     required this.isViewer,
+    required this.canLeave,
     required this.selectionMode,
     required this.onFilter,
     required this.onShare,
@@ -144,7 +146,13 @@ class DesktopBoard extends StatelessWidget {
                 LineButton(label: context.l10n.share, icon: Icons.person_add_alt, onPressed: onShare),
               ],
               const SizedBox(width: 8),
-              BoardMenu(isViewer: isViewer, selectionMode: selectionMode, onSelected: onMenu, outlined: true),
+              BoardMenu(
+                isViewer: isViewer,
+                canLeave: canLeave,
+                selectionMode: selectionMode,
+                onSelected: onMenu,
+                outlined: true,
+              ),
               if (!isViewer) ...[
                 const SizedBox(width: 8),
                 SignalButton(label: context.l10n.newTask, icon: Icons.add, onPressed: onNewTask),
@@ -164,6 +172,7 @@ class PhoneBoardHeader extends StatelessWidget {
   final Board board;
   final List<Member> presence;
   final bool isViewer;
+  final bool canLeave;
   final bool selectionMode;
   final VoidCallback onBack;
   final VoidCallback onFilter;
@@ -175,6 +184,7 @@ class PhoneBoardHeader extends StatelessWidget {
     required this.board,
     required this.presence,
     required this.isViewer,
+    required this.canLeave,
     required this.selectionMode,
     required this.onBack,
     required this.onFilter,
@@ -227,7 +237,7 @@ class PhoneBoardHeader extends StatelessWidget {
               icon: Icon(Icons.person_add_alt, color: c.ink),
               style: IconButton.styleFrom(fixedSize: const Size(48, 48)),
             ),
-          BoardMenu(isViewer: isViewer, selectionMode: selectionMode, onSelected: onMenu),
+          BoardMenu(isViewer: isViewer, canLeave: canLeave, selectionMode: selectionMode, onSelected: onMenu),
         ],
       ),
     );
@@ -253,12 +263,14 @@ class _ViewOnlyTag extends StatelessWidget {
 
 class BoardMenu extends StatelessWidget {
   final bool isViewer;
+  final bool canLeave;
   final bool selectionMode;
   final bool outlined;
   final ValueChanged<String> onSelected;
   const BoardMenu({
     super.key,
     required this.isViewer,
+    required this.canLeave,
     required this.selectionMode,
     required this.onSelected,
     this.outlined = false,
@@ -281,6 +293,11 @@ class BoardMenu extends StatelessWidget {
         PopupMenuItem(value: 'export', child: Text(context.l10n.exportCsv)),
         if (!isViewer) PopupMenuItem(value: 'import', child: Text(context.l10n.importCsv)),
         if (!isViewer) PopupMenuItem(value: 'settings', child: Text(context.l10n.boardSettings)),
+        if (canLeave)
+          PopupMenuItem(
+            value: 'leave',
+            child: Text(context.l10n.leaveBoard, style: TextStyle(color: c.overdue)),
+          ),
       ],
       child: outlined
           ? Container(

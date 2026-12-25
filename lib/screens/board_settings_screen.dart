@@ -5,7 +5,6 @@ import '../domain/models/board.dart';
 import '../domain/stored_colors.dart';
 import '../l10n/l10n.dart';
 import '../providers/board_actions_provider.dart';
-import '../providers/board_members_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/failure_provider.dart';
 import '../providers/session_provider.dart';
@@ -70,8 +69,10 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
       confirmLabel: context.l10n.archive,
     );
     if (!confirmed || !mounted) return;
-    final archived = await ref.attempt(() => ref.read(boardActionsProvider).archive(widget.board.id));
-    if (archived && mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    final actions = ref.read(boardActionsProvider);
+    final failures = ref.read(failureProvider.notifier);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    await failures.attempt(() => actions.archive(widget.board.id));
   }
 
   Future<void> _delete() async {
@@ -175,11 +176,7 @@ class _BoardSettingsScreenState extends ConsumerState<BoardSettingsScreen> {
                         member: m,
                         role: board.roleOf(m.id),
                         onRoleTap: (isOwner && m.id != board.ownerId)
-                            ? () async {
-                                final picked = await showRolePickerDialog(context, board.roleOf(m.id));
-                                if (picked == null || !mounted) return;
-                                await ref.attempt(() => ref.read(boardMembersProvider).setRole(board.id, m.id, picked));
-                              }
+                            ? () => changeMember(context, ref, board, m)
                             : null,
                       ),
                     if (isOwner) ...[

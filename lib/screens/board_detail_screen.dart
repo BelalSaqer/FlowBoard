@@ -6,6 +6,7 @@ import '../domain/models/board.dart';
 import '../domain/models/board_column.dart';
 import '../domain/models/task_card.dart';
 import '../l10n/l10n.dart';
+import '../providers/board_members_provider.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/bulk_task_actions_provider.dart';
@@ -14,6 +15,7 @@ import '../providers/presence_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/task_actions_provider.dart';
 import '../theme/app_metrics.dart';
+import '../widgets/app_keys.dart';
 import '../widgets/board/board_column_view.dart';
 import '../widgets/board/board_header.dart';
 import '../widgets/board/bulk_action_bar.dart';
@@ -99,8 +101,18 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
 
   static const _columns = BoardColumnId.values;
 
+  late final ProviderSubscription<BoardsState> _access;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not through `ref`, which rests while another screen covers this one.
+    _access = ProviderScope.containerOf(context, listen: false).listen(boardsProvider, _closeWhenGone);
+  }
+
   @override
   void dispose() {
+    _access.close();
     _pageController.dispose();
     super.dispose();
   }
@@ -223,7 +235,41 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
         importBoardCsv(context, ref, board);
       case 'select':
         _toggleSelectionMode();
+      case 'leave':
+        _leave(board);
     }
+  }
+
+  Future<void> _leave(Board board) async {
+    final l10n = context.l10n;
+    final confirmed = await confirm(
+      context,
+      title: l10n.leaveBoardTitle,
+      body: l10n.leaveBoardBody(board.name),
+      confirmLabel: l10n.leave,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    _leaving = true;
+    _leaving = await ref.attempt(() => ref.read(boardMembersProvider).leave(board.id));
+  }
+
+  /// Set while they leave by themselves, for the right message.
+  bool _leaving = false;
+
+  /// Closes the board, and whatever is open on top of it, once it is gone from
+  /// this person's list: they left or were removed, or someone archived or
+  /// deleted it.
+  void _closeWhenGone(BoardsState? before, BoardsState now) {
+    bool has(BoardsState? state) => state != null && state.boards.any((b) => b.id == widget.board.id);
+    if (!mounted || !now.loaded || !has(before) || has(now)) return;
+    final navigator = Navigator.of(context);
+    // Whoever archives or deletes a board leaves its screen by themselves.
+    if (ModalRoute.of(context)?.isActive != true) return;
+    final name = before!.boards.firstWhere((b) => b.id == widget.board.id).name;
+    final text = _leaving ? context.l10n.leftBoard(name) : context.l10n.boardGone(name);
+    navigator.popUntil((route) => route.isFirst);
+    scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(text)));
   }
 
   BoardColumnView _column(
@@ -264,6 +310,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
     final isEmpty = total == 0;
     final myId = ref.watch(currentMemberProvider.select((me) => me.value?.id));
     final isViewer = myId != null && board.roleOf(myId) == 'viewer';
+    final canLeave = myId != null && myId != board.ownerId;
     final isDesktop = AppBreakpoints.isDesktop(context);
 
     final emptyState = BoardTasksEmptyState(onAddFirstTask: isViewer ? null : () => _openNewTask(BoardColumnId.todo));
@@ -274,6 +321,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
             tasksByColumn: tasksByColumn,
             presence: presence,
             isViewer: isViewer,
+            canLeave: canLeave,
             selectionMode: _selectionMode,
             onFilter: () => _openSearch(filters: true),
             onShare: () => _showSheet<void>((_) => InviteSheet(board: board)),
@@ -298,6 +346,7 @@ class _BoardDetailScreenState extends ConsumerState<BoardDetailScreen> {
                 board: board,
                 presence: presence,
                 isViewer: isViewer,
+                canLeave: canLeave,
                 selectionMode: _selectionMode,
                 onBack: () => Navigator.of(context).maybePop(),
                 onFilter: () => _openSearch(filters: true),

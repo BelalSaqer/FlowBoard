@@ -1728,6 +1728,72 @@ abstract class AppLocalizations {
   /// **'Change role'**
   String get changeRole;
 
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @removeFromBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from board'**
+  String get removeFromBoard;
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeMemberTitle(String name);
+
+  /// No description provided for @removeMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access right away. Their cards and comments stay.'**
+  String get removeMemberBody;
+
+  /// No description provided for @removeMemberLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access right away. Their cards and comments stay. The invite link is on, so turn it off if they shouldn\'t come back with it.'**
+  String get removeMemberLinkBody;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @leaveBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave board'**
+  String get leaveBoard;
+
+  /// No description provided for @leaveBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this board?'**
+  String get leaveBoardTitle;
+
+  /// No description provided for @leaveBoardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose access to \"{name}\" and need a new invitation to come back. Your cards and comments stay.'**
+  String leaveBoardBody(String name);
+
+  /// No description provided for @leftBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'You left \"{name}\".'**
+  String leftBoard(String name);
+
+  /// No description provided for @boardGone.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" isn\'t available to you any more.'**
+  String boardGone(String name);
+
   /// No description provided for @shareBoard.
   ///
   /// In en, this message translates to:

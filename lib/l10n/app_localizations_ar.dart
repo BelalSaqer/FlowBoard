@@ -1045,6 +1045,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeRole => 'تغيير الدور';
 
   @override
+  String get remove => 'إزالة';
+
+  @override
+  String get removeFromBoard => 'إزالة من اللوحة';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'إزالة ⁨$name⁩؟';
+  }
+
+  @override
+  String get removeMemberBody => 'ينتهي الوصول إلى اللوحة فورًا، وتبقى البطاقات والتعليقات.';
+
+  @override
+  String get removeMemberLinkBody =>
+      'ينتهي الوصول إلى اللوحة فورًا، وتبقى البطاقات والتعليقات. رابط الدعوة مفعّل، فأوقفه لمنع العودة من خلاله.';
+
+  @override
+  String get leave => 'مغادرة';
+
+  @override
+  String get leaveBoard => 'مغادرة اللوحة';
+
+  @override
+  String get leaveBoardTitle => 'مغادرة هذه اللوحة؟';
+
+  @override
+  String leaveBoardBody(String name) {
+    return 'لن يمكنك فتح «⁨$name⁩» وستحتاج إلى دعوة جديدة للعودة. تبقى بطاقاتك وتعليقاتك.';
+  }
+
+  @override
+  String leftBoard(String name) {
+    return 'غادرت «⁨$name⁩».';
+  }
+
+  @override
+  String boardGone(String name) {
+    return 'لم تعد «⁨$name⁩» متاحة لك.';
+  }
+
+  @override
   String get shareBoard => 'مشاركة اللوحة';
 
   @override

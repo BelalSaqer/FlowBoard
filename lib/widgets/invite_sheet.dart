@@ -226,13 +226,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                     MemberRoleRow(
                       member: m,
                       role: board.roleOf(m.id),
-                      onRoleTap: (isOwner && m.id != board.ownerId)
-                          ? () async {
-                              final picked = await showRolePickerDialog(context, board.roleOf(m.id));
-                              if (picked == null || !mounted) return;
-                              await ref.attempt(() => ref.read(boardMembersProvider).setRole(board.id, m.id, picked));
-                            }
-                          : null,
+                      onRoleTap: (isOwner && m.id != board.ownerId) ? () => changeMember(context, ref, board, m) : null,
                     ),
                 ],
               ),
