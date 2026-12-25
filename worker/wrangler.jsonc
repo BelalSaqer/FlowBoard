@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flowboard-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "LIMITS", "class_name": "Limits" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limits"] }],
+  // Neither is secret. The number a day is for everyone together: see README.md
+  // before raising it.
+  "vars": {
+    "FIREBASE_PROJECT": "flowboard-app-7539",
+    "PER_PERSON": 10,
+    "PER_DAY": 100
+  },
+  "observability": { "enabled": true }
+}
