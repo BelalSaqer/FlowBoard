@@ -16,7 +16,7 @@ concurrency:
 env:
   # The version used for development. Bump both together, on purpose: a new
   # Flutter can change lints, formatting and golden images.
-  FLUTTER_VERSION: 3.50.0
+  FLUTTER_VERSION: 3.50.3
   # firebase-tools 16 drops Java 21.
   FIREBASE_TOOLS_VERSION: 15.38.1
 
