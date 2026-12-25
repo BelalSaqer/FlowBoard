@@ -388,6 +388,30 @@ The proper fix is a small server-side proxy that holds the key, checks the
 caller's Firebase token and limits requests. It needs a backend (Cloud
 Functions require the paid plan), so it isn't built.
 
+**The Android signing key** and its password are outside the repository, in
+`.flowboard` in the home folder. Gradle reads them there for a release build.
+Without them it uses the debug key and says so, so anyone can still build the
+app. To make them on Windows, once (`keytool` asks for a password):
+
+```powershell
+mkdir $HOME\.flowboard
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore $HOME\.flowboard\flowboard-release.jks -alias flowboard -keyalg RSA -keysize 4096 -validity 10000
+notepad $HOME\.flowboard\signing.properties
+```
+
+`signing.properties` has three lines:
+
+```
+storeFile=flowboard-release.jks
+keyAlias=flowboard
+password=the password
+```
+
+Keep a copy of the folder somewhere safe: without the key, nobody who has the
+app can get an update. Its SHA-1 and SHA-256 belong in the Firebase project (for
+Google sign-in), the SHA-256 also in `web/.well-known/assetlinks.json` (for
+invite links).
+
 Service-account keys, `.env` files and keystores are ignored by git. The demo
 reset is the only thing that needs a service account.
 
@@ -460,6 +484,9 @@ address, `flowboard-app-7539.web.app` (target `legacy`), answers every path with
 a 301 to the same path on the new one, `?lang` included, so old invite links
 keep working.
 `--only hosting` deploys both.
+
+`flutter build apk --release` makes the Android app, signed as described in
+"Keys and secrets". It isn't in a store.
 
 Hosting sends every path to `index.html`, so `/join/{boardId}` opens the app.
 HTML, scripts and `version.json` in the root are served with `no-cache`: the

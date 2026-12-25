@@ -4,9 +4,17 @@ import 'dart:io';
 import 'package:flowboard/domain/rules/invite_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Android opens invite links in the app only if the app and the site name each
-/// other: the filter in the manifest, and /.well-known/assetlinks.json.
+/// What the Android build promises, and what it and the site must agree on:
+/// Android opens invite links in the app only if the two name each other.
 void main() {
+  test('no signing password is in the build file', () {
+    final build = File('android/app/build.gradle.kts').readAsStringSync();
+    expect(build, contains('.flowboard/signing.properties'));
+    final passwords = RegExp(r'[pP]assword = (.*)').allMatches(build).map((m) => m[1]);
+    expect(passwords, everyElement('value("password")'));
+    expect(passwords, hasLength(2));
+  });
+
   final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
   final gradle = File('android/app/build.gradle.kts').readAsStringSync();
 

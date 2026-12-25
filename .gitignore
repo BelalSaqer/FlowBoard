@@ -63,3 +63,4 @@ service-account*.json
 *.keystore
 *.jks
 key.properties
+signing.properties

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,13 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The app's own signing key and its password are outside this repository. How to
+// make them is in docs/TECHNICAL.md. FLOWBOARD_SIGNING can name another file.
+val signingFile = file(
+    System.getenv("FLOWBOARD_SIGNING") ?: "${System.getProperty("user.home")}/.flowboard/signing.properties",
+)
+val hasOwnKey = signingFile.exists()
 
 android {
     namespace = "com.flowboard.flowboard"
@@ -25,13 +34,30 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // Signed with the debug key, so `flutter run --release` works. A
-            // store release needs its own key, kept out of this repository.
-            signingConfig = signingConfigs.getByName("debug")
+    signingConfigs {
+        if (hasOwnKey) {
+            create("release") {
+                val own = Properties().apply { signingFile.inputStream().use { load(it) } }
+                fun value(name: String) = own.getProperty(name) ?: error("$signingFile has no line for $name")
+                storeFile = signingFile.resolveSibling(value("storeFile"))
+                storePassword = value("password")
+                keyAlias = value("keyAlias")
+                keyPassword = value("password")
+            }
         }
     }
+
+    buildTypes {
+        release {
+            // The debug key keeps `flutter run --release` working for anyone
+            // without the app's own key.
+            signingConfig = signingConfigs.getByName(if (hasOwnKey) "release" else "debug")
+        }
+    }
+}
+
+if (!hasOwnKey && gradle.startParameter.taskNames.any { it.contains("Release") }) {
+    logger.warn("Signed with the DEBUG key, not for publishing: there is no $signingFile.")
 }
 
 kotlin {
