@@ -12,7 +12,8 @@ import '../firestore/guard.dart';
 import '../firestore/mappers.dart';
 import 'profile_repository.dart';
 
-/// [ProfileRepository] on `users/{uid}` and `usernames/{name}`.
+/// [ProfileRepository] on `users/{uid}`, `usernames/{name}` and
+/// `emails/{address}`.
 class FirestoreProfileRepository implements ProfileRepository {
   final FirebaseFirestore _db;
 
@@ -21,26 +22,36 @@ class FirestoreProfileRepository implements ProfileRepository {
   DocumentReference<JsonMap> _user(String uid) => _db.collection('users').doc(uid);
   DocumentReference<JsonMap> _username(String name) => _db.collection('usernames').doc(name);
 
-  static String? _normalEmail(String? email) {
-    final normal = email?.trim().toLowerCase();
-    return normal == null || normal.isEmpty ? null : normal;
+  /// Null for what can't be an entry: a slash would make another path of it.
+  DocumentReference<JsonMap>? _email(String email) {
+    final normal = email.trim().toLowerCase();
+    return normal.isEmpty || normal.contains('/') ? null : _db.collection('emails').doc(normal);
   }
 
   @override
-  Future<Member?> fetchMember(String uid, {String? email}) => guard(() async {
+  Future<Member?> fetchMember(String uid) => guard(() async {
     final data = (await _user(uid).get()).data();
     if (data == null) return null;
-    final normal = _normalEmail(email);
-    if (normal != null && data['email'] != normal) await _merge(uid, {'email': normal});
+    if (data.containsKey('email')) {
+      try {
+        await _user(uid).update({'email': FieldValue.delete()});
+      } on FirebaseException catch (e) {
+        debugPrint('Could not remove the address from the profile: $e'); // The next start tries again.
+      }
+    }
     return _member(uid, data);
   });
 
   @override
-  Future<void> createProfile(Member member, {String? email}) => guard(
-    () =>
-        _user(member.id)
-            .set({...memberToMap(member), 'email': ?_normalEmail(email), 'createdAt': FieldValue.serverTimestamp()}),
-  );
+  Future<void> createProfile(Member member) =>
+      guard(() => _user(member.id).set({...memberToMap(member), 'createdAt': FieldValue.serverTimestamp()}));
+
+  @override
+  Future<void> registerEmail(String uid, String email) => guard(() async {
+    final entry = _email(email);
+    if (entry == null || (await entry.get()).data()?['uid'] == uid) return;
+    await entry.set({'uid': uid});
+  });
 
   @override
   Stream<UserProfile> watchProfile(String uid) => _user(uid).snapshots().map((s) => profileFromMap(s.data())).guarded();
@@ -65,23 +76,24 @@ class FirestoreProfileRepository implements ProfileRepository {
 
   @override
   Future<Member?> findByEmail(String email) => guard(() async {
-    final normal = _normalEmail(email);
-    if (normal == null) return null;
-    final snap = await _db.collection('users').where('email', isEqualTo: normal).limit(1).get();
-    final found = snap.docs.firstOrNull;
-    return found == null ? null : _member(found.id, found.data());
+    final entry = _email(email);
+    return entry == null ? null : _holderOf(entry);
   });
 
   @override
   Future<Member?> findByUsername(String username) => guard(() async {
     final name = normalizeUsername(username);
     if (name.isEmpty) return null;
-    final reservation = (await _username(name).get()).data();
-    if (reservation == null) return null;
-    final uid = reservation['uid'] as String;
+    return _holderOf(_username(name));
+  });
+
+  /// Whoever a username or an address belongs to.
+  Future<Member?> _holderOf(DocumentReference<JsonMap> entry) async {
+    final uid = (await entry.get()).data()?['uid'] as String?;
+    if (uid == null) return null;
     final user = (await _user(uid).get()).data();
     return user == null ? null : _member(uid, user);
-  });
+  }
 
   // People write their own profile, so the `id` in it could name someone else.
   // The document's own id can't.

@@ -225,16 +225,16 @@ class _Profiles extends FakeProfileRepository {
   Completer<void>? gate;
 
   @override
-  Future<Member?> fetchMember(String uid, {String? email}) async {
+  Future<Member?> fetchMember(String uid) async {
     events.add('read $uid');
     await gate?.future;
-    return super.fetchMember(uid, email: email);
+    return super.fetchMember(uid);
   }
 
   @override
-  Future<void> createProfile(Member member, {String? email}) {
+  Future<void> createProfile(Member member) {
     events.add('create ${member.id}');
-    return super.createProfile(member, email: email);
+    return super.createProfile(member);
   }
 
   @override

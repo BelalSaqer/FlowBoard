@@ -41,14 +41,14 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
     final user = await ref.watch(authStateProvider.future);
     if (user == null) return null;
 
-    var member = await profiles.fetchMember(user.uid, email: user.email);
+    var member = await profiles.fetchMember(user.uid);
     if (member == null) {
       member = switch (user.isAnonymous) {
         false => _accountHolder(user),
         true when invited => _person(user, invitedGuestName(language)),
         true => _persona(user),
       };
-      await profiles.createProfile(member, email: user.email);
+      await profiles.createProfile(member);
     }
     if (user.isAnonymous) {
       try {

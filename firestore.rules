@@ -23,16 +23,17 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      // Invitations go out by email, so the address in a profile has to be
-      // the one its owner signed in with. The app stores it in lower case.
-      // Guests have none.
-      function emailIsMine() {
-        return !('email' in request.resource.data)
-          || request.resource.data.email == request.auth.token.email.lower();
+      // Anyone signed in can open a profile whose id they know, so there is no
+      // email address in it (`emails` below). Older versions kept one there:
+      // until its owner or tool/demo-reset removes it, only they can open it.
+      function hidesEmail(profile) {
+        return profile == null || !('email' in profile.data);
       }
 
-      allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && isSelf(uid) && emailIsMine();
+      allow get: if isSignedIn() && (isSelf(uid) || hidesEmail(resource));
+      allow create: if isSignedIn() && isSelf(uid) && hidesEmail(request.resource);
+      allow update: if isSignedIn() && isSelf(uid)
+        && (hidesEmail(request.resource) || request.resource.data.email == resource.data.email);
       allow delete: if isSignedIn() && isSelf(uid);
 
       // Narrow exception: someone you share a board with can drop a
@@ -73,6 +74,19 @@ service cloud.firestore {
           && weShare(request.resource.data.boardId)
           && isFromMe(request.resource.data.actor);
       }
+    }
+
+    // Who has an email address, for invitations. It answers for an address you
+    // know and never lists them. Only an address that was verified gets in, so
+    // an invitation can't reach someone who only claims it.
+    match /emails/{address} {
+      allow get: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == address
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Username reservation: `create` only succeeds if the doc doesn't

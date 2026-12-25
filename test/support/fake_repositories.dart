@@ -65,6 +65,8 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
   @override
   Future<void> linkGoogle() => record('link google');
   @override
+  Future<void> refresh() => record('refresh');
+  @override
   Future<void> signOut() => record('sign out');
 }
 
@@ -168,17 +170,25 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
   int fetches = 0;
 
   @override
-  Future<Member?> fetchMember(String uid, {String? email}) async {
+  Future<Member?> fetchMember(String uid) async {
     fetches++;
     if (failure case final failure?) throw failure;
     return members[uid];
   }
 
   @override
-  Future<void> createProfile(Member member, {String? email}) {
+  Future<void> createProfile(Member member) {
     members[member.id] = member;
-    return record('create ${member.name} ($email)');
+    return record('create ${member.name}');
   }
+
+  @override
+  Future<void> registerEmail(String uid, String email) async {
+    calls.add('register $email');
+    if (registrationFailures.isNotEmpty) throw registrationFailures.removeAt(0);
+  }
+
+  final registrationFailures = <AppFailure>[];
 
   @override
   Future<Member?> findByEmail(String email) async => emails[email];

@@ -24,7 +24,13 @@ class FirebaseAuthRepository implements AuthRepository {
 
   static AuthUser? _toUser(User? user) => user == null
       ? null
-      : AuthUser(uid: user.uid, email: user.email, displayName: user.displayName, isAnonymous: user.isAnonymous);
+      : AuthUser(
+          uid: user.uid,
+          email: user.email,
+          emailVerified: user.emailVerified,
+          displayName: user.displayName,
+          isAnonymous: user.isAnonymous,
+        );
 
   @override
   Future<void> signInAsGuest() => _guard(() async {
@@ -74,6 +80,16 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> linkGoogle() => _guard(() => _auth.currentUser!.linkWithPopup(GoogleAuthProvider()));
+
+  // The token first: it is what the security rules see, and whoever hears of
+  // the change from `reload` may write to Firestore straight away.
+  @override
+  Future<void> refresh() => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await user.getIdToken(true);
+    await user.reload();
+  });
 
   @override
   Future<void> signOut() => _guard(_auth.signOut);

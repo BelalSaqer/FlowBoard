@@ -83,6 +83,7 @@
   "messageInvalidEmail": "يبدو أن عنوان البريد الإلكتروني غير صحيح.",
   "messageAccountDisabled": "هذا الحساب معطّل.",
   "messageNoAccountForEmail": "لا يوجد حساب بهذا البريد الإلكتروني.",
+  "messageNobodyWithEmail": "لا يوجد هنا حساب أكّد هذا البريد الإلكتروني. أرسل رابط الدعوة بدلًا من ذلك.",
   "messageNoAccountForUsername": "لا يوجد حساب باسم المستخدم هذا.",
   "messageBadCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "messageEmailInUse": "يوجد حساب بهذا البريد الإلكتروني بالفعل.",

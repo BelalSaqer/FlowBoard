@@ -4,6 +4,7 @@ import 'package:flowboard/domain/models/auth_user.dart';
 import 'package:flowboard/domain/models/member.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/domain/stored_colors.dart';
+import 'package:flowboard/providers/email_provider.dart';
 import 'package:flowboard/providers/failure_provider.dart';
 import 'package:flowboard/providers/language_provider.dart';
 import 'package:flowboard/providers/profile_provider.dart';
@@ -51,7 +52,7 @@ void main() {
     auth.user = const AuthUser(uid: 'g1', isAnonymous: true);
     final me = await signedIn();
     expect(me, const Member(id: 'g1', name: 'Belal Saqer', initials: 'BS', color: StoredColors.primary));
-    expect(profiles.calls, ['create Belal Saqer (null)']);
+    expect(profiles.calls, ['create Belal Saqer']);
     expect(demo.calls, ['copy for Belal Saqer in en']);
   });
 
@@ -82,7 +83,7 @@ void main() {
     final ada = (await signedIn())!;
     expect((ada.name, ada.initials), ('Ada Lovelace', 'AL'));
     expect(StoredColors.avatarPalette, contains(ada.color));
-    expect(profiles.calls, ['create Ada Lovelace (ada@example.com)']);
+    expect(profiles.calls, ['create Ada Lovelace']);
     expect(demo.calls, isEmpty);
   });
 
@@ -121,6 +122,30 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(await container.read(currentMemberProvider.future), isNull);
     expect(container.read(currentMemberProvider.notifier).leaving, isNull);
+  });
+
+  group('the address in the lookup for invitations', () {
+    Future<void> watching(AuthUser user) async {
+      auth.user = user;
+      container.listen(emailEntryProvider, (_, _) {});
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+
+    test('is there once it is verified', () async {
+      await watching(const AuthUser(uid: 'u1', email: 'ada@example.com'));
+      expect(profiles.calls, isEmpty);
+      auth.users.add(const AuthUser(uid: 'u1', email: 'ada@example.com', emailVerified: true));
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      expect(profiles.calls, ['register ada@example.com']);
+    });
+
+    test('is tried again with a new token when the old one is refused, once', () async {
+      profiles.registrationFailures.addAll(const [PermissionFailure(), PermissionFailure()]);
+      await watching(const AuthUser(uid: 'u1', email: 'ada@example.com', emailVerified: true));
+      expect(profiles.calls, ['register ada@example.com', 'register ada@example.com']);
+      expect(auth.calls, ['refresh']);
+      expect(container.read(failureProvider), isNull);
+    });
   });
 
   test('profile actions: initials follow the name, and the stored username is returned', () async {

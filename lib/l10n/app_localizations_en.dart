@@ -235,6 +235,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageNoAccountForEmail => 'No account found for that email.';
 
   @override
+  String get messageNobodyWithEmail =>
+      'Nobody has confirmed this email address here. Send them the invite link instead.';
+
+  @override
   String get messageNoAccountForUsername => 'No account found for that username.';
 
   @override

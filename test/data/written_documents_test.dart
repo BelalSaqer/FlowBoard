@@ -330,7 +330,8 @@ void main() {
 
     test('add a member, then make them a viewer', () async {
       final id = await create();
-      await db.doc('users/bob').set({..._bobMap, 'email': 'bob@example.com'});
+      await db.doc('users/bob').set(_bobMap);
+      await db.doc('emails/bob@example.com').set({'uid': 'bob'});
       await app.members.invite(app.boards.singleWhere((b) => b.id == id), 'bob@example.com');
       Map<String, Object?> withBob(String role) =>
           board(members: [_aliceMap, _bobMap], memberIds: ['alice', 'bob'], roles: {'alice': 'owner', 'bob': role});

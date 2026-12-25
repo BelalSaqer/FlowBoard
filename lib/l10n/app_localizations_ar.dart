@@ -235,6 +235,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageNoAccountForEmail => 'لا يوجد حساب بهذا البريد الإلكتروني.';
 
   @override
+  String get messageNobodyWithEmail => 'لا يوجد هنا حساب أكّد هذا البريد الإلكتروني. أرسل رابط الدعوة بدلًا من ذلك.';
+
+  @override
   String get messageNoAccountForUsername => 'لا يوجد حساب باسم المستخدم هذا.';
 
   @override

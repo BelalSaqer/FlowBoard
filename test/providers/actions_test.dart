@@ -193,7 +193,10 @@ void main() {
       profiles.usernames['ada'] = _ada;
       final members = signedInAs(_ada).read(boardMembersProvider);
       await expectLater(members.invite(_board('b'), ''), says('Enter an email or username.'));
-      await expectLater(members.invite(_board('b'), 'x@example.com'), says('No account found for that email.'));
+      await expectLater(
+        members.invite(_board('b'), 'x@example.com'),
+        says('Nobody has confirmed this email address here. Send them the invite link instead.'),
+      );
       await expectLater(members.invite(_board('b'), '@nobody'), says('No account found for that username.'));
       await expectLater(members.invite(_board('b'), 'ada'), says('Ada is already a member.'));
       expect(boards.calls, isEmpty);

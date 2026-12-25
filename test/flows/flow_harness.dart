@@ -70,8 +70,8 @@ MockUser get alice => MockUser(uid: 'alice', email: 'alice@example.com', display
 /// A project where Alice owns the board "Launch", with Bob on it and two tasks.
 Future<FakeFirebaseFirestore> launchBoard({String aliceRole = 'owner'}) async {
   final db = FakeFirebaseFirestore();
-  await db.doc('users/alice').set({...aliceMap, 'email': 'alice@example.com'});
-  await db.doc('users/bob').set({...bobMap, 'email': 'bob@example.com'});
+  await db.doc('users/alice').set(aliceMap);
+  await db.doc('users/bob').set(bobMap);
   await db.doc('boards/launch').set({
     'name': 'Launch',
     'color': StoredColors.primary.toARGB32(),

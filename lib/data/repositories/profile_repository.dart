@@ -7,12 +7,16 @@ import '../../domain/models/user_profile.dart';
 /// People's profiles and usernames. Methods throw an [AppFailure] when they
 /// fail, and the streams send one.
 abstract interface class ProfileRepository {
-  /// The member with this id, or null if they have no profile yet. If [email]
-  /// is given and the profile doesn't have it, it is filled in: accounts from
-  /// before invite-by-email don't.
-  Future<Member?> fetchMember(String uid, {String? email});
+  /// The signed-in person as a member, or null if they have no profile yet.
+  /// Removes the email address that older versions kept in it, where others
+  /// could read it.
+  Future<Member?> fetchMember(String uid);
 
-  Future<void> createProfile(Member member, {String? email});
+  Future<void> createProfile(Member member);
+
+  /// Lets [findByEmail] find [uid] by this address. It has to be the verified
+  /// address of the signed-in account.
+  Future<void> registerEmail(String uid, String email);
 
   Stream<UserProfile> watchProfile(String uid);
 
@@ -26,7 +30,7 @@ abstract interface class ProfileRepository {
   /// Sets the photo (a base64 JPEG), or removes it when null.
   Future<void> setPhoto(String uid, String? photo);
 
-  /// The member with this email, or null. Guests have no email.
+  /// The member with this verified email, or null. Guests have none.
   Future<Member?> findByEmail(String email);
 
   /// The member with this username, or null. Guests can have one too.

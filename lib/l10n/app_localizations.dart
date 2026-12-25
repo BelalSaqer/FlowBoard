@@ -516,6 +516,12 @@ abstract class AppLocalizations {
   /// **'No account found for that email.'**
   String get messageNoAccountForEmail;
 
+  /// No description provided for @messageNobodyWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has confirmed this email address here. Send them the invite link instead.'**
+  String get messageNobodyWithEmail;
+
   /// No description provided for @messageNoAccountForUsername.
   ///
   /// In en, this message translates to:

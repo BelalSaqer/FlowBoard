@@ -424,32 +424,64 @@ describe('listing boards', () => {
   });
 });
 
-describe('the email in a profile', () => {
-  const profile = (email) => ({ ...person('editor'), email });
+describe('email addresses', () => {
+  const EMAIL = 'editor@example.com';
+  const verified = (uid, email = EMAIL) => account(uid, { email, email_verified: true });
 
-  test('is the one you signed in with, in lower case, or none', async () => {
-    const ref = doc(account('editor', { email: 'Editor@Example.com' }), 'users/editor');
-    await assertSucceeds(setDoc(ref, person('editor')));
-    await assertSucceeds(setDoc(ref, { email: 'editor@example.com' }, { merge: true }));
-    await assertSucceeds(setDoc(ref, { bio: 'Hello' }, { merge: true }));
+  beforeEach(() => env.withSecurityRulesDisabled(async (context) => {
+    // From a version that kept the address in the profile.
+    await setDoc(doc(context.firestore(), 'users/editor'), { ...person('editor'), email: EMAIL });
+    await setDoc(doc(context.firestore(), 'emails/owner@example.com'), { uid: 'owner' });
+  }));
+
+  test('nobody lists profiles or addresses', async () => {
+    for (const db of [verified('editor'), guest()]) {
+      await assertFails(getDocs(collection(db, 'users')));
+      await assertFails(getDocs(query(collection(db, 'users'), where('email', '==', EMAIL))));
+      await assertFails(getDocs(collection(db, 'emails')));
+    }
   });
 
-  test('is never somebody else\'s', async () => {
-    const ref = doc(account('editor', { email: 'editor@example.com' }), 'users/editor');
-    await assertFails(setDoc(ref, profile('owner@example.com')));
-    await assertFails(setDoc(ref, profile('Editor@example.com')));
-    await assertSucceeds(setDoc(ref, person('editor')));
-    await assertFails(updateDoc(ref, { email: 'owner@example.com' }));
+  test('a profile with an address in it opens only for its owner', async () => {
+    await assertFails(getDoc(doc(account('owner'), 'users/editor')));
+    await assertFails(getDoc(doc(guest(), 'users/editor')));
+    await assertSucceeds(getDoc(doc(account('editor'), 'users/editor')));
+    await assertSucceeds(getDoc(doc(guest(), 'users/owner')));
+    await assertSucceeds(getDoc(doc(guest(), 'users/nobody')));
   });
 
-  test('stays out of a guest\'s profile', async () => {
-    const ref = doc(guest('editor'), 'users/editor');
-    await assertFails(setDoc(ref, profile('owner@example.com')));
-    await assertSucceeds(setDoc(ref, person('editor')));
+  test('an old address can leave a profile, and none gets in', async () => {
+    const mine = doc(verified('editor'), 'users/editor');
+    await assertSucceeds(updateDoc(mine, { bio: 'Hello' }));
+    await assertFails(updateDoc(mine, { email: 'new@example.com' }));
+    await assertSucceeds(updateDoc(mine, { email: deleteField() }));
+    await assertFails(updateDoc(mine, { email: EMAIL }));
+    await assertFails(setDoc(doc(verified('new', 'new@example.com'), 'users/new'), { ...person('new'), email: 'new@example.com' }));
+    await assertSucceeds(setDoc(doc(verified('new', 'new@example.com'), 'users/new'), person('new')));
   });
 
-  test('does not stop you deleting your profile', async () => {
+  test('anyone signed in can look one up that they know', async () => {
+    await assertSucceeds(getDoc(doc(guest(), 'emails/owner@example.com')));
+    await assertSucceeds(getDoc(doc(guest(), 'emails/nobody@example.com')));
+    await assertFails(getDoc(doc(signedOut(), 'emails/owner@example.com')));
+  });
+
+  test('only a verified address gets into the lookup, by its owner', async () => {
+    const entry = (db, address = EMAIL) => doc(db, `emails/${address}`);
+    await assertFails(setDoc(entry(account('editor', { email: EMAIL, email_verified: false })), { uid: 'editor' }));
+    await assertFails(setDoc(entry(guest('editor')), { uid: 'editor' }));
+    await assertFails(setDoc(entry(verified('editor'), 'owner@example.com'), { uid: 'editor' }));
+    await assertFails(setDoc(entry(verified('editor')), { uid: 'owner' }));
+    await assertFails(setDoc(entry(verified('editor')), { uid: 'editor', name: 'x' }));
+    await assertSucceeds(setDoc(entry(verified('editor', 'Editor@Example.com')), { uid: 'editor' }));
+    // A new account with the address of one that is gone.
+    await assertSucceeds(setDoc(entry(verified('viewer')), { uid: 'viewer' }));
+    await assertFails(deleteDoc(entry(verified('editor'))));
+    await assertSucceeds(deleteDoc(entry(verified('viewer'))));
+  });
+
+  test('you can delete your own profile, and nobody else\'s', async () => {
+    await assertFails(deleteDoc(doc(account('viewer'), 'users/owner')));
     await assertSucceeds(deleteDoc(doc(account('owner'), 'users/owner')));
-    await assertFails(deleteDoc(doc(account('editor'), 'users/owner')));
   });
 });

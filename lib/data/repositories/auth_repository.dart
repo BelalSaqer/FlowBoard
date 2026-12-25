@@ -27,5 +27,9 @@ abstract interface class AuthRepository {
   /// Turns the current guest account into a Google account, keeping its data.
   Future<void> linkGoogle();
 
+  /// Asks Firebase what has changed about the account since the session began,
+  /// such as a verified address. [watchUser] sends it.
+  Future<void> refresh();
+
   Future<void> signOut();
 }

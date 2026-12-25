@@ -32,7 +32,7 @@ class BoardMembers {
         ? await _profiles.findByEmail(input)
         : await _profiles.findByUsername(input.startsWith('@') ? input.substring(1) : input);
     if (member == null) {
-      throw ValidationFailure(AppMessage(isEmail ? MessageCode.noAccountForEmail : MessageCode.noAccountForUsername));
+      throw ValidationFailure(AppMessage(isEmail ? MessageCode.nobodyWithEmail : MessageCode.noAccountForUsername));
     }
     if (board.hasMember(member.id)) throw ValidationFailure(AppMessage(MessageCode.alreadyMember, value: member.name));
     await _boards.addMember(board.id, member);

@@ -95,6 +95,7 @@ extension DisplayText on AppLocalizations {
       MessageCode.demoBoardsFailed => messageDemoBoardsFailed,
       MessageCode.lostTasks => messageLostTasks,
       MessageCode.enterEmailOrUsername => messageEnterEmailOrUsername,
+      MessageCode.nobodyWithEmail => messageNobodyWithEmail,
       MessageCode.noAccountForUsername => messageNoAccountForUsername,
       MessageCode.alreadyMember => messageAlreadyMember(value),
       MessageCode.inviteClosed => messageInviteClosed,

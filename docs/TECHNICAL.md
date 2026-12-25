@@ -160,10 +160,11 @@ Gemini (the general steps take over).
 ## Data model
 
 ```
-users/{uid}                       name, initials, color, email, username, bio, photoBase64, createdAt,
+users/{uid}                       name, initials, color, username, bio, photoBase64, createdAt,
                                   demoCopy? (guests: boards, then complete)
 users/{uid}/notifications/{id}    type, actor, boardId, taskId, taskTitle, read, createdAt
 usernames/{name}                  { uid }, one document per claimed username
+emails/{address}                  { uid }, the verified address of an account, in lower case
 boards/{boardId}                  name, color, members[], memberIds[], ownerId, roles{uid: role},
                                   updatedAt, archived?, linkJoinEnabled?, guestCopy?
 boards/{boardId}/presence/{uid}   a viewer's heartbeat
@@ -205,9 +206,14 @@ action writes, field by field.
   must carry the caller's own uid in `updatedBy`.
 - **Presence:** members read it and write their own entry, which they can also
   remove after leaving the board.
-- **Users:** profiles are readable by anyone signed in and writable by their
-  owner. An email address in a profile must be the one its owner signed in
-  with, in lower case. Guests have none.
+- **Users:** anyone signed in can open a profile whose id they know, nobody can
+  list them, and only their owner writes them. There is no email address in
+  one. A profile from an older version that still has one opens only for its
+  owner, until the app removes it at their next start or the clean-up in
+  `tool/demo-reset` does.
+- **Emails:** inviting by email looks up `emails/{address}`. It answers for one
+  address and is never listed. Only the owner of a verified address can make
+  its entry.
 - **Notifications** go only between two members of the board they name, in the
   sender's own profile name, with exactly the fields above and at most 200
   characters of title. The receiver can mark them as read or delete them.
@@ -220,14 +226,8 @@ action writes, field by field.
 
 What the rules still allow, on purpose or for want of a server:
 
-- **Unverified email addresses.** Someone can register with a password and an
-  address that isn't theirs, and an invitation by email would then reach them.
-  The app sends no verification mail. Once it does, the rule can also ask for
-  `email_verified`.
-- Profiles, including the email address in them, can be read by anyone signed
-  in, guests included. Inviting by email depends on that lookup.
-- A guest can change the name, colour and tasks of a demo board, or archive it.
-  The reset script puts it back.
+- Whoever knows an email address can find out that it has an account here, and
+  the name on it. Inviting by email depends on that lookup.
 
 ## Real-time behaviour
 

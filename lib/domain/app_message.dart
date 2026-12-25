@@ -63,6 +63,7 @@ enum MessageCode {
   demoBoardsFailed('Your demo boards could not be set up. Open the app again to retry.'),
   lostTasks("Lost the live connection to this board's tasks."),
   enterEmailOrUsername('Enter an email or username.'),
+  nobodyWithEmail('Nobody has confirmed this email address here. Send them the invite link instead.'),
   noAccountForUsername('No account found for that username.'),
   alreadyMember('{value} is already a member.'),
   inviteClosed("This invite link doesn't work any more. Ask for a new one."),

@@ -26,25 +26,28 @@ void main() {
   Future<Object?> stored() async => stable((await db.doc('users/alice').get()).data());
 
   group('profile', () {
-    test('a new one stores the member, the email in lower case, and when', () async {
-      await repository.createProfile(_alice, email: ' Alice@Example.com ');
-      expect(await stored(), {..._aliceMap, 'email': 'alice@example.com', 'createdAt': '<time>'});
-      expect(await repository.fetchMember('alice'), _alice);
-    });
-
-    test("a guest's has no email field", () async {
+    test('a new one stores the member and when', () async {
       await repository.createProfile(_alice);
       expect(await stored(), {..._aliceMap, 'createdAt': '<time>'});
+      expect(await repository.fetchMember('alice'), _alice);
     });
 
     test('reading one that does not exist gives null', () async {
       expect(await repository.fetchMember('alice'), isNull);
     });
 
-    test('reading fills in a missing email', () async {
-      await repository.createProfile(_alice);
-      await repository.fetchMember('alice', email: 'A@b.c');
-      expect((await stored())! as Map, containsPair('email', 'a@b.c'));
+    test('reading removes the email that older versions kept there', () async {
+      await db.doc('users/alice').set({..._aliceMap, 'email': 'a@b.c', 'bio': 'Hi'});
+      expect(await repository.fetchMember('alice'), _alice);
+      expect(await stored(), {..._aliceMap, 'bio': 'Hi'});
+    });
+
+    test('an email that cannot be removed now does not keep its owner out', () async {
+      await db.doc('users/alice').set({..._aliceMap, 'email': 'a@b.c'});
+      whenCalling(Invocation.method(#update, null))
+          .on(db.doc('users/alice'))
+          .thenThrow(FirebaseException(plugin: 'firestore', code: 'unavailable'));
+      expect(await repository.fetchMember('alice'), _alice);
     });
 
     test('each edit changes only its own field', () async {
@@ -76,19 +79,23 @@ void main() {
   });
 
   test('find by email or username', () async {
-    await repository.createProfile(_alice, email: 'alice@example.com');
+    await repository.createProfile(_alice);
+    await repository.registerEmail('alice', ' Alice@Example.com ');
+    expect((await db.doc('emails/alice@example.com').get()).data(), {'uid': 'alice'});
     await repository.claimUsername('alice', 'ada');
     expect(await repository.findByEmail(' ALICE@example.com'), _alice);
     expect(await repository.findByUsername('Ada'), _alice);
     expect(await repository.findByEmail('x@y.z'), isNull);
+    expect(await repository.findByEmail('a/b@y.z'), isNull);
     expect(await repository.findByUsername('nobody'), isNull);
     expect(await repository.findByEmail(' '), isNull);
     expect(await repository.findByUsername(' '), isNull);
   });
 
   test('a profile that claims to be someone else is still its own account', () async {
-    await db.doc('users/mallory').set({..._aliceMap, 'email': 'bob@example.com'});
-    expect((await repository.findByEmail('bob@example.com'))!.id, 'mallory');
+    await db.doc('users/mallory').set(_aliceMap);
+    await db.doc('emails/mallory@example.com').set({'uid': 'mallory'});
+    expect((await repository.findByEmail('mallory@example.com'))!.id, 'mallory');
   });
 
   group('claiming a username', () {

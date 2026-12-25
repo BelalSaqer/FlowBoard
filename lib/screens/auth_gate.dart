@@ -5,6 +5,7 @@ import '../domain/failures.dart';
 import '../l10n/l10n.dart';
 import '../platform/deep_link.dart';
 import '../providers/board_members_provider.dart';
+import '../providers/email_provider.dart';
 import '../providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -46,6 +47,7 @@ class _ProfileGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final member = ref.watch(currentMemberProvider);
+    ref.watch(emailEntryProvider);
 
     return member.when(
       data: (me) {

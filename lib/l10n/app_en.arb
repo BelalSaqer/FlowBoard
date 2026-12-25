@@ -127,6 +127,7 @@
   "messageInvalidEmail": "That email address looks invalid.",
   "messageAccountDisabled": "This account has been disabled.",
   "messageNoAccountForEmail": "No account found for that email.",
+  "messageNobodyWithEmail": "Nobody has confirmed this email address here. Send them the invite link instead.",
   "messageNoAccountForUsername": "No account found for that username.",
   "messageBadCredentials": "Incorrect email or password.",
   "messageEmailInUse": "An account already exists for that email.",
