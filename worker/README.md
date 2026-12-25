@@ -19,10 +19,12 @@ but the free plan.
 Both start again at midnight UTC.
 
 The free plan has 10,000 neurons a day **for the whole Cloudflare account**. A
-suggestion costs at most about 16 of them: 900 tokens in at 9,091 per million
-and 300 out at 27,273 per million ([prices](https://developers.cloudflare.com/workers-ai/platform/pricing/)).
-So FlowBoard takes at most about 1,600 a day, and the account's other projects
-keep the rest. On the free plan nothing is ever charged: past the allowance the
+long task costs about 16 of them: 900 tokens in at 9,091 per million and 300 out
+at 27,273 per million ([prices](https://developers.cloudflare.com/workers-ai/platform/pricing/)).
+Rare characters can take about three tokens each. A task full of them is about
+3,800 tokens in and costs about 43. So FlowBoard takes about 1,600 a day at most
+in ordinary use and about 4,300 at worst, and the account's other projects keep
+the rest. On the free plan nothing is ever charged: past the allowance the
 model answers with an error.
 
 When a limit is reached, or anything fails, the app adds its general list and
@@ -38,4 +40,5 @@ npx wrangler login
 npm run deploy
 ```
 
-Logs are in the Cloudflare dashboard. They never contain a task or a user id.
+Logs are in the Cloudflare dashboard. They never contain a task, a
+user id or an IP address: the log that Cloudflare makes of every request is off.

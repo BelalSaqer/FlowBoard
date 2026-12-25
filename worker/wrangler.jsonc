@@ -15,5 +15,7 @@
     "PER_PERSON": 10,
     "PER_DAY": 100
   },
-  "observability": { "enabled": true }
+  // Only what the code logs itself. A log of every request would keep the IP
+  // addresses of visitors.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }
