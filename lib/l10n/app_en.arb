@@ -789,7 +789,7 @@
   },
   "taskTitle": "Title",
   "taskTitleHint": "What needs doing?",
-  "formatHint": "**bold**  *italic*  `code`  [link](url)",
+  "formatHint": "Supports Markdown",
   "createTask": "Create task",
   "editTask": "Edit task",
   "editedMeanwhile": "{name} changed this card while you were editing. Saving keeps what you changed.",

@@ -1911,7 +1911,7 @@ abstract class AppLocalizations {
   /// No description provided for @formatHint.
   ///
   /// In en, this message translates to:
-  /// **'**bold**  *italic*  `code`  [link](url)'**
+  /// **'Supports Markdown'**
   String get formatHint;
 
   /// No description provided for @createTask.

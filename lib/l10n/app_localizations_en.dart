@@ -1087,7 +1087,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskTitleHint => 'What needs doing?';
 
   @override
-  String get formatHint => '**bold**  *italic*  `code`  [link](url)';
+  String get formatHint => 'Supports Markdown';
 
   @override
   String get createTask => 'Create task';

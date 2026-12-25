@@ -339,7 +339,7 @@
   "inColumn": "في «{column}»",
   "taskTitle": "العنوان",
   "taskTitleHint": "ما المطلوب إنجازه؟",
-  "formatHint": "**عريض**  *مائل*  `كود`  [رابط](url)",
+  "formatHint": "يدعم تنسيق Markdown",
   "createTask": "إنشاء المهمة",
   "editTask": "تعديل المهمة",
   "editedMeanwhile": "تغيّرت البطاقة أثناء تعديلك لها، بواسطة \u2068{name}\u2069. الحفظ يُبقي ما غيّرته أنت.",

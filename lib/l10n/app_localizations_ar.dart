@@ -1152,7 +1152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get taskTitleHint => 'ما المطلوب إنجازه؟';
 
   @override
-  String get formatHint => '**عريض**  *مائل*  `كود`  [رابط](url)';
+  String get formatHint => 'يدعم تنسيق Markdown';
 
   @override
   String get createTask => 'إنشاء المهمة';

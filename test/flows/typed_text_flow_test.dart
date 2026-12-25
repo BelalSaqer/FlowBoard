@@ -75,6 +75,27 @@ void main() {
     });
   }
 
+  for (final (language, hint) in [
+    (AppLanguage.english, 'Supports Markdown'),
+    (AppLanguage.arabic, 'يدعم تنسيق Markdown'),
+  ]) {
+    testWidgets('a new task and an edited one say in words that Markdown works, in ${language.ownName}', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(Locale(language.code));
+      await pumpApp(tester, size: phone, signedInAs: alice, firestore: await launchBoard(), language: language);
+      await tester.tapText('Launch');
+      await tester.tapText(l10n.newTask);
+      expect(find.text(hint), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      await tester.tapText('Write copy');
+      await tester.tapOn(find.byTooltip(l10n.editTask));
+      expect(find.text(hint), findsOneWidget);
+    });
+  }
+
   testWidgets('editing a task and writing a comment ask too, saving and Cancel do not', (tester) async {
     await pumpApp(tester, size: desktop, signedInAs: alice, firestore: await launchBoard());
     await tester.tapText('Launch');
