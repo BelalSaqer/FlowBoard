@@ -9,6 +9,7 @@ import '../../theme/app_text_styles.dart';
 import '../error_line.dart';
 import '../google_icon.dart';
 import '../grid_controls.dart';
+import '../keep_typed_text.dart';
 import 'email_password_fields.dart';
 
 /// Turns a guest into an account, with Google or an email address. When they
@@ -75,56 +76,63 @@ class _CreateAccountDialogState extends ConsumerState<CreateAccountDialog> {
     final SignInState(:busy, :running, :error) = ref.watch(createAccountProvider);
     final existing = _existing;
     final body = AppTextStyles.body(color: c.muted);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(existing == null ? context.l10n.createAccount : context.l10n.existingAccountTitle),
-      content: SizedBox(
-        width: 380,
-        child: existing != null
-            ? Text(context.l10n.existingAccountBody, style: body)
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(context.l10n.createAccountBody, style: body),
-                  const SizedBox(height: 16),
-                  if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
-                  LineButton(
-                    label: context.l10n.continueWithGoogle,
-                    leading: const GoogleIcon(),
-                    expand: true,
-                    height: 48,
-                    busy: running == SignInMethod.google,
-                    onPressed: busy ? null : _withGoogle,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    context.l10n.orWithEmail,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.small(color: c.muted),
-                  ),
-                  const SizedBox(height: 10),
-                  EmailPasswordFields(
-                    email: _email,
-                    password: _password,
-                    newAccount: true,
-                    onSubmitted: busy ? null : _withEmail,
-                  ),
-                ],
-              ),
+    return KeepTypedText(
+      fields: [_email, _password],
+      ask: !busy,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(existing == null ? context.l10n.createAccount : context.l10n.existingAccountTitle),
+        content: SizedBox(
+          width: 380,
+          child: existing != null
+              ? Text(context.l10n.existingAccountBody, style: body)
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(context.l10n.createAccountBody, style: body),
+                    const SizedBox(height: 16),
+                    if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
+                    LineButton(
+                      label: context.l10n.continueWithGoogle,
+                      leading: const GoogleIcon(),
+                      expand: true,
+                      height: 48,
+                      busy: running == SignInMethod.google,
+                      onPressed: busy ? null : _withGoogle,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      context.l10n.orWithEmail,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.small(color: c.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    EmailPasswordFields(
+                      email: _email,
+                      password: _password,
+                      newAccount: true,
+                      onSubmitted: busy ? null : _withEmail,
+                    ),
+                  ],
+                ),
+        ),
+        actions: existing != null
+            ? [
+                TextButton(
+                  onPressed: busy ? null : () => setState(() => _existing = null),
+                  child: Text(context.l10n.cancel),
+                ),
+                TextButton(onPressed: busy ? null : () => _open(existing), child: Text(context.l10n.openMyAccount)),
+              ]
+            : [
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(context).pop(),
+                  child: Text(context.l10n.cancel),
+                ),
+                TextButton(onPressed: busy ? null : _withEmail, child: Text(context.l10n.createAccount)),
+              ],
       ),
-      actions: existing != null
-          ? [
-              TextButton(
-                onPressed: busy ? null : () => setState(() => _existing = null),
-                child: Text(context.l10n.cancel),
-              ),
-              TextButton(onPressed: busy ? null : () => _open(existing), child: Text(context.l10n.openMyAccount)),
-            ]
-          : [
-              TextButton(onPressed: busy ? null : () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
-              TextButton(onPressed: busy ? null : _withEmail, child: Text(context.l10n.createAccount)),
-            ],
     );
   }
 }

@@ -24,6 +24,7 @@ import '../theme/app_text_styles.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/content_text.dart';
 import '../widgets/grid_controls.dart';
+import '../widgets/keep_typed_text.dart';
 import '../widgets/move_tasks.dart';
 import '../widgets/rich_text_content.dart';
 import '../widgets/task_form_sheet.dart';
@@ -175,7 +176,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final actions = _actions;
     final failures = ref.read(failureProvider.notifier);
     final deleted = context.l10n.itemDeleted(task.title);
-    unawaited(Navigator.of(context).maybePop());
+    Navigator.of(context).pop();
     if (await offerUndo(deleted)) return;
     await failures.attempt(() => actions.delete(task.id));
   }
@@ -340,6 +341,9 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     );
     // A Scaffold of its own, because the snackbars of the page behind it can't
     // be seen: an error, or the offer to undo a move.
-    return Scaffold(backgroundColor: Colors.transparent, body: sheet);
+    return KeepTypedText(
+      fields: [_commentController],
+      child: Scaffold(backgroundColor: Colors.transparent, body: sheet),
+    );
   }
 }

@@ -102,6 +102,18 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @discardTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard what you typed?'**
+  String get discardTyped;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -1842,11 +1854,11 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get copyLink;
 
-  /// No description provided for @linkCopied.
+  /// No description provided for @copied.
   ///
   /// In en, this message translates to:
-  /// **'Link copied — anyone with it can now join'**
-  String get linkCopied;
+  /// **'Copied'**
+  String get copied;
 
   /// No description provided for @addMember.
   ///

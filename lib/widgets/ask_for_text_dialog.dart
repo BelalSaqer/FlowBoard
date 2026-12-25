@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import 'content_text.dart';
+import 'keep_typed_text.dart';
 
 /// Asks for one line of text. Null if they cancelled or left it empty.
 Future<String?> askForText(
@@ -42,30 +43,33 @@ class _AskForTextDialogState extends State<_AskForTextDialog> {
   void _save() => Navigator.of(context).pop(_controller.text);
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
-    title: Text(widget.title),
-    // A prefix ("@") belongs on the left of a name in Latin letters.
-    content: Directionality(
-      textDirection: widget.prefix == null ? Directionality.of(context) : TextDirection.ltr,
-      child: ContentDirection(
-        controller: _controller,
-        builder: (direction) => TextField(
+  Widget build(BuildContext context) => KeepTypedText(
+    fields: [_controller],
+    child: AlertDialog(
+      scrollable: true,
+      title: Text(widget.title),
+      // A prefix ("@") belongs on the left of a name in Latin letters.
+      content: Directionality(
+        textDirection: widget.prefix == null ? Directionality.of(context) : TextDirection.ltr,
+        child: ContentDirection(
           controller: _controller,
-          autofocus: true,
-          textDirection: direction,
-          decoration: InputDecoration(
-            prefixText: widget.prefix,
-            hintText: widget.hint,
-            hintTextDirection: Directionality.of(context),
+          builder: (direction) => TextField(
+            controller: _controller,
+            autofocus: true,
+            textDirection: direction,
+            decoration: InputDecoration(
+              prefixText: widget.prefix,
+              hintText: widget.hint,
+              hintTextDirection: Directionality.of(context),
+            ),
+            onSubmitted: (_) => _save(),
           ),
-          onSubmitted: (_) => _save(),
         ),
       ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+        TextButton(onPressed: _save, child: Text(context.l10n.save)),
+      ],
     ),
-    actions: [
-      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
-      TextButton(onPressed: _save, child: Text(context.l10n.save)),
-    ],
   );
 }

@@ -18,6 +18,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get discardTyped => 'Discard what you typed?';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
   String get save => 'Save';
 
   @override
@@ -1050,7 +1056,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyLink => 'Copy link';
 
   @override
-  String get linkCopied => 'Link copied — anyone with it can now join';
+  String get copied => 'Copied';
 
   @override
   String get addMember => 'Add member';

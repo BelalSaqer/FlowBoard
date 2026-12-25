@@ -18,6 +18,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
+  String get discardTyped => 'هل تريد تجاهل ما كتبته؟';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
   String get save => 'حفظ';
 
   @override
@@ -1115,7 +1121,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get copyLink => 'نسخ الرابط';
 
   @override
-  String get linkCopied => 'تم نسخ الرابط، ويمكن الآن لأي شخص لديه الرابط الانضمام';
+  String get copied => 'تم النسخ';
 
   @override
   String get addMember => 'إضافة عضو';

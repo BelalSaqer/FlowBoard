@@ -7,7 +7,7 @@ import '../theme/app_colors.dart';
 Future<bool> confirm(
   BuildContext context, {
   required String title,
-  required String body,
+  String? body,
   required String confirmLabel,
   bool destructive = false,
 }) async {
@@ -16,7 +16,7 @@ Future<bool> confirm(
     builder: (context) => AlertDialog(
       scrollable: true,
       title: Text(title),
-      content: Text(body),
+      content: body == null ? null : Text(body),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.l10n.cancel)),
         TextButton(

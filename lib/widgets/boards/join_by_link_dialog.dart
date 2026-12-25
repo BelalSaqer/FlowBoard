@@ -8,6 +8,7 @@ import '../../providers/board_members_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../grid_controls.dart';
+import '../keep_typed_text.dart';
 
 /// Joins a board from a pasted invite link, and pops with that `Board`.
 class JoinByLinkDialog extends ConsumerStatefulWidget {
@@ -53,36 +54,40 @@ class _JoinByLinkDialogState extends ConsumerState<JoinByLinkDialog> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(context.l10n.joinWithInviteLink, style: AppTextStyles.heading(color: c.ink)),
-      content: SizedBox(
-        width: 380,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.inviteLink, style: AppTextStyles.smallStrong(color: c.ink)),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _controller,
-              textDirection: TextDirection.ltr,
-              autofocus: true,
-              style: AppTextStyles.bodyLarge(color: c.ink),
-              decoration: InputDecoration(hintText: inviteLink('...'), hintTextDirection: TextDirection.ltr),
-              onSubmitted: (_) => _join(),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(_error!, style: AppTextStyles.small(color: c.overdue)),
+    return KeepTypedText(
+      fields: [_controller],
+      ask: !_busy,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(context.l10n.joinWithInviteLink, style: AppTextStyles.heading(color: c.ink)),
+        content: SizedBox(
+          width: 380,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.inviteLink, style: AppTextStyles.smallStrong(color: c.ink)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _controller,
+                textDirection: TextDirection.ltr,
+                autofocus: true,
+                style: AppTextStyles.bodyLarge(color: c.ink),
+                decoration: InputDecoration(hintText: inviteLink('...'), hintTextDirection: TextDirection.ltr),
+                onSubmitted: (_) => _join(),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Text(_error!, style: AppTextStyles.small(color: c.overdue)),
+              ],
             ],
-          ],
+          ),
         ),
+        actions: [
+          TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+          SignalButton(label: context.l10n.join, onPressed: _busy ? null : _join, busy: _busy),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
-        SignalButton(label: context.l10n.join, onPressed: _busy ? null : _join, busy: _busy),
-      ],
     );
   }
 }

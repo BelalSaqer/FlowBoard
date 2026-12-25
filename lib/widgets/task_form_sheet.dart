@@ -19,6 +19,7 @@ import '../theme/priority_colors.dart';
 import 'content_text.dart';
 import 'dates.dart';
 import 'grid_controls.dart';
+import 'keep_typed_text.dart';
 import 'member_avatar.dart';
 import 'task_sheet/task_discussion.dart';
 
@@ -284,46 +285,50 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       ),
     );
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: FractionallySizedBox(
-        heightFactor: 0.9,
-        child: Container(
-          decoration: BoxDecoration(
-            color: c.canvas,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
-          ),
-          child: _WithMessages(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  // With the keyboard open on a phone held sideways hardly any
-                  // room is left. Then the title and the button scroll along.
-                  final low = box.maxHeight < 300;
-                  return Column(
-                    children: [
-                      if (!low) header,
-                      Expanded(
-                        key: const ValueKey('fields'),
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              if (low) header,
-                              Padding(
-                                key: const ValueKey('fields'),
-                                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                                child: fields,
-                              ),
-                              if (low) button,
-                            ],
+    return KeepTypedText(
+      fields: [_titleController, _descriptionController],
+      ask: !_submitting,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: FractionallySizedBox(
+          heightFactor: 0.9,
+          child: Container(
+            decoration: BoxDecoration(
+              color: c.canvas,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+            ),
+            child: _WithMessages(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    // With the keyboard open on a phone held sideways hardly any
+                    // room is left. Then the title and the button scroll along.
+                    final low = box.maxHeight < 300;
+                    return Column(
+                      children: [
+                        if (!low) header,
+                        Expanded(
+                          key: const ValueKey('fields'),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                if (low) header,
+                                Padding(
+                                  key: const ValueKey('fields'),
+                                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                                  child: fields,
+                                ),
+                                if (low) button,
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      if (!low) button,
-                    ],
-                  );
-                },
+                        if (!low) button,
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
