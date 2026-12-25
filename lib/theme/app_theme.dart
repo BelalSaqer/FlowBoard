@@ -176,7 +176,8 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.ink,
         contentTextStyle: AppTextStyles.body(color: c.canvas),
-        actionTextColor: c.signal,
+        // Signal can't be read on the light bar of the dark theme.
+        actionTextColor: isDark ? c.canvas : c.signal,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),

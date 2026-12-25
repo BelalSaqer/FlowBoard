@@ -1,10 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:flowboard/l10n/l10n.dart';
+import 'package:flowboard/theme/app_theme.dart';
 import 'package:flowboard/widgets/app_keys.dart';
 import 'package:flowboard/widgets/undo_snack_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  for (final (name, theme) in [('light', AppTheme.light), ('dark', AppTheme.dark)]) {
+    test('Undo can be read on its bar in the $name theme', () {
+      final bar = theme.snackBarTheme;
+      final (text, back) = (bar.actionTextColor!.computeLuminance(), bar.backgroundColor!.computeLuminance());
+      final contrast = (math.max(text, back) + 0.05) / (math.min(text, back) + 0.05);
+      expect(contrast, greaterThan(4.5));
+    });
+  }
+
   Future<void> pumpApp(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: appLocalizationsDelegates,
