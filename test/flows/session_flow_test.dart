@@ -25,8 +25,8 @@ import 'flow_harness.dart';
 
 const _ada = Member(id: 'ada', name: 'Ada', initials: 'AD', color: StoredColors.primary);
 const _bob = Member(id: 'bob', name: 'Bob', initials: 'BO', color: StoredColors.success);
-const _adasAccount = AuthUser(uid: 'ada', email: 'ada@example.com', displayName: 'Ada');
-const _bobsAccount = AuthUser(uid: 'bob', email: 'bob@example.com', displayName: 'Bob');
+const _adasAccount = AuthUser(uid: 'ada', email: 'ada@example.com', emailVerified: true, displayName: 'Ada');
+const _bobsAccount = AuthUser(uid: 'bob', email: 'bob@example.com', emailVerified: true, displayName: 'Bob');
 
 /// The order of events when someone comes and goes, through the real screens:
 /// live data only while the person is known.
@@ -139,6 +139,33 @@ void main() {
     await tester.tapText('Sign out');
     expect(find.text('No account needed'), findsOneWidget);
     expect(listening(), isEmpty);
+  });
+
+  testWidgets('an address to confirm: send the mail again, come back, and it is done', (tester) async {
+    profiles.members['ada'] = _ada;
+    auth.user = const AuthUser(uid: 'ada', email: 'ada@example.com', displayName: 'Ada');
+    await pump(tester, size: phone);
+    expect(find.textContaining('Confirm ada@example.com'), findsOneWidget);
+    await tester.tapText('Send again');
+    expect(auth.calls, ['verify in en']);
+    expect(find.textContaining('Email sent to ada@example.com'), findsOneWidget);
+
+    await tester.tapText('Profile');
+    expect(find.textContaining('Confirm ada@example.com'), findsOneWidget);
+
+    // They open the link elsewhere and come back.
+    auth.calls.clear();
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    expect(auth.calls, ['refresh'], reason: 'once, not once per notice');
+    events.clear();
+    auth.users.add(_adasAccount);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Confirm ada@example.com'), findsNothing);
+    expect(find.text('Edit profile'), findsOneWidget, reason: 'the open screen stays');
+    expect(events, isEmpty);
+    expect(profiles.calls, ['register ada@example.com']);
   });
 
   testWidgets('a session that ends elsewhere, on the boards screen', (tester) async {

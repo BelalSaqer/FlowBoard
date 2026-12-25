@@ -966,6 +966,24 @@ abstract class AppLocalizations {
   /// **'This is your own demo copy. Change anything.'**
   String get demoNote;
 
+  /// No description provided for @verifyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {email} with the link we email you. Until then, others can\'t invite you by email.'**
+  String verifyEmail(String email);
+
+  /// No description provided for @sendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get sendAgain;
+
+  /// No description provided for @verificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent to {email}. If it doesn\'t arrive, look in the spam folder.'**
+  String verificationSent(String email);
+
   /// No description provided for @filterAll.
   ///
   /// In en, this message translates to:

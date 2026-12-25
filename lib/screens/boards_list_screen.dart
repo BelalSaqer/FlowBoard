@@ -8,6 +8,7 @@ import '../providers/board_actions_provider.dart';
 import '../providers/board_tasks_provider.dart';
 import '../providers/boards_provider.dart';
 import '../providers/demo_note_provider.dart';
+import '../providers/email_provider.dart';
 import '../providers/failure_provider.dart';
 import '../providers/presence_provider.dart';
 import '../providers/session_provider.dart';
@@ -22,6 +23,7 @@ import '../widgets/grid_controls.dart';
 import '../widgets/notice_line.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/shell_tabs.dart';
+import '../widgets/verify_email_notice.dart';
 import 'board_detail_screen.dart';
 
 enum _BoardsFilter { all, shared, archived }
@@ -136,13 +138,16 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
       );
     }
 
-    final demoNote = ref.watch(showDemoNoteProvider)
-        ? NoticeLine(
-            icon: Icons.info_outline,
-            text: context.l10n.demoNote,
-            onClose: () => ref.read(demoNoteClosedProvider.notifier).close(),
-          )
-        : null;
+    final unverifiedEmail = ref.watch(unverifiedEmailProvider);
+    final notices = [
+      if (unverifiedEmail != null) VerifyEmailNotice(email: unverifiedEmail),
+      if (ref.watch(showDemoNoteProvider))
+        NoticeLine(
+          icon: Icons.info_outline,
+          text: context.l10n.demoNote,
+          onClose: () => ref.read(demoNoteClosedProvider.notifier).close(),
+        ),
+    ];
 
     final subtitle = loading ? ' ' : context.l10n.boardsSubtitle(boards.length, shared.length);
 
@@ -173,7 +178,8 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                 ],
               ),
             ),
-            if (demoNote != null) Padding(padding: const EdgeInsets.fromLTRB(32, 24, 32, 0), child: demoNote),
+            for (final (i, notice) in notices.indexed)
+              Padding(padding: EdgeInsets.fromLTRB(32, i == 0 ? 24 : 10, 32, 0), child: notice),
             Padding(
               padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
               child: Column(children: [if (!showEmpty) const BoardTableHeader(), content]),
@@ -221,7 +227,7 @@ class _BoardsListScreenState extends ConsumerState<BoardsListScreen> {
                 ),
               ),
             ),
-          if (demoNote != null) Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 2), child: demoNote),
+          for (final notice in notices) Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 2), child: notice),
           if (!showEmpty) Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 8), child: segmented),
           content,
         ],

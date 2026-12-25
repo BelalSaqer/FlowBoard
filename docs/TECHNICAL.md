@@ -117,6 +117,7 @@ widget that only starts an action doesn't rebuild when the list changes.
 |---|---|
 | `authStateProvider` | The signed-in account, or null |
 | `currentMemberProvider` | Their profile as a `Member`; null once signing out starts, which stops every listener |
+| `unverifiedEmailProvider`, `emailVerificationProvider` | The address still to be verified; sending the mail again and checking |
 | `sessionProvider`, `signInProvider` | Signing out and account changes; the sign-in form |
 | `boardsProvider`, `boardProvider(id)` | The live boards list, and whether all of it has arrived; one board of it |
 | `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join |

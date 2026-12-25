@@ -19,6 +19,10 @@ class AuthUser {
     this.isAnonymous = false,
   });
 
+  /// The same account without what may change while someone is at work: a new
+  /// address, or one that is verified now, is no reason to start over.
+  AuthUser get identity => AuthUser(uid: uid, displayName: displayName, isAnonymous: isAnonymous);
+
   @override
   bool operator ==(Object other) =>
       other is AuthUser &&

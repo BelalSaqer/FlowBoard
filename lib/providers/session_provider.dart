@@ -38,7 +38,7 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
     final failures = ref.watch(failureProvider.notifier);
     final invited = ref.watch(cameByInviteProvider);
     final language = ref.read(languageProvider);
-    final user = await ref.watch(authStateProvider.future);
+    final user = await ref.watch(authStateProvider.selectAsync((user) => user?.identity));
     if (user == null) return null;
 
     var member = await profiles.fetchMember(user.uid);

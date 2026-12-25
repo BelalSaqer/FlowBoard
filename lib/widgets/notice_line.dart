@@ -4,14 +4,17 @@ import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import 'underlined_link.dart';
 
 /// A line of information above the content of a page. It takes its own room, so
-/// it never covers anything. With [onClose] it has a button to close it.
+/// it never covers anything. With [onClose] it has a button to close it, and
+/// with [action] something to do about it.
 class NoticeLine extends StatelessWidget {
   final IconData icon;
   final String text;
+  final ({String label, VoidCallback? onTap})? action;
   final VoidCallback? onClose;
-  const NoticeLine({super.key, required this.icon, required this.text, this.onClose});
+  const NoticeLine({super.key, required this.icon, required this.text, this.action, this.onClose});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +34,14 @@ class NoticeLine extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(text, style: AppTextStyles.smallStrong(color: c.ink)),
+              child: Wrap(
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(text, style: AppTextStyles.smallStrong(color: c.ink)),
+                  if (action case final action?) UnderlinedLink(label: action.label, onTap: action.onTap),
+                ],
+              ),
             ),
           ),
           if (onClose != null)

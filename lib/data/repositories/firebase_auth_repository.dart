@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import '../../domain/app_message.dart';
 import '../../domain/failures.dart';
 import '../../domain/models/auth_user.dart';
+import '../../domain/rules/start_language.dart';
 import 'auth_repository.dart';
 
 /// [AuthRepository] on Firebase Auth.
@@ -70,10 +71,27 @@ class FirebaseAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<void> createAccount(String email, String password) => _guard(() async {
+  Future<void> createAccount(String email, String password, {required AppLanguage language}) => _guard(() async {
     await _auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
     _pendingCredential = null;
+    await _sendFirstVerification(language);
   });
+
+  @override
+  Future<void> sendVerification(AppLanguage language) => _guard(() async {
+    await _auth.setLanguageCode(language.code);
+    await _auth.currentUser?.sendEmailVerification();
+  });
+
+  /// The account exists whether or not the mail goes out, and the app offers to
+  /// send it again.
+  Future<void> _sendFirstVerification(AppLanguage language) async {
+    try {
+      await sendVerification(language);
+    } on AppFailure catch (e) {
+      debugPrint('Could not send the verification mail: $e');
+    }
+  }
 
   @override
   Future<void> sendPasswordReset(String email) => _guard(() => _auth.sendPasswordResetEmail(email: email.trim()));

@@ -493,6 +493,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoNote => 'هذه نسختك التجريبية. غيّر فيها كما تشاء.';
 
   @override
+  String verifyEmail(String email) {
+    return 'أكّد ⁨$email⁩ من الرابط الذي نرسله إليك. قبل ذلك لا يستطيع الآخرون دعوتك عبر البريد الإلكتروني.';
+  }
+
+  @override
+  String get sendAgain => 'إرسال مرة أخرى';
+
+  @override
+  String verificationSent(String email) {
+    return 'أُرسلت رسالة إلى ⁨$email⁩. إن لم تصل، فابحث عنها في البريد غير المرغوب فيه.';
+  }
+
+  @override
   String get filterAll => 'الكل';
 
   @override

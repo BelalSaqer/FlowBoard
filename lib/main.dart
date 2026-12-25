@@ -13,6 +13,7 @@ import 'l10n/l10n.dart';
 import 'platform/deep_link.dart';
 import 'platform/url_strategy.dart';
 import 'platform/visit_language.dart';
+import 'providers/email_provider.dart';
 import 'providers/failure_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/retry.dart';
@@ -79,6 +80,9 @@ class FlowBoardApp extends ConsumerWidget {
       final messenger = scaffoldMessengerKey.currentState;
       messenger?.showSnackBar(SnackBar(content: Text(messenger.context.l10n.messageText(notice.message))));
     });
+    // Here because nothing covers this widget: Riverpod pauses what a covered
+    // screen watches.
+    ref.listen(emailEntryProvider, (_, _) {});
     ref.listen(languageProvider, (_, language) => setPageLanguage(language.code));
     final language = ref.watch(languageProvider);
     AppTextStyles.arabic = language == AppLanguage.arabic;

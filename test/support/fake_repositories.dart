@@ -59,7 +59,10 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
   @override
   Future<void> signInWithEmail(String email, String password) => record('email $email');
   @override
-  Future<void> createAccount(String email, String password) => record('create $email');
+  Future<void> createAccount(String email, String password, {required AppLanguage language}) =>
+      record('create $email in ${language.code}');
+  @override
+  Future<void> sendVerification(AppLanguage language) => record('verify in ${language.code}');
   @override
   Future<void> sendPasswordReset(String email) => record('reset $email');
   @override

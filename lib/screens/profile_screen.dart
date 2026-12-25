@@ -6,6 +6,7 @@ import '../domain/models/user_profile.dart';
 import '../domain/rules/start_language.dart';
 import '../l10n/l10n.dart';
 import '../platform/photo_picker.dart';
+import '../providers/email_provider.dart';
 import '../providers/failure_provider.dart';
 import '../providers/language_provider.dart';
 import '../providers/profile_provider.dart';
@@ -21,6 +22,7 @@ import '../widgets/profile/profile_sections.dart';
 import '../widgets/shell/app_shell.dart';
 import '../widgets/shell/page_header.dart';
 import '../widgets/shell/shell_tabs.dart';
+import '../widgets/verify_email_notice.dart';
 
 const _maxBioLength = 160;
 const _maxPhotoBytes = 180 * 1024;
@@ -130,6 +132,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final member = ref.watch(currentMemberProvider);
     final themeMode = ref.watch(themeModeProvider);
     final user = ref.watch(authStateProvider).value;
+    final unverifiedEmail = ref.watch(unverifiedEmailProvider);
     final pad = shellPagePadding(context);
 
     return AppShell(
@@ -175,6 +178,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           onEditName: () => _editName(me.id, me.name),
                           onEditUsername: () => _editUsername(me.id, profile.username),
                         ),
+                        if (unverifiedEmail != null) ...[
+                          const SizedBox(height: 24),
+                          VerifyEmailNotice(email: unverifiedEmail),
+                        ],
                         const SizedBox(height: 32),
                         GridSectionHeader(title: context.l10n.bio),
                         const SizedBox(height: 12),

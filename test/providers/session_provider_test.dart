@@ -139,6 +139,16 @@ void main() {
       expect(profiles.calls, ['register ada@example.com']);
     });
 
+    test('verifying it does not read the person again, which would close what is open', () async {
+      await watching(const AuthUser(uid: 'u1', email: 'ada@example.com'));
+      await signedIn();
+      expect(container.read(unverifiedEmailProvider), 'ada@example.com');
+      auth.users.add(const AuthUser(uid: 'u1', email: 'ada@example.com', emailVerified: true));
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      expect(container.read(unverifiedEmailProvider), isNull);
+      expect(profiles.fetches, 1);
+    });
+
     test('is tried again with a new token when the old one is refused, once', () async {
       profiles.registrationFailures.addAll(const [PermissionFailure(), PermissionFailure()]);
       await watching(const AuthUser(uid: 'u1', email: 'ada@example.com', emailVerified: true));

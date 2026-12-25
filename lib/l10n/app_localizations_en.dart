@@ -484,6 +484,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoNote => 'This is your own demo copy. Change anything.';
 
   @override
+  String verifyEmail(String email) {
+    return 'Confirm $email with the link we email you. Until then, others can\'t invite you by email.';
+  }
+
+  @override
+  String get sendAgain => 'Send again';
+
+  @override
+  String verificationSent(String email) {
+    return 'Email sent to $email. If it doesn\'t arrive, look in the spam folder.';
+  }
+
+  @override
   String get filterAll => 'All';
 
   @override

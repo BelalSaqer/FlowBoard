@@ -11,6 +11,7 @@ import '../widgets/error_line.dart';
 import '../widgets/google_icon.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
+import '../widgets/underlined_link.dart';
 import '../widgets/wordmark.dart';
 
 enum _SignInFailureChoice { createAccount, useGoogle }
@@ -181,7 +182,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5),
                   ),
                 ),
-                _UnderlinedLink(label: context.l10n.forgotPassword, onTap: busy ? null : _forgotPassword),
+                UnderlinedLink(label: context.l10n.forgotPassword, onTap: busy ? null : _forgotPassword),
               ],
             ),
             const SizedBox(height: 6),
@@ -217,7 +218,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(context.l10n.noAccount, style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
-                _UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
+                UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
               ],
             ),
             const SizedBox(height: 24),
@@ -284,32 +285,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _UnderlinedLink extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-  const _UnderlinedLink({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.tag),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-          child: Text(
-            label,
-            style: AppTextStyles.smallStrong(color: c.ink)
-                .copyWith(fontSize: 13.5, decoration: TextDecoration.underline, decorationColor: c.ink),
-          ),
-        ),
       ),
     );
   }

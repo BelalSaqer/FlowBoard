@@ -1,5 +1,6 @@
 import '../../domain/failures.dart';
 import '../../domain/models/auth_user.dart';
+import '../../domain/rules/start_language.dart';
 
 /// Signing in and out. Every method throws an [AppFailure] when it fails.
 abstract interface class AuthRepository {
@@ -20,7 +21,11 @@ abstract interface class AuthRepository {
 
   Future<void> signInWithEmail(String email, String password);
 
-  Future<void> createAccount(String email, String password);
+  /// Also sends the mail that verifies the address, in [language].
+  Future<void> createAccount(String email, String password, {required AppLanguage language});
+
+  /// Sends that mail again.
+  Future<void> sendVerification(AppLanguage language);
 
   Future<void> sendPasswordReset(String email);
 

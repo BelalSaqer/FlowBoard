@@ -293,6 +293,23 @@
   "@demoNote": {
     "description": "A line above the boards of a guest. It can be closed."
   },
+  "verifyEmail": "Confirm {email} with the link we email you. Until then, others can't invite you by email.",
+  "@verifyEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAgain": "Send again",
+  "verificationSent": "Email sent to {email}. If it doesn't arrive, look in the spam folder.",
+  "@verificationSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filterAll": "All",
   "filterShared": "Shared",
   "filterArchived": "Archived",

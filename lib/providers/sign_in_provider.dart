@@ -4,6 +4,7 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/repository_providers.dart';
 import '../domain/app_message.dart';
 import '../domain/failures.dart';
+import 'language_provider.dart';
 
 enum SignInMethod { google, guest, email }
 
@@ -73,7 +74,7 @@ class SignInController extends Notifier<SignInState> {
     }
     await _run(
       SignInMethod.email,
-      () => _auth.createAccount(email, password),
+      () => _auth.createAccount(email, password, language: ref.read(languageProvider)),
       describe: (failure) =>
           failure is AuthFailure && failure.problem == AuthProblem.emailInUse ? emailTaken : failure.notice,
     );

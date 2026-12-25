@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flowboard/data/repositories/firebase_auth_repository.dart';
 import 'package:flowboard/domain/failures.dart';
+import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +36,65 @@ class _LinkableUser extends MockUser {
   }
 }
 
+// ignore: must_be_immutable
+class _NewUser extends MockUser {
+  final List<String> log;
+  final bool mailFails;
+  _NewUser(this.log, {this.mailFails = false}) : super(uid: 'ada', email: 'ada@example.com', isEmailVerified: false);
+
+  @override
+  Future<void> sendEmailVerification([ActionCodeSettings? settings]) async {
+    log.add('mail');
+    if (mailFails) throw FirebaseAuthException(code: 'too-many-requests');
+  }
+
+  @override
+  Future<String> getIdToken([bool forceRefresh = false]) async {
+    log.add('token, new: $forceRefresh');
+    return '';
+  }
+
+  @override
+  Future<void> reload() async => log.add('reload');
+}
+
+class _NewAccounts extends MockFirebaseAuth {
+  final List<String> log;
+  _NewAccounts(this.log, MockUser user) : super(signedIn: true, mockUser: user);
+
+  @override
+  Future<UserCredential> createUserWithEmailAndPassword({required String email, required String password}) {
+    log.add('create $email');
+    return super.signInWithEmailAndPassword(email: email, password: password);
+  }
+
+  @override
+  Future<void> setLanguageCode(String? languageCode) async => log.add('in $languageCode');
+}
+
 void main() {
+  test('a new account gets the mail that verifies its address, in the language of the app', () async {
+    final log = <String>[];
+    final repository = FirebaseAuthRepository(_NewAccounts(log, _NewUser(log)));
+    await repository.createAccount(' ada@example.com', 'secret', language: AppLanguage.arabic);
+    expect(log, ['create ada@example.com', 'in ar', 'mail']);
+    expect(repository.currentUser!.emailVerified, isFalse);
+  });
+
+  test('an account whose mail could not be sent still exists; sending it again says why', () async {
+    final log = <String>[];
+    final repository = FirebaseAuthRepository(_NewAccounts(log, _NewUser(log, mailFails: true)));
+    await repository.createAccount('ada@example.com', 'secret', language: AppLanguage.english);
+    await expectLater(repository.sendVerification(AppLanguage.english), throwsA(isA<AuthFailure>()));
+  });
+
+  test('refreshing gets a new token before anyone hears of the change', () async {
+    final log = <String>[];
+    await FirebaseAuthRepository(_NewAccounts(log, _NewUser(log))).refresh();
+    expect(log, ['token, new: true', 'reload']);
+    await FirebaseAuthRepository(MockFirebaseAuth()).refresh(); // Signed out: nothing to do.
+  });
+
   test('a guest is signed in as anonymous, then out', () async {
     final repository = FirebaseAuthRepository(MockFirebaseAuth());
     expect(repository.currentUser, isNull);
