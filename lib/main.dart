@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import 'data/emulators.dart';
 import 'data/repositories/device_preferences_repository.dart';
 import 'data/repositories/preferences_repository.dart';
 import 'domain/rules/start_language.dart';
@@ -29,7 +30,8 @@ void main() async {
   configureUrlStrategy();
   // Every font is in assets/fonts.
   GoogleFonts.config.allowRuntimeFetching = false;
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(options: useEmulators ? emulatorOptions : DefaultFirebaseOptions.currentPlatform);
+  if (useEmulators) await connectToEmulators();
   final language = await languageToStartIn(DevicePreferencesRepository(), asked);
   setPageLanguage(language.code);
   AppTextStyles.arabic = language == AppLanguage.arabic;

@@ -89,6 +89,11 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 Google and Apple sign-in open a popup, which Firebase supports on the web only.
 On Android, use email or a guest session.
 
+A web build with `--dart-define=FLOWBOARD_EMULATOR=true` uses the Auth and
+Firestore emulators and the offline project `demo-flowboard`
+(`data/emulators.dart`). The live project's address isn't even in it.
+`tool/build_web.dart` refuses to make such a build, so it can't be released.
+
 ### Layout
 
 One breakpoint: `AppBreakpoints.desktop`, 1024 logical pixels.

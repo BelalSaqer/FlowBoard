@@ -131,18 +131,20 @@ their documents.
 
 ## Run it
 
-You need Flutter 3.50 or newer.
+You need Flutter 3.50 or newer, the
+[Firebase CLI](https://firebase.google.com/docs/cli) and Java 21.
 
 ```bash
 flutter pub get
-flutter run -d chrome
+firebase emulators:start --only auth,firestore --project demo-flowboard   # leave it running
+flutter run -d chrome --dart-define=FLOWBOARD_EMULATOR=true
 ```
 
-Choose **Continue as guest**. This uses the live project, so the boards you see
-are the shared demo boards.
+Choose **Continue as guest**. Accounts and boards stay on your computer and are
+gone when the emulators stop. Without `--dart-define` the app uses the live
+project.
 
 To use your own Firebase project, with the
-[Firebase CLI](https://firebase.google.com/docs/cli) and the
 [FlutterFire CLI](https://firebase.google.com/docs/flutter/setup):
 
 1. `flutterfire configure`

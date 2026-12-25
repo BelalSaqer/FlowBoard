@@ -3,13 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/build_web.dart';
 
 void main() {
-  String? check(List<String> args, {String file = ''}) => secretInArguments(args, readFile: (_) => file);
+  String? check(List<String> args, {String file = ''}) => refusal(args, readFile: (_) => file);
 
   test('refuses a Gemini key, however it is passed', () {
     expect(check(['--dart-define=GEMINI_API_KEY=x']), contains('Refusing'));
     expect(check(['--dart-define', 'GEMINI_API_KEY=x']), contains('Refusing'));
     expect(check(['--dart-define-from-file=env.json'], file: '{"GEMINI_API_KEY": "x"}'), contains('env.json'));
     expect(check(['--dart-define-from-file', 'env.json'], file: 'GEMINI_API_KEY=x'), contains('env.json'));
+  });
+
+  test('refuses a build for the emulators', () {
+    expect(check(['--dart-define=FLOWBOARD_EMULATOR=true']), contains('Refusing'));
+    expect(check(['--dart-define-from-file=env.json'], file: '{"FLOWBOARD_EMULATOR": true}'), contains('env.json'));
   });
 
   test('lets other arguments through', () {
