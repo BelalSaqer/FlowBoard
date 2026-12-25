@@ -265,6 +265,19 @@ void main() {
       expect(profiles.calls, ['release for gus']);
       expect(auth.calls, ['sign out']);
     });
+
+    testWidgets('signs out without a connection, after three seconds', (tester) async {
+      await pumpGuest(tester);
+      profiles.offline = true;
+      await tester.tapText('Profile');
+      await tester.tapText('Sign out');
+      await tester.tapText('Sign out');
+      expect(auth.calls, isEmpty);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(auth.calls, ['sign out']);
+      expect(find.text('No account needed'), findsOneWidget);
+    });
   });
 
   testWidgets('a session that ends elsewhere, on the boards screen', (tester) async {
@@ -371,6 +384,12 @@ class _Profiles extends FakeProfileRepository {
     events.add('create ${member.id}');
     return super.createProfile(member);
   }
+
+  /// Without a connection a write is never answered.
+  bool offline = false;
+
+  @override
+  Future<String?> releaseUsername(String uid) => offline ? Completer<String?>().future : super.releaseUsername(uid);
 
   @override
   Future<void> setName(String uid, String name, String initials) async {

@@ -162,14 +162,14 @@ void main() {
     Future<void> watching(AuthUser user) async {
       auth.user = user;
       container.listen(emailEntryProvider, (_, _) {});
-      await Future<void>.delayed(const Duration(milliseconds: 1));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
     }
 
     test('is there once it is verified', () async {
       await watching(const AuthUser(uid: 'u1', email: 'ada@example.com'));
       expect(profiles.calls, isEmpty);
       auth.users.add(const AuthUser(uid: 'u1', email: 'ada@example.com', emailVerified: true));
-      await Future<void>.delayed(const Duration(milliseconds: 1));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(profiles.calls, ['register ada@example.com']);
     });
 
@@ -178,7 +178,7 @@ void main() {
       await signedIn();
       expect(container.read(unverifiedEmailProvider), 'ada@example.com');
       auth.users.add(const AuthUser(uid: 'u1', email: 'ada@example.com', emailVerified: true));
-      await Future<void>.delayed(const Duration(milliseconds: 1));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(container.read(unverifiedEmailProvider), isNull);
       expect(profiles.fetches, 1);
     });

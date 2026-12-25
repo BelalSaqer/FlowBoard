@@ -173,16 +173,23 @@ class Session {
     }
   }
 
+  /// Firestore waits for a connection without end, and nobody should have to
+  /// wait with it to sign out. The name is still freed if the connection comes
+  /// back in time.
   Future<String?> _release(String uid) async {
     String? username;
-    await _quietly(() async => username = await _profiles.releaseUsername(uid));
+    await _quietly(() async => username = await _profiles.releaseUsername(uid).timeout(_patience));
     return username;
   }
+
+  static const _patience = Duration(seconds: 3);
 
   Future<void> _quietly(Future<void> Function() action) async {
     try {
       await action();
     } on AppFailure catch (e) {
+      debugPrint('The username of the guest: $e');
+    } on TimeoutException catch (e) {
       debugPrint('The username of the guest: $e');
     }
   }
