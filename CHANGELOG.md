@@ -1,5 +1,50 @@
 # Changelog
 
+## 2.4.0 (December 2026)
+
+What was missing from the basics, real AI for subtasks, and every screen size.
+
+Deploy the [Worker](worker/README.md) first, then the rules and the app
+(`-Rules First`).
+
+### Added
+- Title, description, priority, assignee and due date of a task can be edited.
+- While a card is held on a phone, a strip at the edge of the screen names the
+  next column. Holding the card there turns the page.
+- "Move to" on every card, for people who can't drag.
+- Every move can be undone.
+- Members can leave a board, and the owner can remove them.
+- An account can be deleted in the profile, with its boards.
+- A [privacy page](https://flowboard-app.web.app/privacy/) in both languages.
+- AI suggests subtasks for the task at hand, on the web and on Android: up to 10
+  times a day for each person and 100 for everyone. When it can't, the card gets
+  a general list that says it is one.
+- Android: sign in with Google, and invite links open the app.
+
+### Changed
+- Three columns side by side from 840 pixels instead of 1024. Below that, pages
+  are centred instead of stretched.
+- Forms for boards and tasks close without a connection. What they wrote is sent
+  when it is back.
+
+### Fixed
+- With large text, on small windows or with the keyboard open, some buttons and
+  fields were cut off or out of reach.
+- A guest can sign out without a connection.
+- "Undo" could hardly be read in dark mode.
+- A board created without an owner, by the first versions, can be deleted.
+
+### Security
+- Someone leaving a board can take out only themselves.
+- The Worker checks who asks and holds no key. The option to build a Gemini key
+  into the app is gone.
+- Android release builds are signed with a key of their own, kept outside the
+  repository. An app signed with the old one has to be uninstalled first.
+
+### Tooling
+- `worker/` is the Cloudflare Worker for subtasks, with its own tests.
+- `test/layout` opens every screen in both languages at 28 window sizes.
+
 ## 2.3.0 (December 2026)
 
 A better first visit, and email addresses are private.

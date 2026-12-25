@@ -61,12 +61,13 @@ guest**. No account needed. You get demo boards of your own, so change anything.
 ## Features
 
 **Boards and tasks**
-- To Do, In Progress and Done, with drag and drop on desktop and touch.
+- To Do, In Progress and Done, with drag and drop on desktop and touch. Every
+  card also has "Move to", for people who can't drag.
 - Boards start blank or from a template: sprint board, content calendar or bug
   tracker.
 - Priorities, labels, due dates, subtasks, comments with `@mentions` and light
   markdown, image attachments, and an activity log with a velocity chart.
-- Select several cards to move or delete them. Deletes can be undone.
+- Select several cards to move or delete them. Moves and deletes can be undone.
 - AI suggests subtasks for a task. When it can't, the card gets a general list
   that says it is one.
 
@@ -84,14 +85,18 @@ guest**. No account needed. You get demo boards of your own, so change anything.
   share a link.
 - Email addresses are private: nobody can look through them.
 - Owner, editor and viewer roles, enforced by the security rules and not only
-  hidden in the UI.
+  hidden in the UI. Members can leave a board, and the owner can remove them.
+- An account can be deleted in the app, with its boards. The
+  [privacy page](https://flowboard-app.web.app/privacy/) says what is kept.
 - An inbox for assignments, comments and mentions.
 
 **Look**
 - "Grid": flat surfaces, thin rules, IBM Plex and one accent colour, in light
-  and dark. Phone, desktop and phones held sideways each have their own layout.
+  and dark. Phone, desktop and phones held sideways each have their own layout,
+  and every screen is tested from 280 to 2560 pixels and with text twice as large.
 - Priority and overdue are always shown in words too, never by colour alone.
-- Can be installed as an app (PWA).
+- Can be installed as an app (PWA). In the Android app, invite links open the
+  board there.
 
 **Languages**
 - English and Arabic, with the whole layout running from right to left in
@@ -116,8 +121,8 @@ doesn't. Widgets and providers never touch Firebase: repositories own every
 call and turn every error into one the app can show. The rules of the app
 (ordering, due dates, conflicts, filters, CSV) are plain functions.
 
-The boards need no server: `firestore.rules` decides who can read and write what, and
-has its own tests.
+The boards need no server: `firestore.rules` decides who can read and write what,
+and has its own tests.
 
 More in [docs/TECHNICAL.md](docs/TECHNICAL.md), and the reasons behind it in
 [docs/adr/](docs/adr/README.md).
@@ -162,10 +167,10 @@ general list.
 
 ## Tests and CI
 
-419 Flutter tests cover 92% of the lines in `lib/`. 41 more check the security
-rules and 11 the weekly clean-up of demo boards, both on the Firebase emulators.
-None of them need a network. The only
-code no test loads is the browser side of files and web addresses.
+523 Flutter tests cover 93% of the lines in `lib/`. 49 more check the security
+rules and 11 the weekly clean-up of demo boards, both on the Firebase emulators,
+and 11 the Worker. None of them need a network. The only code no test loads is
+the browser side of files and web addresses.
 
 ```bash
 flutter analyze
@@ -173,6 +178,7 @@ dart run tool/check_layers.dart
 flutter test                      # add --exclude-tags golden off Windows
 (cd test/rules && npm ci && npm test)
 (cd tool/demo-reset && npm ci && npm test)
+(cd worker && npm ci && npm test)
 ```
 
 [CI](.github/workflows/ci.yml) runs all of it on every pull request, plus a
@@ -186,6 +192,7 @@ by hand.
 dart run tool/build_web.dart
 firebase deploy --only hosting           # the app and the redirect from the old address
 firebase deploy --only firestore:rules   # after a change to firestore.rules
+(cd worker && npm ci && npm run deploy)  # after a change in worker/
 ```
 
 ## Project structure
@@ -211,14 +218,9 @@ docs/          technical notes, decision records, screenshots
 - **Email addresses.** Whoever knows one can find out that it has an account
   here: inviting by email depends on that. The rules' other
   [limits](docs/TECHNICAL.md#limits).
-- **Editing a task after creating it.** Status, labels, subtasks, attachments
-  and comments can change; title, description, priority, assignee and due date
-  can't yet. Nor can a member be removed or leave.
 - **Working offline.** Changes are kept and sent later, in a browser only while
   the tab stays open. Inviting, joining and leaving need a connection.
-- **Opening invite links in the Android app.** They open in the browser.
-- **Google sign-in on Android.** It uses a popup, which only works on the web.
-  Email and guest sign-in work everywhere.
+- **The Android app** isn't in a store.
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
 - **Subtask suggestions** are limited to 10 a day for each person and 100 for

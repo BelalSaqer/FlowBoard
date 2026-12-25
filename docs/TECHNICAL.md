@@ -66,8 +66,8 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 
 | Interface | Owns |
 |---|---|
-| `AuthRepository` | Sign-in (Google, email, guest), linking, sign-out |
-| `BoardRepository` | Board documents, membership, roles, joining by link |
+| `AuthRepository` | Sign-in (Google, email, guest), linking, sign-out, deleting the account |
+| `BoardRepository` | Board documents, membership, roles, joining by link, leaving |
 | `DemoCopyRepository` | A guest's copy of the demo boards |
 | `TaskRepository` | Task documents: add, change, move, bulk changes, import |
 | `CommentRepository` | Comments on a task |
@@ -131,7 +131,8 @@ widget that only starts an action doesn't rebuild when the list changes.
 | `unverifiedEmailProvider`, `emailVerificationProvider` | The address still to be verified; sending the mail again and checking |
 | `sessionProvider`, `signInProvider`, `createAccountProvider` | Signing out and opening another account; the sign-in form; a guest who creates an account |
 | `boardsProvider`, `boardProvider(id)` | The live boards list, and whether all of it has arrived; one board of it |
-| `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join |
+| `deleteAccountProvider` | Deleting the account and all that belongs to it |
+| `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join, leave, remove |
 | `boardTasksProvider(boardId)` | The live tasks of a board, by column |
 | `taskActionsProvider(boardId)`, `bulkTaskActionsProvider(boardId)` | Changes to one task; to a selection, and CSV import |
 | `subtaskSuggestionsProvider(boardId)` | A task's first subtasks: suggested, or the general steps |
@@ -222,6 +223,8 @@ action writes, field by field.
   who is on it and their roles, whether it is a demo copy, or delete it.
 - **Joining by link** adds one person, yourself, as an editor, and leaves
   everyone else as they were.
+- **Leaving** takes out one person, yourself, viewers too. The owner can't leave,
+  because a board always has one, but can remove others and delete the board.
 - **Tasks:** members read; owners and editors write. Every create and update
   must carry the caller's own uid in `updatedBy`.
 - **Presence:** members read it and write their own entry, which they can also
@@ -272,8 +275,19 @@ What the rules still allow, on purpose or for want of a server:
   someone else saves it while the sheet is open, the sheet shows their version
   with a banner that names them. The last write wins, but not silently
   (`domain/rules/edit_conflict.dart`).
+- **Editing a task** writes only the fields that were changed, so two people can
+  edit different ones at once.
 - **Deletes** wait until the snackbar with Undo closes. Until then nothing has
   been written, so Undo has nothing to restore.
+- **Moves** are written at once. Undo puts the cards back where they were, except
+  those someone else has moved since.
+- **Dragging on a phone:** a strip at the edge names the next column. Holding the
+  card there turns the page (`widgets/board/column_edges.dart`). A strip works
+  only once the finger has come from elsewhere, so one turn is never followed by
+  a second.
+- **Deleting an account** takes several writes: boards, memberships, inbox,
+  username, address, profile, and the account itself last. Every step can be
+  repeated, so doing it again finishes what an interruption left.
 
 ## Languages
 
@@ -451,8 +465,8 @@ differently. After an intended visual change:
 `flutter test --tags golden --update-goldens`, and look at the images before
 committing them.
 
-What the tests don't cover: real Google sign-in, which needs a real account, and
-the browser's file and photo pickers.
+What the tests don't cover: real Google sign-in, which needs a real account, the
+browser's file and photo pickers, and what the Worker's model really answers.
 
 ## CI
 
@@ -487,6 +501,9 @@ dart run tool/build_web.dart
 firebase deploy --only hosting            # the app and the redirect from the old address
 firebase deploy --only firestore:rules    # after a change to firestore.rules
 ```
+
+`/privacy/` and `/privacy/ar/` are plain HTML in `web/privacy`, so they open
+without the app. When it starts to keep something new, both have to say so.
 
 The app is served at `flowboard-app.web.app` (hosting target `app`). The first
 address, `flowboard-app-7539.web.app` (target `legacy`), answers every path with
