@@ -237,6 +237,9 @@ What the rules still allow, on purpose or for want of a server:
   always current, but reads grow with boards times viewers: keeping counts on
   the board document would be the first thing to change for real traffic.
 - **Presence:** an open board writes a heartbeat every 12 seconds and deletes
+- **New boards** are on the screen before they are on the server, which until
+  then refuses what is inside them. So the listeners for tasks and presence get
+  a few more attempts (`data/firestore/listen_again.dart`).
   it on closing. Firestore can't detect a closed tab, so readers ignore
   heartbeats older than 25 seconds and check every 8
   (`domain/rules/presence.dart`). This compares with the device's clock, so one

@@ -7,6 +7,7 @@ import '../../domain/models/new_task.dart';
 import '../../domain/models/subtask.dart';
 import '../../domain/models/task_doc.dart';
 import '../firestore/guard.dart';
+import '../firestore/listen_again.dart';
 import '../firestore/mappers.dart';
 import 'task_repository.dart';
 
@@ -19,8 +20,9 @@ class FirestoreTaskRepository implements TaskRepository {
   CollectionReference<JsonMap> _tasks(String boardId) => _db.collection('boards/$boardId/tasks');
 
   @override
-  Stream<List<TaskDoc>> watchTasks(String boardId) =>
-      _tasks(boardId).orderBy('order').snapshots().map((snap) => readEach(snap, taskDocFromDoc)).guarded();
+  Stream<List<TaskDoc>> watchTasks(String boardId) => listenAgain(
+    () => _tasks(boardId).orderBy('order').snapshots().map((snap) => readEach(snap, taskDocFromDoc)).guarded(),
+  );
 
   @override
   Future<String> addTask(String boardId, NewTask task) =>
