@@ -36,4 +36,7 @@ like any other board, so the rules know no exception for guests.
 - Nobody else is on the boards. To see someone else live, a guest shares an
   invite link and opens it in another browser or a private window.
 - A new guest costs about 13 writes, of 20,000 free ones a day.
-- Copies that nobody comes back to are left behind.
+- Copies that nobody comes back to are left behind. A
+  [weekly job](../../tool/demo-reset/README.md) deletes them after 30 days,
+  unless the guest created an account or someone with one has joined. For that it
+  may read, but not change, the accounts in Firebase Authentication.

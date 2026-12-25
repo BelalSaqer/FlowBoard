@@ -441,7 +441,7 @@ Firebase is a major ahead, Dependabot proposes nothing for it.
 On Windows, `.\tool\release.ps1` does a whole release from a clean `main`: it
 pushes `main` and the release tag, builds, deploys the site, and checks the live
 cache headers. The tag is set at the top of the script. The security rules are
-only deployed with `-Rules`. The script doesn't wait for CI.
+only deployed with `-Rules First` or `-Rules Last`, before or after the app. The script doesn't wait for CI.
 By hand:
 
 ```bash
@@ -471,6 +471,6 @@ until the hour is over.
 ## Demo data reset
 
 Every guest has their own copy of `assets/demo/` ([ADR 3](adr/0003-demo-copies.md)).
-[`tool/demo-reset/`](../tool/demo-reset/README.md) still puts back the four
-boards that all guests shared before. By default it only prints what it would
-change.
+[`tool/demo-reset/`](../tool/demo-reset/README.md) deletes the copies of guests
+who haven't been here for 30 days, once a week. It also has the one-time
+clean-up that belongs to 2.3.0. By default it only prints what it would do.

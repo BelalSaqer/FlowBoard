@@ -141,7 +141,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: test/rules/package-lock.json
+          cache-dependency-path: |
+            test/rules/package-lock.json
+            tool/demo-reset/package-lock.json
       - run: npm install -g firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
       - run: npm ci
       - run: npm test
+      # Here because it needs the same emulators.
+      - name: Test the weekly clean-up
+        working-directory: tool/demo-reset
+        run: npm ci && npm test

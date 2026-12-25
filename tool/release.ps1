@@ -4,13 +4,16 @@
 #     .\tool\release.ps1
 #
 # The security rules are left alone, unless you ask for them after a change to
-# firestore.rules:
+# firestore.rules. The changelog says which one a release needs:
 #
-#     .\tool\release.ps1 -Rules
+#     .\tool\release.ps1 -Rules Last     when the old app can't work with the
+#                                        new rules
+#     .\tool\release.ps1 -Rules First    when the new app can't work with the
+#                                        old rules
 #
 # It stops at the first error. Running it again after fixing the cause is safe.
 
-param([switch]$Rules)
+param([ValidateSet('First', 'Last')][string]$Rules)
 
 $ErrorActionPreference = 'Stop'
 
@@ -62,11 +65,16 @@ foreach ($tag in $tags) {
 # Build the web app. This refuses a build with a Gemini key in it.
 Invoke-Step 'Build the web app' { dart run tool/build_web.dart }
 
-# Deploy the sites. 'hosting' covers both hosting targets: the app and the
-# redirect from the old address. The quotes matter: without them PowerShell
-# splits the list at the comma.
-$parts = if ($Rules) { 'hosting,firestore:rules' } else { 'hosting' }
-Invoke-Step "Deploy $parts" { & $firebase deploy --only $parts --project $project }
+# Deploy the sites, and the rules before or after them. 'hosting' covers both
+# hosting targets: the app and the redirect from the old address.
+$parts = switch ($Rules) {
+    'First' { 'firestore:rules', 'hosting' }
+    'Last' { 'hosting', 'firestore:rules' }
+    default { 'hosting' }
+}
+foreach ($part in $parts) {
+    Invoke-Step "Deploy $part" { & $firebase deploy --only $part --project $project }
+}
 
 # Show how browsers may cache the live index.
 $headers = Invoke-Step 'Read the live headers' { curl.exe -sS -I $site }
