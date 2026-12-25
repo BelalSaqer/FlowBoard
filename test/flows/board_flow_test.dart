@@ -29,12 +29,11 @@ void main() {
         await tester.tapOn(find.widgetWithText(CheckedPopupMenuItem<String>, 'Design'));
         expect((await stored())['labels'], ['Design']);
 
-        await tester.tapText('Suggest subtasks');
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pumpAndSettle();
-        expect((await stored())['subtasks'], hasLength(SubtaskSuggestions.fallback.length));
-        expect(find.text('Suggest subtasks'), findsNothing);
-        await tester.tapText(SubtaskSuggestions.fallback[1]);
+        expect(find.text('Suggest subtasks'), findsNothing, reason: 'there is no AI to suggest any');
+        await tester.tapText('Add general steps');
+        expect((await stored())['subtasks'], hasLength(SubtaskSuggestions.general.length));
+        expect(find.text('Add general steps'), findsNothing);
+        await tester.tapText(SubtaskSuggestions.general[1]);
         expect(((await stored())['subtasks'] as List).cast<Map<String, dynamic>>()[1]['done'], isTrue);
 
         await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Looks good');

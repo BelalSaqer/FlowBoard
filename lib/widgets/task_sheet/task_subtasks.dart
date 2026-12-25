@@ -8,20 +8,25 @@ import '../../theme/app_text_styles.dart';
 import '../content_text.dart';
 import 'task_properties.dart';
 
-/// "✦ Suggested subtasks 1 of 4", then the checklist. The button that asks for
-/// suggestions is there until the task has some.
+/// "Subtasks 1 of 4", then the checklist. The button that adds some is there
+/// until the task has any.
 class TaskSubtasks extends StatelessWidget {
   final TaskCard task;
   final bool canEdit;
+
+  /// Whether the button asks a model, or adds the same general steps to every
+  /// task.
+  final bool madeForTheTask;
   final bool loading;
-  final VoidCallback onSuggest;
+  final VoidCallback onAdd;
   final ValueChanged<String>? onToggle;
   const TaskSubtasks({
     super.key,
     required this.task,
     required this.canEdit,
+    required this.madeForTheTask,
     required this.loading,
-    required this.onSuggest,
+    required this.onAdd,
     required this.onToggle,
   });
 
@@ -36,9 +41,9 @@ class TaskSubtasks extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.auto_awesome, size: 19, color: c.ink),
+            Icon(Icons.checklist, size: 19, color: c.ink),
             const SizedBox(width: 8),
-            Text(context.l10n.suggestedSubtasks, style: sheetSectionStyle(c)),
+            Text(context.l10n.subtasks, style: sheetSectionStyle(c)),
             if (hasAny) ...[
               const SizedBox(width: 8),
               Text(context.l10n.progressOf(done, task.subtasks.length), style: AppTextStyles.body(color: c.muted)),
@@ -46,18 +51,24 @@ class TaskSubtasks extends StatelessWidget {
             const Spacer(),
             if (canEdit && !hasAny)
               TextButton(
-                onPressed: loading ? null : onSuggest,
+                onPressed: loading ? null : onAdd,
                 style: TextButton.styleFrom(
                   foregroundColor: c.ink,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   textStyle: AppTextStyles.bodyStrong(),
                 ),
-                child: Text(loading ? context.l10n.thinking : context.l10n.suggestSubtasks),
+                child: Text(
+                  !madeForTheTask
+                      ? context.l10n.addGeneralSteps
+                      : loading
+                      ? context.l10n.thinking
+                      : context.l10n.suggestSubtasks,
+                ),
               ),
           ],
         ),
         const SizedBox(height: 6),
-        if (loading && !hasAny)
+        if (loading && madeForTheTask && !hasAny)
           for (var i = 0; i < 3; i++)
             Container(
               height: 48,

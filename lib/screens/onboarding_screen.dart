@@ -51,7 +51,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         body: l10n.onboardingLiveBody,
         illustration: const CollabIllustration(),
       ),
-      _OnboardingPage(title: l10n.onboardingAiTitle, body: l10n.onboardingAiBody, illustration: const AiIllustration()),
+      _OnboardingPage(
+        title: l10n.onboardingStepsTitle,
+        body: l10n.onboardingStepsBody,
+        illustration: const StepsIllustration(),
+      ),
     ];
     final isLast = _page == _pageCount - 1;
     final size = MediaQuery.sizeOf(context);

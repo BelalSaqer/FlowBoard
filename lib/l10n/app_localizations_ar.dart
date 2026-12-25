@@ -99,7 +99,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noTasksYet => 'لا توجد مهام بعد';
 
   @override
-  String get suggestedSubtasks => 'مهام فرعية مقترحة';
+  String get subtasks => 'المهام الفرعية';
 
   @override
   String get undoHint => 'يمكنك التراجع خلال بضع ثوانٍ.';
@@ -401,7 +401,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInDrag => 'اسحب البطاقات ليرى الجميع حركتها';
 
   @override
-  String get signInAi => 'قسّم المهام الكبيرة إلى مهام فرعية بالذكاء الاصطناعي';
+  String get signInComments => 'علّق على أي بطاقة وأشر إلى من تريد بـ @';
 
   @override
   String get signInFailedTitle => 'تعذّر تسجيل الدخول';
@@ -433,14 +433,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingLiveTitle => 'عمل جماعي مباشر';
 
   @override
-  String get onboardingLiveBody => 'اعرف من على اللوحة وموضع مؤشره وما الذي تغيّر لحظة حدوثه.';
+  String get onboardingLiveBody => 'اعرف من على اللوحة، وما الذي تغيّر لحظة حدوثه.';
 
   @override
-  String get onboardingAiTitle => 'التقسيم بالذكاء الاصطناعي';
+  String get onboardingStepsTitle => 'قسّم العمل إلى خطوات';
 
   @override
-  String get onboardingAiBody =>
-      'حوّل البطاقة الغامضة إلى قائمة خطوات واضحة. اقبل المهام الفرعية التي تريدها وعدّل الباقي.';
+  String get onboardingStepsBody => 'أعطِ البطاقة قائمة خطوات وأشّر على ما أنجزته منها، فتُظهر البطاقة مدى التقدّم.';
 
   @override
   String get skip => 'تخطي';
@@ -1117,6 +1116,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get suggestSubtasks => 'اقتراح مهام فرعية';
+
+  @override
+  String get addGeneralSteps => 'إضافة خطوات عامة';
 
   @override
   String historyCreated(String name) {

@@ -193,14 +193,14 @@ void main() {
       );
     });
 
-    test('suggested subtasks, then ticking one', () async {
+    test('general subtasks, then ticking one', () async {
       final id = await add();
       await app.suggestions.addTo(app.column(BoardColumnId.todo).single);
       List<Object?> subtasks({required bool secondDone}) => [
-        {'id': 's-$id-0', 'text': 'Define the presence payload schema', 'done': true},
-        {'id': 's-$id-1', 'text': 'Interpolate cursor positions client-side', 'done': secondDone},
-        {'id': 's-$id-2', 'text': 'Fade viewers idle for 30s', 'done': false},
-        {'id': 's-$id-3', 'text': 'Reorder header avatars by activity', 'done': false},
+        {'id': 's-$id-0', 'text': 'Write down what done means', 'done': false},
+        {'id': 's-$id-1', 'text': 'Start with the smallest step', 'done': secondDone},
+        {'id': 's-$id-2', 'text': 'Do the work and note what changed', 'done': false},
+        {'id': 's-$id-3', 'text': 'Have someone else check it', 'done': false},
       ];
       expect(await onlyDoc(db.collection(tasksPath)), task(subtasks: subtasks(secondDone: false)));
       await app.tasks.toggleSubtask(id, 's-$id-1');

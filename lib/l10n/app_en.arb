@@ -32,7 +32,7 @@
   "dueSoon": "Due soon",
   "noDueDate": "No due date",
   "noTasksYet": "No tasks yet",
-  "suggestedSubtasks": "Suggested subtasks",
+  "subtasks": "Subtasks",
   "undoHint": "You can undo it for a few seconds.",
   "itemDeleted": "\"{name}\" deleted",
   "@itemDeleted": {
@@ -216,7 +216,7 @@
   "signInHeadline": "Boards your team edits together, live.",
   "signInPresence": "See who is on a board while you work",
   "signInDrag": "Drag cards and everyone sees it move",
-  "signInAi": "Break big tasks into subtasks with AI",
+  "signInComments": "Comment and @mention people on any card",
   "signInFailedTitle": "Couldn't sign in",
   "signInFailedBody": "Either the password is wrong, there's no account yet for {email}, or this email is already registered through Google (which doesn't use a password here).",
   "@signInFailedBody": {
@@ -242,9 +242,9 @@
   "onboardingOrganizeTitle": "Organize visually",
   "onboardingOrganizeBody": "Columns, cards and priorities that read at a glance. Drag work across the board as it moves.",
   "onboardingLiveTitle": "Work together, live",
-  "onboardingLiveBody": "See who is on the board, where their cursor is, and what changed the moment it happens.",
-  "onboardingAiTitle": "Let AI break it down",
-  "onboardingAiBody": "Turn a vague card into a concrete checklist. Accept the subtasks you want, edit the rest.",
+  "onboardingLiveBody": "See who is on the board, and what changed the moment it happens.",
+  "onboardingStepsTitle": "Break it into steps",
+  "onboardingStepsBody": "Give a card a checklist and tick off the steps. The card shows how far along it is.",
   "skip": "Skip",
   "next": "Next",
   "getStarted": "Get started",
@@ -732,6 +732,7 @@
   "send": "Send",
   "thinking": "Thinking…",
   "suggestSubtasks": "Suggest subtasks",
+  "addGeneralSteps": "Add general steps",
   "@_13": {
     "description": "History: stored in English, shown through these"
   },

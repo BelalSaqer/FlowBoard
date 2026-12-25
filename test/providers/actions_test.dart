@@ -298,22 +298,24 @@ void main() {
   });
 
   group('subtask suggestions', () {
-    test('come from the suggester, the first one ticked', () async {
+    test('come from the suggester, none of them ticked', () async {
       final container = signedInAs(_ada);
       await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
       expect(suggester.calls, ['suggest for x in its language']);
-      expect(tasks.calls, ['subtasks [+One, -Two]']);
+      expect(tasks.calls, ['subtasks [-One, -Two]']);
+      expect(container.read(subtaskSuggestionsProvider('b')).madeForTheTask, isTrue);
     });
 
-    test('fall back to the fixed list when the suggester fails or has no key', () async {
+    test('are the general ones when the suggester fails or has no key', () async {
       final container = signedInAs(_ada);
       suggester.failure = const NetworkFailure();
       await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
       suggester.isConfigured = false;
       await container.read(subtaskSuggestionsProvider('b')).addTo(_task('x', 0).task);
       expect(tasks.calls, hasLength(2));
-      expect(tasks.calls, everyElement(contains(SubtaskSuggestions.fallback.first)));
+      expect(tasks.calls, everyElement(contains(SubtaskSuggestions.general.first)));
       expect(suggester.calls, hasLength(1));
+      expect(container.read(subtaskSuggestionsProvider('b')).madeForTheTask, isFalse);
     });
 
     test('are in the language of the title, or of the interface when it has no letters', () async {
@@ -337,8 +339,8 @@ void main() {
       await suggest('كتابة النص');
       await suggest('Ship');
       expect(tasks.calls, [
-        contains(SubtaskSuggestions.fallbackArabic.first),
-        contains(SubtaskSuggestions.fallback.first),
+        contains(SubtaskSuggestions.generalArabic.first),
+        contains(SubtaskSuggestions.general.first),
       ]);
     });
   });

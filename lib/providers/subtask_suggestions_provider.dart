@@ -14,20 +14,20 @@ import 'language_provider.dart';
 import 'session_provider.dart';
 
 /// Gives a task its first subtasks: from Gemini where there is a key for it,
-/// otherwise from a fixed list, so the feature can be tried without one. The
-/// web never has a key (see `geminiApiKey`).
+/// otherwise a few steps that fit any task. The web never has a key (see
+/// `geminiApiKey`).
 class SubtaskSuggestions {
-  static const fallback = [
-    'Define the presence payload schema',
-    'Interpolate cursor positions client-side',
-    'Fade viewers idle for 30s',
-    'Reorder header avatars by activity',
+  static const general = [
+    'Write down what done means',
+    'Start with the smallest step',
+    'Do the work and note what changed',
+    'Have someone else check it',
   ];
-  static const fallbackArabic = [
-    'تحديد بنية بيانات التواجد',
-    'تنعيم حركة المؤشرات في الواجهة',
-    'تعتيم غير النشطين بعد 30 ثانية',
-    'ترتيب الصور الرمزية للأعضاء حسب النشاط',
+  static const generalArabic = [
+    'كتابة ما يعنيه إنجاز المهمة',
+    'البدء بأصغر خطوة',
+    'تنفيذ العمل وتدوين ما تغيّر',
+    'طلب مراجعة من شخص آخر',
   ];
 
   final SubtaskSuggester _suggester;
@@ -40,15 +40,18 @@ class SubtaskSuggestions {
 
   SubtaskSuggestions(this._suggester, this._tasks, this.boardId, this._me, this._language);
 
-  /// Suggests subtasks for [task] and saves them, the first one ticked. Does
-  /// nothing if the task has subtasks by then. Throws an [AppFailure] when
-  /// saving fails.
+  /// Whether the subtasks are made for the task. If not, they are the general
+  /// ones, and the button says so.
+  bool get madeForTheTask => _suggester.isConfigured;
+
+  /// Finds subtasks for [task] and saves them. Does nothing if the task has
+  /// subtasks by then. Throws an [AppFailure] when saving fails.
   Future<void> addTo(TaskCard task) async {
     final me = _me;
     if (me == null) throw const PermissionFailure();
     final texts = await _suggest(task);
     await _tasks.addFirstSubtasks(boardId, task.id, [
-      for (final (i, text) in texts.indexed) SubTask(id: 's-${task.id}-$i', text: text, done: i == 0),
+      for (final (i, text) in texts.indexed) SubTask(id: 's-${task.id}-$i', text: text),
     ], by: me);
   }
 
@@ -61,16 +64,12 @@ class SubtaskSuggestions {
         : hasLetters(task.title)
         ? null
         : _language;
-    final fixed = language == AppLanguage.arabic ? fallbackArabic : fallback;
-    if (!_suggester.isConfigured) {
-      // Long enough for the spinner to read as work being done.
-      await Future<void>.delayed(const Duration(milliseconds: 900));
-      return fixed;
-    }
+    final fixed = language == AppLanguage.arabic ? generalArabic : general;
+    if (!_suggester.isConfigured) return fixed;
     try {
       return await _suggester.suggest(title: task.title, description: task.description, language: language);
     } on AppFailure catch (e) {
-      debugPrint('Using the fixed subtasks: $e');
+      debugPrint('Using the general subtasks: $e');
       return fixed;
     }
   }

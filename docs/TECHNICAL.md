@@ -71,7 +71,7 @@ screen, widget or provider imports Firebase or http. The exact rules are in
 | `PresenceRepository` | Heartbeats of people viewing a board |
 | `NotificationRepository` | The inbox and the unread count |
 | `ProfileRepository` | `users/{uid}`, photos, username claims |
-| `SubtaskSuggester` | Gemini |
+| `SubtaskSuggester` | Gemini, on a device with a key |
 | `PreferencesRepository` | Theme, language, onboarding and saved filters, on the device |
 
 ### Start-up
@@ -118,7 +118,7 @@ widget that only starts an action doesn't rebuild when the list changes.
 | `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join |
 | `boardTasksProvider(boardId)` | The live tasks of a board, by column |
 | `taskActionsProvider(boardId)`, `bulkTaskActionsProvider(boardId)` | Changes to one task; to a selection, and CSV import |
-| `subtaskSuggestionsProvider(boardId)` | Suggested subtasks |
+| `subtaskSuggestionsProvider(boardId)` | A task's first subtasks: suggested, or the general steps |
 | `myTasksProvider` | Your tasks across boards, combined from each board's tasks |
 | `inboxProvider`, `unreadCountProvider` | Notifications; the true unread count, beyond the loaded page |
 | `presenceProvider(boardId)` | Who is viewing |
@@ -151,7 +151,7 @@ logged, so one broken task can't hide the others.
 
 Some failures are only logged, because what the person asked for did work:
 presence, a notification after a saved change, releasing an old username, and
-Gemini (the fixed list steps in).
+Gemini (the general steps take over).
 
 ## Data model
 
@@ -285,7 +285,7 @@ first letter. One-letter shortcuts also work on an Arabic keyboard
 
 **Digits** are 0-9 in both languages, in dates too.
 
-**Suggested subtasks** are in the language of the task's title, not of the app.
+**Subtasks** the app adds are in the language of the task's title, not of the app.
 
 **The name** is FlowBoard, or فلوبورد in Arabic: in the app, the browser tab and
 under the icon on a phone (`res/values-ar/strings.xml` on Android,
@@ -361,7 +361,7 @@ read by whoever has the app. So:
 
 - On the web the key is a constant empty string
   (`data/repositories/gemini_subtask_suggester.dart`). The compiler drops any
-  key passed to the build, and "Suggest subtasks" offers a fixed list.
+  key passed to the build, and the app adds general steps instead.
 - `tool/build_web.dart` refuses to start with a Gemini key, then searches the
   finished build for any Google key other than the known Firebase ones.
 - CI builds the web app with a dummy key and fails if it shows up in the result.

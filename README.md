@@ -27,11 +27,11 @@ visitor.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/task-detail.png" alt="Task side panel with status, priority, assignee, due date, labels, AI-suggested subtasks and comments"></td>
+    <td width="50%"><img src="docs/screenshots/task-detail.png" alt="Task side panel with status, priority, assignee, due date, labels, subtasks and comments"></td>
     <td width="50%"><img src="docs/screenshots/board-dark.png" alt="The same board in dark mode"></td>
   </tr>
   <tr>
-    <td align="center"><b>Task detail</b>: labels, due dates, AI subtasks, comments</td>
+    <td align="center"><b>Task detail</b>: labels, due dates, subtasks, comments</td>
     <td align="center"><b>Dark mode</b>: light / dark / follow system</td>
   </tr>
   <tr>
@@ -68,7 +68,8 @@ visitor.
 - Priorities, labels, due dates, subtasks, comments with `@mentions` and light
   markdown, image attachments, and an activity log with a velocity chart.
 - Select several cards to move or delete them. Deletes can be undone.
-- Suggested subtasks, from Gemini where a key is available.
+- Subtasks start from a few general steps. With a Gemini key, on a device, the
+  app suggests some for the task.
 
 **Finding things**
 - My tasks: everything assigned to you, across boards.
@@ -153,8 +154,8 @@ To use your own Firebase project, with the
 3. `firebase deploy --only firestore:rules`
 4. Add the demo boards with [tool/demo-reset](tool/demo-reset/README.md).
 
-"Suggest subtasks" uses Gemini when the app has a key, and a fixed list when it
-doesn't. A key can only be used on a device
+With a Gemini key the app suggests subtasks. Without one it adds the same general
+steps to any task. A key can only be used on a device
 (`flutter run --dart-define=GEMINI_API_KEY=...`), never on the web, where
 anyone could read it. [Why, and what would fix that](docs/TECHNICAL.md#keys-and-secrets).
 
@@ -218,7 +219,7 @@ docs/          technical notes, decision records, screenshots
   Email and guest sign-in work everywhere.
 - **iOS.** The project folder exists, but the app was never configured, signed
   or run there.
-- **Suggested subtasks** on the web are the same fixed list for every task.
+- **Subtasks** on the web are the same general steps for every task.
 - **Saved filters** and the language stay on the device.
 - **The demo boards** are in English only.
 - **CSV import** matches people by name. A name that is missing or ambiguous is

@@ -126,12 +126,12 @@ class CollabIllustration extends StatelessWidget {
           const PositionedDirectional(
             end: 0,
             top: 6,
-            child: _CursorTag(name: 'Milo', stored: StoredColors.priorityHigh),
+            child: _NameTag(name: 'Milo', stored: StoredColors.priorityHigh),
           ),
           const PositionedDirectional(
             start: 16,
             top: 118,
-            child: _CursorTag(name: 'Jun', stored: StoredColors.priorityLow),
+            child: _NameTag(name: 'Jun', stored: StoredColors.priorityLow),
           ),
           PositionedDirectional(
             start: 0,
@@ -152,32 +152,24 @@ class CollabIllustration extends StatelessWidget {
   }
 }
 
-class _CursorTag extends StatelessWidget {
+class _NameTag extends StatelessWidget {
   final String name;
   final Color stored;
-  const _CursorTag({required this.name, required this.stored});
+  const _NameTag({required this.name, required this.stored});
 
   @override
   Widget build(BuildContext context) {
-    final fill = displayColor(stored);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.near_me, size: 18, color: fill),
-        Container(
-          margin: const EdgeInsets.only(top: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(AppRadii.tag)),
-          child: Text(name, style: AppTextStyles.caption(color: Colors.white)),
-        ),
-      ],
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: displayColor(stored), borderRadius: BorderRadius.circular(AppRadii.tag)),
+      child: Text(name, style: AppTextStyles.caption(color: Colors.white)),
     );
   }
 }
 
-class AiIllustration extends StatelessWidget {
-  const AiIllustration({super.key});
+class StepsIllustration extends StatelessWidget {
+  const StepsIllustration({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -190,9 +182,9 @@ class AiIllustration extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome, size: 18, color: c.ink),
+              Icon(Icons.checklist, size: 18, color: c.ink),
               const SizedBox(width: 8),
-              Text(context.l10n.suggestedSubtasks, style: AppTextStyles.column(color: c.ink)),
+              Text(context.l10n.subtasks, style: AppTextStyles.column(color: c.ink)),
               const SizedBox(width: 8),
               Text(context.l10n.progressOf(1, items.length), style: AppTextStyles.small(color: c.muted)),
             ],

@@ -42,7 +42,7 @@ Future<void> main(List<String> args) async {
 /// What a release may not be built with, and why.
 const _forbidden = {
   'GEMINI_API_KEY':
-      'A web build is public: anyone can read a key in it. The web app uses a fixed list of subtasks instead.\n'
+      'A web build is public: anyone can read a key in it. The web app adds general subtasks instead.\n'
       'See "Keys and secrets" in docs/TECHNICAL.md.',
   'FLOWBOARD_EMULATOR': 'Such a build only works on this computer, with the Firebase emulators.',
 };

@@ -99,7 +99,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTasksYet => 'No tasks yet';
 
   @override
-  String get suggestedSubtasks => 'Suggested subtasks';
+  String get subtasks => 'Subtasks';
 
   @override
   String get undoHint => 'You can undo it for a few seconds.';
@@ -390,7 +390,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInDrag => 'Drag cards and everyone sees it move';
 
   @override
-  String get signInAi => 'Break big tasks into subtasks with AI';
+  String get signInComments => 'Comment and @mention people on any card';
 
   @override
   String get signInFailedTitle => 'Couldn\'t sign in';
@@ -422,15 +422,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLiveTitle => 'Work together, live';
 
   @override
-  String get onboardingLiveBody =>
-      'See who is on the board, where their cursor is, and what changed the moment it happens.';
+  String get onboardingLiveBody => 'See who is on the board, and what changed the moment it happens.';
 
   @override
-  String get onboardingAiTitle => 'Let AI break it down';
+  String get onboardingStepsTitle => 'Break it into steps';
 
   @override
-  String get onboardingAiBody =>
-      'Turn a vague card into a concrete checklist. Accept the subtasks you want, edit the rest.';
+  String get onboardingStepsBody =>
+      'Give a card a checklist and tick off the steps. The card shows how far along it is.';
 
   @override
   String get skip => 'Skip';
@@ -1057,6 +1056,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestSubtasks => 'Suggest subtasks';
+
+  @override
+  String get addGeneralSteps => 'Add general steps';
 
   @override
   String historyCreated(String name) {

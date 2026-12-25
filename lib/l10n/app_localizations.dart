@@ -264,11 +264,11 @@ abstract class AppLocalizations {
   /// **'No tasks yet'**
   String get noTasksYet;
 
-  /// No description provided for @suggestedSubtasks.
+  /// No description provided for @subtasks.
   ///
   /// In en, this message translates to:
-  /// **'Suggested subtasks'**
-  String get suggestedSubtasks;
+  /// **'Subtasks'**
+  String get subtasks;
 
   /// No description provided for @undoHint.
   ///
@@ -804,11 +804,11 @@ abstract class AppLocalizations {
   /// **'Drag cards and everyone sees it move'**
   String get signInDrag;
 
-  /// No description provided for @signInAi.
+  /// No description provided for @signInComments.
   ///
   /// In en, this message translates to:
-  /// **'Break big tasks into subtasks with AI'**
-  String get signInAi;
+  /// **'Comment and @mention people on any card'**
+  String get signInComments;
 
   /// No description provided for @signInFailedTitle.
   ///
@@ -861,20 +861,20 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingLiveBody.
   ///
   /// In en, this message translates to:
-  /// **'See who is on the board, where their cursor is, and what changed the moment it happens.'**
+  /// **'See who is on the board, and what changed the moment it happens.'**
   String get onboardingLiveBody;
 
-  /// No description provided for @onboardingAiTitle.
+  /// No description provided for @onboardingStepsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Let AI break it down'**
-  String get onboardingAiTitle;
+  /// **'Break it into steps'**
+  String get onboardingStepsTitle;
 
-  /// No description provided for @onboardingAiBody.
+  /// No description provided for @onboardingStepsBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn a vague card into a concrete checklist. Accept the subtasks you want, edit the rest.'**
-  String get onboardingAiBody;
+  /// **'Give a card a checklist and tick off the steps. The card shows how far along it is.'**
+  String get onboardingStepsBody;
 
   /// No description provided for @skip.
   ///
@@ -1895,6 +1895,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggest subtasks'**
   String get suggestSubtasks;
+
+  /// No description provided for @addGeneralSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Add general steps'**
+  String get addGeneralSteps;
 
   /// No description provided for @historyCreated.
   ///
