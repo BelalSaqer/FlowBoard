@@ -39,6 +39,7 @@ test('a guest finds the demo boards, opens one and signs out', async ({ page }) 
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByText('Profile').last().click();
   await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).last().click(); // A guest is asked first.
   await expect(page.getByRole('button', { name: 'Continue as guest' })).toBeVisible();
 });
 

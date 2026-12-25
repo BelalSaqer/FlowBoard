@@ -14,6 +14,7 @@ import '../providers/session_provider.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/account/sign_out.dart';
 import '../widgets/ask_for_text_dialog.dart';
 import '../widgets/content_text.dart';
 import '../widgets/grid_controls.dart';
@@ -116,16 +117,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     });
   }
 
-  Future<void> _linkGoogle(String uid) => ref.attempt(() async {
-    await ref.read(profileActionsProvider(uid)).linkGoogle();
-    if (mounted) _say(context.l10n.accountLinked);
-  });
-
-  Future<void> _signOut() async {
-    final nav = Navigator.of(context);
-    if (await ref.attempt(ref.read(sessionProvider).signOut)) nav.popUntil((r) => r.isFirst);
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
@@ -138,6 +129,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return AppShell(
       active: ShellTab.profile,
       body: member.when(
+        // Becoming an account reads the person again; the page stays meanwhile.
+        skipLoadingOnReload: member.value != null,
         data: (member) {
           final me = member ?? ref.read(currentMemberProvider.notifier).leaving;
           if (me == null) return _Failed(context.l10n.messageUnexpected);
@@ -232,7 +225,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         if (user != null && user.isAnonymous) ...[
                           const SizedBox(height: 32),
-                          GuestAccountSection(onLinkGoogle: () => _linkGoogle(me.id)),
+                          GuestAccountSection(onCreateAccount: () => showCreateAccount(context)),
                         ],
                         const SizedBox(height: 32),
                         SignalButton(
@@ -246,7 +239,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         SizedBox(
                           height: 48,
                           child: TextButton.icon(
-                            onPressed: _signOut,
+                            onPressed: () => signOutFrom(context, ref),
                             style: TextButton.styleFrom(foregroundColor: c.overdue, textStyle: AppTextStyles.button()),
                             // Flutter mirrors its arrows, but not this one.
                             icon: Transform.flip(

@@ -68,6 +68,11 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
   @override
   Future<void> linkGoogle() => record('link google');
   @override
+  Future<void> signInWithKnownGoogle() => record('known google');
+  @override
+  Future<void> linkEmail(String email, String password, {required AppLanguage language}) =>
+      record('link $email in ${language.code}');
+  @override
   Future<void> refresh() => record('refresh');
   @override
   Future<void> signOut() => record('sign out');
@@ -98,6 +103,8 @@ class FakeDemoCopyRepository extends FakeRepository implements DemoCopyRepositor
   @override
   Future<void> ensure(Member guest, {required AppLanguage language}) =>
       record('copy for ${guest.name} in ${language.code}');
+  @override
+  Future<void> keep(Member owner, {required AppLanguage language}) => record('keep for ${owner.name}');
 }
 
 class FakeTaskRepository extends FakeRepository implements TaskRepository {
@@ -173,11 +180,18 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
   int fetches = 0;
 
   @override
-  Future<Member?> fetchMember(String uid) async {
+  Future<StoredProfile?> fetchProfile(String uid) async {
     fetches++;
     if (failure case final failure?) throw failure;
-    return members[uid];
+    final member = members[uid];
+    return member == null ? null : (member: member, wasGuest: guests.contains(uid));
   }
+
+  /// Who has the mark of a guest in their profile.
+  final guests = <String>{};
+
+  /// What [releaseUsername] finds.
+  String? reserved;
 
   @override
   Future<void> createProfile(Member member) {
@@ -203,6 +217,10 @@ class FakeProfileRepository extends FakeRepository implements ProfileRepository 
   Future<void> setPhoto(String uid, String? photo) => record('photo $photo');
   @override
   Future<void> claimUsername(String uid, String username) => record('claim $username');
+  @override
+  Future<void> claimFirstUsername(String uid, String username) => record('first claim $username for $uid');
+  @override
+  Future<String?> releaseUsername(String uid) => record('release for $uid', reserved);
 }
 
 class FakeSubtaskSuggester extends FakeRepository implements SubtaskSuggester {

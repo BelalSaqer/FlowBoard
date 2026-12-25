@@ -75,6 +75,7 @@ extension DisplayText on AppLocalizations {
       MessageCode.emailInUse => messageEmailInUse,
       MessageCode.emailTakenSignIn => messageEmailTakenSignIn,
       MessageCode.emailTakenTryGoogle => messageEmailTakenTryGoogle,
+      MessageCode.existingAccountRefused => messageExistingAccountRefused,
       MessageCode.googleAccountInUse => messageGoogleAccountInUse,
       MessageCode.weakPassword => messageWeakPassword,
       MessageCode.tooManyAttempts => messageTooManyAttempts,

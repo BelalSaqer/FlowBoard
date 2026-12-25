@@ -17,6 +17,10 @@ String invitedGuestName(AppLanguage language) => switch (language) {
   AppLanguage.arabic => 'ضيف',
 };
 
+/// Whether [name] is one that the app gave a guest, not one they chose.
+bool isGivenGuestName(String name) =>
+    name == guestPersona.name || AppLanguage.values.any((language) => invitedGuestName(language) == name);
+
 const _demoPrefix = 'demo-';
 
 /// The member id of one of the teammates on the demo boards. Nobody can sign

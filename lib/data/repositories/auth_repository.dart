@@ -29,8 +29,21 @@ abstract interface class AuthRepository {
 
   Future<void> sendPasswordReset(String email);
 
-  /// Turns the current guest account into a Google account, keeping its data.
+  /// Turns the guest into a Google account. They stay the same user.
+  ///
+  /// Fails with [AuthProblem.accountInUse] when that Google account has an
+  /// account here already; [signInWithKnownGoogle] then opens it. Throws
+  /// [AccountExistsFailure] like [signInWithGoogle].
   Future<void> linkGoogle();
+
+  /// Signs in with the Google account that [linkGoogle] just asked for, without
+  /// another popup.
+  Future<void> signInWithKnownGoogle();
+
+  /// Turns the guest into an account with a password, and sends the mail that
+  /// verifies the address. They stay the same user. Fails with
+  /// [AuthProblem.emailInUse] when there is an account for it already.
+  Future<void> linkEmail(String email, String password, {required AppLanguage language});
 
   /// Asks Firebase what has changed about the account since the session began,
   /// such as a verified address. [watchUser] sends it.

@@ -4,13 +4,17 @@ import '../../domain/failures.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/user_profile.dart';
 
+/// Someone's profile as it is read at the start. [wasGuest] says that they came
+/// as a guest and have a copy of the demo boards.
+typedef StoredProfile = ({Member member, bool wasGuest});
+
 /// People's profiles and usernames. Methods throw an [AppFailure] when they
 /// fail, and the streams send one.
 abstract interface class ProfileRepository {
-  /// The signed-in person as a member, or null if they have no profile yet.
+  /// The signed-in person, or null if they have no profile yet.
   /// Removes the email address that older versions kept in it, where others
   /// could read it, and puts a username back that is reserved for them.
-  Future<Member?> fetchMember(String uid);
+  Future<StoredProfile?> fetchProfile(String uid);
 
   Future<void> createProfile(Member member);
 
@@ -39,4 +43,10 @@ abstract interface class ProfileRepository {
   /// Reserves [username] for [uid] and gives up the one they had. Throws a
   /// [ValidationFailure] if it isn't allowed or someone else has it.
   Future<void> claimUsername(String uid, String username);
+
+  /// [claimUsername] for someone who has none yet. Does nothing otherwise.
+  Future<void> claimFirstUsername(String uid, String username);
+
+  /// Gives up [uid]'s username and returns it, or null if they had none.
+  Future<String?> releaseUsername(String uid);
 }

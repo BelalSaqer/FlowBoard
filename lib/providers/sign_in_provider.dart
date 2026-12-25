@@ -17,9 +17,32 @@ class SignInState {
   bool get busy => running != null;
 }
 
+/// A form that signs someone in: one thing at a time, and why it failed.
+mixin RunsSignIn on Notifier<SignInState> {
+  /// Runs [action] with the form disabled, and says whether it succeeded.
+  /// [describe] turns a failure into the message to show, or null for none.
+  Future<bool> run(
+    SignInMethod method,
+    Future<void> Function() action, {
+    AppMessage? Function(AppFailure)? describe,
+  }) async {
+    state = SignInState(running: method);
+    AppMessage? error;
+    try {
+      await action();
+      return true;
+    } on AppFailure catch (failure) {
+      error = describe == null ? failure.notice : describe(failure);
+      return false;
+    } finally {
+      if (ref.mounted) state = SignInState(error: error);
+    }
+  }
+}
+
 /// The sign-in screen's logic. Signing in successfully needs no answer:
 /// `AuthGate` sees the new user and replaces the screen.
-class SignInController extends Notifier<SignInState> {
+class SignInController extends Notifier<SignInState> with RunsSignIn {
   AuthRepository get _auth => ref.read(authRepositoryProvider);
 
   @override
@@ -27,13 +50,13 @@ class SignInController extends Notifier<SignInState> {
 
   /// True when they are in. Someone who is signed in already stays who they
   /// are: the welcome pages can come up again on a device that forgot them.
-  Future<bool> asGuest() async => _auth.currentUser != null || await _run(SignInMethod.guest, _auth.signInAsGuest);
+  Future<bool> asGuest() async => _auth.currentUser != null || await run(SignInMethod.guest, _auth.signInAsGuest);
 
   /// Returns the email when it already has a password account, so the form can
   /// fill it in.
   Future<String?> withGoogle() async {
     String? existingEmail;
-    await _run(
+    await run(
       SignInMethod.google,
       _auth.signInWithGoogle,
       describe: (failure) {
@@ -55,7 +78,7 @@ class SignInController extends Notifier<SignInState> {
       return false;
     }
     var refused = false;
-    await _run(
+    await run(
       SignInMethod.email,
       () => _auth.signInWithEmail(email, password),
       describe: (failure) {
@@ -72,7 +95,7 @@ class SignInController extends Notifier<SignInState> {
       state = const SignInState(error: AppMessage(MessageCode.createNeedsEmailAndPassword));
       return;
     }
-    await _run(
+    await run(
       SignInMethod.email,
       () => _auth.createAccount(email, password, language: ref.read(languageProvider)),
       describe: (failure) =>
@@ -92,26 +115,6 @@ class SignInController extends Notifier<SignInState> {
     } on AppFailure catch (failure) {
       if (ref.mounted) state = SignInState(error: failure.notice);
       return false;
-    }
-  }
-
-  /// Runs [action] with the form disabled, and says whether it succeeded.
-  /// [describe] turns a failure into the message to show, or null for none.
-  Future<bool> _run(
-    SignInMethod method,
-    Future<void> Function() action, {
-    AppMessage? Function(AppFailure)? describe,
-  }) async {
-    state = SignInState(running: method);
-    AppMessage? error;
-    try {
-      await action();
-      return true;
-    } on AppFailure catch (failure) {
-      error = describe == null ? failure.notice : describe(failure);
-      return false;
-    } finally {
-      if (ref.mounted) state = SignInState(error: error);
     }
   }
 }

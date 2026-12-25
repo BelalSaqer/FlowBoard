@@ -30,7 +30,7 @@ class FirestoreProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<Member?> fetchMember(String uid) => guard(() async {
+  Future<StoredProfile?> fetchProfile(String uid) => guard(() async {
     final data = (await _user(uid).get()).data();
     if (data == null) return null;
     if (data.containsKey('email')) {
@@ -42,7 +42,7 @@ class FirestoreProfileRepository implements ProfileRepository {
     }
     // Nobody has to wait for this: whatever shows the username listens to it.
     if (data['username'] == null) unawaited(_restoreUsername(uid));
-    return _member(uid, data);
+    return (member: _member(uid, data), wasGuest: data['demoCopy'] != null);
   });
 
   @override
@@ -136,6 +136,21 @@ class FirestoreProfileRepository implements ProfileRepository {
       throw taken; // Someone claimed it in between.
     }
   }
+
+  @override
+  Future<void> claimFirstUsername(String uid, String username) async {
+    if ((await guard(() => _reservedFor(uid))).isEmpty) await claimUsername(uid, username);
+  }
+
+  @override
+  Future<String?> releaseUsername(String uid) => guard(() async {
+    final reserved = await _reservedFor(uid);
+    if (reserved.isEmpty) return null;
+    final batch = _db.batch()..update(_user(uid), {'username': FieldValue.delete()});
+    reserved.forEach(batch.delete);
+    await batch.commit();
+    return reserved.first.id;
+  });
 
   /// Puts a username that is reserved for [uid] back on a profile without one.
   /// Older versions reserved it first and wrote the profile last, so it could

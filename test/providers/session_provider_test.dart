@@ -109,6 +109,40 @@ void main() {
     expect(profiles.fetches, 1);
   });
 
+  group('a guest who has an account now', () {
+    const linked = AuthUser(uid: 'g1', email: 'gus@example.com', displayName: 'Gus Ray');
+
+    Future<Member?> comeBackAs(String name, AuthUser user) {
+      profiles.members['g1'] = Member(id: 'g1', name: name, initials: 'XX', color: StoredColors.primary);
+      profiles.guests.add('g1');
+      auth.user = user;
+      return signedIn();
+    }
+
+    test('gets the name of the account, and their copy becomes ordinary boards', () async {
+      final me = (await comeBackAs('Belal Saqer', linked))!;
+      expect((me.name, me.initials, me.color), ('Gus Ray', 'GR', StoredColors.primary));
+      expect(profiles.calls, ['name Gus Ray, GR']);
+      expect(demo.calls, ['keep for Gus Ray']);
+    });
+
+    test('is called Member when the account has no name', () async {
+      expect((await comeBackAs('ضيف', const AuthUser(uid: 'g1', email: 'g@example.com')))!.name, 'Member');
+    });
+
+    test('keeps a name they chose', () async {
+      expect((await comeBackAs('Gigi', linked))!.name, 'Gigi');
+      expect(profiles.calls, isEmpty);
+      expect(demo.calls, ['keep for Gigi']);
+    });
+
+    test('gets in when the rest has to wait for the next start', () async {
+      demo.failure = const NetworkFailure();
+      expect((await comeBackAs('Belal Saqer', linked))!.name, 'Gus Ray');
+      expect(container.read(failureProvider), isNull);
+    });
+  });
+
   test('signing out forgets the person first, and remembers who is leaving', () async {
     auth.user = const AuthUser(uid: 'u1', displayName: 'Ada');
     final ada = await signedIn();
@@ -163,8 +197,6 @@ void main() {
     await actions.rename('Ada Lovelace');
     expect(await actions.claimUsername('AdaL'), 'adal');
     await actions.setPhoto(null);
-    await actions.linkGoogle();
     expect(profiles.calls, ['name Ada Lovelace, AL', 'claim AdaL', 'photo null']);
-    expect(auth.calls, ['link google']);
   });
 }

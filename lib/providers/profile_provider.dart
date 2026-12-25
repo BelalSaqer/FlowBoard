@@ -2,7 +2,6 @@ import 'dart:ui' show Color;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/repositories/auth_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/repositories/repository_providers.dart';
 import '../domain/failures.dart';
@@ -25,13 +24,12 @@ final memberPhotoProvider = StreamProvider.autoDispose.family<String?, String>(
 /// [AppFailure] when it fails.
 class ProfileActions {
   final ProfileRepository _profiles;
-  final AuthRepository _auth;
   final String uid;
 
   /// Reads the member again after their name or colour changed.
   final void Function() _refreshMember;
 
-  ProfileActions(this._profiles, this._auth, this.uid, this._refreshMember);
+  ProfileActions(this._profiles, this.uid, this._refreshMember);
 
   Future<void> rename(String name) async {
     await _profiles.setName(uid, name, initialsFor(name));
@@ -53,19 +51,9 @@ class ProfileActions {
     await _profiles.claimUsername(uid, username);
     return normalizeUsername(username);
   }
-
-  /// Turns the guest account into a Google account.
-  Future<void> linkGoogle() async {
-    await _auth.linkGoogle();
-    _refreshMember();
-  }
 }
 
 final profileActionsProvider = Provider.autoDispose.family<ProfileActions, String>(
-  (ref, uid) => ProfileActions(
-    ref.watch(profileRepositoryProvider),
-    ref.watch(authRepositoryProvider),
-    uid,
-    () => ref.container.invalidate(currentMemberProvider),
-  ),
+  (ref, uid) =>
+      ProfileActions(ref.watch(profileRepositoryProvider), uid, () => ref.container.invalidate(currentMemberProvider)),
 );

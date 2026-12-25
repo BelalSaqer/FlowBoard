@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/demo_copy_repository.dart';
+import '../data/repositories/profile_repository.dart';
 import '../data/repositories/repository_providers.dart';
 import '../domain/app_message.dart';
 import '../domain/failures.dart';
@@ -8,6 +13,7 @@ import '../domain/guest_persona.dart';
 import '../domain/models/auth_user.dart';
 import '../domain/models/member.dart';
 import '../domain/rules/names.dart';
+import '../domain/rules/start_language.dart';
 import '../domain/stored_colors.dart';
 import 'failure_provider.dart';
 import 'language_provider.dart';
@@ -41,7 +47,8 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
     final user = await ref.watch(authStateProvider.selectAsync((user) => user?.identity));
     if (user == null) return null;
 
-    var member = await profiles.fetchMember(user.uid);
+    final stored = await profiles.fetchProfile(user.uid);
+    var member = stored?.member;
     if (member == null) {
       member = switch (user.isAnonymous) {
         false => _accountHolder(user),
@@ -49,6 +56,8 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
         true => _persona(user),
       };
       await profiles.createProfile(member);
+    } else if (!user.isAnonymous && stored!.wasGuest) {
+      member = await _becomeAccount(member, user, profiles, demoCopies, language);
     }
     if (user.isAnonymous) {
       try {
@@ -57,9 +66,46 @@ class CurrentMemberNotifier extends AsyncNotifier<Member?> {
         // They get in without the demo boards, and the next start tries again.
         failures.report(failure, message: const AppMessage(MessageCode.demoBoardsFailed));
       }
+    } else if (_broughtUsername case final username?) {
+      _broughtUsername = null;
+      try {
+        await profiles.claimFirstUsername(member.id, username);
+      } on AppFailure catch (e) {
+        debugPrint('The username "$username" did not come along: $e');
+      }
     }
     return member;
   }
+
+  /// A guest who has an account now gets the name of the account, unless they
+  /// chose one themselves. A failure is only logged: `wasGuest` stays until
+  /// everything is done, so the next start goes on.
+  Future<Member> _becomeAccount(
+    Member guest,
+    AuthUser user,
+    ProfileRepository profiles,
+    DemoCopyRepository demoCopies,
+    AppLanguage language,
+  ) async {
+    void later(Object e) => debugPrint('The guest account is not fully an account yet: $e');
+    var member = guest;
+    try {
+      if (isGivenGuestName(guest.name)) {
+        final Member(:name, :initials) = _accountHolder(user);
+        await profiles.setName(guest.id, name, initials);
+        member = Member(id: guest.id, name: name, initials: initials, color: guest.color);
+      }
+    } on AppFailure catch (e) {
+      later(e);
+      return guest;
+    }
+    unawaited(demoCopies.keep(member, language: language).onError((Object e, _) => later(e)));
+    return member;
+  }
+
+  /// The username of a guest who is opening an account they already have.
+  String? _broughtUsername;
+  void bringUsername(String? username) => _broughtUsername = username;
 
   void forget() {
     _leaving = state.value ?? _leaving;
@@ -90,26 +136,62 @@ Member _person(AuthUser user, String name) => Member(
   color: StoredColors.avatarPalette[user.uid.hashCode.abs() % StoredColors.avatarPalette.length],
 );
 
-/// Ends the session.
+/// Ends the session, or changes to another account.
 class Session {
   final AuthRepository _auth;
+  final ProfileRepository _profiles;
   final CurrentMemberNotifier _member;
 
-  Session(this._auth, this._member);
+  Session(this._auth, this._profiles, this._member);
 
-  /// Stops the live listeners first: once signed out, they would all fail. If
-  /// signing out fails, they start again.
-  Future<void> signOut() async {
-    _member.forget();
+  Future<void> signOut() => _leave(_auth.signOut);
+
+  /// Goes from the guest account to one they already have, which [signIn]
+  /// opens. The username comes along if that account has none.
+  Future<void> openAccount(Future<void> Function() signIn) => _leave(signIn, bringUsername: true);
+
+  /// Stops the live listeners first: once the session has ended, they would all
+  /// fail. If ending it fails, they start again.
+  ///
+  /// Nobody can come back to a guest account, so its username is freed: only
+  /// the guest themselves may do that.
+  Future<void> _leave(Future<void> Function() end, {bool bringUsername = false}) async {
+    final user = _auth.currentUser;
+    final guest = user != null && user.isAnonymous ? user.uid : null;
+    final username = guest == null ? null : await _release(guest);
+    _member
+      ..bringUsername(bringUsername ? username : null)
+      ..forget();
     try {
-      await _auth.signOut();
+      await end();
     } on Object {
-      _member.restore();
+      _member
+        ..bringUsername(null)
+        ..restore();
+      if (username != null) await _quietly(() => _profiles.claimUsername(guest!, username));
       rethrow;
+    }
+  }
+
+  Future<String?> _release(String uid) async {
+    String? username;
+    await _quietly(() async => username = await _profiles.releaseUsername(uid));
+    return username;
+  }
+
+  Future<void> _quietly(Future<void> Function() action) async {
+    try {
+      await action();
+    } on AppFailure catch (e) {
+      debugPrint('The username of the guest: $e');
     }
   }
 }
 
 final sessionProvider = Provider<Session>(
-  (ref) => Session(ref.watch(authRepositoryProvider), ref.watch(currentMemberProvider.notifier)),
+  (ref) => Session(
+    ref.watch(authRepositoryProvider),
+    ref.watch(profileRepositoryProvider),
+    ref.watch(currentMemberProvider.notifier),
+  ),
 );

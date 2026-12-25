@@ -48,6 +48,9 @@ class _ProfileGate extends ConsumerWidget {
     final member = ref.watch(currentMemberProvider);
 
     return member.when(
+      // A guest who becomes an account is read again; their boards stay
+      // meanwhile. Someone else's never do: signing out clears the value.
+      skipLoadingOnReload: member.value != null,
       data: (me) {
         // Null while they are signing out. The boards screen stays until then.
         final joinBoardId = me == null ? null : takeInitialJoinBoardId();

@@ -178,4 +178,59 @@ void main() {
       expect(events(english), hasLength(3));
     });
   });
+
+  group('a guest who has an account now', () {
+    const gus = Member(id: 'g', name: 'Gus Ray', initials: 'GR', color: Color(0xFF5B45E0));
+    const bob = {'id': 'bob', 'name': 'Bob', 'initials': 'BO', 'color': 1};
+
+    test('keeps their boards as ordinary ones, with their new name on them', () async {
+      await start();
+      final app = (await boards()).first;
+      final task = (await tasks(app)).first.task.id;
+      await db.doc('boards/${app.id}').update({
+        'members': FieldValue.arrayUnion([bob]),
+        'memberIds': FieldValue.arrayUnion(['bob']),
+      });
+      await db.doc('boards/${app.id}/tasks/$task').update({
+        'assignee': {'id': 'g', 'name': 'Belal Saqer', 'initials': 'BS', 'color': 0xFF5B45E0},
+      });
+
+      await repository.keep(gus, language: AppLanguage.english);
+      final kept = await boards();
+      expect(kept.map((b) => (b.isDemoCopy, b.ownerId, b.members.first)), List.filled(4, (false, 'g', gus)));
+      expect(kept.firstWhere((b) => b.id == app.id).members.last.name, 'Bob');
+      expect(
+        (await tasks(app)).map((t) => t.task.assignee.name),
+        allOf(contains('Gus Ray'), isNot(contains('Belal Saqer'))),
+      );
+      expect(await profile(), isNot(contains('demoCopy')));
+    });
+
+    test('gets the tasks too if the copy was not finished yet', () async {
+      await start();
+      final app = (await boards()).first;
+      for (final t in (await db.collection('boards/${app.id}/tasks').get()).docs) {
+        await t.reference.delete();
+      }
+      await db.doc('users/g').update({'demoCopy': 'boards'});
+      await repository.keep(gus, language: AppLanguage.english);
+      expect(await boards(), hasLength(4));
+      expect(await tasks(app), hasLength(7));
+      expect(await profile(), isNot(contains('demoCopy')));
+    });
+
+    test('does not touch boards of other people', () async {
+      await start();
+      final theirs = {
+        'name': 'Theirs',
+        'ownerId': 'bob',
+        'memberIds': ['bob', 'g'],
+        'members': [bob],
+        'guestCopy': 'b1',
+      };
+      await db.doc('boards/theirs').set(theirs);
+      await repository.keep(gus, language: AppLanguage.english);
+      expect((await db.doc('boards/theirs').get()).data(), theirs);
+    });
+  });
 }

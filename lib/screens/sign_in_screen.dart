@@ -7,6 +7,7 @@ import '../providers/sign_in_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/account/email_password_fields.dart';
 import '../widgets/error_line.dart';
 import '../widgets/google_icon.dart';
 import '../widgets/grid_controls.dart';
@@ -24,7 +25,6 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  bool _showPassword = false;
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -110,120 +110,80 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     final form = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
-      child: AutofillGroup(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!desktop) ...[
-              const Row(children: [Wordmark(fontSize: 22), Spacer(), LanguageSwitch()]),
-              SizedBox(height: low ? 8 : 28),
-            ],
-            Text(
-              context.l10n.signIn,
-              style: AppTextStyles.display(color: c.ink, fontSize: low ? 26 : 36, letterSpacing: -0.8),
-            ),
-            SizedBox(height: low ? 2 : 6),
-            Text(context.l10n.signInTagline, style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
-            SizedBox(height: low ? 12 : 24),
-            if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
-            LineButton(
-              label: context.l10n.continueWithGoogle,
-              leading: const GoogleIcon(),
-              expand: true,
-              height: 48,
-              busy: running == SignInMethod.google,
-              onPressed: busy ? null : _withGoogle,
-            ),
-            const SizedBox(height: 10),
-            SignalButton(
-              label: context.l10n.continueAsGuest,
-              expand: true,
-              height: 48,
-              busy: running == SignInMethod.guest,
-              onPressed: busy ? null : _signIn.asGuest,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.noAccountNeeded,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.small(color: c.muted),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              child: Row(
-                children: [
-                  Expanded(child: Divider(color: c.line, height: 1)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(context.l10n.orWithEmail, style: AppTextStyles.small(color: c.muted)),
-                  ),
-                  Expanded(child: Divider(color: c.line, height: 1)),
-                ],
-              ),
-            ),
-            Text(context.l10n.email, style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5)),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _emailController,
-              textDirection: TextDirection.ltr,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              textInputAction: TextInputAction.next,
-              style: AppTextStyles.bodyLarge(color: c.ink),
-              decoration: const InputDecoration(hintText: 'you@company.com', hintTextDirection: TextDirection.ltr),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.password,
-                    style: AppTextStyles.smallStrong(color: c.ink).copyWith(fontSize: 13.5),
-                  ),
-                ),
-                UnderlinedLink(label: context.l10n.forgotPassword, onTap: busy ? null : _forgotPassword),
-              ],
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _passwordController,
-              textDirection: TextDirection.ltr,
-              obscureText: !_showPassword,
-              autofillHints: const [AutofillHints.password],
-              style: AppTextStyles.bodyLarge(color: c.ink),
-              onSubmitted: (_) => busy ? null : _withEmail(),
-              decoration: InputDecoration(
-                suffixIcon: IconButton(
-                  tooltip: _showPassword ? context.l10n.hidePassword : context.l10n.showPassword,
-                  onPressed: () => setState(() => _showPassword = !_showPassword),
-                  icon: Icon(
-                    _showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                    size: 20,
-                    color: c.muted,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            LineButton(
-              label: context.l10n.signIn,
-              expand: true,
-              height: 48,
-              busy: running == SignInMethod.email,
-              onPressed: busy ? null : _withEmail,
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(context.l10n.noAccount, style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
-                UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
-              ],
-            ),
-            const SizedBox(height: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!desktop) ...[
+            const Row(children: [Wordmark(fontSize: 22), Spacer(), LanguageSwitch()]),
+            SizedBox(height: low ? 8 : 28),
           ],
-        ),
+          Text(
+            context.l10n.signIn,
+            style: AppTextStyles.display(color: c.ink, fontSize: low ? 26 : 36, letterSpacing: -0.8),
+          ),
+          SizedBox(height: low ? 2 : 6),
+          Text(context.l10n.signInTagline, style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
+          SizedBox(height: low ? 12 : 24),
+          if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
+          LineButton(
+            label: context.l10n.continueWithGoogle,
+            leading: const GoogleIcon(),
+            expand: true,
+            height: 48,
+            busy: running == SignInMethod.google,
+            onPressed: busy ? null : _withGoogle,
+          ),
+          const SizedBox(height: 10),
+          SignalButton(
+            label: context.l10n.continueAsGuest,
+            expand: true,
+            height: 48,
+            busy: running == SignInMethod.guest,
+            onPressed: busy ? null : _signIn.asGuest,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.noAccountNeeded,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.small(color: c.muted),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Row(
+              children: [
+                Expanded(child: Divider(color: c.line, height: 1)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(context.l10n.orWithEmail, style: AppTextStyles.small(color: c.muted)),
+                ),
+                Expanded(child: Divider(color: c.line, height: 1)),
+              ],
+            ),
+          ),
+          EmailPasswordFields(
+            email: _emailController,
+            password: _passwordController,
+            forgot: (onTap: busy ? null : _forgotPassword),
+            onSubmitted: busy ? null : _withEmail,
+          ),
+          const SizedBox(height: 18),
+          LineButton(
+            label: context.l10n.signIn,
+            expand: true,
+            height: 48,
+            busy: running == SignInMethod.email,
+            onPressed: busy ? null : _withEmail,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(context.l10n.noAccount, style: AppTextStyles.small(color: c.muted).copyWith(fontSize: 13.5)),
+              UnderlinedLink(label: context.l10n.createOne, onTap: busy ? null : _createAccount),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
       ),
     );
 

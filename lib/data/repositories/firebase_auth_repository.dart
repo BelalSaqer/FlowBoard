@@ -14,7 +14,7 @@ class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(this._auth);
 
   /// A Google credential waiting for the password sign-in that proves both
-  /// accounts are the same person's.
+  /// accounts are the same person's, or for [signInWithKnownGoogle].
   AuthCredential? _pendingCredential;
 
   @override
@@ -29,9 +29,15 @@ class FirebaseAuthRepository implements AuthRepository {
           uid: user.uid,
           email: user.email,
           emailVerified: user.emailVerified,
-          displayName: user.displayName,
+          displayName: _name(user),
           isAnonymous: user.isAnonymous,
         );
+
+  /// A guest who linked Google has their name only there.
+  static String? _name(User user) => [
+    user.displayName,
+    for (final provider in user.providerData) provider.displayName,
+  ].firstWhere((name) => name?.trim().isNotEmpty ?? false, orElse: () => null);
 
   @override
   Future<void> signInAsGuest() => _guard(() async {
@@ -97,7 +103,44 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> sendPasswordReset(String email) => _guard(() => _auth.sendPasswordResetEmail(email: email.trim()));
 
   @override
-  Future<void> linkGoogle() => _guard(() => _auth.currentUser!.linkWithPopup(GoogleAuthProvider()));
+  Future<void> linkGoogle() => _guard(() async {
+    try {
+      await _auth.currentUser!.linkWithPopup(GoogleAuthProvider());
+      _pendingCredential = null;
+    } on FirebaseAuthException catch (e, stack) {
+      _pendingCredential = e.credential;
+      final email = e.email;
+      if (e.code != 'email-already-in-use' || email == null) rethrow;
+      Error.throwWithStackTrace(AccountExistsFailure(email, e), stack);
+    }
+    await _announce();
+  });
+
+  @override
+  Future<void> signInWithKnownGoogle() => _guard(() async {
+    final google = _pendingCredential;
+    if (google == null) throw const AuthFailure(AppMessage(MessageCode.unexpected));
+    await _auth.signInWithCredential(google);
+    _pendingCredential = null;
+  });
+
+  @override
+  Future<void> linkEmail(String email, String password, {required AppLanguage language}) => _guard(() async {
+    await _auth.currentUser!.linkWithCredential(EmailAuthProvider.credential(email: email.trim(), password: password));
+    _pendingCredential = null;
+    await _announce();
+    await _sendFirstVerification(language);
+  });
+
+  /// Linking isn't a change of user, so Firebase doesn't tell [watchUser] of it.
+  /// It has worked by now, whatever happens here.
+  Future<void> _announce() async {
+    try {
+      await refresh();
+    } on AppFailure catch (e) {
+      debugPrint('The new account shows at the next start: $e');
+    }
+  }
 
   // The token first: it is what the security rules see, and whoever hears of
   // the change from `reload` may write to Firestore straight away.

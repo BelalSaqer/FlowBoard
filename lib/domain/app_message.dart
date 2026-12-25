@@ -37,6 +37,9 @@ enum MessageCode {
   emailInUse('An account already exists for that email.'),
   emailTakenSignIn('This email is already registered. Sign in instead, or use Google above.'),
   emailTakenTryGoogle('This email is already registered, most likely with Google. Try Google above instead.'),
+  existingAccountRefused(
+    'That is not the password of the account with this email. It may use Google: try the button above.',
+  ),
   googleAccountInUse('That Google account is already linked to a different FlowBoard account.'),
   weakPassword('Choose a password with at least 6 characters.'),
   tooManyAttempts('Too many attempts. Please wait a moment and try again.'),

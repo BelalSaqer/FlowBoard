@@ -118,7 +118,7 @@ widget that only starts an action doesn't rebuild when the list changes.
 | `authStateProvider` | The signed-in account, or null |
 | `currentMemberProvider` | Their profile as a `Member`; null once signing out starts, which stops every listener |
 | `unverifiedEmailProvider`, `emailVerificationProvider` | The address still to be verified; sending the mail again and checking |
-| `sessionProvider`, `signInProvider` | Signing out and account changes; the sign-in form |
+| `sessionProvider`, `signInProvider`, `createAccountProvider` | Signing out and opening another account; the sign-in form; a guest who creates an account |
 | `boardsProvider`, `boardProvider(id)` | The live boards list, and whether all of it has arrived; one board of it |
 | `boardActionsProvider`, `boardMembersProvider` | Create, rename, recolour, archive, delete; invite, roles, join |
 | `boardTasksProvider(boardId)` | The live tasks of a board, by column |
@@ -194,7 +194,8 @@ action writes, field by field.
 ## Security rules
 
 - **Guests** have the same rights as everyone else. Their demo boards are their
-  own.
+  own. A guest who creates an account is linked to it and stays the same user,
+  so no board changes hands.
 - **Boards:** members can read. While the invite link is on, anyone signed in
   can open the board by its id, but no query finds it for them (`get` and
   `list` have separate rules).

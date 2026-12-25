@@ -34,17 +34,54 @@ class FirestoreDemoCopyRepository implements DemoCopyRepository {
 
   @override
   Future<void> ensure(Member guest, {required AppLanguage language}) => guard(() async {
-    final profile = _db.collection('users').doc(guest.id);
-    if ((await profile.get()).data()?['demoCopy'] == _complete) return;
-
-    final demo = await _content(language, guest);
-    final boards = await _writeBoards(profile, demo, guest) ?? await _writtenBoards(guest);
+    final writeTasks = await _copyBoards(guest, language);
     // Nobody has to wait for the tasks: they show from this device at once. If
     // they don't get through, the next start writes them.
-    unawaited(
-      _writeTasks(profile, demo, boards, guest).onError((Object e, _) => debugPrint('The demo tasks are missing: $e')),
-    );
+    unawaited(writeTasks?.call().onError((Object e, _) => debugPrint('The demo tasks are missing: $e')));
   });
+
+  @override
+  Future<void> keep(Member owner, {required AppLanguage language}) => guard(() async {
+    final writeTasks = await _copyBoards(owner, language);
+    await writeTasks?.call();
+    final mine = await _db.collection('boards').where('memberIds', arrayContains: owner.id).get();
+    for (final board in mine.docs) {
+      if (board.data()['ownerId'] == owner.id) await _makeOrdinary(board.reference, owner);
+    }
+    await _profile(owner.id).update({'demoCopy': FieldValue.delete()});
+  });
+
+  DocumentReference<JsonMap> _profile(String uid) => _db.collection('users').doc(uid);
+
+  Future<void> _makeOrdinary(DocumentReference<JsonMap> board, Member owner) async {
+    // A transaction, so that nobody who joins at this moment is lost.
+    await _db.runTransaction((transaction) async {
+      final members = (await transaction.get(board)).data()?['members'] as List<dynamic>?;
+      if (members == null) return; // Deleted in the meantime.
+      transaction.update(board, {
+        'members': [
+          for (final member in members.cast<JsonMap>()) member['id'] == owner.id ? memberToMap(owner) : member,
+        ],
+        'guestCopy': FieldValue.delete(),
+      });
+    });
+    final tasks = await board.collection('tasks').where('assignee.id', isEqualTo: owner.id).get();
+    final batch = _db.batch();
+    for (final task in tasks.docs) {
+      batch.update(task.reference, {'assignee': memberToMap(owner), 'updatedBy': memberToMap(owner)});
+    }
+    await batch.commit();
+  }
+
+  /// Creates the boards if there are none yet, and returns what writes their
+  /// tasks: null if the copy is complete.
+  Future<Future<void> Function()?> _copyBoards(Member guest, AppLanguage language) async {
+    final profile = _profile(guest.id);
+    if ((await profile.get()).data()?['demoCopy'] == _complete) return null;
+    final demo = await _content(language, guest);
+    final boards = await _writeBoards(profile, demo, guest) ?? await _writtenBoards(guest);
+    return () => _writeTasks(profile, demo, boards, guest);
+  }
 
   Future<_DemoContent> _content(AppLanguage language, Member guest) async {
     try {

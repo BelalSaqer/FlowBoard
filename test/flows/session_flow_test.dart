@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flowboard/data/repositories/profile_repository.dart';
 import 'package:flowboard/data/repositories/repository_providers.dart';
+import 'package:flowboard/domain/app_message.dart';
 import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/models/auth_user.dart';
 import 'package:flowboard/domain/models/board.dart';
@@ -168,6 +170,103 @@ void main() {
     expect(profiles.calls, ['register ada@example.com']);
   });
 
+  group('a guest', () {
+    const guest = AuthUser(uid: 'gus', isAnonymous: true);
+
+    Future<void> pumpGuest(WidgetTester tester, {Size size = phone}) async {
+      profiles.members['gus'] = const Member(
+        id: 'gus',
+        name: 'Belal Saqer',
+        initials: 'BS',
+        color: StoredColors.primary,
+      );
+      profiles.guests.add('gus');
+      auth.user = guest;
+      await pump(tester, size: size);
+    }
+
+    testWidgets('creates an account with Google and stays where they are', (tester) async {
+      await pumpGuest(tester);
+      await tester.tapText('Profile');
+      await tester.tapText('Create account');
+      events.clear();
+      await tester.tapText('Continue with Google');
+      auth.users.add(const AuthUser(uid: 'gus', email: 'gus@example.com', emailVerified: true, displayName: 'Gus Ray'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Your account is ready.'), findsOneWidget);
+      expect(find.text('Gus Ray'), findsWidgets);
+      expect(find.text('Edit profile'), findsOneWidget, reason: 'the profile is still open');
+      expect(events.where((e) => e.startsWith('stop ')), isEmpty);
+      expect(auth.calls, ['link google']);
+    });
+
+    testWidgets('with an account already is told what stays behind, then gets it', (tester) async {
+      await pumpGuest(tester, size: desktop);
+      await tester.tapOn(find.byTooltip('Account menu'));
+      await tester.tapText('Create account');
+      await tester.enterText(find.byType(TextField).at(1), 'ada@example.com');
+      await tester.enterText(find.byType(TextField).at(2), 'secret');
+      auth.failure = const AuthFailure(AppMessage(MessageCode.emailInUse), problem: AuthProblem.emailInUse);
+      await tester.tapOn(find.widgetWithText(TextButton, 'Create account'));
+      expect(find.text('You already have an account'), findsOneWidget);
+      expect(find.textContaining('demo boards included, stay behind'), findsOneWidget);
+      expect(find.text("gus's board"), findsOneWidget, reason: 'nothing has happened yet');
+
+      auth.failure = null;
+      profiles
+        ..members['ada'] = _ada
+        ..reserved = 'gus';
+      auth.opens = _adasAccount;
+      await tester.tapText('Open my account');
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text("ada's board"), findsOneWidget);
+      expect(find.text("gus's board"), findsNothing);
+      expect(auth.calls, ['link ada@example.com in en', 'email ada@example.com']);
+      expect(
+        profiles.calls,
+        unorderedEquals(['release for gus', 'first claim gus for ada', 'register ada@example.com']),
+      );
+    });
+
+    testWidgets('with the wrong password for it is a guest still, with their boards', (tester) async {
+      await pumpGuest(tester);
+      profiles.reserved = 'gus';
+      await tester.tapText('Profile');
+      await tester.tapText('Create account');
+      await tester.enterText(find.widgetWithText(TextField, 'you@company.com'), 'ada@example.com');
+      await tester.enterText(find.byType(TextField).last, 'wrong');
+      auth.failure = const AuthFailure(AppMessage(MessageCode.emailInUse), problem: AuthProblem.emailInUse);
+      await tester.tapOn(find.widgetWithText(TextButton, 'Create account'));
+      auth.failure = const AuthFailure(AppMessage(MessageCode.badCredentials), problem: AuthProblem.badCredentials);
+      await tester.tapText('Open my account');
+      expect(find.textContaining('not the password of the account'), findsOneWidget);
+      expect(profiles.calls, ['release for gus', 'claim gus']);
+      await tester.tapText('Cancel');
+      await tester.tapText('Boards');
+      expect(find.text("gus's board"), findsOneWidget);
+    });
+
+    testWidgets('is asked before signing out', (tester) async {
+      await pumpGuest(tester);
+      await tester.tapText('Profile');
+      await tester.tapText('Sign out');
+      expect(find.text('Sign out as a guest?'), findsOneWidget);
+      await tester.tapText('Cancel');
+      expect(auth.calls, isEmpty);
+
+      await tester.tapText('Sign out');
+      await tester.tapText('Create account');
+      expect(find.text('Your boards, tasks and username stay.'), findsOneWidget);
+      await tester.tapText('Cancel');
+
+      await tester.tapText('Sign out');
+      await tester.tapText('Sign out');
+      expect(find.text('No account needed'), findsOneWidget);
+      expect(profiles.calls, ['release for gus']);
+      expect(auth.calls, ['sign out']);
+    });
+  });
+
   testWidgets('a session that ends elsewhere, on the boards screen', (tester) async {
     await pumpAda(tester);
     auth.users.add(null);
@@ -235,6 +334,15 @@ class _Auth extends FakeAuthRepository {
   final List<String> events;
   _Auth(this.events);
 
+  /// The account that signing in with an email address opens.
+  AuthUser? opens;
+
+  @override
+  Future<void> signInWithEmail(String email, String password) async {
+    await super.signInWithEmail(email, password);
+    users.add(opens);
+  }
+
   @override
   Future<void> signOut() async {
     await super.signOut();
@@ -252,10 +360,10 @@ class _Profiles extends FakeProfileRepository {
   Completer<void>? gate;
 
   @override
-  Future<Member?> fetchMember(String uid) async {
+  Future<StoredProfile?> fetchProfile(String uid) async {
     events.add('read $uid');
     await gate?.future;
-    return super.fetchMember(uid);
+    return super.fetchProfile(uid);
   }
 
   @override

@@ -72,7 +72,107 @@ class _NewAccounts extends MockFirebaseAuth {
   Future<void> setLanguageCode(String? languageCode) async => log.add('in $languageCode');
 }
 
+/// The mocks have none for a guest.
+class _Linked extends Fake implements UserCredential {}
+
+// ignore: must_be_immutable
+class _LinkingGuest extends MockUser {
+  final List<String> log;
+  final FirebaseAuthException? popupError;
+  _LinkingGuest(this.log, {this.popupError}) : super(uid: 'gus', isAnonymous: true);
+
+  @override
+  Future<UserCredential> linkWithPopup(AuthProvider provider) async {
+    if (popupError case final error?) throw error;
+    log.add('link popup');
+    return _Linked();
+  }
+
+  @override
+  Future<UserCredential> linkWithCredential(AuthCredential credential) async {
+    log.add('link ${(credential as EmailAuthCredential).email}');
+    return _Linked();
+  }
+
+  @override
+  Future<String> getIdToken([bool forceRefresh = false]) async => '';
+  @override
+  Future<void> reload() async => log.add('announce');
+  @override
+  Future<void> sendEmailVerification([ActionCodeSettings? settings]) async => log.add('mail');
+}
+
+class _KnownGoogle extends _NewAccounts {
+  _KnownGoogle(super.log, super.user);
+
+  @override
+  Future<UserCredential> signInWithCredential(AuthCredential? credential) async {
+    log.add('sign in with ${(credential! as GoogleAuthCredential).idToken}');
+    return _Linked();
+  }
+}
+
 void main() {
+  group('a guest becomes an account', () {
+    test('with Google, or an email address and the mail that verifies it', () async {
+      final log = <String>[];
+      final repository = FirebaseAuthRepository(_NewAccounts(log, _LinkingGuest(log)));
+      await repository.linkGoogle();
+      expect(log, ['link popup', 'announce']);
+      log.clear();
+      await repository.linkEmail(' gus@example.com', 'secret', language: AppLanguage.english);
+      expect(log, ['link gus@example.com', 'announce', 'in en', 'mail']);
+    });
+
+    test('unless the Google account has one: it opens without another popup, once', () async {
+      final log = <String>[];
+      final taken = FirebaseAuthException(
+        code: 'credential-already-in-use',
+        email: 'ada@example.com',
+        credential: GoogleAuthProvider.credential(idToken: 'ada'),
+      );
+      final repository = FirebaseAuthRepository(_KnownGoogle(log, _LinkingGuest(log, popupError: taken)));
+      await expectLater(
+        repository.linkGoogle(),
+        throwsA(isA<AuthFailure>().having((f) => f.problem, 'problem', AuthProblem.accountInUse)),
+      );
+      await repository.signInWithKnownGoogle();
+      expect(log, ['sign in with ada']);
+      await expectLater(repository.signInWithKnownGoogle(), throwsA(isA<AuthFailure>()));
+    });
+
+    test('unless a password account has the address of the Google account', () async {
+      final taken = FirebaseAuthException(code: 'email-already-in-use', email: 'ada@example.com');
+      final repository = FirebaseAuthRepository(
+        MockFirebaseAuth(signedIn: true, mockUser: _LinkingGuest([], popupError: taken)),
+      );
+      await expectLater(
+        repository.linkGoogle(),
+        throwsA(isA<AccountExistsFailure>().having((f) => f.email, 'email', 'ada@example.com')),
+      );
+    });
+  });
+
+  test('the name can be the one of the Google account that was linked', () {
+    final user = MockUser(
+      uid: 'gus',
+      displayName: '',
+      providerData: [
+        UserInfo.fromJson(const {
+          'uid': 'x',
+          'displayName': 'Gus Ray',
+          'providerId': 'google.com',
+          'isAnonymous': false,
+          'isEmailVerified': true,
+        }),
+      ],
+    );
+    expect(
+      FirebaseAuthRepository(MockFirebaseAuth(signedIn: true, mockUser: user)).currentUser!.displayName,
+      'Gus Ray',
+    );
+  });
+
   test('a new account gets the mail that verifies its address, in the language of the app', () async {
     final log = <String>[];
     final repository = FirebaseAuthRepository(_NewAccounts(log, _NewUser(log)));

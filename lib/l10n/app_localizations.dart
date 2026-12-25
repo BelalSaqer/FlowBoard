@@ -552,6 +552,12 @@ abstract class AppLocalizations {
   /// **'This email is already registered, most likely with Google. Try Google above instead.'**
   String get messageEmailTakenTryGoogle;
 
+  /// No description provided for @messageExistingAccountRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not the password of the account with this email. It may use Google: try the button above.'**
+  String get messageExistingAccountRefused;
+
   /// No description provided for @messageGoogleAccountInUse.
   ///
   /// In en, this message translates to:
@@ -2253,20 +2259,50 @@ abstract class AppLocalizations {
   /// No description provided for @guestAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'You are using a guest account. Link Google to keep this profile and its boards.'**
+  /// **'You are using a guest account. Create an account to keep your boards, tasks and username, and to open them on any device.'**
   String get guestAccountBody;
 
-  /// No description provided for @linkGoogle.
+  /// No description provided for @createAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'Link Google account'**
-  String get linkGoogle;
+  /// **'Your boards, tasks and username stay.'**
+  String get createAccountBody;
 
-  /// No description provided for @accountLinked.
+  /// No description provided for @accountCreated.
   ///
   /// In en, this message translates to:
-  /// **'Account linked — you can now sign in with Google.'**
-  String get accountLinked;
+  /// **'Your account is ready. Your boards, tasks and username are still here.'**
+  String get accountCreated;
+
+  /// No description provided for @existingAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an account'**
+  String get existingAccountTitle;
+
+  /// No description provided for @existingAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can open it now. The boards you used as a guest, demo boards included, stay behind, and you can\'t open them again.'**
+  String get existingAccountBody;
+
+  /// No description provided for @openMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my account'**
+  String get openMyAccount;
+
+  /// No description provided for @leaveGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out as a guest?'**
+  String get leaveGuestTitle;
+
+  /// No description provided for @leaveGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your boards and tasks can\'t be opened again after that. Create an account to keep them.'**
+  String get leaveGuestBody;
 
   /// No description provided for @editName.
   ///

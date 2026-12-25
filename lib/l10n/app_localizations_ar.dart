@@ -254,6 +254,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا البريد الإلكتروني مسجّل بالفعل، على الأرجح عبر Google. جرّب Google أعلاه.';
 
   @override
+  String get messageExistingAccountRefused =>
+      'كلمة المرور هذه ليست للحساب المرتبط بهذا البريد الإلكتروني. ربما يستخدم Google: جرّب الزر أعلاه.';
+
+  @override
   String get messageGoogleAccountInUse => 'حساب Google هذا مرتبط بالفعل بحساب آخر على فلوبورد.';
 
   @override
@@ -1447,13 +1451,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guestAccount => 'حساب ضيف';
 
   @override
-  String get guestAccountBody => 'أنت تستخدم حساب ضيف. اربط حساب Google للاحتفاظ بهذا الملف الشخصي ولوحاته.';
+  String get guestAccountBody =>
+      'أنت تستخدم حساب ضيف. أنشئ حسابًا للاحتفاظ بلوحاتك ومهامك واسم المستخدم، وللوصول إليها من أي جهاز.';
 
   @override
-  String get linkGoogle => 'ربط حساب Google';
+  String get createAccountBody => 'ستبقى لوحاتك ومهامك واسم المستخدم كما هي.';
 
   @override
-  String get accountLinked => 'رُبط الحساب، ويمكنك الآن تسجيل الدخول عبر Google.';
+  String get accountCreated => 'حسابك جاهز. لوحاتك ومهامك واسم المستخدم ما زالت هنا.';
+
+  @override
+  String get existingAccountTitle => 'لديك حساب بالفعل';
+
+  @override
+  String get existingAccountBody =>
+      'يمكنك فتحه الآن. لن تنتقل معك اللوحات التي استخدمتها كضيف، ومنها اللوحات التجريبية، ولن تتمكن من فتحها مجددًا.';
+
+  @override
+  String get openMyAccount => 'فتح حسابي';
+
+  @override
+  String get leaveGuestTitle => 'تسجيل الخروج كضيف؟';
+
+  @override
+  String get leaveGuestBody => 'لن تتمكن بعدها من فتح لوحاتك ومهامك مجددًا. أنشئ حسابًا للاحتفاظ بها.';
 
   @override
   String get editName => 'تعديل الاسم';

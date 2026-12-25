@@ -255,6 +255,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email is already registered, most likely with Google. Try Google above instead.';
 
   @override
+  String get messageExistingAccountRefused =>
+      'That is not the password of the account with this email. It may use Google: try the button above.';
+
+  @override
   String get messageGoogleAccountInUse => 'That Google account is already linked to a different FlowBoard account.';
 
   @override
@@ -1302,13 +1306,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestAccount => 'Guest account';
 
   @override
-  String get guestAccountBody => 'You are using a guest account. Link Google to keep this profile and its boards.';
+  String get guestAccountBody =>
+      'You are using a guest account. Create an account to keep your boards, tasks and username, and to open them on any device.';
 
   @override
-  String get linkGoogle => 'Link Google account';
+  String get createAccountBody => 'Your boards, tasks and username stay.';
 
   @override
-  String get accountLinked => 'Account linked — you can now sign in with Google.';
+  String get accountCreated => 'Your account is ready. Your boards, tasks and username are still here.';
+
+  @override
+  String get existingAccountTitle => 'You already have an account';
+
+  @override
+  String get existingAccountBody =>
+      'You can open it now. The boards you used as a guest, demo boards included, stay behind, and you can\'t open them again.';
+
+  @override
+  String get openMyAccount => 'Open my account';
+
+  @override
+  String get leaveGuestTitle => 'Sign out as a guest?';
+
+  @override
+  String get leaveGuestBody =>
+      'Your boards and tasks can\'t be opened again after that. Create an account to keep them.';
 
   @override
   String get editName => 'Edit name';

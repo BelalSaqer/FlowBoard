@@ -107,6 +107,7 @@ extension Taps on WidgetTester {
 
   Future<void> tapOn(Finder finder) async {
     await ensureVisible(finder.last);
+    await pump();
     await tap(finder.last);
     await pumpAndSettle();
   }

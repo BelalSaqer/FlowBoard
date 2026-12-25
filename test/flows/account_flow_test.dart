@@ -25,8 +25,9 @@ void main() {
         await tester.tapText('Profile');
       }
       expect(find.text('Belal Saqer'), findsWidgets);
-      expect(find.text('Link Google account'), findsOneWidget);
+      expect(find.text('Create account'), findsOneWidget);
       await tester.tapText('Dark');
+      await tester.tapText('Sign out');
       await tester.tapText('Sign out');
       expect(find.text('No account needed'), findsOneWidget);
     });
@@ -149,7 +150,7 @@ void main() {
 
     await tester.tapText('Profile');
     expect(find.text('alice@example.com'), findsOneWidget);
-    expect(find.text('Link Google account'), findsNothing);
+    expect(find.text('Create account'), findsNothing);
 
     await tester.tapText('Edit profile');
     await tester.enterText(find.widgetWithText(TextField, 'Alice Ray'), 'Alice Moon');

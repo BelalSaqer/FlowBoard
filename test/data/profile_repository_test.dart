@@ -46,16 +46,23 @@ void main() {
     test('a new one stores the member and when', () async {
       await repository.createProfile(_alice);
       expect(await stored(), {..._aliceMap, 'createdAt': '<time>'});
-      expect(await repository.fetchMember('alice'), _alice);
+      expect((await repository.fetchProfile('alice'))!.member, _alice);
+    });
+
+    test('says whether they came as a guest', () async {
+      await repository.createProfile(_alice);
+      expect((await repository.fetchProfile('alice'))!.wasGuest, isFalse);
+      await db.doc('users/alice').update({'demoCopy': 'complete'});
+      expect((await repository.fetchProfile('alice'))!.wasGuest, isTrue);
     });
 
     test('reading one that does not exist gives null', () async {
-      expect(await repository.fetchMember('alice'), isNull);
+      expect(await repository.fetchProfile('alice'), isNull);
     });
 
     test('reading removes the email that older versions kept there', () async {
       await db.doc('users/alice').set({..._aliceMap, 'email': 'a@b.c', 'bio': 'Hi'});
-      expect(await repository.fetchMember('alice'), _alice);
+      expect((await repository.fetchProfile('alice'))!.member, _alice);
       expect(await stored(), {..._aliceMap, 'bio': 'Hi'});
     });
 
@@ -64,7 +71,7 @@ void main() {
       whenCalling(Invocation.method(#update, null))
           .on(db.doc('users/alice'))
           .thenThrow(FirebaseException(plugin: 'firestore', code: 'unavailable'));
-      expect(await repository.fetchMember('alice'), _alice);
+      expect((await repository.fetchProfile('alice'))!.member, _alice);
     });
 
     test('each edit changes only its own field', () async {
@@ -163,11 +170,28 @@ void main() {
     });
   });
 
+  test('a username is given up, and moves only to someone who has none', () async {
+    for (final uid in ['alice', 'bob']) {
+      await db.doc('users/$uid').set({..._aliceMap, 'id': uid});
+    }
+    await repository.claimUsername('alice', 'ada');
+    await repository.claimUsername('bob', 'bobby');
+    expect(await repository.releaseUsername('alice'), 'ada');
+    expect(await repository.releaseUsername('alice'), isNull);
+    expect((await db.doc('usernames/ada').get()).exists, isFalse);
+    expect(await stored(), _aliceMap);
+
+    await repository.claimFirstUsername('bob', 'ada');
+    expect((await repository.watchProfile('bob').first).username, 'bobby');
+    await repository.claimFirstUsername('alice', 'ada');
+    expect((await repository.watchProfile('alice').first).username, 'ada');
+  });
+
   test('a reserved username that is missing from the profile comes back at the start', () async {
     await db.doc('users/alice').set(_aliceMap);
     await db.doc('usernames/ada').set({'uid': 'alice'});
     await db.doc('usernames/other').set({'uid': 'bob'});
-    await repository.fetchMember('alice');
+    await repository.fetchProfile('alice');
     await Future<void>.delayed(const Duration(milliseconds: 1));
     expect((await repository.watchProfile('alice').first).username, 'ada');
     expect((await repository.findByUsername('ada'))!.id, 'alice');

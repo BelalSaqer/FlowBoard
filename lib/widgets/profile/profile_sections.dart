@@ -7,7 +7,6 @@ import '../../theme/app_metrics.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/identity_colors.dart';
 import '../content_text.dart';
-import '../google_icon.dart';
 import '../grid_controls.dart';
 import '../shell/page_header.dart';
 
@@ -97,10 +96,10 @@ class ProfileIdentity extends StatelessWidget {
   }
 }
 
-/// Shown to guest accounts only: why and how to link Google.
+/// Shown to guests only: why to create an account.
 class GuestAccountSection extends StatelessWidget {
-  final VoidCallback onLinkGoogle;
-  const GuestAccountSection({super.key, required this.onLinkGoogle});
+  final VoidCallback onCreateAccount;
+  const GuestAccountSection({super.key, required this.onCreateAccount});
 
   @override
   Widget build(BuildContext context) {
@@ -112,13 +111,7 @@ class GuestAccountSection extends StatelessWidget {
         const SizedBox(height: 12),
         Text(context.l10n.guestAccountBody, style: AppTextStyles.body(color: c.muted)),
         const SizedBox(height: 12),
-        LineButton(
-          label: context.l10n.linkGoogle,
-          leading: const GoogleIcon(),
-          expand: true,
-          height: 48,
-          onPressed: onLinkGoogle,
-        ),
+        LineButton(label: context.l10n.createAccount, expand: true, height: 48, onPressed: onCreateAccount),
       ],
     );
   }
