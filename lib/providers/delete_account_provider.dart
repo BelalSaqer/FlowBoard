@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/repository_providers.dart';
@@ -77,7 +78,17 @@ class DeleteAccountController extends Notifier<SignInState> with RunsSignIn {
     final presence = ref.read(presenceRepositoryProvider);
     for (final board in await _step(boards.fetchAllBoards(user.uid))) {
       await _step(presence.leave(board.id, user.uid));
-      await _step(board.ownerId == user.uid ? boards.deleteBoard(board.id) : boards.removeMember(board.id, user.uid));
+      if (board.ownerId == user.uid) {
+        await _step(boards.deleteBoard(board.id));
+        continue;
+      }
+      try {
+        await _step(boards.removeMember(board.id, user.uid));
+      } on PermissionFailure catch (e) {
+        // Someone can make a board that the rules let nobody else leave. It
+        // must not keep them from deleting their account.
+        debugPrint('Could not leave ${board.id}: $e');
+      }
     }
     await _step(ref.read(notificationRepositoryProvider).deleteAll(user.uid));
     await _step(ref.read(profileRepositoryProvider).deleteProfile(user.uid, email: user.email));

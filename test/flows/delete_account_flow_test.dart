@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flowboard/data/repositories/firestore_board_repository.dart';
+import 'package:flowboard/domain/failures.dart';
 import 'package:flowboard/domain/rules/start_language.dart';
 import 'package:flowboard/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,6 +95,18 @@ void main() {
     expect(find.text('No account needed'), findsOneWidget);
   });
 
+  testWidgets('a board that nobody can leave does not keep someone from deleting their account', (tester) async {
+    final db = await world();
+    final auth = _Auth(_Alice([provider('google.com')]));
+    await pumpApp(tester, size: phone, auth: auth, firestore: db, boards: _Trap(db));
+    await tester.tapText('Profile');
+    await tester.tapText('Delete account');
+    await tester.tapText('Confirm with Google and delete');
+    expect(await paths(db), ['boards/bobs', 'users/bob']);
+    expect(auth.currentUser, isNull);
+    expect(find.text('Your account is deleted.'), findsOneWidget);
+  });
+
   testWidgets('a guest confirms without signing in', (tester) async {
     final db = FakeFirebaseFirestore();
     final guest = _Alice(const [], anonymous: true)..deleteError = FirebaseAuthException(code: 'requires-recent-login');
@@ -104,6 +118,15 @@ void main() {
     expect(await paths(db), isEmpty);
     expect(find.text('No account needed'), findsOneWidget);
   });
+}
+
+/// The rules let nobody leave a board that names them in `memberIds` but not in
+/// `members`.
+class _Trap extends FirestoreBoardRepository {
+  _Trap(super.db);
+
+  @override
+  Future<void> removeMember(String boardId, String uid) async => throw const PermissionFailure();
 }
 
 class _Auth extends MockFirebaseAuth {
