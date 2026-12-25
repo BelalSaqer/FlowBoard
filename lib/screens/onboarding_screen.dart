@@ -1,22 +1,28 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
+import '../providers/sign_in_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/error_line.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
 import '../widgets/onboarding_illustrations.dart';
 import '../widgets/wordmark.dart';
 
-class OnboardingScreen extends StatefulWidget {
+/// The welcome pages. Every one of them has a way straight to the demo boards.
+class OnboardingScreen extends ConsumerStatefulWidget {
   final VoidCallback onDone;
   const OnboardingScreen({super.key, required this.onDone});
 
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
@@ -36,10 +42,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  Future<void> _asGuest() async {
+    final signedIn = await ref.read(signInProvider.notifier).asGuest();
+    if (signedIn && mounted) widget.onDone();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final l10n = context.l10n;
+    final SignInState(:busy, :error) = ref.watch(signInProvider);
     final pages = [
       _OnboardingPage(
         title: l10n.onboardingOrganizeTitle,
@@ -60,6 +72,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final isLast = _page == _pageCount - 1;
     final size = MediaQuery.sizeOf(context);
     final sideways = size.width > size.height && size.height < 500;
+    final asGuest = LineButton(
+      label: l10n.continueAsGuest,
+      height: 48,
+      expand: !sideways,
+      busy: busy,
+      onPressed: _asGuest,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -92,26 +111,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: Row(
+                  child: Column(
                     children: [
-                      Semantics(
-                        label: l10n.pageOf(_page + 1, _pageCount),
-                        excludeSemantics: true,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < _pageCount; i++)
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                margin: const EdgeInsetsDirectional.only(end: 6),
-                                width: i == _page ? 24 : 8,
-                                height: 4,
-                                color: i == _page ? c.ink : c.line,
-                              ),
-                          ],
-                        ),
+                      if (error != null) ...[ErrorLine(l10n.messageText(error)), const SizedBox(height: 12)],
+                      Row(
+                        children: [
+                          Semantics(
+                            label: l10n.pageOf(_page + 1, _pageCount),
+                            excludeSemantics: true,
+                            child: Row(
+                              children: [
+                                for (var i = 0; i < _pageCount; i++)
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    margin: const EdgeInsetsDirectional.only(end: 6),
+                                    width: i == _page ? 24 : 8,
+                                    height: 4,
+                                    color: i == _page ? c.ink : c.line,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          if (sideways) ...[asGuest, const SizedBox(width: 12)],
+                          SignalButton(label: isLast ? l10n.getStarted : l10n.next, height: 48, onPressed: _next),
+                        ],
                       ),
-                      const Spacer(),
-                      SignalButton(label: isLast ? l10n.getStarted : l10n.next, height: 48, onPressed: _next),
+                      if (!sideways) ...[const SizedBox(height: 12), asGuest],
                     ],
                   ),
                 ),
@@ -162,13 +188,23 @@ class _OnboardingPage extends StatelessWidget {
             ),
           );
         }
+        // On the smallest phones the picture gives way to the text.
+        final pictureHeight = math.min(240.0, math.max(100.0, box.maxHeight - 200));
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Spacer(flex: 2),
-              SizedBox(height: 240, child: Center(child: illustration)),
+              SizedBox(
+                height: pictureHeight,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(width: 300, child: illustration),
+                  ),
+                ),
+              ),
               const Spacer(flex: 2),
               title,
               const SizedBox(height: 10),

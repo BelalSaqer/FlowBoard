@@ -24,7 +24,9 @@ class SignInController extends Notifier<SignInState> {
   @override
   SignInState build() => const SignInState();
 
-  Future<void> asGuest() => _run(SignInMethod.guest, _auth.signInAsGuest);
+  /// True when they are in. Someone who is signed in already stays who they
+  /// are: the welcome pages can come up again on a device that forgot them.
+  Future<bool> asGuest() async => _auth.currentUser != null || await _run(SignInMethod.guest, _auth.signInAsGuest);
 
   /// Returns the email when it already has a password account, so the form can
   /// fill it in.
@@ -92,9 +94,9 @@ class SignInController extends Notifier<SignInState> {
     }
   }
 
-  /// Runs [action] with the form disabled. [describe] turns a failure into the
-  /// message to show, or null for none.
-  Future<void> _run(
+  /// Runs [action] with the form disabled, and says whether it succeeded.
+  /// [describe] turns a failure into the message to show, or null for none.
+  Future<bool> _run(
     SignInMethod method,
     Future<void> Function() action, {
     AppMessage? Function(AppFailure)? describe,
@@ -103,8 +105,10 @@ class SignInController extends Notifier<SignInState> {
     AppMessage? error;
     try {
       await action();
+      return true;
     } on AppFailure catch (failure) {
       error = describe == null ? failure.notice : describe(failure);
+      return false;
     } finally {
       if (ref.mounted) state = SignInState(error: error);
     }

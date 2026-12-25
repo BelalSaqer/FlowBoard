@@ -49,6 +49,9 @@ class FakeAuthRepository extends FakeRepository implements AuthRepository {
   }
 
   @override
+  AuthUser? get currentUser => user;
+
+  @override
   Future<void> signInAsGuest() => record('guest');
   @override
   Future<void> signInWithGoogle() => record('google');

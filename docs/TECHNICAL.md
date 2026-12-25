@@ -80,7 +80,8 @@ screen, widget or provider imports Firebase or http. The exact rules are in
    link survives Flutter's URL handling (`platform/deep_link.dart`). Then it
    settles the [language](#languages) from `?lang` and the saved choice, so the
    first frame is already in it.
-2. `RootGate` shows onboarding once per device, then `AuthGate`.
+2. `RootGate` shows onboarding once per device, then `AuthGate`. Each of its
+   pages has "Continue as guest" too, so one tap opens the demo boards.
 3. `AuthGate` shows `SignInScreen` when signed out. When signed in it makes
    sure the profile document exists, then opens the boards list.
 4. A pending invite link is handled after sign-in: the person joins through

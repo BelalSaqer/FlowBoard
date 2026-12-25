@@ -7,6 +7,7 @@ import '../providers/sign_in_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/error_line.dart';
 import '../widgets/google_icon.dart';
 import '../widgets/grid_controls.dart';
 import '../widgets/language_switch.dart';
@@ -123,22 +124,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             SizedBox(height: low ? 2 : 6),
             Text(context.l10n.signInTagline, style: AppTextStyles.body(color: c.muted).copyWith(fontSize: 14.5)),
             SizedBox(height: low ? 12 : 24),
-            if (error != null) ...[
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.error_outline, size: 18, color: c.overdue),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(context.l10n.messageText(error), style: AppTextStyles.smallStrong(color: c.overdue)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
+            if (error != null) ...[ErrorLine(context.l10n.messageText(error)), const SizedBox(height: 14)],
             LineButton(
               label: context.l10n.continueWithGoogle,
               leading: const GoogleIcon(),

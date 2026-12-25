@@ -19,22 +19,25 @@ const desktop = Size(1440, 900);
 final aliceMap = {'id': 'alice', 'name': 'Alice Ray', 'initials': 'AR', 'color': StoredColors.primary.toARGB32()};
 final bobMap = {'id': 'bob', 'name': 'Bob Lee', 'initials': 'BL', 'color': StoredColors.priorityHigh.toARGB32()};
 
-/// The whole app on a fake Firestore and fake Auth, past onboarding. Signed in
-/// as [signedInAs], or signed out.
+/// The whole app on a fake Firestore and fake Auth. Signed in as [signedInAs],
+/// or signed out. Past the welcome pages, unless it is the [firstVisit]. [auth]
+/// is for tests that need more than one account.
 Future<FakeFirebaseFirestore> pumpApp(
   WidgetTester tester, {
   required Size size,
   FakeFirebaseFirestore? firestore,
   MockUser? signedInAs,
+  MockFirebaseAuth? auth,
   AppLanguage language = AppLanguage.english,
   void Function()? endVisit,
+  bool firstVisit = false,
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(() => AppTextStyles.arabic = false);
-  SharedPreferences.setMockInitialValues({'hasSeenOnboarding': true});
+  SharedPreferences.setMockInitialValues({if (!firstVisit) 'hasSeenOnboarding': true});
   final db = firestore ?? FakeFirebaseFirestore();
   await tester.pumpWidget(
     ProviderScope(
@@ -43,10 +46,11 @@ Future<FakeFirebaseFirestore> pumpApp(
         languageStartProvider.overrideWithValue((language: language, endVisit: endVisit ?? () {})),
         firestoreProvider.overrideWithValue(db),
         firebaseAuthProvider.overrideWithValue(
-          MockFirebaseAuth(
-            signedIn: signedInAs != null,
-            mockUser: signedInAs ?? MockUser(uid: 'guest', isAnonymous: true),
-          ),
+          auth ??
+              MockFirebaseAuth(
+                signedIn: signedInAs != null,
+                mockUser: signedInAs ?? MockUser(uid: 'guest', isAnonymous: true),
+              ),
         ),
       ],
       child: const FlowBoardApp(),
