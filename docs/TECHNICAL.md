@@ -203,6 +203,8 @@ action writes, field by field.
   everyone else as they were.
 - **Tasks:** members read; owners and editors write. Every create and update
   must carry the caller's own uid in `updatedBy`.
+- **Presence:** members read it and write their own entry, which they can also
+  remove after leaving the board.
 - **Users:** profiles are readable by anyone signed in and writable by their
   owner. An email address in a profile must be the one its owner signed in
   with, in lower case. Guests have none.
@@ -225,8 +227,6 @@ What the rules still allow, on purpose or for want of a server:
   in, guests included. Inviting by email depends on that lookup.
 - A guest can change the name, colour and tasks of a demo board, or archive it.
   The reset script puts it back.
-- Presence can be read by anyone signed in who knows the board id.
-- `meta/*` can be written by anyone signed in. The app no longer uses it.
 
 ## Real-time behaviour
 

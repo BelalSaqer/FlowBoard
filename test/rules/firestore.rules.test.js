@@ -199,13 +199,55 @@ describe('demo boards', () => {
   });
 });
 
+describe('who is on a board', () => {
+  const seen = (db, id, uid) => doc(db, `boards/${id}/presence/${uid}`);
+
+  test('only members see it, also while the link is on', async () => {
+    for (const id of ['launch', 'open']) {
+      for (const uid of ['owner', 'editor', 'viewer']) {
+        await assertSucceeds(getDocs(collection(account(uid), `boards/${id}/presence`)));
+      }
+      for (const db of [account('stranger'), guest(), signedOut()]) {
+        await assertFails(getDocs(collection(db, `boards/${id}/presence`)));
+        await assertFails(getDoc(seen(db, id, 'owner')));
+      }
+    }
+  });
+
+  test('members say it of themselves, and nobody else does', async () => {
+    const viewer = account('viewer');
+    await assertSucceeds(setDoc(seen(viewer, 'launch', 'viewer'), person('viewer')));
+    await assertFails(setDoc(seen(viewer, 'launch', 'viewer'), person('owner')));
+    await assertFails(setDoc(seen(viewer, 'launch', 'owner'), person('owner')));
+    for (const id of ['launch', 'open']) {
+      await assertFails(setDoc(seen(account('stranger'), id, 'stranger'), person('stranger')));
+    }
+  });
+
+  test('you can always take yourself away, also from a board you are no longer on', async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      for (const uid of ['editor', 'former']) await setDoc(seen(context.firestore(), 'launch', uid), person(uid));
+    });
+    await assertFails(deleteDoc(seen(account('viewer'), 'launch', 'editor')));
+    await assertSucceeds(deleteDoc(seen(account('editor'), 'launch', 'editor')));
+    await assertSucceeds(deleteDoc(seen(account('former'), 'launch', 'former')));
+  });
+});
+
+test('what no rule names is closed', async () => {
+  for (const path of ['meta/anything', 'boards/launch/other/x', 'users/owner/other/x']) {
+    for (const db of [account('owner'), guest()]) {
+      await assertFails(getDoc(doc(db, path)));
+      await assertFails(setDoc(doc(db, path), { x: 1 }));
+    }
+  }
+});
+
 describe('people', () => {
-  test('you write only your own profile and presence', async () => {
+  test('you write only your own profile', async () => {
     const db = account('editor');
     await assertSucceeds(setDoc(doc(db, 'users/editor'), person('editor')));
     await assertFails(setDoc(doc(db, 'users/owner'), person('editor')));
-    await assertSucceeds(setDoc(doc(db, 'boards/launch/presence/editor'), person('editor')));
-    await assertFails(setDoc(doc(db, 'boards/launch/presence/owner'), person('owner')));
     await assertFails(getDoc(doc(signedOut(), 'users/owner')));
   });
 

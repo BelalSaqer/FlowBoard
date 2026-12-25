@@ -22,10 +22,6 @@ service cloud.firestore {
       return request.auth.uid == uid;
     }
 
-    match /meta/{docId} {
-      allow read, write: if isSignedIn();
-    }
-
     match /users/{uid} {
       // Invitations go out by email, so the address in a profile has to be
       // the one its owner signed in with. The app stores it in lower case.
@@ -130,22 +126,25 @@ service cloud.firestore {
             || isSelfJoiningViaLink());
       allow delete: if isOwner();
 
+      // For what is inside a board, where `resource` isn't the board itself.
+      function board() {
+        return get(/databases/$(database)/documents/boards/$(boardId)).data;
+      }
+      function isBoardMember() {
+        return isSignedIn() && request.auth.uid in board().memberIds;
+      }
+      function isBoardViewer() {
+        return board().roles[request.auth.uid] == 'viewer';
+      }
+
       match /presence/{uid} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn() && isSelf(uid);
+        allow read: if isBoardMember();
+        allow create, update: if isBoardMember() && isSelf(uid) && request.resource.data.id == uid;
+        // Also after leaving the board, or when it is gone.
+        allow delete: if isSignedIn() && isSelf(uid);
       }
 
       match /tasks/{taskId} {
-        function board() {
-          return get(/databases/$(database)/documents/boards/$(boardId)).data;
-        }
-        function isBoardMember() {
-          return isSignedIn() && request.auth.uid in board().memberIds;
-        }
-        function isBoardViewer() {
-          return board().roles[request.auth.uid] == 'viewer';
-        }
-
         allow read: if isBoardMember();
         allow create, update: if isBoardMember()
           && !isBoardViewer()
