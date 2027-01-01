@@ -33,7 +33,7 @@ dependencies:
   http: ^1.7.0
 
   # Device and browser
-  image: ^4.13.1
+  image: ^4.15.1
   image_picker: ^1.2.4
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
